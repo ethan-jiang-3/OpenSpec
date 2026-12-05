@@ -7,6 +7,7 @@
 import type { SkillTemplate, CommandTemplate } from '../types.js';
 import { STORE_SELECTION_GUIDANCE } from './store-selection.js';
 import { PROJECT_ROOT_GUARD } from './project-root.js';
+import { CREATE_PROJECT_CHECK, CREATE_BEFORE_CHECKPOINT, CREATE_COMPLETED_CHECKPOINT } from './create-checkpoint.js';
 
 const FIRST_ARTIFACT_PROMPT =
   'Describe what this change should do and I’ll draft the first artifact.';
@@ -48,11 +49,20 @@ ${PROJECT_ROOT_GUARD}
    **Otherwise**: Omit \`--schema\` to use the default.
 
 3. **Create the change directory**
+
+   If the user is continuing an existing change, skip this step and use its status.
+
+   ${CREATE_PROJECT_CHECK}
+
+   ${CREATE_BEFORE_CHECKPOINT}
+
    \`\`\`bash
    openspec new change "<name>"
    \`\`\`
    Add \`--schema <name>\` only if the user requested a specific workflow.
    This creates a scaffolded change in the planning home resolved by the CLI.
+
+   ${CREATE_COMPLETED_CHECKPOINT}
 
 4. **Show the artifact status**
    \`\`\`bash
@@ -84,7 +94,8 @@ After completing the steps, summarize:
 - Do NOT advance beyond showing the first artifact template
 - If the name is invalid (not kebab-case), ask for a valid name
 - If a change with that name already exists, suggest continuing that change instead
-- Pass --schema if using a non-default workflow`,
+- Pass --schema if using a non-default workflow
+- Take lifecycle actions only from the step 3 read, never from \`openspec lifecycle actions\`. What an action does, including pausing for input, comes from its own \`instructions\``,
     license: 'MIT',
     compatibility: 'Requires openspec CLI.',
     metadata: { author: 'openspec', version: '1.0' },
@@ -127,11 +138,20 @@ ${PROJECT_ROOT_GUARD}
    **Otherwise**: Omit \`--schema\` to use the default.
 
 3. **Create the change directory**
+
+   If the user is continuing an existing change, skip this step and use its status.
+
+   ${CREATE_PROJECT_CHECK}
+
+   ${CREATE_BEFORE_CHECKPOINT}
+
    \`\`\`bash
    openspec new change "<name>"
    \`\`\`
    Add \`--schema <name>\` only if the user requested a specific workflow.
    This creates a scaffolded change in the planning home resolved by the CLI.
+
+   ${CREATE_COMPLETED_CHECKPOINT}
 
 4. **Show the artifact status**
    \`\`\`bash
@@ -162,6 +182,7 @@ After completing the steps, summarize:
 - Do NOT advance beyond showing the first artifact template
 - If the name is invalid (not kebab-case), ask for a valid name
 - If a change with that name already exists, ${EXISTING_CHANGE_HINT}
-- Pass --schema if using a non-default workflow`
+- Pass --schema if using a non-default workflow
+- Take lifecycle actions only from the step 3 read, never from \`openspec lifecycle actions\`. What an action does, including pausing for input, comes from its own \`instructions\``
   };
 }

@@ -70,8 +70,8 @@ describe('InitCommand', () => {
 
   afterEach(async () => {
     process.env = originalEnv;
-    await fs.rm(testDir, { recursive: true, force: true });
-    await fs.rm(configTempDir, { recursive: true, force: true });
+    await fs.rm(testDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await fs.rm(configTempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     vi.restoreAllMocks();
   });
 
@@ -783,7 +783,7 @@ describe('InitCommand', () => {
         .map(String);
       const summary = logCalls.find((entry) => /^\d+ skills in /.test(entry));
       expect(summary).toBe(
-        '6 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
+        '7 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
       );
     });
 
@@ -1040,6 +1040,7 @@ describe('InitCommand', () => {
       // Grok reads the one shared copy of the skills.
       const skillsDir = path.join(testDir, '.agents', 'skills');
       const skillNames = [
+        'openspec',
         'openspec-apply-change',
         'openspec-archive-change',
         'openspec-explore',
@@ -1442,7 +1443,7 @@ describe('InitCommand', () => {
       );
       expect(sharedPropose).toContain('ask me to apply it');
       expect(sharedPropose).not.toMatch(/\$openspec-|\/openspec-/);
-    });
+    }, 30_000);
 
     it('should skip tool configuration with --tools none option', async () => {
       const initCommand = new InitCommand({ tools: 'none', force: true });
@@ -1833,8 +1834,8 @@ describe('InitCommand - profile and detection features', () => {
 
   afterEach(async () => {
     process.env = originalEnv;
-    await fs.rm(testDir, { recursive: true, force: true });
-    await fs.rm(configTempDir, { recursive: true, force: true });
+    await fs.rm(testDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await fs.rm(configTempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     vi.restoreAllMocks();
   });
 
