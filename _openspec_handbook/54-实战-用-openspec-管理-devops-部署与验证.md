@@ -1,30 +1,18 @@
 # 54 · 实战：用 OpenSpec 管理 DevOps 部署与验证
 
-> 这一篇讲的是：实现已经写出来以后，怎么把部署、验证、回滚也纳入 OpenSpec 的 change 闭环（适用 openspec 2.3.0）。OpenSpec 不是 CI/CD 系统，但它很适合把部署这件事讲清楚、做有序、验有据；持续性的团队发布检查可写进 `config.yaml` 的 `operations.apply/archive.guidance` 或 `lifecycle:` 检查点动作，单次发布的上线验证则落进每条 checkbox 的内联 verification。
+> **OpenSpec 不是 CI/CD 引擎，而是把一次部署的意图、风险、上线验证、回滚阈值与完成证据纳入 change 闭环的工程协议**（适用 openspec 2.3.0）。持续性的团队发布检查沉淀进 `config.yaml` 的 `operations` 与 `lifecycle:` 检查点，单次发布的上线验证则落进 `tasks.md` 每条 checkbox 的内联 `verify:`。
 
 ---
 
 ## 先把边界说清楚
 
-OpenSpec 不替代这些东西：
+OpenSpec 不替代你现有的任何基础设施或发布工具：
 
-- GitHub Actions / GitLab CI / Jenkins
-- Argo CD / Flux / Spinnaker
-- Terraform / Pulumi / Helm / Kubernetes
-- Datadog / Grafana / Prometheus / Sentry
-- 你们已有的发布平台和告警系统
+- CI/CD：GitHub Actions / GitLab CI / Jenkins
+- 持续交付与基础设施：Argo CD / Flux / Terraform / Helm / Kubernetes
+- 观测与告警：Datadog / Grafana / Prometheus / Sentry
 
-它真正适合做的是：
-
-> **把一次部署当作 change 的一部分来规划、执行、验证和 archive。**
-
-也就是说：
-
-- CI/CD 负责跑自动化
-- 监控系统负责观察线上状态
-- OpenSpec 负责把"为什么部署、部署什么、怎么验证、失败怎么办"沉淀成可审查的 artifacts
-
-如果把边界画出来，大概是这样：
+它只做一件这些工具都不擅长的事：**把“为什么部署、部署什么、怎么算验证通过、失败按什么阈值回滚”沉淀成可审查、可追溯的 artifacts。**
 
 ```mermaid
 flowchart LR
@@ -37,42 +25,23 @@ flowchart LR
     D -.feeds back.-> A
 ```
 
----
+很多团队的发布事故不是缺自动化，而是缺少部署前后的共同语言：
 
-## 为什么部署也需要 OpenSpec
-
-很多团队的部署问题，不是没有自动化，而是缺少部署前后的共同语言：
-
-| 常见问题 | 表现 | OpenSpec 能补上的东西 |
-|----------|------|----------------------|
-| 部署边界不清 | "这次顺手也改了配置和 migration" | proposal 明确 scope / out of scope |
-| 验证标准不清 | "看起来没报错就算成功" | tasks 写明 post-deploy verification |
-| 回滚条件不清 | "要不要回滚靠临场判断" | design 写明 rollback guard |
-| 证据散落 | CI 链接、日志、截图到处都是 | tasks / summary 记录关键证据 |
-| spec 与线上脱节 | 代码部署了，但 specs 没沉淀 | archive 才算闭环 |
-
-所以这里的核心不是"用 OpenSpec 跑部署"，而是：
-
-> **用 OpenSpec 管理部署的意图、风险、步骤、验证证据和完成定义。**
+| 常见问题 | 典型表现 | OpenSpec 补上的缺口 |
+|---|---|---|
+| **部署边界不清** | “这次顺手也改了线上配置和 migration” | `proposal.md` 明确 Impact 与 Out of Scope |
+| **验证标准不清** | “部署没报错就算成功” | `tasks.md` 写明 staging/production 验证命令与指标 |
+| **回滚条件不清** | “出抖动时在群里临时吵要不要回滚” | `design.md` 写明量化 rollback guard 与降级路径 |
+| **证据散落** | CI 链接、冒烟输出、监控截图分散在聊天记录 | `tasks.md` / 发布摘要集中归档关键证据 |
+| **spec 与线上脱节** | 代码发完了，主 `specs/` 却没同步更新 | 线上验证通过后再 `archive` 才算闭环 |
 
 ---
 
-## 一个真实场景：上线 施工任务 CSV 导出
+## 把单次部署装进 change：proposal、design 与 tasks
 
-假设 `add-task-csv-export` 已经在本地实现完成，tasks 大部分也已经勾上了。
+### 实战场景：上线施工任务 CSV 导出（`tasks.md`）
 
-现在还剩最后一段工作：
-
-- 合并到 main
-- 部署到 staging
-- 做 smoke test
-- 部署到 production
-- 验证线上结果
-- archive change
-
-这时不要把部署当成"代码写完后的口头操作"。
-
-更好的做法是把部署与归档前验证写成带编号的 checkbox，而把**归档动作本身及归档后事项**写成末尾 `## Workflow follow-up` 下的**普通 `- ` 列表项（不带 `[ ]`）**：
+假设 BuildFlow 的 `add-task-csv-export` 已在本地完成开发并跑通基础测试，接下来进入合并、发 staging、冒烟验证、发 production、观察指标与归档。不要把这一段变成口头交接，而是把归档前可完成的部署与验证写成带编号的 checkbox，把**归档动作本身及归档后事项**放进末尾 `## Workflow follow-up` 下的**普通 `- ` 列表项（不带 `[ ]`）**：
 
 ```markdown
 # Tasks
@@ -110,19 +79,11 @@ flowchart LR
 - Verify the archived change directory and updated `openspec/specs/` baseline on `main`
 ```
 
-> **为什么 `Archive the change` 不能写成 `- [ ]` checkbox？** OpenSpec 的任务进度解析器逐行扫描所有 `- [ ]` / `- [x]`，不看段落标题。如果你把“归档这个 change”写成 `- [ ]`，归档前进度永远差一条未完成（`archive` 会警告未完成任务）；一旦归档进去却没勾上，`openspec validate --archived` 又会直接判定该归档存在未完成任务而报错。所以归档本身以及归档之后才发生的事（如隔周清理特性开关），一律放在 `## Workflow follow-up` 下写成不带 checkbox 的普通 `- ` 条目。
+> **为什么 `Archive the change` 不能写成 `- [ ]` checkbox？** OpenSpec 的任务进度解析器逐行扫描所有 `- [ ]` / `- [x]`，不看段落标题。若把归档写成 `- [ ]`，归档前进度永远差一条未完成；若未勾选就被移进 `archive/`，`openspec validate --archived` 会直接判定归档存在未完成任务并报错。因此归档本身与归档后跟进项一律放进 `## Workflow follow-up`，写成不带 `[ ]` 的普通列表项。
 
-这不是把 OpenSpec 变成 CI/CD。真正的 deploy 仍然由你的发布系统执行；OpenSpec 只是把"这次部署怎样才算完成"变成明确协议。
+### `proposal.md`：锁死发布边界与影响面
 
----
-
-## proposal 里应该怎么写部署边界
-
-不是每个 change 都要写复杂部署说明。
-
-但只要涉及线上行为、配置、迁移、权限、外部依赖，就应该在 `proposal.md` 的标准段落里把发布边界和影响面说清楚。
-
-示例：
+凡是涉及线上行为、配置、迁移、权限或外部依赖的 change，都在 `proposal.md` 里把发布范围与影响面写实：
 
 ```markdown
 # Proposal: Roll Out Construction Task CSV Export
@@ -155,27 +116,11 @@ Ship the verified construction task CSV export capability to staging and product
 - Separate reporting service
 ```
 
-这段的价值是提前防止两类失控：
+这样能同时拦住两类失控：实现上防止从施工任务 CSV 导出滑向报表平台，发布上防止普通版本发布悄悄夹带基础设施变更。
 
-- 实现 scope 失控：从 施工任务 CSV 导出演变成 reporting 平台
-- 发布 scope 失控：从普通发布演变成基础设施变更
+### `design.md`：写明发布策略、监控指标与回滚阈值
 
----
-
-## design 里应该怎么写部署风险
-
-`design.md` 不是只写代码结构。
-
-对有线上影响的 change，它还应该写清楚：
-
-- rollout 方式
-- migration 风险
-- feature flag 策略
-- 监控指标
-- 回滚条件
-- 不回滚但需要降级的条件
-
-示例：
+对有线上影响的 change，`design.md` 除了代码结构，还要记录 rollout 方式、migration 风险、feature flag 策略、监控指标与量化回滚条件：
 
 ```markdown
 ## Rollout Plan
@@ -195,27 +140,19 @@ Ship the verified construction task CSV export capability to staging and product
 - No data migration rollback is required.
 ```
 
-这类内容不该只留在发布群聊天里。
+### 接入自动化验证命令
 
-它是这次 change 的一部分。
+OpenSpec 不执行发布脚本，但 `tasks.md` 应直接写明要触发哪些既有自动化与观测校验：
 
----
+| 验证类型 | 常见内容 | 记录位置 |
+|---|---|---|
+| **Build / Test** | unit、integration、e2e | `tasks.md` pre-deploy checks |
+| **Smoke Test** | 登录、核心 API、关键 UI 路径 | `tasks.md` staging / production |
+| **Data Check** | migration 行数核对、数据一致性 | `design.md` + `tasks.md` |
+| **Observability** | error rate、p95 latency、logs、alerts | `design.md` verification |
+| **Business Signal** | 施工任务导出成功率、工序验收完成率 | `tasks.md` post-deploy evidence |
 
-## 部署后的自动化验证怎么接进来
-
-OpenSpec 不跑自动化，但 `tasks.md` 可以明确调用哪些自动化。
-
-常见验证可以分成五类：
-
-| 验证类型 | 例子 | 适合记录在哪里 |
-|----------|------|----------------|
-| Build/Test | unit、integration、e2e | `tasks.md` pre-deploy checks |
-| Smoke Test | 登录、关键 API、关键 UI 路径 | `tasks.md` staging / production |
-| Data Check | migration count、数据一致性 | `design.md` + `tasks.md` |
-| Observability | error rate、latency、logs、alerts | `design.md` verification |
-| Business Signal | 施工任务导出成功率、工序验收完成率 | `tasks.md` post-deploy evidence |
-
-一个更自动化的 tasks 写法可以是：
+命令化的 staging/production 任务可以直接这样写：
 
 ```markdown
 ## 3. Staging verification
@@ -229,111 +166,229 @@ OpenSpec 不跑自动化，但 `tasks.md` 可以明确调用哪些自动化。
 - [ ] Confirm no new Sentry errors for export endpoint — verify: deployment-window search returns no regression
 ```
 
-注意这里的动作仍然是你已有工具在执行。
+---
 
-OpenSpec 只要求它们被纳入 change 的完成标准。
+## 团队级双闭环：`lifecycle:` 软检查点与 CI 硬门禁
+
+### 用 `lifecycle:` 与 `operations` 把发布检查点嵌进工作流
+
+上面的 `tasks.md` 服务于**单次发布**；而像“实施完必须核对 staging 清单与回滚脚本”“归档前必须确认线上观察窗口无异常”“归档后更新发布说明”这类**跨 change 反复出现的团队发布纪律**，应沉淀进 `openspec/config.yaml`：
+
+- **`operations.apply.guidance` / `operations.archive.guidance`**：静态操作提示列表，会在读取对应操作指令时附带给 agent，适合常驻提醒。
+- **`lifecycle:` 检查点动作**：面向具体生命周期钩子的具名动作声明，支持按 `mode` 区分先停下来请人确认（`suggest`）或按正常工具权限继续执行（`auto`），并支持自定义发布编排器挂接 `custom.*` 钩子。
+
+以 BuildFlow 发布流程为例，可直接复用的 `openspec/config.yaml` 如下：
+
+```yaml
+schema: spec-driven
+
+operations:
+  apply:
+    guidance:
+      - Confirm any database migration includes a verified rollback path before completing tasks
+  archive:
+    guidance:
+      - Verify staging and production smoke-test links are recorded in the change summary
+
+lifecycle:
+  actions:
+    pre-release-check:
+      title: 发布前基线核查
+      description: 实施全部勾选完成后，核对 staging 清单、迁移回滚脚本与目标回归测试
+      instructions: |
+        在宣告实施就绪前，逐项核查：
+        1. 涉及数据迁移时，确认回滚脚本或兼容降级方案已写入 design.md；
+        2. 确认本次 change 对应的定向单测与集成测试全部通过；
+        3. 确认 staging 冒烟命令与验证账号已在 tasks.md 中写明。
+    prod-observation-gate:
+      title: 线上冒烟与观察窗口确认
+      description: 归档前确认 staging/production 冒烟测试与观察期均已通过
+      instructions: |
+        向发布负责人核实：staging 与 production 冒烟脚本已退出 0，且 30 分钟错误率与 p95 延迟观察窗口无异常，再继续合并主 spec 与归档目录。
+    release-ticket-sync:
+      title: 更新发布说明与工单
+      description: 归档目录移动完成后，提醒同步发布说明与部署工单链接
+      instructions: |
+        提醒工程师把本次归档目录路径、CI 运行链接与监控面板快照补充到发布说明（release notes）或部署工单中。
+    staging-smoke-audit:
+      title: Staging 部署后冒烟复核
+      description: 供自定义发布技能或编排器在 staging 部署完成后按需查询
+      instructions: |
+        核对 staging 目标构建版本号、运行 `scripts/smoke/export-tasks.sh staging` 并检查部署窗口内的应用错误日志。
+    prod-rollout-guard:
+      title: 生产灰度前门禁复核
+      description: 供自定义发布编排器在切生产流量前查询回滚阈值与值班人
+      instructions: |
+        确认 design.md 中已写明量化回滚触发条件、降级路径与发布值班人，且当前告警面板处于静默健康态。
+  triggers:
+    - on: change.apply.completed
+      action: pre-release-check
+      mode: auto
+    - on: change.archive.before
+      action: prod-observation-gate
+      mode: suggest
+    - on: change.archive.completed
+      action: release-ticket-sync
+      mode: suggest
+    - on: custom.staging-deploy.completed
+      action: staging-smoke-audit
+      mode: suggest
+    - on: custom.prod-rollout.before
+      action: prod-rollout-guard
+      mode: suggest
+```
+
+落地 `lifecycle:` 必须认清四条边界：
+
+1. **OpenSpec CLI 只解析与校验，不执行任何外部命令**：CLI 不会起子进程跑部署脚本，也不会调用发布平台；它只严格校验 `lifecycle:` 结构、按 hook 解析出动作清单并交付给调用方 coding agent 或外部编排器。
+2. **`suggest` 与 `auto` 的明确语义**：`mode: suggest` 要求 agent 展示 `title` 与 `description` 后**停下来等待用户明确确认**，获准前不得继续执行或修改文件；`mode: auto` 允许 agent 在自身正常工具权限约束下直接按 `instructions` 执行（例如只读核查）。
+3. **终端 CLI `openspec archive` 不执行 agent 生命周期动作**：`lifecycle:` 检查点由工作流技能（`/openspec-apply-change`、`/openspec-archive-change`、`/openspec-bulk-archive-change` 等）在读取 `openspec instructions <operation> --json` 时消费；直接跑终端 `openspec archive` 不会执行这些指令。
+4. **`custom.*` 钩子面向自定义技能与外部编排器**：钩子名须以 `custom.` 开头、后续每段为 kebab-case（如 `custom.prod-rollout.before`），内置工作流不会主动触发它们，但自定义技能或发布脚本可只读查询：
+
+```bash
+# 查看项目全部已配置的 lifecycle 动作（同时对 lifecycle: 块执行严格校验）
+openspec lifecycle actions
+
+# 按指定 hook 查询完整 instructions（适合自定义技能或发布脚本消费）
+openspec lifecycle actions --at custom.prod-rollout.before --json
+
+# 在全量校验中同步校验 lifecycle: 配置、活跃 changes 与主 specs
+openspec validate --all
+```
+
+![DevOps 生命周期检查点与 CI 硬门禁双闭环](figures/54-lifecycle-and-ci-pipeline.svg)
+
+### 把 OpenSpec 硬门禁接入 CI/CD 流水线
+
+`lifecycle:` 属于本地协作态的**软检查点（Soft）**；一旦提交 Pull Request，就在 CI/CD 流水线里接入确定性的**硬门禁（Hard）**，用非零退出码拦截不合格的 change、坏配置或漏勾任务的归档。
+
+#### 1. 安装独立二进制（无需 Node.js）
+
+OpenSpec 官方提供独立可执行文件（standalone binary），不依赖 Node.js 或 npm，安装脚本会自动核对 `SHA256SUMS`：
+
+```bash
+curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.3.0 sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+> **Alpine Linux 镜像注意**：musl 环境下独立二进制需要 C++ 运行库，安装前先执行 `apk add --no-cache libstdc++ libgcc`。
+
+#### 2. 两条核心 CI 门禁命令
+
+注意 `--archived` 与 `--all`/`--changes`/`--specs` 在 `--report` 模式下**互斥**，务必分成两步调用：
+
+```bash
+# 门禁 1：全量严格校验（覆盖 config.yaml 可解析性、lifecycle: 严格结构、全部活跃 changes 与主 specs）
+openspec validate --all --strict --json
+# 若只需聚合结构化问题清单（便于回帖到 PR Comment），改为：
+openspec validate --all --strict --report findings --json
+
+# 门禁 2：历史归档巡检（捕获已移入 archive/ 但仍存在未勾选 - [ ] 任务的 change）
+openspec validate --archived --report findings --json
+```
+
+关键细节：**`lifecycle:` 严格校验仅在 `--all` 时触发**——单独跑 `--changes` 或 `--specs` 不会校验 `lifecycle:` 块，因此 CI 主门禁必须使用 `--all`。批量校验默认并发数为 `6`，受限 Runner 可通过 `--concurrency <n>` 或 `OPENSPEC_CONCURRENCY` 调整。
+
+#### 3. 无头 CI 环境变量清单
+
+| 环境变量 | 作用与边界 |
+|---|---|
+| `CI=true` | 主流 CI 平台通常自带；自动关闭交互提示、进度 spinner、遥测上报、后台版本检查与首次 shell completion 提示 |
+| `OPEN_SPEC_INTERACTIVE=0` | 显式强制关闭所有交互提示（**注意前缀带下划线 `OPEN_SPEC_`**） |
+| `OPENSPEC_TELEMETRY=0` / `DO_NOT_TRACK=1` | 关闭匿名遥测（任设其一即可） |
+| `OPENSPEC_NO_UPDATE_CHECK=1` | 彻底禁止版本更新检查——**包括显式执行 `openspec version --check`** |
+| `OPENSPEC_NO_COMPLETIONS=1` | 抑制 stderr 的 shell 自动补全安装提示 |
+| `OPENSPEC_NO_ANIMATION=1` | 关闭欢迎页与终端动画渲染 |
+| `NO_COLOR=1` | 关闭 ANSI 颜色转义符，避免污染日志解析 |
+
+#### 4. GitHub Actions 门禁工作流示例
+
+```yaml
+name: OpenSpec Gate
+on: [pull_request]
+
+env:
+  CI: "true"
+  OPEN_SPEC_INTERACTIVE: "0"
+  OPENSPEC_TELEMETRY: "0"
+  OPENSPEC_NO_UPDATE_CHECK: "1"
+  OPENSPEC_NO_COMPLETIONS: "1"
+  OPENSPEC_NO_ANIMATION: "1"
+  NO_COLOR: "1"
+  OPENSPEC_CONCURRENCY: "4"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OpenSpec standalone CLI
+        run: |
+          curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.3.0 sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Strict validate active changes, main specs, and config/lifecycle
+        run: openspec validate --all --strict --report findings --json
+
+      - name: Audit archived changes for unchecked tasks
+        run: openspec validate --archived --report findings --json
+```
+
+若团队另设定时巡检 job 检查 CI 固定的 CLI 版本是否落后，可单独取消 `OPENSPEC_NO_UPDATE_CHECK` 后运行 `openspec version --check --json`（standalone 通道会核对完整发行版的 `SHA256SUMS`，避免误报半成品 tag）。
+
+> **脚本化自动归档提示**：若流水线确实在无人值守场景调用 `openspec archive <name> --yes --json`，请记住 CLI 确定性 spec merge 已进入维护模式且不会触发 `lifecycle:` 动作；强制发布门禁应直接写成流水线独立 step，日常 AI 协作归档仍优先使用 `/openspec-archive-change`（边界说明见 [26](26-高级-治理边界与漂移维护.md)）。
 
 ---
 
-## 什么情况下 deployment 应该是单独 change
+## 边界判断、异常处理与完成定义
 
-有些部署只是实现 change 的尾声。
+### 什么情况下部署应该单独开 change
 
-但有些部署本身就应该单独开 change。
+如果部署动作本身需要**独立 review、独立验证、独立回滚**，就值得单独开一个 change：
 
-| 场景 | 建议 |
-|------|------|
-| 普通应用发布 | 放进原 feature change 的 tasks |
-| 小配置调整 | 视风险大小，可放原 change |
-| 数据库 migration 风险高 | 单独 change 或至少单独 design section |
-| 基础设施变更 | 单独 change |
-| 多阶段 rollout | 单独 change 更清楚 |
-| 回滚策略复杂 | 单独 change 更清楚 |
-| 跨多个 repo / 服务部署 | 通过 store `references:` 引用其他仓库 specs + repo 级 changes |
+| 场景 | 建议做法 |
+|---|---|
+| 普通应用发布 / 小配置调整 | 放进原 feature change 的 `tasks.md` |
+| 高风险数据库 migration | 单独开 change，或至少在 `design.md` 写独立迁移与回滚方案 |
+| 基础设施变更 / 多阶段灰度 rollout / 复杂回滚 | 单独开 change 更清晰可控 |
+| 跨多个 repo 或多服务联动发布 | 通过 Store `references:` 引用外部 specs + 各 repo 独立 change |
 
-判断法很简单：
+### archive 前的完成定义与高风险扩展项
 
-> **如果部署动作本身需要独立 review、独立验证、独立回滚，它就值得成为单独 change。**
-
----
-
-## archive 前的完成定义
-
-对带部署的 change，`archive` 不应该只表示"代码写完"。
-
-更好的完成定义是：
+带线上发布的 change，`archive` 不应只代表“代码写完”，完整的完成定义是：
 
 ```text
-implementation done
-  + tests passed
-  + deployed to target environment
-  + post-deploy verification passed
-  + rollback not required, or rollback decision recorded
-  + specs are ready to become baseline
+implementation done + tests passed + deployed to target environment
+  + post-deploy verification passed + rollback not required (or rollback decision recorded)
+  + specs match shipped behavior
 ```
 
-这时再 archive，语义才完整：
-
-- `openspec/specs/` 表示当前正式能力
-- `openspec/changes/archive/` 保留这次 change 历史
-- 部署验证证据留在 change 的 tasks / summary / PR 中
-
----
-
-## 失败时怎么办
-
-部署失败不是 OpenSpec 流程失败。
-
-它只是说明 change 还没有达到 archive-ready。
-
-常见处理方式：
-
-| 情况 | OpenSpec 处理 |
-|------|---------------|
-| CI 失败 | 不勾 deployment tasks，修实现或测试 |
-| staging smoke test 失败 | 回头修改 design/tasks，修复后重测 |
-| production 部署失败但已回滚 | 记录回滚结果，继续保持 change active |
-| production 部署成功但指标异常 | 按 rollback guard 决策，记录证据 |
-| 发现需求本身有误 | 回头修改 proposal/specs/design，再重新 apply |
-
-关键是：
-
-> **不要因为部署失败就绕开 OpenSpec；失败本身就是 change 需要记录和消化的事实。**
-
----
-
-## 一个建议的 DevOps change checklist
-
-可以把下面这组 checklist 复制到高风险 change 的 `tasks.md`：
+高风险发布（含数据库迁移、灰度切流或特性开关）只需在上述标准 `tasks.md` 模板上额外追加四类检查项，无需另起一套清单：
 
 ```markdown
-## 1. Deployment readiness
-- [ ] 1.1 All implementation tasks complete — verify: no earlier checkbox remains open
-- [ ] 1.2 Tests passing locally or in CI — verify: required check suite is green
-- [ ] 1.3 Migration impact reviewed — verify: design records migration/no-migration conclusion
-- [ ] 1.4 Rollback plan documented — verify: design names trigger, owner, and action
-- [ ] 1.5 Monitoring dashboard or alert path identified — verify: tasks link the dashboard or alert
-
-## 2. Staging
-- [ ] 2.1 Deploy to staging — verify: target build reports healthy
-- [ ] 2.2 Run smoke tests — verify: smoke command exits 0
-- [ ] 2.3 Verify logs and metrics — verify: no guard threshold is breached
-- [ ] 2.4 Confirm stakeholder acceptance if needed — verify: acceptance evidence is linked
-
-## 3. Production
-- [ ] 3.1 Deploy to production — verify: target build reports healthy
-- [ ] 3.2 Run production smoke tests — verify: smoke command exits 0
-- [ ] 3.3 Monitor error rate and latency — verify: rollout window stays within documented guards
-- [ ] 3.4 Record deploy link / CI run / dashboard evidence — verify: final summary contains all required links
-
-## 4. Completion
-- [ ] 4.1 Rollback not required, or rollback result recorded — verify: release record states the final decision
-- [ ] 4.2 Specs still match shipped behavior — verify: reviewer compares shipped flow with delta scenarios
+## High-risk rollout additions
+- [ ] Run migration dry-run on staging snapshot and confirm rollback script exits 0 — verify: staging DB row counts and schema diff match design
+- [ ] Ramp canary traffic (10% → 50% → 100%) with alert guard — verify: error rate and p95 latency stay within design thresholds at each step
+- [ ] Confirm feature-flag kill switch works in staging — verify: disabling flag hides entry point without errors
 
 ## Workflow follow-up
-- Archive the change once production rollout guards remain green
-- Remove temporary rollout flags in a dedicated follow-up change if applicable
+- Remove temporary rollout flag in a dedicated follow-up change after the observation window
 ```
+
+### 部署失败时怎么办
+
+部署失败不是 OpenSpec 流程失败，而是说明该 change 尚未达到 archive-ready：
+
+| 失败情形 | OpenSpec 处理方式 |
+|---|---|
+| **CI 失败** | 不勾选部署任务，修复实现或测试 |
+| **staging 冒烟失败** | 回头修订 `design.md` / `tasks.md`，修复后重测 |
+| **production 失败并已回滚** | 记录回滚结论与证据，保持 change 为 active |
+| **production 指标异常** | 按 `design.md` rollback guard 决策并记录证据 |
+| **发现需求或行为合同本身有误** | 回头用 `/openspec-update-change` 修订 artifacts 后再重新实施 |
+
+**不要因为部署失败就绕开 OpenSpec；失败与回滚本身就是 change 需要记录和消化的真实事实。**
 
 ---
 
@@ -342,17 +397,18 @@ implementation done
 | 坑 | 表现 | 后果 | 正确做法 |
 |---|---|---|---|
 | **把归档或归档后清理写成 `- [ ]`** | 在 `tasks.md` 里写 `- [ ] Archive change` | 归档前卡未完成告警，归档后触发 `openspec validate --archived` 报错 | 移入末尾 `## Workflow follow-up`，写成不带 `[ ]` 的普通 `- ` 条目 |
-| **代码刚合并就立刻 archive** | 还没发 staging/production 就先把 change 归档了 | 若线上冒烟失败需要回改方案，change 已经躺进 `archive/` | 需要线上验证的变更，等验证通过或回滚结论明确后再 archive |
+| **CI 只跑 `--changes` 不跑 `--all`** | PR 门禁漏掉 `config.yaml` 的 `lifecycle:` 严格校验 | 拼错 hook 名或写出未知键的 `lifecycle:` 混进主干，直到本地运行才报 `lifecycleError` | CI 主门禁固定跑 `openspec validate --all --strict`，另配 `openspec validate --archived --report findings` |
+| **以为 `lifecycle:` 会由 CLI 自动执行脚本** | 在 `instructions` 里写发布命令，以为终端 `openspec archive` 会替你跑 | `openspec archive` 不执行 agent 生命周期动作，发布检查被静默跳过 | 明确双环分工：`lifecycle:` 服务本地 agent 协作；无人值守硬门禁放 CI/CD step |
+| **代码刚合并就立刻 archive** | 还没发 staging/production 就先把 change 归档 | 线上冒烟失败需回改方案时，change 已经移入 `archive/` | 需线上验证的变更，等验证通过或回滚结论明确后再 archive |
 | **回滚阈值只留在聊天群里** | 上线抖动时临时争论要不要回滚 | 响应慢、事后复盘无据可查 | 上线前在 `design.md` 写明量化回滚触发条件与降级路径 |
 
 ---
 
 ## 压缩结论
 
-1. OpenSpec 不是 CI/CD，也不应该伪装成 CI/CD。
-2. OpenSpec 适合管理部署 change 的意图、风险、步骤、验证和证据。
-3. 归档前可完成的部署验证写进 `tasks.md` checkbox；归档动作与归档后跟进放进 `## Workflow follow-up` 普通列表项。
-4. 部署风险、监控指标与量化回滚阈值应该写进 `design.md`。
-5. 自动化验证仍然由已有工具执行，但完成标准要回到 OpenSpec。
-6. 高风险部署值得单独开 change。
-7. 部署失败不是流程失败，而是 change 还没完成。
+1. OpenSpec 不是 CI/CD，也不伪装成 CI/CD；它管理部署 change 的意图、风险、步骤、验证与证据。
+2. 归档前可完成的部署验证写进 `tasks.md` checkbox；归档动作与归档后跟进放进 `## Workflow follow-up` 普通列表项。
+3. 部署风险、监控指标与量化回滚阈值写进 `design.md`；跨 change 反复出现的发布检查点收进 `config.yaml` 的 `operations` 与 `lifecycle:`。
+4. `lifecycle:` 属于协作态软检查点（OpenSpec CLI 只解析校验、不执行外部命令，由 agent 按 `suggest`/`auto` 处理）；无人值守发布门禁交给 CI/CD。
+5. 在 CI 中用无 Node.js 独立二进制配合 `openspec validate --all --strict` 与 `openspec validate --archived --report findings` 构成硬门禁，并配置 `CI=true`、`OPEN_SPEC_INTERACTIVE=0`、`OPENSPEC_NO_UPDATE_CHECK=1`。
+6. 高风险部署值得单独开 change；部署失败不是流程失败，而是 change 还没达到 archive-ready。

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="780" viewBox="0 0 1320 780" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 三层事实模型与归档收敛路径（v2.3.0）</title>
+  <desc id="desc">展示 OpenSpec 三层纯文本事实模型：Layer 1 openspec/config.yaml 定义项目怎么做，Layer 2 openspec/specs/&lt;capability&gt;/spec.md 以路径身份记录系统现在会什么，Layer 3 openspec/changes/&lt;name&gt;/ 承载本次怎么改（含 .openspec.yaml、proposal、specs delta 四操作、design、tasks），以及归档阶段通过 /openspec-archive-change 内联 openspec-sync-specs 合并验证并移档回 specs/ 与 changes/archive/ 的收敛流，并标明 CLI openspec archive 确定性合并处于维护模式。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .layer-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 13.2px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 12.2px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .edge-t { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .footer-box { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; }
+  </style>
+  <defs>
+    <marker id="arr-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1318" height="778" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec 三层事实模型：约定 · spec 基线 · change，以及归档收敛路径</text>
+  <text class="sub" x="660" y="64" text-anchor="middle">把「项目怎么做」「系统现在会什么」「这次怎么改」彻底分离，每次归档将 delta spec 收敛回长期 spec 基线</text>
+
+  <!-- ==================== LEFT STACK: 3 LAYERS ==================== -->
+  <!-- Layer 1: config.yaml -->
+  <rect x="32" y="88" width="844" height="148" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="32" y="88" width="844" height="36" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="layer-h" x="52" y="111" fill="#92400e">Layer 1 · openspec/config.yaml — 项目怎么做（全局约束与流程配置）</text>
+
+  <rect x="52" y="138" width="392" height="82" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text class="mono-h" x="68" y="160" fill="#92400e">工作流与提示契约（5 核心字段）</text>
+  <text class="mono" x="68" y="182" fill="#78350f">schema · context · rules</text>
+  <text class="mono" x="68" y="204" fill="#78350f">operations · lifecycle</text>
+
+  <rect x="462" y="138" width="394" height="82" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text class="mono-h" x="478" y="160" fill="#92400e">跨仓与工具交付配置（4 字段）</text>
+  <text class="mono" x="478" y="182" fill="#78350f">references · store</text>
+  <text class="mono" x="478" y="204" fill="#78350f">skillsScope · githubCopilot</text>
+
+  <!-- Downward influence arrow from Layer 1 -->
+  <line x1="250" y1="236" x2="250" y2="266" stroke="#d97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-amber)"/>
+  <text class="edge-t" x="262" y="256" fill="#b45309">按需注入 context / rules / operations / lifecycle 约束下层生成与校验</text>
+
+  <!-- Layer 2: specs/<capability>/spec.md -->
+  <rect x="32" y="268" width="844" height="164" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="32" y="268" width="844" height="36" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="layer-h" x="52" y="291" fill="#14532d">Layer 2 · openspec/specs/&lt;capability&gt;/spec.md — 系统现在会什么（长期事实基线）</text>
+
+  <rect x="52" y="318" width="392" height="98" rx="10" fill="#ffffff" stroke="#22c55e" stroke-width="1.4"/>
+  <text class="mono-h" x="68" y="340" fill="#166534">Path Identity（目录路径即能力身份）</text>
+  <text class="mono" x="68" y="363" fill="#15803d">openspec/specs/auth/spec.md</text>
+  <text class="mono" x="68" y="384" fill="#15803d">openspec/specs/billing/spec.md</text>
+  <text class="muted" x="68" y="405">每个 capability 目录维护一份持久化的权威 spec 文档</text>
+
+  <rect x="462" y="318" width="394" height="98" rx="10" fill="#ffffff" stroke="#22c55e" stroke-width="1.4"/>
+  <text class="mono-h" x="478" y="340" fill="#166534">可校验结构契约</text>
+  <text class="body" x="478" y="363">· ## Requirements 下逐条列出系统行为要求</text>
+  <text class="body" x="478" y="384">· #### Scenario: 使用 WHEN / THEN 描述验收场景</text>
+  <text class="muted" x="478" y="405">· 新 change 启动前作为只读现状基线，绝不直接覆盖</text>
+
+  <!-- Layer 3: changes/<name>/ -->
+  <rect x="32" y="460" width="844" height="248" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="460" width="844" height="36" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="layer-h" x="52" y="483" fill="#1e40af">Layer 3 · openspec/changes/&lt;name&gt;/ — 这次怎么改（隔离 change 工作区）</text>
+
+  <!-- Top row inside Layer 3 -->
+  <rect x="52" y="510" width="256" height="82" rx="10" fill="#ffffff" stroke="#60a5fa" stroke-width="1.4"/>
+  <text class="mono-h" x="66" y="532" fill="#1e40af">proposal.md</text>
+  <text class="body" x="66" y="554">Why · What · Capabilities · Impact</text>
+  <text class="muted" x="66" y="576">界定本次 change 动机与影响边界</text>
+
+  <rect x="324" y="510" width="260" height="82" rx="10" fill="#ffffff" stroke="#60a5fa" stroke-width="1.4"/>
+  <text class="mono-h" x="338" y="532" fill="#1e40af">design.md</text>
+  <text class="body" x="338" y="554">技术架构、接口与权衡取舍</text>
+  <text class="muted" x="338" y="576">说明「怎么实现」及迁移风险</text>
+
+  <rect x="600" y="510" width="256" height="82" rx="10" fill="#ffffff" stroke="#60a5fa" stroke-width="1.4"/>
+  <text class="mono-h" x="614" y="532" fill="#1e40af">tasks.md + .openspec.yaml</text>
+  <text class="body" x="614" y="554">[ ] / [x] 清单驱动 apply 进度</text>
+  <text class="muted" x="614" y="576">.openspec.yaml 记录 schema 元数据</text>
+
+  <!-- Bottom row inside Layer 3: specs delta -->
+  <rect x="52" y="606" width="804" height="84" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="mono-h" x="68" y="630" fill="#1e3a8a">specs/&lt;capability&gt;/spec.md（delta spec — 四种增量操作）</text>
+
+  <!-- 4 Delta badges -->
+  <rect x="68" y="644" width="142" height="30" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+  <text class="badge-t" x="139" y="663" text-anchor="middle" fill="#166534">## ADDED</text>
+
+  <rect x="226" y="644" width="152" height="30" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+  <text class="badge-t" x="302" y="663" text-anchor="middle" fill="#1e40af">## MODIFIED</text>
+
+  <rect x="394" y="644" width="152" height="30" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text class="badge-t" x="470" y="663" text-anchor="middle" fill="#991b1b">## REMOVED</text>
+
+  <rect x="562" y="644" width="152" height="30" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/>
+  <text class="badge-t" x="638" y="663" text-anchor="middle" fill="#5b21b6">## RENAMED</text>
+
+  <text class="muted" x="728" y="664">增量表达改动</text>
+
+  <!-- ==================== RIGHT COLUMN: ARCHIVE CONVERGENCE ==================== -->
+  <rect x="928" y="176" width="360" height="372" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="928" y="176" width="360" height="38" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text class="layer-h" x="948" y="200" fill="#9a3412">归档收敛路径（推荐技能路径）</text>
+
+  <text class="mono-h" x="948" y="238" fill="#c2410c">/openspec-archive-change</text>
+
+  <!-- 3 numbered convergence steps -->
+  <rect x="948" y="252" width="320" height="72" rx="10" fill="#ffffff" stroke="#fb923c" stroke-width="1.4"/>
+  <text class="mono-h" x="964" y="274" fill="#9a3412">① 内联 openspec-sync-specs</text>
+  <text class="body" x="964" y="296">由 Agent 将 delta spec 语义合并到</text>
+  <text class="mono" x="964" y="314" fill="#15803d">openspec/specs/&lt;cap&gt;/spec.md</text>
+
+  <rect x="948" y="338" width="320" height="66" rx="10" fill="#ffffff" stroke="#fb923c" stroke-width="1.4"/>
+  <text class="mono-h" x="964" y="360" fill="#9a3412">② spec 门禁校验</text>
+  <text class="mono" x="964" y="384" fill="#1e40af">openspec validate --specs</text>
+
+  <rect x="948" y="418" width="320" height="72" rx="10" fill="#ffffff" stroke="#fb923c" stroke-width="1.4"/>
+  <text class="mono-h" x="964" y="440" fill="#9a3412">③ 归档移位封存（mv）</text>
+  <text class="body" x="964" y="462">change 目录整体移至只读历史区：</text>
+  <text class="mono" x="964" y="480" fill="#475569">changes/archive/YYYY-MM-DD-&lt;name&gt;/</text>
+
+  <text class="muted" x="948" y="520">✓ 完整保留提案、设计与任务审计轨迹</text>
+  <text class="muted" x="948" y="538">✓ 主 specs/ 始终与已上线系统能力同步</text>
+
+  <!-- Maintenance Mode Callout Box -->
+  <rect x="928" y="570" width="360" height="138" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text class="mono-h" x="946" y="596" fill="#334155">注：CLI openspec archive（维护模式）</text>
+  <text class="body" x="946" y="622" fill="#334155">· CLI 内置确定性合并器已进入 maintenance mode</text>
+  <text class="body" x="946" y="646" fill="#334155">· 仅在脚本/无 Agent 场景保底使用</text>
+  <text class="body" x="946" y="670" fill="#334155">· 日常协作请优先使用 /openspec-archive-change</text>
+  <text class="muted" x="946" y="694">  避免机械文本拼接破坏主 spec 结构</text>
+
+  <!-- Convergence Arrows between Left Stack and Right Column -->
+  <!-- From Layer 3 specs delta to Archive box -->
+  <path d="M 876,648 L 902,648 L 902,380 L 926,380" stroke="#ea580c" stroke-width="2.4" fill="none" marker-end="url(#arr-orange)"/>
+  <!-- From Archive box back into Layer 2 specs/ -->
+  <path d="M 928,312 L 878,312" stroke="#16a34a" stroke-width="2.6" fill="none" marker-end="url(#arr-green)"/>
+  <text class="edge-t" x="903" y="298" text-anchor="middle" fill="#15803d">合入</text>
+
+  <!-- Footer -->
+  <rect class="footer-box" x="32" y="724" width="1256" height="38" rx="10"/>
+  <text class="body" x="660" y="748" text-anchor="middle" fill="#334155">核心原则：changes/ 负责隔离试错与增量评审，specs/ 负责沉淀稳定事实，config.yaml 负责统一团队规约。</text>
+</svg>

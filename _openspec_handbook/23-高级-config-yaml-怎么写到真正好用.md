@@ -1,145 +1,51 @@
 # 23 · 高级：`config.yaml` 怎么写到真正好用
 
-> 到了这一步，问题已经不是"全局约束该放哪"，而是更现实的一层：
-> **就算我知道它们该放进 `config.yaml`，那我到底该怎么写，才不会写成一堆正确但无用的话？**
+> 到了这一步，问题已经不是“全局约束该放哪”，而是更现实的一层：
+> **就算我知道它们该放进 `openspec/config.yaml`，到底该怎么写，才不会写成一堆“正确但无用”的空话？**
 
-> **配置路由。** `context` 进入 artifact instructions，也进入 Apply/Archive；`rules.<artifact>` 只进入同名 artifact；Apply/Archive 专属的短稳定步骤写到 `operations.apply/archive.guidance`；需要在创建/实施/归档前后触发的定制检查或动作写到 `lifecycle.{actions,triggers}`。`init --language` 只是创建新 config 时写入语言 context 的快捷入口。
+> **配置路由速记**：`context` 进入所有 artifact instructions 与 Create / Apply / Archive；`rules.<artifact>` 只进入同名 artifact；Apply / Archive 专属的短稳定提示写进 `operations.{apply,archive}.guidance`；需要在 `create` / `apply` / `archive` 前后按序触发的命名检查点动作写进 `lifecycle.{actions,triggers}`。`openspec init --language` 只是创建新 config 时写入语言 `context` 的快捷入口。
 
-本章是手册内唯一维护**可复制 YAML、字段消费者和验证命令**的配置写法页；[22](22-高级-项目级全局约束到底放哪.md) 只负责先判断一条信息该不该进入项目层。
-
----
-
-## 这一篇解决什么问题
-
-很多团队第一次写 `openspec/config.yaml` 时，都会落入两种极端：
-
-### 极端 1：写得太少
-
-比如只写：
-
-```yaml
-schema: spec-driven
-```
-
-这当然不算错。
-
-但它几乎没有给项目提供任何真正的工程约束。
-
-### 极端 2：写得太空
-
-比如写一堆看起来很高级的话：
-
-```yaml
-rules:
-  proposal:
-    - Keep code clean
-    - Follow best practices
-  specs:
-    - Write good tests
-  design:
-    - Maintain code quality
-```
-
-这种写法的问题是：
-
-- 谁都不会反对
-- 但谁也不知道它具体意味着什么
-- AI 看了也很难据此做更稳定的判断
-
-所以真正难的不是"有没有 `config.yaml`"，而是：
-
-> **怎样把它写成一份对项目真的有约束力、对 AI 真的有帮助的配置。**
+本章是手册中**唯一维护 `openspec/config.yaml` 完整字段表、5 类消费者路由图、可复制 YAML 范本与验证命令**的权威章节；若还不确定某条信息是否该进入项目层，先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
 
 ---
 
-## 先钉住一个总原则
+## 为什么大多数 `config.yaml` 写了等于没写
 
-好的 `config.yaml` 不是产品需求文档，也不是团队口号板。
+很多团队第一次写 `openspec/config.yaml`，容易掉进两种极端：
 
-它更像：
+- **写得太少**：只放一行 `schema: spec-driven`，不算错，但没有给项目提供任何工程约束。
+- **写得太空**：在 `rules` 里堆满 `Keep code clean`、`Follow best practices`、`Write good tests`——谁都不会反对，但谁也不知道具体怎么判断，AI 也无法据此做出稳定取舍。
 
-- 项目级长期背景
-- 项目级工程宪法
-- 默认 change 写作与实施的稳定前提
+真正好用的 `config.yaml` 不是产品需求文档，也不是口号板，而是**项目级长期背景、工程宪法与工作流检查点清单**。动笔前最该问的不是“还有什么能往里塞”，而是：**哪些信息长期稳定地写在这里，会显著提高后续所有 change 的质量？**
 
-所以写它时最该问的不是：
+一份高信号 `config.yaml` 通常同时具备三个特征：
 
-- "还有什么能往里塞？"
-
-而是：
-
-- "哪些信息一旦长期稳定地写在这里，会显著提高后续所有 change 的质量？"
-
----
-
-## 一份真正好用的 `config.yaml`，通常有 3 个特征
-
-| 特征 | 一句话 | 反例（不该进 config.yaml） |
-|---|---|---|
-| 高杠杆 | 一条规则一旦写进去，会影响很多 change | 只对单个 change 有意义的事 |
-| 可判断 | 有对象、有范围、有判断方向（如"审批改动必须守授权回归"） | 空泛口号（如"要有完善测试"） |
-| 长期稳定 | 跨 change 长期成立，不是一次性的 | "这次加一个异步 worker"、"这次补 3 个集成测试" |
-
-下面三条展开：
-
-### 1. 它写的是"高杠杆信息"
-
-也就是一条规则一旦写进去，会影响很多 change。
-
-比如：
-
-- 目录按能力域组织
-- 审批相关改动必须守住授权回归
-- 用户可见行为变更需要 unhappy path
-
-这些都属于高杠杆信息。
-
-### 2. 它写的是"可判断的信息"
-
-好的规则会让人和 AI 在面对具体 change 时，知道该怎么判断。
-
-比如：
-
-- "审批相关改动必须保住授权 regression"
-
-就比：
-
-- "要有完善测试"
-
-强得多。
-
-因为前者有对象、有范围、有判断方向。
-
-### 3. 它写的是"长期稳定的信息"
-
-如果一条内容只对当前 change 有意义，就不该上升为项目全局配置。
-
-比如：
-
-- "这次加一个异步 worker"
-- "这次补 3 个集成测试"
-
-这些都不该进 `config.yaml`。
+| 特征 | 核心含义 | 正例 | 反例（不该进 `config.yaml`） |
+|------|----------|------|------------------------------|
+| **高杠杆** | 写进去一次，持续约束后续大量 change | 目录按能力域组织；用户可见行为变更补 unhappy path | 只对单个 change 有意义的临时要求 |
+| **可判断** | 有作用对象、触发条件与判断方向 | “审批相关改动必须守住授权回归覆盖” | “要有完善测试”“注意代码质量” |
+| **长期稳定** | 跨多个 change 长期成立 | 模块边界纪律、向后兼容原则、审计底线 | “这次加一个异步 worker”“这次补 3 个集成测试” |
 
 ---
 
-## 一个最实用的写法框架
+## 五层骨架、9 个顶层字段与 5 类消费者路由
 
-我建议大多数项目都用下面这种最朴素也最稳的结构：
+大多数项目都可以从这套五层分工清晰的标准骨架起步：
 
 ```yaml
 schema: spec-driven
 
 context: |
-  ...
+  Project: BuildFlow
+  Stack: TypeScript, React, Node.js, PostgreSQL
 
 rules:
   proposal:
-    - ...
+    - Identify authorization and rollout risks before drafting specs.
   specs:
-    - ...
+    - Include happy-path and unhappy-path scenarios for user-visible behavior.
   design:
-    - ...
+    - Explain database migration and rollback risks when schema changes.
 
 operations:
   apply:
@@ -148,143 +54,75 @@ operations:
   archive:
     guidance:
       - Confirm required release evidence before archive.
+
+lifecycle:
+  actions:
+    check-approval-scope:
+      title: 核查审批与审计边界
+      instructions: |
+        Verify whether the change touches approval transitions or audit logs before editing code.
+  triggers:
+    - on: change.apply.before
+      action: check-approval-scope
+      mode: auto
 ```
 
-这里的重点不在字段多少，而在于分工清晰：
+五层各司其职：`schema` 管默认 change 骨架，`context` 管全局背景，`rules` 管单个 artifact 的长期写作/审查纪律，`operations` 管 Apply/Archive 轻量静态提示，`lifecycle` 管带前后检查点与执行节奏的命名动作。
 
-- `schema`：默认 change 结构选择
-- `context`：项目长期背景
-- `rules`：项目长期工程纪律
-- `operations`：Apply/Archive 的项目级短稳定步骤
+> **注意 `rules` 的格式**：`rules` 必须是按 artifact ID 分类的结构化对象。若写成纯文本或数组，CLI 不会崩溃，而是静默忽略并在 stderr 输出 `Invalid 'rules' field in config (must be object)` 告警——配置看着写进去了，实际一条也没注入。
 
-只要这四层不混，`config.yaml` 就比较容易保持质量。
+### `openspec/config.yaml` 全部 9 个顶层字段总表
 
-### `openspec/config.yaml` 全部 8 个顶层字段总表
+CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.yml`** 优先级（同目录并存时只读 `.yaml`）。OpenSpec 共识别以下 **9 个顶层字段**：
 
-CLI 解析项目配置时按 **`openspec/config.yaml` > `openspec/config.yml`** 探测（两者并存时只读 `.yaml`）。整个文件共支持以下 **8 个顶层字段**：
-
-| 字段 | 类型 | 必填 | 谁消费它 / 边界与上限 |
-|---|---|---|---|
+| 字段 | 类型 | 必填 | 消费者、边界与上限 |
+|------|------|------|--------------------|
 | `schema` | `string` | 推荐（缺省回退 `spec-driven`） | 新建或解析未显式指定 schema 的 change 时用作项目默认工作流名 |
-| `context` | `string` | 否 | 注入每个 artifact 生成指令及 `instructions apply` / `instructions archive`；文本输出包裹在 `<project_context>...</project_context>` 信封标签中，`--json` 直接返回字符串。**硬上限 50 KB**（与 `references` 索引共享额度；`context` 本身超限会整段丢弃并告警） |
+| `context` | `string` | 否 | 注入每个 artifact 生成指令及 `instructions create` / `apply` / `archive`；文本输出包裹在 `<project_context>...</project_context>`（artifact）或 `### Project Context`（operation）中，`--json` 直接返回字符串。**硬上限 50 KB**（与 `references` 索引共享额度；`context` 超限会整段丢弃并告警） |
 | `rules` | `Record<artifactId, string[]>` | 否 | 按 artifact ID 精确分流，仅注入同名 artifact 的生成指令（文本模式包裹在 `<rules>` 中）；所有可用 schema 都不认识的 key 会告警 |
-| `operations` | `{ apply?: { guidance?: string[] }, archive?: { guidance?: string[] } }` | 否 | 仅支持 `apply` 与 `archive` 两个操作 ID，各自的 `guidance` 分别注入 `instructions apply` 与 `instructions archive` |
+| `operations` | `{ apply?: { guidance?: string[] }, archive?: { guidance?: string[] } }` | 否 | 仅支持 `apply` 与 `archive`，各自的 `guidance` 分别注入 `instructions apply` 与 `instructions archive`（`instructions create` 没有 `operationGuidance`） |
+| `lifecycle` | `{ actions?: Record<kebabId, { title?, description?, instructions }>, triggers?: Array<{ on, action, mode }> }` | 否 | 由独立严格解析器读取，按检查点注入 `instructions create` / `apply` / `archive`（`/openspec-verify-change` 显式忽略），由 `openspec lifecycle actions` 与 `openspec validate --all` 严格校验；pointer-only 仓库禁止本地声明 |
 | `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions` 组装引用索引（详见 [24](24-高级-store-跨仓库协同.md)） |
 | `store` | `string` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store；本地已有规划目录时忽略并告警（详见 [24](24-高级-store-跨仓库协同.md)） |
 | `githubCopilot` | `{ cloudAgent?: boolean }` | 否 | 记录是否生成 GitHub Copilot 云端 coding-agent 工作流与 agent 文件（需配合仓库内 `project` 技能作用域） |
-| `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 的存放作用域（例如保留在仓库内时写入 `skillsScope: project`，使 `openspec update` 不再重复询问迁移） |
+| `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 存放作用域（例如写入 `skillsScope: project`，使 `openspec update` 不再重复询问迁移） |
 
-> **语法损坏时的硬门禁**：普通命令（如 `list`、`status`、`instructions`）遇到不可读或 YAML 语法损坏的 `config.yaml` 时只打警告并忽略该文件继续运行；但 **`openspec validate` 会直接以退出码 `1` 失败**（`--json` 诊断码为 `unreadable_config` 或 `unparseable_config`），防止配置文件写坏导致全部规则静默失效却在 CI 里绿灯放行。
+> **语法损坏时的 CI 硬门禁**：普通命令（如 `list`、`status`、`instructions`）遇到不可读或 YAML 语法损坏的 `config.yaml` 时只打警告并忽略该文件继续运行；但 **`openspec validate` 会直接以退出码 `1` 失败**（`--json` 诊断码为 `unreadable_config` 或 `unparseable_config`），防止配置写坏导致全部规则静默失效却在 CI 里绿灯放行。
 
-### 一张图记住三层分工
+### 5 类消费者路由图与对照表
 
-```mermaid
-graph TD
-    A[config.yaml] --> B[context]
-    A --> C[rules]
-    A --> D[operations]
-    A --> E[schema]
+`config.yaml` 不是所有阶段共享的万能 prompt；把正确内容放进错误 consumer，效果等价于没写。
 
-    B --> B1[项目长期背景]
-    B --> B2[技术栈/质量重点]
+![config.yaml 9 顶层字段与 5 消费者路由](figures/23-config-injection-map.svg)
 
-    C --> C1[工程纪律]
-    C --> C2[测试/回归约束]
-    C --> C3[风险红线]
+| 阶段 / 消费者 | 自动拿到什么 | 关键边界 |
+|---------------|--------------|----------|
+| **Explore** | 探索阶段直接读取生效 root 的 `openspec/config.yaml`（`context` 与 `rules`）；确认 capture 新 change 时调用 `instructions create` 与 `instructions <artifact>` | 没有 `operations.explore`；复杂探索步骤放 workflow skill、`AGENTS.md` 或 playbook |
+| **Create**（`instructions create`） | `context` + `lifecycle`（`change.create.before` / `change.create.completed`）或 `lifecycleError` | **没有 `operationGuidance`**；供 `new` / `propose` / `explore`（确认 capture 时）/ `ff` / `onboard` 在建 change 前后消费 |
+| **Artifact 生成**（`proposal` / `specs` / `design` / `tasks`） | `context` + 当前 artifact ID 的 `rules` + schema 依赖 artifacts | rule key 必须是当前 schema 的真实 artifact ID，不会收到 `operations` 或 `lifecycle` |
+| **Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `lifecycle`（`change.apply.before` / `change.apply.completed`）+ 当前落盘 artifacts | 不会收到 `rules.tasks` 等 artifact rules；**`/openspec-verify-change` 虽会调用 `instructions apply` 读取规划上下文，但显式忽略 `lifecycle` 与 `lifecycleError`** |
+| **Archive**（`instructions archive`） | `context` + `operations.archive.guidance` + `lifecycle`（`change.archive.before` / `change.archive.completed`）+ tasks/delta/status | `instructions archive` 本身不返回 artifact rules，但 `/openspec-archive-change` 在内联运行 `openspec-sync-specs` 同步主 spec 时，会主动拉一次 `openspec instructions specs --change <name> --json` 仅用其中的 `rules.specs` 约束合并结果；AI agent 应优先走 `/openspec-archive-change` 而非处于维护模式的 CLI 确定性合并 |
 
-    D --> D1[Apply/Archive guidance]
-    E --> E1[默认工作流骨架]
-
-    style B fill:#e3f2fd,stroke:#2196f3
-    style C fill:#fff3e0,stroke:#ff9800
-    style D fill:#e8f5e9,stroke:#4caf50
-    style E fill:#f3e5f5,stroke:#9c27b0
-```
+不要生造 `operations.explore`、`apply_rules`、`stage_context` 或顶层 `guidance`——解析器不会把它们变成运行时能力。
 
 ---
 
 ## `context` 到底该怎么写
 
-`context` 最常见的问题不是少，而是乱。
+`context` 最常见的问题不是少，而是乱。很多人会把 `context` 写成产品 PRD 摘要、当前 sprint 的临时目标，或一堆频繁变动的实现细节——这些都不适合长期注入每一次工作流。
 
-### 多语言：greenfield 用 flag，brownfield 手改 context
+`context` 真正适合装的是五类**长期稳定背景**：项目定位、核心领域、技术栈、最看重的质量属性，以及兼容性/审计性/可靠性底线。
 
-本节是手册中多语言配置的单一事实源。判断只看 config 是否已经存在：
+### 弱 `context` vs 强 `context`
 
-| 项目状态 | 做法 | 原因 |
-|---|---|---|
-| 尚无 `openspec/config.yaml` | `openspec init --language "Portuguese (pt-BR)"` | CLI 创建 config 并写入标准语言 context |
-| 已有 config，尚未写语言约束 | 手工合并到现有 `context: |` | `--language` 会拒绝覆盖，避免丢掉项目背景 |
-| 已有完全相同的三行 context | 可重复运行 init；不会改写内容 | 已满足同一语言种子 |
-| 想翻译结构 heading / `SHALL` / `MUST` | 不要这样做 | prose 可本地化；parser 契约词保持英文 |
-
-greenfield 的完整命令与结果：
-
-```bash
-openspec init --tools none --language "Portuguese (pt-BR)"
-```
-
-```yaml
-schema: spec-driven
-context: |
-  Language: Portuguese (pt-BR)
-  All artifacts must be written in Portuguese (pt-BR).
-  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
-```
-
-brownfield 项目则保留原 context，把语言约束合并进去：
-
-```yaml
-schema: spec-driven
-context: |
-  Project: BuildFlow
-  Stack: TypeScript, React, Node.js
-  Language: 简体中文
-  All artifacts must be written in 简体中文.
-  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
-```
-
-合法的本地化 spec 仍长这样：
-
-```markdown
-## ADDED Requirements
-
-### Requirement: 导出任务
-系统 SHALL 允许有权限的用户导出当前筛选结果。
-
-#### Scenario: 导出当前筛选结果
-- **WHEN** 用户点击导出
-- **THEN** 系统返回与筛选条件一致的 CSV
-```
-
-`--language` 的值会先 trim；空值、多行、控制字符、双向/不可见格式字符会失败，序列化后的 context 也受项目 context 大小上限约束。这个 flag 不翻译已有 artifacts，也不改变 schema/template；它只把三行提示写进新 config，后续由 instructions consumer 传给 agent。
-
-很多人会把 `context` 写成：
-
-- 产品 PRD 摘要
-- 当前这个 sprint 的临时目标
-- 一堆不稳定的细节
-
-这都不太好。
-
-### `context` 更适合写什么
-
-- 项目是什么
-- 核心领域是什么
-- 技术栈是什么
-- 哪些质量属性特别重要
-- 有没有兼容性、审计性、可靠性等长期背景
-
-### 一个较弱的 `context`
+弱写法太空，提供不了任何判断锚点：
 
 ```yaml
 context: |
   This project is a web app.
 ```
 
-这太空了。
-
-### 一个更强的 `context`
+强写法用 10 行就把项目类型、技术栈、质量重心和兼容底线交代清楚：
 
 ```yaml
 context: |
@@ -299,31 +137,19 @@ context: |
   - avoid breaking existing public APIs once published
 ```
 
-这段的价值在于，它给了 AI 和人一套长期稳定的判断背景：
-
-- 这是审批型系统，不是娱乐型产品
-- 审批正确性和审计是重点
-- 模块边界很重要
-
-这种背景会直接影响：
-
-- spec 怎么写
-- design 怎么取舍
-- regression 怎么想
+这段背景会同时塑造后续的 `specs`、`design` 和 `tasks`：这是高审计审批系统而非一次性活动页，因此权限正确性、审计留痕和模块边界天然享有更高权重。
 
 ### `context` 不是 capability 总目录
 
-当项目已经有几十份 main specs 时，很容易想把所有 capability path、摘要和依赖关系抄进 `context`，希望 agent 每次都“全知道”。这通常会让 `context` 变成过期、冗长的第二基线；nested path 也不会自动把相关 spec 检索进来。
-
-更稳的做法是把信息分成三层：
+项目积累几十份 main specs 后，不要把所有 capability path、摘要和依赖关系抄进 `context`——nested path 不会因此自动检索，反而会制造一份很快过期的“第二基线”。正确三层分离如下：
 
 ```text
-config.context      = 跨所有 change 的短原则，例如兼容性、安全、path 必须稳定
-catalog             = path + Purpose + keywords 的薄导航表，可搜索、按需读
-main spec           = 完整 requirements / scenarios，唯一行为真相
+config.context = 跨所有 change 的短原则（兼容性、安全、path 稳定性）
+catalog        = path + Purpose + keywords 的薄导航表（如 openspec/specs/README.md）
+main spec      = 完整 requirements / scenarios，唯一行为真相
 ```
 
-例如，`context` 可以只写：
+因此 `context` 只需写稳定原则，引导 agent 在 propose 前按需查阅 catalog：
 
 ```yaml
 context: |
@@ -332,17 +158,67 @@ context: |
   Main specs are the behavior source of truth. The catalog is navigation only.
 ```
 
-随后把 catalog 放在 `openspec/specs/README.md` 或项目文档中，让 agent 在 propose 前按需读取。不要把完整 catalog 或 spec 正文复制进这段 YAML。
+### 多语言：greenfield 用 flag，brownfield 手改 `context`
+
+本节是手册中多语言配置的单一事实源，做法只取决于 `openspec/config.yaml` 是否已经存在：
+
+| 项目状态 | 做法 | 原因 |
+|----------|------|------|
+| 尚无 `openspec/config.yaml` | `openspec init --language "Portuguese (pt-BR)"` | CLI 创建 config 并写入标准三行语言 `context` |
+| 已有 config，尚未写语言约束 | 手工合并进现有 `context: \|` | `--language` 会拒绝覆盖已有文件，避免丢掉原有项目背景 |
+| 已有完全相同的三行语言 `context` | 可重复运行 init，不会改写内容 | 已满足同一语言种子 |
+| 想把结构 heading 或 `SHALL`/`MUST` 也翻译 | 不要这样做 | 正文可本地化，但 parser 契约词必须保持英文 |
+
+greenfield 初始化命令及生成的 `config.yaml`：
+
+```bash
+openspec init --tools none --language "Portuguese (pt-BR)"
+```
+
+```yaml
+schema: spec-driven
+context: |
+  Language: Portuguese (pt-BR)
+  All artifacts must be written in Portuguese (pt-BR).
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+```
+
+brownfield 项目保留既有背景，直接把三行语言约定并入 `context`：
+
+```yaml
+schema: spec-driven
+context: |
+  Project: BuildFlow
+  Stack: TypeScript, React, Node.js, PostgreSQL
+  Language: 简体中文
+  All artifacts must be written in 简体中文.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+```
+
+合法的本地化 delta spec 保持英文结构标题与 `SHALL`/`MUST`、中文业务描述：
+
+```markdown
+## ADDED Requirements
+
+### Requirement: 导出任务
+系统 SHALL 允许有权限的用户导出当前筛选结果。
+
+#### Scenario: 导出当前筛选结果
+- **WHEN** 用户点击导出
+- **THEN** 系统返回与筛选条件一致的 CSV
+```
+
+`--language` 的值会先做 trim，空值、多行、控制字符或双向/不可见格式字符都会直接报错，序列化后的总长度同样受 50 KB 上限约束。该 flag 不会翻译已有 artifacts，也不修改 schema/template，只把语言提示写入新 config 供后续 instructions consumer 传递。
 
 ---
 
 ## `rules` 到底该怎么写
 
-`rules` 是最容易沦为口号区的地方。
+`rules` 最容易沦为口号墙。写好它的关键只有一条：**把“抽象正确”改写成“有对象、有条件、有方向的可执行约束”。**
 
-想写好它，最重要的是把"抽象正确"写成"可执行约束"。
+### 弱规则 vs 强规则
 
-### 一个很弱的规则
+弱规则没有作用对象和判断方向：
 
 ```yaml
 rules:
@@ -354,14 +230,7 @@ rules:
     - Avoid bugs
 ```
 
-它的问题是：
-
-- 太空
-- 没有作用对象
-- 没有触发条件
-- 没有判断方向
-
-### 一个更强的规则
+强规则把目录边界、spec 同步、TDD 与回归底线直接落到具体 artifact 上：
 
 ```yaml
 rules:
@@ -375,17 +244,7 @@ rules:
     - Approval-related changes must preserve authorization regression coverage
 ```
 
-这组规则更强，是因为它们更像真实项目里的判断依据。
-
-它们告诉你：
-
-- 什么是好的目录演化方向
-- 什么类型的改动必须先补 artifact
-- 哪些逻辑最好 test-first
-- 哪类 regression 绝不能掉
-- 哪种实现方式属于架构违规
-
-对 capability discovery，还可以加入两条真正可执行的 artifact rules：
+针对 capability discovery，还可以加上两条高杠杆规则：
 
 ```yaml
 rules:
@@ -396,13 +255,13 @@ rules:
     - Do not create a near-duplicate capability without checking the catalog and existing main specs.
 ```
 
-这些 rules 只约束 proposal/specs 生成；Apply 不会重新收到它们。需要 Apply/Archive 的稳定检查，仍放 `operations.apply/archive.guidance`；需要不可绕过的约束，仍要靠 schema、测试或 CI。
+再次强调边界：artifact rules 只注入同名 artifact 生成阶段，**Apply 不会重新收到 `rules.tasks`**；Apply / Archive 的稳定检查放 `operations.{apply,archive}.guidance` 或 `lifecycle:`，不可绕过的红线交给测试和 CI。
 
-### 条件化知识不要靠长 context 猜，先在 proposal 留一张 Context Card
+### 条件化知识不要靠长 `context` 猜，先在 `proposal` 留一张 Context Card
 
-风险等级、policy、runtime owner 或跨域影响往往不是每个 change 都适用。把它们全部写进 context，会让不相关的 artifact 也背负长提示；只写短 rule 又可能让后续作者不知道这次到底命中了什么。
+风险等级、合规 policy、runtime owner 或跨域影响往往只命中部分 change。把所有条件规则塞进 `context` 会拖累不相关的 change；只写一句短 rule 又容易让后续阶段漏掉关键结论。
 
-正确做法是：`rules.proposal` 只要求**分类并留痕**，由 proposal 保存本次的 Context Card：
+正确做法是在 `rules.proposal` 里要求**先分类并留痕**，把本次命中的上下文沉淀为 `proposal.md` 里的一张 Context Card：
 
 ```markdown
 ## Change Context Card
@@ -414,171 +273,63 @@ rules:
 - Required verification evidence: ...
 ```
 
-随后让各 artifact 承接自己的部分：specs/design 会直接读取 proposal，分别把行为合同、技术 owner、风险和证据要求落地；tasks 只直接读取 specs/design，因此必须把要实施的分类结论具体化到这两份文件和 tasks，不能期待 Context Card 自动穿透 DAG。Apply 最终读取当前已落盘的 artifacts；这比让它重新从全局 context 猜一次可靠得多。
+随后沿着 DAG 逐层落地：`specs` 与 `design` 直接读取 `proposal`，分别将行为合同、技术 owner、风险和证据要求写实；`tasks` 只直接读取 `specs` 与 `design`，因此必须把要执行的分类结论具体化到这两份文档中，不要指望 Context Card 自动穿透 DAG。Apply 最终直接读取已落盘 artifacts，比反复从全局 `context` 猜测可靠得多。如果团队要求每个 change 必带这张卡片，写进 proposal template；若需要独立审批状态或新增依赖节点，再升级为自定义 schema artifact。
 
-如果每个 change 都必须有这张 card，把它写入 proposal template；如果需要独立审查状态或不同依赖关系，再升级为自定义 schema artifact。不要发明没有 consumer 的 `stage_context:` 字段。
+### 极易踩中的 YAML 语法坑：未加引号的 `": "`
+
+写 `rules:` 时最隐蔽的坑，是在列表项里写了带冒号加空格（`": "`）的句子却忘了加引号：
+
+```yaml
+# ❌ 错误：YAML 会把第 0 项解析成 mapping { Note: "must pass tests" }，而不是字符串
+rules:
+  tasks:
+    - Note: must pass tests
+    - Approval-related changes must preserve authorization regression coverage
+```
+
+因为解析器对单个 artifact 的规则数组做严格字符串数组校验，**只要其中有一条被 YAML 解析成 mapping，整个 `rules.tasks` 的全部规则都会被整组丢弃**！CLI 会在 stderr 打印带具体下标的精准告警：
+
+```text
+Rules for 'tasks' must be an array of strings, ignoring this artifact's rules. rules.tasks[0] is a mapping — an unquoted ": " makes YAML read the item as a key/value pair; quote the whole scalar to keep it a string.
+```
+
+修法非常简单——把整条标量用引号包起来即可：
+
+```yaml
+# ✅ 正确：整条标量加引号，YAML 按纯字符串解析
+rules:
+  tasks:
+    - "Note: must pass tests"
+    - Approval-related changes must preserve authorization regression coverage
+```
+
+### 把“空规则”改写成“强规则”的 3 个公式与 4 个小类
+
+遇到泛泛口号时，直接套用下面三种句式改写：
+
+- `Changes affecting <对象> must <约束>.`
+- `Do not <危险行为> unless <例外条件>.`
+- `Keep <结构对象> organized by <组织原则>.`
+
+| 弱规则（口号） | 强规则（可判断约束） | 强在哪里 |
+|----------------|----------------------|----------|
+| `Write good tests` | `Changes affecting approval decisions must preserve authorization regression coverage.` | 明确作用对象（审批决策）与具体要求（授权回归） |
+| `Keep code clean` | `Keep code grouped by domain capability first, and avoid cross-module imports that bypass published interfaces.` | 把“clean”落地为可审查的目录与 import 边界 |
+| `Document changes properly` | `New user-visible behavior should be reflected in OpenSpec artifacts before or during implementation.` | 明确文档对象（OpenSpec artifacts）与触发时机 |
+| `Avoid breaking things` | `Public API behavior must remain backward compatible unless the change explicitly documents and approves a breaking contract update.` | 指明保护对象（public API）与例外审批条件 |
+
+组织大量规则时，建议在脑中按四个小类核查覆盖面，避免遗漏或重复：
+
+1. **结构类**（`design`）：目录组织、模块边界、import 纪律。
+2. **artifact 类**（`proposal` / `specs` / `design`）：用户可见行为进 spec、补 unhappy path、说明迁移与回滚风险。
+3. **测试类**（`tasks`）：核心域 test-first、高风险域回归底线。
+4. **风险类**（`proposal` / `specs` / `tasks`）：禁止静默改行为、禁止绕过授权、审计记录 append-only。
 
 ---
 
-## 把"空规则"改写成"强规则"
+## 弱配置 vs 强配置：BuildFlow 完整对照
 
-这一步最值钱。
-
-下面给几组常见改写。
-
-### 从弱到强 1
-
-弱：
-
-```text
-Write good tests
-```
-
-强：
-
-```text
-Changes affecting approval decisions must preserve authorization regression coverage.
-```
-
-为什么更好：
-
-- 有明确作用对象：approval decisions
-- 有明确要求：preserve regression coverage
-
----
-
-### 从弱到强 2
-
-弱：
-
-```text
-Keep code clean
-```
-
-强：
-
-```text
-Keep code grouped by domain capability first, and avoid cross-module imports that bypass published interfaces.
-```
-
-为什么更好：
-
-- "clean" 被具体化成结构和边界约束
-
----
-
-### 从弱到强 3
-
-弱：
-
-```text
-Document changes properly
-```
-
-强：
-
-```text
-New user-visible behavior should be reflected in OpenSpec artifacts before or during implementation.
-```
-
-为什么更好：
-
-- 明确了"document"不是随便写点说明
-- 明确了什么时候要反映到 artifact 里
-
----
-
-### 从弱到强 4
-
-弱：
-
-```text
-Avoid breaking things
-```
-
-强：
-
-```text
-Public API behavior must remain backward compatible unless the change explicitly documents and approves a breaking contract update.
-```
-
-为什么更好：
-
-- 指明了对象：public API behavior
-- 指明了例外条件：明确记录并批准 breaking change
-
----
-
-## 一个简单的"强规则公式"
-
-如果你不知道一条规则怎么写强，可以套这个公式：
-
-> **当某类改动发生时，必须满足某个明确约束。**
-
-模板长这样：
-
-```text
-Changes affecting <对象> must <约束>.
-```
-
-或者：
-
-```text
-Do not <危险行为> unless <例外条件>.
-```
-
-或者：
-
-```text
-Keep <结构对象> organized by <组织原则>.
-```
-
-这三类句式，通常都比空泛口号更有用。
-
----
-
-## 推荐把 `rules` 分成 4 个小类
-
-这不是必须，但很实用。
-
-### 1. 结构类规则
-
-比如：
-
-- 目录结构
-- 模块边界
-- import 纪律
-
-### 2. artifact 类规则
-
-比如：
-
-- 用户可见行为变化要进 OpenSpec artifacts
-- spec 要补 unhappy path
-- design 要说明迁移风险
-
-### 3. 测试类规则
-
-比如：
-
-- 哪类逻辑 test-first
-- 哪类改动必须保住哪种 regression
-
-### 4. 风险类规则
-
-比如：
-
-- 不允许静默改行为
-- 不允许绕过授权
-- 审计记录 append-only
-
-把这 4 类分开，`rules` 会更像工程规则，而不是一团散句。
-
----
-
-## 一个"弱配置"和"强配置"的对照
-
-这一组对照最能看出差别。
+这一组对照最直观地展示了同样是 `spec-driven`，空泛配置与可落地配置的差距。
 
 ### 弱配置
 
@@ -597,17 +348,9 @@ rules:
     - Follow best practices
 ```
 
-### 为什么弱
+问题一目了然：`context` 只有两个词，`rules` 全是口号，看不出项目领域、风险重心、模块边界或测试底线。
 
-- `context` 太空
-- `rules` 全是口号
-- 没有项目类型感
-- 没有风险重点
-- 没有结构约束
-
----
-
-### 强配置
+### 强配置（BuildFlow 基准范本）
 
 ```yaml
 schema: spec-driven
@@ -620,196 +363,151 @@ context: |
   - correctness of approval decisions
   - auditability of critical actions
   - maintainable domain boundaries
+  Compatibility:
+  - avoid breaking existing public APIs once published
 
 rules:
-  design:
-    - Keep code organized by domain capability first
-    - Shared UI belongs in src/ui/
-    - Avoid cross-module imports that bypass published interfaces
-    - Design documents should explain migration or rollout risks when behavior changes existing flows
+  proposal:
+    - Identify authorization checks, audit evidence, and user-visible behavior changes requiring approval before archive.
+    - Prefer additive changes over hidden behavioral rewrites.
   specs:
     - New user-visible behavior should be reflected in OpenSpec artifacts before or during implementation
-    - Changes affecting role-sensitive behavior should include explicit scenarios in specs
+    - Changes affecting role-sensitive behavior should include explicit happy-path and unhappy-path scenarios in specs
+  design:
+    - Keep code organized by domain capability first; shared UI belongs in src/ui/
+    - Avoid cross-module imports that bypass published domain interfaces
+    - Explain migration or rollout risks when behavior changes existing workflows
   tasks:
     - Core approval logic should be developed test-first when feasible
     - Approval-related changes must preserve authorization regression coverage
     - Notification-related changes must verify decision-triggered notification flow
-  proposal:
-    - Identify authorization checks and audit evidence required before archive.
-    - Identify any behavior rewrite that users could observe and record the approval/rollout need.
+    - Audit-related changes must verify append-only lifecycle events are still emitted
+
+operations:
+  apply:
+    guidance:
+      - Run targeted domain and authorization checks before marking tasks complete.
+  archive:
+    guidance:
+      - Confirm migration, rollback, and audit verification evidence before archive.
 ```
 
-### 为什么强
-
-- 有项目类型
-- 有质量重心
-- 有结构约束
-- 有 artifact 要求
-- 有测试重点
-- 有风险红线
+这份配置之所以强，不在于字数多，而在于**每一行都能在真实评审与生成中改变判断**：领域定位、结构边界、artifact 质量门槛、测试回归重点和 Apply/Archive 操作提醒全部各归其位。
 
 ---
 
 ## `context` 和 `rules` 最常见的 6 个坏味道
 
-### 坏味道 1：太像 PRD
-
-如果你开始在 `context` 里写：
-
-- 用户画像
-- 本季度目标
-- 详细功能列表
-
-那通常已经偏了。
-
-这些东西更适合：
-
-- 单次 change 的 `proposal`
-- 或正式能力 spec
+1. **太像 PRD**：往 `context` 里写用户画像、季度 OKR、详细功能清单——这些属于 `proposal.md` 或 `specs/`。
+2. **太像标语**：写满 `be professional`、`write maintainable code`、`focus on quality`——毫无判断力。
+3. **太像一次性任务**：把 `add three tests for export`、`implement queue worker` 写进全局配置——这些属于单次 change 的 `tasks.md` / `design.md`。
+4. **太像 capability 清单**：在 `config.yaml` 里罗列 `system supports approval / notifications`——系统当前行为合同属于 `specs/`。
+5. **太像 schema 说明**：在 `rules` 里写 `every change must include proposal/specs/design/tasks`——产物结构与依赖属于 `schemas/`。
+6. **太长但信息密度极低**：写满 80 行却充斥“尽量、注意、保持、认真、合理”这类无判断力的修饰词——`config.yaml` 越能帮助判断越强，不是越长越强。
 
 ---
 
-### 坏味道 2：太像标语
+## `lifecycle` 到底怎么写（工作流检查点动作）
 
-比如：
+如果某条团队纪律需要**绑定到具体工作流检查点**（创建前/后、实施前/后、归档前/后），并要求按声明顺序执行、明确区分“先征求用户确认（`suggest`）”还是“在常规权限内直接执行（`auto`）”，就写进 `lifecycle:`。
 
-- be professional
-- write maintainable code
-- focus on quality
+### 一份可直接复制的 BuildFlow `lifecycle:` 配置
 
-这类话几乎没有判断力。
+```yaml
+lifecycle:
+  actions:
+    link-project-ticket:
+      title: 关联 BuildFlow 工单
+      description: 在建好 change 目录后，询问是否把本次 change 关联到对应工程工单。
+      instructions: |
+        Ask the user for the BuildFlow ticket ID if not already provided.
+        Record it in the change's .openspec.yaml under an `x-ticket` key without dropping existing keys.
+    check-approval-scope:
+      title: 核查审批与审计边界
+      description: 实施代码前确认审批权限与审计事件要求已对齐。
+      instructions: |
+        Before editing code, verify whether the change touches approval transitions or audit logs.
+        If so, confirm the affected authorization checks and append-only audit tests are listed in tasks.md.
+    draft-release-note:
+      title: 起草发布变更摘要
+      description: 归档完成后整理面向项目经理与监理的简短变更说明。
+      instructions: |
+        Summarize the archived user-visible changes in 3-5 bullet points for the BuildFlow release log.
+    security-signoff-check:
+      title: 安全评审复核（自定义 hook 示例）
+      description: 供外部编排器或自定义技能在安全评审节点查询。
+      instructions: |
+        Verify threat-model checklist items and attach sign-off notes before release.
 
----
+  triggers:
+    - on: change.create.completed
+      action: link-project-ticket
+      mode: suggest
+    - on: change.apply.before
+      action: check-approval-scope
+      mode: auto
+    - on: change.archive.completed
+      action: draft-release-note
+      mode: suggest
+    - on: custom.security-review.completed
+      action: security-signoff-check
+      mode: suggest
+```
 
-### 坏味道 3：太像一次性任务
+**字段要点**：
 
-比如：
+- `actions.<kebab-id>`：键名必须是 kebab-case（如 `check-approval-scope`）。`instructions` 为必填非空字符串；`title`（缺省回退为动作 ID）与 `description` 为可选非空字符串。
+- `triggers[]`：按列表顺序生效。每条必须包含 `on`（hook 名）、`action`（引用 `actions` 中已定义的 ID）、`mode`（仅支持 `suggest` 或 `auto`）。
+- **`custom.*` 自定义 hook**：`on` 除 6 个内置 hook 外，还支持 `custom.<segment>(.<segment>)*`（每段均为 kebab-case，如 `custom.security-review.completed`）。内置技能不会自动调用 `custom.*`，但外部编排器或自定义技能可通过 `openspec lifecycle actions --at custom.security-review.completed --json` 按需查询。
 
-- add three tests for export
-- implement queue worker
+### 四路分流表：别把 `lifecycle` 和其他三层写串
 
-这不该进 `config.yaml`。
+| 字段 | 谁消费 / 消费时机 | 区分前后检查点与交互模式？ | 最适合写什么 | 边界提醒 |
+|------|-------------------|----------------------------|--------------|----------|
+| `context` | 所有 artifact instructions + `create` / `apply` / `archive` | 否（始终注入） | 技术栈、领域背景、质量重心、语言要求 | 上限 50 KB；不放临时任务或全量 spec 列表 |
+| `rules.<artifact>` | 仅同名 artifact 的 `instructions <artifact>` | 否（按 artifact ID 静态分流） | 单类文档的写作与审查约束（如 `rules.specs` 要求 unhappy path） | `apply` 不收 `rules.tasks`；未加引号的 `": "` 会丢弃整组 rules |
+| `operations.{apply,archive}.guidance` | `instructions apply` / `instructions archive` | 否（轻量静态提示） | 实施或归档时的简短通用提醒（如“标完成前跑相关测试”） | 仅支持 `apply` 与 `archive`，**不支持 `create` 或 `explore`** |
+| `lifecycle.{actions,triggers}` | `instructions create` / `apply` / `archive`（`verify` 显式忽略） | **是**（`before` / `completed` + 顺序 + `suggest` / `auto`） | 需在特定节点按序执行的命名动作（建单后关联工单、实施前核查边界、归档后起草摘要） | 仍属 prompt 级 agent 指导，CLI 从不跑脚本；硬红线仍归 tests / lint / CI |
 
-它们属于某次 change 的任务和方案。
+### 精确检查点时机与执行边界
 
----
+6 个内置检查点分别为 `change.create.before`、`change.create.completed`、`change.apply.before`、`change.apply.completed`、`change.archive.before`、`change.archive.completed`。落地时务必记住四条精确契约：
 
-### 坏味道 4：太像系统 capability 清单
+1. **`change.create.completed` 发生在规划文档落盘之前**：它在 `openspec new change` 成功后立刻触发一次，此时**还没有写入任何 planning artifact**；如果用户在继续一个既有 change，则 `change.create.before` 与 `change.create.completed` 都会被跳过。
+2. **顺序与确认节奏**：同一检查点下多个动作按 `triggers` 声明顺序执行。`suggest` 会先展示 `title` 与 `description`，停下来等待用户回答，未获同意前不继续后续动作也不改任何文件；`auto` 无需再次询问即可按 `instructions` 执行，但仍受宿主常规工具权限约束。
+3. **`/openspec-verify-change` 显式忽略 `lifecycle`**：verify 虽然调用 `openspec instructions apply --json` 读取规划上下文，但明确忽略 `lifecycle` 与 `lifecycleError`，绝不触发 Apply 生命周期动作。
+4. **CLI 永不替你跑动作**：`openspec lifecycle actions` 与 `openspec instructions {create,apply,archive}` 均为只读解析/投递命令，真正执行的是宿主 coding agent 或外层编排器。
 
-比如：
+### 独立严格校验（fail-closed）契约
 
-- system supports approval
-- system supports notifications
+`lifecycle:` 的解析与校验刻意采用故障隔离 + 严格 fail-closed 策略：
 
-这属于 `specs/`，不是全局配置。
-
----
-
-### 坏味道 5：太像 schema 说明
-
-比如：
-
-- every change must include proposal/specs/design/tasks
-
-这已经不是普通规则，而更像 change 结构定义。
-
-应该去看 schema。
-
----
-
-### 坏味道 6：太长但信息密度太低
-
-有些 `rules` 写了 80 行，但全是：
-
-- 尽量
-- 注意
-- 保持
-- 认真
-- 合理
-
-这种长度没有价值。
-
-`config.yaml` 不是越长越强，而是越能帮助判断越强。
-
----
-
-## 一个很实用的写作流程
-
-如果你从零开始写一份 `config.yaml`，我建议按下面 5 步来。
-
-### 第 1 步：先写 4 行 `context`
-
-先只写：
-
-- 项目名
-- 领域
-- 技术栈
-- 质量重点
-
-不要一开始就想写满。
-
----
-
-### 第 2 步：列出 5 条"跨很多 change 都成立"的规则
-
-比如：
-
-- 目录结构
-- 模块边界
-- artifact 反映要求
-- 测试重点
-- 风险底线
-
-如果一条规则你觉得只对当前 change 有意义，就先别放进去。
+- **故障隔离**：弹性配置解析器会先把顶层 `lifecycle:` 节点剥离出去，因此 `lifecycle:` 写错字段、重复键或坏 YAML 别名**不会破坏** `openspec list`、`status`、`instructions <artifact>`、`validate --changes`、`validate --specs` 或单项 `validate <item>`。
+- **三处严格 fail-closed 入口**：
+  1. `openspec lifecycle actions [--at <hook>] [--store <id>] [--json]`：只读列出并严格校验当前 root 的 `lifecycle:` 配置，非法时报错并给出修复指引。
+  2. `openspec validate --all`：当配置了 `lifecycle:`（或在 pointer-only 仓非法声明了 `lifecycle:`）时，会额外输出一条 `type: "config", id: "lifecycle"` 的校验项；`--changes`、`--specs`、`--archived` 与单项 `openspec validate <item>` 会跳过该项，避免局部校验被阻塞。
+  3. `openspec instructions create|apply|archive`：遇到非法配置时返回 `lifecycleError`（含 `message`、`issues`、`fix`）；所有消费它们的内置工作流技能见到 `lifecycleError` 都会立即报告问题并停在创建文件、修改代码或同步归档之前。
+- **会被严格拒绝的典型写法**：
+  - 在 trigger 上写 `policy:`（明确报错提示尚未支持，仅允许 `mode: suggest | auto`）；
+  - 非 kebab-case 的 action ID 或 `custom.` hook 分段；
+  - `lifecycle`、`actions.<id>` 或 `triggers[i]` 下的任何未知键；
+  - `lifecycle:` 内部任意位置的重复键（包括重复顶层 `lifecycle:` 块或重复 action ID）；
+  - 重复的 `(on, action)` trigger 组合；
+  - 缺少非空 `instructions`、`trigger.action` 指向未定义动作、或缺少/非法 `mode`；
+  - **在 pointer-only 仓库（`store: <id>`）本地声明 `lifecycle:`**：Store 自己的 `openspec/config.yaml` 是唯一权威，不做 repo + store 合并，本地声明会被直接判错并要求移入 Store 配置。
 
 ---
 
-### 第 3 步：把每条规则改写成"强规则"
+## 6 步落地与 `instructions --json` 验证闭环
 
-把：
+从零起草或重构一份 `config.yaml`，按这 6 步走最稳：
 
-- clean
-- proper
-- enough
-- best practice
-
-这种词尽量去掉。
-
-改成：
-
-- 对象
-- 条件
-- 约束
-
-明确的句子。
-
----
-
-### 第 4 步：删掉低价值重复项
-
-比如这些往往可以删：
-
-- write good code
-- maintain quality
-- keep things clean
-
-因为它们已经被更具体的规则覆盖了。
-
----
-
-### 第 5 步：用 3 个真实 change 反推它是否有用
-
-拿 3 个典型 change 试问：
-
-1. 这份配置能帮我写出更稳的 proposal/spec/design/tasks 吗
-2. 它能帮 AI 避免一些常见跑偏吗
-3. 它能帮 reviewer 更一致地判断质量吗
-
-如果这三问都答不上来，说明这份配置还太空。
-
-### 第 6 步：用真实 instructions 与 lifecycle actions 验证“写到了正确阶段”
-
-配置不是看到 YAML 能解析就算成功。选一个代表性 active change，运行：
+1. **先写 4 行 `context`**：只定项目名、核心领域、技术栈和质量重点，不求一步写满。
+2. **列出 5 条跨 change 长期规则**：围绕目录结构、模块边界、artifact 反映要求、测试重点和风险底线筛选，一次性要求直接剔除。
+3. **改写成强规则**：删掉 `clean` / `proper` / `enough` / `best practice` 等模糊词，逐条改成“对象 + 条件 + 约束”的清晰句式。
+4. **砍掉重复口号**：删去 `write good code`、`maintain quality` 等已被具体规则覆盖的废话。
+5. **拿 3 个真实 change 反推**：追问这份配置能否帮人写出更稳的 artifacts、帮 AI 避开常见跑偏、帮 reviewer 形成一致判断标准；答不上来就继续收紧。
+6. **用真实 `instructions` 与 `lifecycle actions` 验证投递结果**：YAML 能解析不代表配置落到了正确阶段。选一个代表性 active change，依次运行以下 6 条命令：
 
 ```bash
 openspec instructions create --json
@@ -820,58 +518,23 @@ openspec lifecycle actions
 openspec status --change <change> --json
 ```
 
-你应该看到：artifact instructions 只有自己的 `rules`；Create/Apply/Archive 分别拿到 `context`、对应 operation guidance 以及命中的 `lifecycle` 动作；`status` 显示的 schema 与你认为的 schema 一致。若不一致，先查生效 root、`.yaml` 是否覆盖 `.yml`、以及 active change 的 `.openspec.yaml`，不要把更多文字继续塞进 config。
+核对预期结果：
 
-> **用 `lifecycle:` 在工作流检查点挂接动作（v2.3.0+）**：与静态注入文本的 `operations.*.guidance` 不同，`lifecycle:` 可以绑定到 6 个内置检查点（`change.create.before` / `change.create.completed`、`change.apply.before` / `change.apply.completed`、`change.archive.before` / `change.archive.completed`）或 `custom.<name>` 自定义 hook，并通过 `mode: suggest`（先征求用户同意）或 `mode: auto`（直接按指令执行）控制节奏。`lifecycle:` 采用独立严格解析：写错字段不会阻塞普通命令，但会在 `openspec validate --all` 与 `openspec lifecycle actions` 中报错；使用 Store 时，`lifecycle:` 必须写在 Store 自己的 `openspec/config.yaml` 中。
+- `instructions proposal --json` 只出现 `context` 与 `rules.proposal`（不带 `operations` 或 `lifecycle`）；
+- `instructions create --json` 拿到 `context` 与命中的 `lifecycle`（或 `lifecycleError`），**没有 `operationGuidance`**；
+- `instructions apply --json` 与 `instructions archive --json` 拿到 `context`、各自的 `operationGuidance` 以及命中的 `lifecycle`（或 `lifecycleError`）；
+- `openspec lifecycle actions`（可加 `--at <hook>` 按单检查点过滤）无报错且顺序符合预期；CI 中运行 `openspec validate --all` 会一并覆盖 `config/lifecycle` 与 YAML 语法硬检查；
+- `openspec status --change <change> --json` 显示的 schema 与预期一致。
 
-最后把真正不可妥协的规则交给 test/checker/CI。“prompt 已出现”只证明 agent 看得到，不证明系统一定守住。
-
----
-
-## 给 4 类项目各来一份"好用版"配置
-
-这一节我不追求面面俱到，而是追求"有手感"。
+若发现“改了 config 却没生效”，按固定顺序排查：**生效 root → 同目录 `.yaml` 是否覆盖了 `.yml` → active change 的 `.openspec.yaml` 绑定的 schema → 目标 consumer → rendered instructions**，不要盲目往 config 里越塞越多文字。最后记住：“prompt 已出现”只证明 agent 看得到，不可妥协的红线必须交给 `tests / checker / CI`。
 
 ---
 
-### 样例 A：企业内部审批系统
+## 按项目形态选模板：3 类高频场景 + 轻/重取舍
 
-```yaml
-schema: spec-driven
+前面已经给出了高审计审批系统（BuildFlow）的完整强配置与 `lifecycle:` 范本；下面再给出三类结构重心截然不同的项目范本，可直接复制裁剪。
 
-context: |
-  Domain: internal approvals and workflow operations
-  Stack: TypeScript, React, Node.js, PostgreSQL
-  Priority:
-  - authorization correctness
-  - auditability
-  - stable domain boundaries
-
-rules:
-  design:
-    - Organize code by domain capability
-    - Avoid cross-module imports that bypass published interfaces
-    - Existing workflow changes should document rollout or migration risk in design
-  specs:
-    - Role-sensitive behavior changes should include explicit scenarios in specs
-  tasks:
-    - Approval logic should be developed test-first when feasible
-    - Approval-related changes must preserve authorization regression coverage
-    - Audit-related changes must verify lifecycle events are still recorded
-  proposal:
-    - Identify authorization checks and append-only audit evidence required before archive.
-```
-
-### 适合什么项目
-
-- 审批
-- 采购
-- 报销
-- 风控
-
----
-
-### 样例 B：外部 API 平台
+### 样例 A：外部 API 平台
 
 ```yaml
 schema: spec-driven
@@ -885,27 +548,23 @@ context: |
   - safe schema evolution
 
 rules:
+  proposal:
+    - Identify public contract changes and the required observability evidence.
   specs:
     - Public API behavior changes should include happy-path and error-path scenarios in specs
     - Breaking API updates must be explicitly documented and approved
   design:
-    - Database migration risk should be explained in design
+    - Database migration risk and rollback steps should be explained in design
   tasks:
     - Published endpoints must preserve integration coverage
     - Authorization and rate-limit behavior must remain covered for public APIs
-  proposal:
-    - Identify public contract changes and the required observability evidence.
 ```
 
-### 适合什么项目
+#### 适合什么项目
 
-- 开放平台
-- B2B 接口服务
-- 平台型后端
+开放平台、B2B 接口服务、对契约稳定性与平滑迁移要求极高的平台型后端。
 
----
-
-### 样例 C：前端 SaaS 控制台
+### 样例 B：前端 SaaS 控制台
 
 ```yaml
 schema: spec-driven
@@ -919,28 +578,24 @@ context: |
   - maintainable feature boundaries
 
 rules:
+  proposal:
+    - Identify cross-feature coupling and established interaction behavior at risk.
+  specs:
+    - New user-visible flows should include happy-path and unhappy-path scenarios in specs
   design:
     - Shared UI belongs in src/ui/
     - Feature screens belong in src/features/<feature>/
     - Changes to critical UI flows should explain state and error handling in design
-  specs:
-    - New user-visible flows should include happy-path and unhappy-path scenarios in specs
   tasks:
     - Critical admin flows should preserve regression coverage
     - Accessibility-impacting changes should verify keyboard and focus behavior
-  proposal:
-    - Identify cross-feature coupling and established interaction behavior at risk.
 ```
 
-### 适合什么项目
+#### 适合什么项目
 
-- 中后台
-- SaaS 控制台
-- 管理平台
+中后台系统、SaaS 控制台、注重交互一致性与可访问性的管理平台。
 
----
-
-### 样例 D：数据处理或任务编排系统
+### 样例 C：异步数据处理与任务编排系统
 
 ```yaml
 schema: spec-driven
@@ -954,6 +609,8 @@ context: |
   - operational observability
 
 rules:
+  proposal:
+    - Identify idempotency safeguards and observability evidence for background-workflow changes.
   specs:
     - Changes to job behavior should document failure and retry scenarios in specs
   design:
@@ -961,44 +618,18 @@ rules:
   tasks:
     - Job state transitions should be verified with focused tests
     - Changes affecting scheduling or retries must preserve regression coverage for duplicate execution risks
-  proposal:
-    - Identify idempotency safeguards and observability evidence for background-workflow changes.
 ```
 
-### 适合什么项目
+#### 适合什么项目
 
-- 任务队列
-- 调度系统
-- 数据管道
+任务队列、离线调度平台、异步数据管道与事件驱动编排系统。
 
----
+### 什么时候收紧配置，什么时候保持轻量
 
-## 什么时候应该收紧配置，什么时候应该保持轻量
+不是所有项目都要写满全套 `rules` 与 `lifecycle`：
 
-不是所有项目都要写得一样重。
-
-### 适合写得更重的项目
-
-- 审批和权限敏感系统
-- API 契约稳定性要求高的系统
-- 审计和合规要求高的系统
-- 多人并行、大量 change 的中大型项目
-
-### 适合保持更轻的项目
-
-- 早期探索性原型
-- 单人快速迭代工具
-- 生命周期很短的内部脚本产品
-
-但即便是轻量项目，也不意味着写空话。
-
-轻量不等于空洞。
-
----
-
-## 一个"轻配置"示例
-
-如果项目很轻，可以这样写：
+- **适合收紧（重配置）**：审批/权限敏感系统、对外 API 契约平台、高审计合规系统、多人并行维护大量 change 的中大型仓库——直接参考上文 [BuildFlow 强配置](#强配置buildflow-基准范本) 与 [`lifecycle:` 范本](#一份可直接复制的-buildflow-lifecycle-配置)。
+- **适合轻量**：早期探索性原型、单人快速迭代工具、短生命周期内部产品。但**轻量不等于空洞**，哪怕只有十来行也要写实：
 
 ```yaml
 schema: spec-driven
@@ -1018,61 +649,13 @@ rules:
     - Critical user flows should keep regression coverage green
 ```
 
-这已经比"Write good code"强很多了。
-
----
-
-## 一个"强配置"示例
-
-如果项目风险高，可以这样写：
-
-```yaml
-schema: spec-driven
-
-context: |
-  Domain: internal approval and audit workflow
-  Stack: TypeScript, React, Node.js, PostgreSQL
-  Priority:
-  - authorization correctness
-  - auditability
-  - safe rollout of workflow changes
-
-rules:
-  design:
-    - Organize code by domain capability first
-    - Avoid cross-module imports that bypass published interfaces
-    - Design should explain rollout or migration risk for existing workflow changes
-  specs:
-    - Role-sensitive behavior changes should include explicit scenarios in specs
-  tasks:
-    - Approval logic should be developed test-first when feasible
-    - Approval-related changes must preserve authorization regression coverage
-    - Audit-related changes must verify lifecycle events are still recorded
-  proposal:
-    - Identify authorization checks, audit evidence, and behavior changes requiring approval before archive.
-```
-
-重点不是字多，而是：
-
-- 每一条都能帮助判断
-
 ---
 
 ## 常见疑问：`config.yaml` 会不会限制团队灵活性
 
-这是一个常见疑虑：
+很多团队担心规则写多了会把人绑死。实际上，**好配置不是限制创造力，而是消灭低价值争论**——它锁定的是不该反复扯皮的工程底线（如授权回归不能掉、公开 API 不能静默破坏），绝不锁死单次 change 的技术创造力（如本次导出走同步还是异步队列）。
 
-- "规则写太多，会不会把团队绑死？"
-
-答案是：**好配置不是限制创造力，而是减少低价值争论。**
-
-它约束的是：
-- 明显不该反复讨论的工程底线（比如授权回归不能掉）
-
-它不约束的是：
-- 单次 change 的具体设计创造（比如这次导出用同步还是异步）
-
-所以你可以把 `config.yaml` 理解成：
+一句话概括：
 
 > **固定底线，释放高价值决策。**
 
@@ -1080,16 +663,10 @@ rules:
 
 ## 压缩结论
 
-如果把整篇压成 9 句话，大概就是：
-
-1. `config.yaml` 不能只是个形式，它还必须写得有判断力
-2. 好的 `context` 提供长期稳定背景，不提供临时需求碎片
-3. 好的 `rules` 不是口号，而是可作用于真实 change 的工程约束
-4. "对象 + 条件 + 约束"通常比"best practices"更有用
-5. 写完配置后，最好用几个真实 change 反推它是否真有帮助
-6. 轻配置可以短，但不能空
-7. 强配置可以更重，但不能变成垃圾桶
-8. 条件化知识先由 proposal Context Card 分类，再沿 artifacts 落成决定和任务；不要靠长 context 穿透 DAG
-9. YAML 可解析不等于配置生效；必须用代表性 change 的 instructions/status 验证 consumer，并让硬规则落到 checker/test/CI
-
----
+1. **`config.yaml` 必须有判断力**：用“对象 + 条件 + 约束”替代“clean / best practices”类空口号。
+2. **五层分工、9 个字段、5 类消费者**：别把 `rules` 写成纯文本，别指望 `Apply` 读取 `rules.tasks`，也别生造无消费者的字段。
+3. **`context` 保持精简稳定（≤ 50 KB）**：不抄全量 capability catalog 或 PRD；多语言 greenfield 用 `init --language`，brownfield 手工合并进 `context` 并保持英文结构词与 `SHALL`/`MUST`。
+4. **防住两个隐蔽坑**：`rules:` 中含 `": "` 的句子必须加引号，否则整组丢弃；`lifecycle:` 采用独立 fail-closed 严格解析，pointer-only 仓不得本地声明。
+5. **条件化知识走 `proposal` Context Card**：先在 proposal 分类留痕，再由 `specs` / `design` / `tasks` 逐层承接，不要靠冗长 `context` 穿透 DAG。
+6. **轻配置可以短但不能空，强配置可以重但不能成垃圾桶**：按项目风险与规模选型，不必千篇一律。
+7. **验证闭环不可省略**：改完必须用 6 条 `instructions --json` / `lifecycle actions` / `status` 命令实测注入结果，并在 CI 跑 `openspec validate --all`，把不可绕过的红线交给 `tests / lint / CI`。

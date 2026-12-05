@@ -1,595 +1,360 @@
 # 55 · 实战：多人协作与 Git 工作流
 
-> 多人用 OpenSpec + Git 时，**绝大多数冲突都来自一件事：有人忘了"一个 change = 一个分支、PR 合并后立即 archive"这条纪律**（适用 openspec 2.1.1；该纪律是强烈推荐的团队约定而非 CLI 硬锁，同 capability path 并行仍需串行化或重基线）。这一篇把团队技能作用域与 4 个典型协作场景（独立功能 / 有依赖 / 改同一个 spec / 紧急 bugfix）一次拆透。
+> **多人用 OpenSpec + Git 时，绝大多数冲突都来自打破两条基本纪律：一个 change 对应一个 Git 分支（PR 合并后及时 archive），以及把并行边界锚定在 capability path 而不是分支名**（适用 openspec 2.3.0；该纪律是推荐团队约定而非 CLI 硬锁，同 capability path 并行仍需提前 sync 或重基线）。这一篇把团队技能作用域、`/openspec-sync-specs` 的真实方向与 4 个 BuildFlow 典型协作场景一次讲透。
 
 ---
 
-## 为什么多人协作需要特别注意
+## 为什么多人协作需要明确纪律
 
-OpenSpec 的设计天然支持多人协作，但如果不了解最佳实践，容易遇到这些问题：
+OpenSpec 天然适合多人协作，但团队一旦跳过边界约定，最常见四类摩擦：
 
-| 问题 | 表现 | 后果 |
-|------|------|------|
-| **并行修改同一个 spec** | 两个 change 都修改同一 capability path | archive 中止；后者必须基于最新 main spec 重写 delta |
-| **change 依赖关系不清** | change B 依赖 change A 的结果 | B 先 archive 会导致基线不一致 |
-| **Git 分支策略混乱** | 不知道 change 和 Git 分支怎么对应 | 代码和 specs 不同步 |
-| **archive 顺序错误** | 后者仍基于旧基线 archive | archive 拒绝不匹配 delta；需要 rebaseline，而不是覆盖先前结果 |
+| 问题 | 典型表现 | 后果 |
+|---|---|---|
+| **并行改同一 spec** | 两个 change 同时修改同一 capability path | 后者归档时与最新主 spec 冲突，必须先重基线 delta |
+| **依赖顺序不清** | change B 依赖 change A 的基线结果 | B 抢先开工或归档，导致基线不一致 |
+| **分支与 change 混用** | 多条 change 塞在同一条 Git 分支 | 代码评审与回滚时无法独立拆分 specs 与代码 |
+| **合并后忘了 archive** | PR 进了 `main`，但 delta 仍留在 `changes/` | 同事拉 `main` 看不到已合入的新能力基线 |
 
 ---
 
-## 核心原则：一个 change = 一个 Git 分支
+## 协作基线：分支映射、技能作用域与并行边界
 
-**最佳实践**：
+### 一个 change = 一个 Git 分支
+
+在 BuildFlow 仓库里，每条活跃 change 都一一映射到独立分支，保证代码、delta spec 与 PR 评审、回滚严格同步：
 
 ```text
-Git 分支                    OpenSpec change
-────────────────────────    ────────────────────────────
-feature/add-dark-mode  ←→  changes/add-dark-mode/
-bugfix/fix-login       ←→  changes/fix-login-redirect/
-feature/csv-export     ←→  changes/add-csv-export/
+Git 分支                                 OpenSpec change
+─────────────────────────────────────    ───────────────────────────────────
+feature/add-quality-photo-check      ←→  changes/add-quality-photo-check/
+feature/add-audit-export             ←→  changes/add-audit-export/
+bugfix/fix-approval-status-guard     ←→  changes/fix-approval-status-guard/
 ```
 
-**为什么这样做**：
-- 代码和 specs 保持同步
-- Git 的分支管理能力可以直接用于 change 管理
-- PR review 时可以同时看到代码和 specs 的变化
-- 回滚时代码和 specs 一起回滚
+### 团队技能作用域：`global`（默认推荐）vs `--scope project`
 
----
+除了 `openspec/` 本身，团队还要先对齐一件事：`openspec-*` 工作流技能装在个人机器还是提交进 Git？
 
-## 团队技能作用域选择：`global`（默认推荐）vs `--scope project`
-
-在多人团队里，除了 `openspec/` 本身，还要先拍板一件事：**`openspec-*` 工作流技能是装在每个人自己电脑上，还是提交进 Git 仓库？** OpenSpec 2.1 提供两种明确的作用域：
-
-| 维度 | 默认全局作用域（`global` scope，推荐） | 仓库内共享作用域（`--scope project`） |
+| 维度 | `global` 作用域（默认推荐） | `--scope project`（仓库内共享） |
 |---|---|---|
-| **Git 提交内容** | 只提交 `openspec/`（`config.yaml`、`specs/`、`changes/`） | 提交 `openspec/`（含 `skillsScope: project`）+ `.agents/skills/` + 各工具技能链接/拷贝 |
-| **多工具混用体验** | 极佳：Alice 用 Claude Code、Bob 用 Codex、Carol 用 Cursor，互不往仓库塞各自的工具隐藏目录 | 仓库内 `.agents/skills/.openspec-target` 记录全队工具清单，为需要独立目录的工具建相对链接 |
-| **新成员接入动作** | `git pull` 后在终端跑 `openspec update`（提示本机安装时选 **Yes**），或脚本化跑 `openspec init --tools <ids>` | `git pull` 即自带技能文件；升级 CLI 后由一人跑 `openspec update` 并提交变更 |
-| **典型适用场景** | 绝大多数本地 CLI / IDE 协作团队 | 使用 GitHub 云端托管 Copilot coding agent（读不到个人 `~` 主目录）或要求锁死仓库级技能文本的团队 |
+| **Git 提交内容** | 仅提交 `openspec/`（`config.yaml`、`specs/`、`changes/`） | 提交 `openspec/`（建议写入 `skillsScope: project`）+ `.agents/skills/` 及各工具链接/拷贝 |
+| **适用场景** | 绝大多数本地 CLI / IDE 多工具混用团队 | 需配合读不到个人主目录的云端托管 coding agent，或要求仓库级锁死技能文本 |
+| **新成员接入** | `git pull` 后跑 `openspec update`（交互询问本机安装技能默认 `No`，需显式选 `Yes`），或脚本化跑 `openspec init --tools <ids>` | `git pull` 即自带技能文件；升级 CLI 后由一人跑 `openspec update` 并提交 |
 
-### 两条必须知会的团队落地细节
+三条落地要点（完整配置细节见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md)）：
 
-1. **老项目切 `global` 前先对齐全队 CLI 版本**：旧版 1.x / 2.0 CLI 只认识项目内技能。把已有仓库切到 `global` 前，先让全队升级到 OpenSpec 2.1+，再由一人执行 `openspec update` 选择 **Switch to global**（或 `openspec init --scope global`）并提交删掉的仓库内技能目录。
-2. **使用 `--scope project` 时，Windows 成员有两项前置设置**：项目级技能在 macOS/Linux 下会把 `.claude/skills/openspec-*` 等作为相对符号链接提交进 Git。Windows 成员在 clone / checkout 前必须开启：
-   ```bash
-   git config --global core.symlinks true
-   ```
-   并在 Windows 系统设置中开启**开发者模式（Developer Mode）**。未开启这两项时，Git 会把符号链接检出成一行目标路径文本小文件；后续运行 `openspec update` 会自动识别并将其替换为普通 `SKILL.md` 拷贝（功能照常可用，只是失去链接去重；在 Windows 本机直接运行 `--scope project` 初始化时也会默认写入普通拷贝以便 Git 跨机传输）。
-
----
-
-## 标准协作流程（推荐）
-
-### 场景 1：独立功能，无依赖
-
-**团队成员 A**：做深色模式
-**团队成员 B**：做 CSV 导出
-
-这两个功能互不依赖，可以完全并行。
-
-#### 成员 A 的工作流
-
-```bash
-# 1. 创建 Git 分支
-git checkout -b feature/add-dark-mode
-
-# 2. 在 Claude Code 里发起 change
-/openspec-propose add-dark-mode
-
-# 3. 实现功能
-/openspec-apply-change add-dark-mode
-
-# 4. 提交代码和 specs
-git add openspec/changes/add-dark-mode/
-git add src/  # 实际代码改动
-git commit -m "Add dark mode support"
-
-# 5. 推送并创建 PR
-git push -u origin feature/add-dark-mode
-gh pr create --title "Add dark mode"
-
-# 6. PR 合并后，archive change
-git checkout main
-git pull
-/openspec-archive-change add-dark-mode
-
-# 7. 提交 archive 结果
-git add openspec/specs/
-git add openspec/changes/archive/
-git commit -m "Archive add-dark-mode change"
-git push
-```
-
-#### 成员 B 的工作流
-
-完全相同的流程，只是 change 名字不同。两人可以完全并行工作，互不干扰。
-
-**关键点**：
-- 各自在独立的 Git 分支上工作
-- 各自的 change 修改不同的 spec 文件
-- archive 顺序无所谓（因为没有依赖）
+- **项目级 `openspec update` 严格隔离**：只要仓库持有项目内技能或声明了 `skillsScope: project`，在该仓库内运行 `openspec update` 只更新仓库自身技能，绝不改动个人全局技能（若本机全局技能已过期，CLI 只打印一行提醒，让你在项目外单独更新）。
+- **显式声明 `skillsScope: project`**：`openspec init --scope project` 不会自动写入该字段；选用项目级作用域时，建议在 `openspec/config.yaml` 中显式补充并提交进 Git（本机记录已知项目的 `projects.json` 属纯本地元数据，绝不入库）。
+- **Windows 协同注意**：若仓库使用 `--scope project` 且由 macOS/Linux 提交了相对符号链接，Windows 成员 clone 前需开启 `git config --global core.symlinks true` 与系统开发者模式（未开启时后续运行 `openspec update` 会自动替换为普通文件拷贝）。
 
 ### 并行的真正边界是 capability path，不是 Git 分支名
 
-“两个人各有一条分支”只能隔离 Git 文件修改，不能保证两份 delta 都基于兼容的行为基线。协作前把 change 按完整 capability path 分成下面三类：
+“每人各拉一条分支”只能隔离文件修改，不能保证两份 delta 基于兼容的行为基线。开工前先按完整 capability path 分类：
 
 | 两个 change 的关系 | 能否并行实施 | archive 前必须做什么 |
 |---|---|---|
-| 不同 path，且没有跨域行为耦合 | 可以 | 各自 validation；正常 archive |
-| 不同 path，但共享身份、权限、兼容性或事件语义 | 可以有限并行 | proposal 写 impact matrix；彼此至少 verify relevant spec |
-| 同一 path，或会改同一 requirement | 实现可并行，spec 基线不能各自独立推进 | 指定顺序；前一个 archive 后，后一个重读 main spec、重写 delta 并验证 |
-| taxonomy 本身要改（拆分/合并/移动 path） | 不应当作普通 feature 并行 | 单独 rebaseline，先盘点所有 active changes |
+| **不同 path，且无跨域耦合** | 可以自由并行 | 各自 `openspec validate --strict` 后正常 archive |
+| **不同 path，但共享角色、状态或事件语义** | 可有限并行 | `proposal.md` 写明影响矩阵，彼此核对关联主 spec |
+| **同一 path，或改动同一 requirement** | 实现可并行，spec 基线必须串行对齐 | 约定先后顺序；前者 sync/archive 后，后者拉 `main` 重基线并重新校验 |
+| **taxonomy 重构（拆分/合并/移动 path）** | 不应与普通 feature 并行 | 单独发起 rebaseline，先盘点全部 active changes |
 
-例如 Alice 改 `identity/session` 的 refresh，Bob 改 `identity/session` 的 expiry。如果 Bob 的 delta 是从 Alice archive 前的 requirement block 写的，Bob 不应直接 archive。正确节奏是：
+![多人协作：异路径并行 vs 同路径同步重基](figures/55-multi-dev-capability-coordination.svg)
 
-```text
-Alice archive identity/session
-  → Bob 更新 main
-  → Bob 读取最新 requirement + scenarios
-  → Bob 重新基线自己的 MODIFIED delta
-  → Bob strict validate
-  → Bob archive
-```
-
-已由独立 sync 写入的**完全一致** delta 在 v1.8.0（v1.7.0 起）可成为 archive no-op；这只是降低了“已正确同步”的重复写入风险。它不等于两个不同改动自动合并，更不能代替上面的重读、review 和 rebaseline。
-
-团队可以在 PR 描述中固定一张小表，让这种协调显式可见：
+团队可在 PR 描述里固定一张协调表，让同域碰撞在评审前就暴露出来：
 
 ```markdown
 | capability path | action | coordination |
 |---|---|---|
-| identity/session | MODIFIED | archive after #123; rebaseline against its main spec |
-| identity/login | verify only | confirm login does not issue an invalid refresh token |
+| approvals/decision | MODIFIED | archive after #128; rebaseline against updated main spec |
+| notifications/decision-events | verify only | confirm rejection rework payload does not break event schema |
 ```
 
-### 可视化：并行开发的正确姿势
+### `/openspec-sync-specs`：把 spec 合并提前到 archive 之前
 
-```mermaid
-graph TB
-    subgraph 正确做法
-    A1["main 分支"] --> B1[Alice: feature/dark-mode]
-    A1 --> C1[Bob: feature/csv-export]
-    B1 --> D1[修改 specs/ui/spec.md]
-    C1 --> E1[修改 specs/requests/submission/spec.md]
-    D1 --> F1[PR 合并]
-    E1 --> G1[PR 合并]
-    F1 --> H1[archive dark-mode]
-    G1 --> I1[archive csv-export]
-    H1 --> J1[main 分支更新]
-    I1 --> J1
-    end
-    style J1 fill:#ccffcc,stroke:#00ff00
-```
+标准流程是 `propose → apply → archive`，即代码全写完归档时才把 delta 合并进 `openspec/specs/`。但在多人协作里，等一整周代码写完才更新主 spec 往往太晚——同事早已基于旧主 spec 开工了。
 
-```mermaid
-graph TB    
-    subgraph 错误做法
-    A2["main 分支"] --> B2[Alice: feature/dark-mode]
-    A2 --> C2[Bob: feature/csv-export]
-    B2 --> D2[修改 specs/requests/submission/spec.md]
-    C2 --> E2[修改 specs/requests/submission/spec.md]
-    D2 --> F2[冲突！]
-    E2 --> F2
-    end
-    
-    style F2 fill:#ffcccc,stroke:#ff0000
-```
+**`/openspec-sync-specs` 的唯一方向，是把当前 change 的 delta specs 推向 `openspec/specs/`（同时保持该 change 继续活跃，不归档、不移动目录）。** 记住它的五个核心行为：
+
+- **方向永远是 `changes/<id>/specs/` → `openspec/specs/`**：它把你的已定稿行为合同提前合入主线供同事基于最新基线开工；**它绝不会把主线 `openspec/specs/` 拉回并更新你的 change delta**。
+- **语义合并而非整文件覆盖**：`MODIFIED` 只更新被提到的 requirement，其余段落原样保留；在 sync 工作流中，若 `ADDED` 的 requirement 同名条目已存在，会按隐式 `MODIFIED` 更新（注意：处于维护模式的 CLI 确定性合并路径遇到同名且正文不同的 `ADDED` 会直接报错中止）。
+- **支持子集同步**：一个多 capability change 里如果只有 `approvals/decision` 已定稿，可以只同步这一份 delta spec，不必把尚未稳定的其他 capability 一起推回主线。
+- **幂等且不阻断后续归档**：相同 delta 重复执行 sync 结果一致；当已同步的 delta 与主 spec 完全一致时，最终 archive 阶段会自动跳过重复写入（no-op）。
+
+| 当前场景 | 要不要先跑 `/openspec-sync-specs` |
+|---|---|
+| 你的 spec 变更已定稿，同事马上要改同一个 capability | **要**——先 sync 并提交到 `main`，让同事基于新主 spec 开工 |
+| 你的 spec 已稳定，但代码实现还需几天 | **要**——行为合同先落地主线，实现继续留在 active change 里 |
+| 代码与 spec 都已完成并验证通过 | 不必单独 sync，直接 `/openspec-archive-change` |
+| 你的 change delta 已经落后于最新 `main` | **绝对不要**——先 `git pull` 再用 `/openspec-update-change` 重基线，绝不可拿过期 delta 反向覆写主线 |
 
 ---
 
-### 场景 2：有依赖关系的功能
+## 四个典型协作场景
 
-**成员 A**：先做用户认证基础设施
-**成员 B**：基于认证做权限控制
+### 场景 1：异路径独立并行（`quality/inspections` 与 `audit/history`）
 
-B 依赖 A 的结果。
+- **Alice**：开发现场质检照片核验（`add-quality-photo-check`），修改 `specs/quality/inspections/spec.md`。
+- **Bob**：开发审计日志导出（`add-audit-export`），修改 `specs/audit/history/spec.md`。
 
-#### 成员 A 的工作流
+两条 change 触及完全不同的 capability path，无共享语义耦合，两人可彻底并行、archive 顺序任意：
 
 ```bash
-# 1. 创建分支和 change
-git checkout -b feature/add-auth-foundation
-/openspec-propose add-auth-foundation
+# Alice 的完整流（Bob 对 add-audit-export 执行相同节奏）
+git checkout -b feature/add-quality-photo-check
+/openspec-propose add-quality-photo-check
+/openspec-apply-change add-quality-photo-check
 
-# 2. 实现并提交
-/openspec-apply-change
-git add openspec/changes/add-auth-foundation/
-git add src/auth/
-git commit -m "Add authentication foundation"
-git push -u origin feature/add-auth-foundation
+git add openspec/changes/add-quality-photo-check/ src/
+git commit -m "Add quality photo check"
+git push -u origin feature/add-quality-photo-check
+gh pr create --title "Add quality photo check"
 
-# 3. 创建 PR 并等待 review
-gh pr create --title "Add authentication foundation"
-
-# 4. PR 合并后立即 archive
-git checkout main
-git pull
-/openspec-archive-change add-auth-foundation
-git add openspec/
-git commit -m "Archive add-auth-foundation"
+# PR 合并后立即在 main 上归档
+git checkout main && git pull
+/openspec-archive-change add-quality-photo-check
+git add openspec/specs/ openspec/changes/archive/
+git commit -m "Archive add-quality-photo-check"
 git push
 ```
 
-#### 成员 B 的工作流（依赖 A）
+### 场景 2：有前置依赖与 Change Stacking（`quality/inspections` → `approvals/decision`）
+
+把大需求拆成多层串联的 change（Change Stacking）时，OpenSpec 不会自动计算 change 依赖图，必须靠**明确串行顺序 + 在 `proposal.md` 与 PR 中显式声明依赖**来守住基线。
+
+以 BuildFlow 的“先建质检核对清单，再做审批质检门禁”为例：
+
+- **上游 change（Alice）**：`add-inspection-checklist`，在 `specs/quality/inspections/spec.md` 建立结构化核对清单能力。
+- **下游 change（Bob）**：`add-quality-gate-approval`，在 `specs/approvals/decision/spec.md` 增加“未完成核对清单禁止批准”的门禁规则。
+
+#### 正确串联步骤
+
+1. **Alice 先走完闭环**：完成 `feature/add-inspection-checklist` → PR 合并 → 在 `main` 上执行 `/openspec-archive-change add-inspection-checklist` 并推送。
+2. **Bob 拉取新基线后开工**：
 
 ```bash
-# 1. 等待 A 的 PR 合并和 archive 完成
-# 确保 main 分支已经有了 A 的 specs
+git checkout main && git pull
+git checkout -b feature/add-quality-gate-approval
+/openspec-propose add-quality-gate-approval
+```
 
-# 2. 从最新的 main 创建分支
-git checkout main
-git pull
-git checkout -b feature/add-authorization
+3. **在下游 `proposal.md` 与看板显式写明依赖与阻塞顺序**：
 
-# 3. 发起 change（此时可以看到 A 的 specs）
-/openspec-propose add-authorization
-
-# 4. 在 proposal 里明确依赖关系
-# 编辑 openspec/changes/add-authorization/proposal.md
-# 添加：
+```markdown
 ## Dependencies
-This change depends on `add-auth-foundation` being archived first.
+- `add-inspection-checklist` must be archived on `main` first.
+- Assumes `openspec/specs/quality/inspections/spec.md` defines required checklist completion states.
 
-# 5. 实现功能
-/openspec-apply-change
-
-# 6. 提交并创建 PR
-git add openspec/changes/add-authorization/
-git add src/auth/
-git commit -m "Add authorization based on authentication"
-git push -u origin feature/add-authorization
-gh pr create --title "Add authorization"
-
-# 7. PR 合并后 archive
-git checkout main
-git pull
-/openspec-archive-change add-authorization
-git add openspec/
-git commit -m "Archive add-authorization"
-git push
+## Conflicts
+- Coordinate with `add-approval-delegation` if both changes touch manager approval preconditions.
 ```
 
-**关键点**：
-- B 必须等 A archive 后再开始
-- B 的 proposal 里明确写出依赖关系
-- 这样可以避免基线不一致
+并在 PR 或团队看板固定归档次序（例如 `1. add-inspection-checklist → 2. add-quality-gate-approval → 3. add-rejection-rework-items`），约定下游分支在前序 change 未进入 `main` 基线前不得归档。
 
-### 可视化：依赖关系的正确处理
+4. **Review 人工核对语义冲突**：`openspec validate --strict` 检查结构、格式与最低内容门槛，但不会替你判断两个并行 change 的业务语义是否打架——评审时必须核对 delta 修改了哪些 requirement，以及这些 requirement 是否正被另一条 active change 触碰。
+
+#### 正确串行 vs 抢跑失控
 
 ```mermaid
 sequenceDiagram
     participant Main as main 分支
     participant Alice as Alice
     participant Bob as Bob
-    
-    Note over Alice: 开始 auth-foundation
-    Alice->>Main: PR: add-auth-foundation
+
+    Note over Alice: 开始 add-inspection-checklist
+    Alice->>Main: PR: add-inspection-checklist
     Main->>Main: 合并 PR
-    Alice->>Main: archive auth-foundation
-    Main->>Main: specs/ 更新
-    
-    Note over Bob: 等待 Alice 完成
-    Bob->>Main: git pull（拿到最新 specs）
-    Note over Bob: 开始 authorization
-    Bob->>Main: PR: add-authorization
+    Alice->>Main: archive add-inspection-checklist
+    Main->>Main: specs/quality/inspections 更新
+
+    Note over Bob: 等待 Alice 归档完成
+    Bob->>Main: git pull（获取最新主 spec）
+    Note over Bob: 开始 add-quality-gate-approval
+    Bob->>Main: PR: add-quality-gate-approval
     Main->>Main: 合并 PR
-    Bob->>Main: archive authorization
-    
-    Note over Main: ✅ 基线一致，没有冲突
+    Bob->>Main: archive add-quality-gate-approval
+
+    Note over Main: 基线一致，无冲突
 ```
 
-**错误做法**：Bob 不等 Alice，直接开始
+如果 Bob 不等 Alice 归档就抢跑基于旧主 spec 开工：
 
 ```mermaid
 sequenceDiagram
     participant Main as main 分支
     participant Alice as Alice
     participant Bob as Bob
-    
-    Note over Alice,Bob: 同时开始
-    Alice->>Main: PR: auth-foundation
-    Bob->>Main: PR: authorization（基于旧 specs）
-    Main->>Main: 合并 Alice 的 PR
-    Alice->>Main: archive auth-foundation
-    Main->>Main: specs/ 更新
+
+    Note over Alice,Bob: 同时基于旧基线开工
+    Alice->>Main: PR: add-inspection-checklist
+    Bob->>Main: PR: add-quality-gate-approval（旧 specs）
+    Main->>Main: 合并并归档 Alice 的 change
+    Main->>Main: specs/quality/inspections 更新
     Main->>Main: 合并 Bob 的 PR
-    Bob->>Main: archive authorization
-    
-    Note over Main: ❌ Bob 的 specs 不包含 Alice 的修改<br/>基线不一致！
+    Bob->>Main: archive add-quality-gate-approval
+
+    Note over Main: Bob 的 delta 缺少 Alice 的基线变更<br/>主 spec 基线不一致
 ```
 
----
+### 场景 3：同路径并行修改（`approvals/decision` 同步与重基线）
 
-### 场景 3：并行修改同一个 spec 文件（需要协调）
+假设两位工程师都要修改同一个 capability `approvals/decision`（`openspec/specs/approvals/decision/spec.md`）：
 
-**成员 A**：给施工任务列表加过滤功能
-**成员 B**：给施工任务列表加排序功能
+- **Alice**：`add-approval-delegation`（为项目经理新增临时审批代理权）；
+- **Bob**：`add-rejection-rework-items`（细化驳回动作，要求附带整改清单项）。
 
-两个功能都要修改 `specs/requests/submission/spec.md`。
+**默认首选依然是错开时间**：Alice 先合并并归档，Bob 再拉取最新 `main` 开工。
 
-#### 推荐做法：错开时间
+**若因工期紧张必须并行，按“上游主动 sync/archive → 下游拉主线后用 `/openspec-update-change` 重基线”配合**：
+
+#### 1. Alice 的主动路径：提前推入主 spec（或先完成归档）
+
+Alice 的审批代理 delta 一旦评审定稿，哪怕代码还没写完，就先把 `approvals/decision` 推回主线（若已完成全部实现，则直接走 `/openspec-archive-change`）：
 
 ```bash
-# 团队协调：A 先做，B 后做
+# Alice 在审批代理 delta 定稿后提前同步进 openspec/specs/
+/openspec-sync-specs add-approval-delegation
+git add openspec/specs/approvals/decision/spec.md openspec/changes/add-approval-delegation/
+git commit -m "Sync approvals/decision delta for approval delegation"
+# 通过 PR 合并到 main，让团队立刻看到最新主 spec
+```
 
-# 成员 A
-git checkout -b feature/add-request-filter
-/openspec-propose add-request-filter
-/openspec-apply-change
+#### 2. Bob 的重基线路径：拉最新主 spec → 用 `/openspec-update-change` 重写自己的 delta
+
+Alice 的更新进入 `main` 后，Bob 不要继续拿着旧 delta 硬跑 archive，更不要对自己的过期分支跑 `/openspec-sync-specs`：
+
+```bash
+# 1. 拉取 main，获取 Alice 更新后的 openspec/specs/approvals/decision/spec.md
+git checkout feature/add-rejection-rework-items
+git pull origin main
+
+# 2. 阅读最新主 spec，再用 /openspec-update-change 基于新基线重基线自己的 delta
+#    例如：Alice 刚在 approvals/decision 中新增了「受托代理审批人」条款，
+#    Bob 在自己的 MODIFIED delta 里保留该代理审批人语义，再叠加「驳回必须附带整改清单项」，
+#    同时联动核对 changes/add-rejection-rework-items/ 下的 design.md 与 tasks.md
+/openspec-update-change add-rejection-rework-items
+
+# 3. 严格校验重基线后的 change
+openspec validate add-rejection-rework-items --type change --strict
+
+# 4. 提交重基线结果，继续完成实现并在 PR 合并后归档
+git add openspec/changes/add-rejection-rework-items/
+git commit -m "Rebaseline approvals/decision delta against approval delegation"
+# ... PR 合并后在 main 上执行：
+/openspec-archive-change add-rejection-rework-items
+```
+
+> **高危反模式警告：绝不要在过期 delta 上执行 `/openspec-sync-specs`！** `/openspec-sync-specs` 的方向是把当前 change 的 delta **推送写入** `openspec/specs/`。Bob 如果在未重基线的过期分支上运行它，会把基于旧基线写的 `MODIFIED` 块推回主 spec，轻则覆盖掉 Alice 刚刚合入的条款，重则制造隐蔽漂移。正确工具永远是：**先 `git pull` 读取最新主 spec，再用 `/openspec-update-change` 修订自己的 change delta**。
+
+同路径协作还需记住三条边界：
+
+- **优先用 `/openspec-archive-change` 归档**：多人改同一 capability 时，优先使用工作流技能 `/openspec-archive-change`（由 agent 做语义合并并执行 `change.archive.before` / `change.archive.completed` 检查点），而不要依赖处于维护模式的终端 CLI `openspec archive`。若需按顺序收尾多条已完成且有局部重叠的 change，可启用 custom profile 的 `/openspec-bulk-archive-change`，它会先核对代码库实际落地状态再逐条合并与触发检查点。
+- **能力退役（retire）与在途修改冲突**：若某条 PR 要退役整个 capability，必须先盘点同 path 的全部 active changes 并完成/取消/重基线，否则在途分支要到归档时才发现目标消失；即使声明了 `retire_capabilities: true`，主 spec 里遗留的 `## Notes` 或未归属段落也会阻止删除，须经团队评审迁出或显式清理。
+- **不要用 symlink 共享 `openspec/specs/` 企图绕开冲突**：符号链接布局不受官方支持（`openspec archive` 会直接拒绝归档符号链接 change 目录），且两人改的仍是同一份文件、反而破坏可追溯性；跨仓库共享正式 spec 请使用 Store（见 [24](24-高级-store-跨仓库协同.md) 与 [26](26-高级-治理边界与漂移维护.md)）。
+
+### 场景 4：开发中途插队紧急 bugfix
+
+Bob 正在开发 `feature/add-audit-export`，线上突然爆出审批状态守卫漏洞，需要立刻修复 `approvals/decision`：
+
+```bash
+# 1. 暂存当前分支工作（或先提交 WIP）
+git stash
+
+# 2. 基于最新 main 开独立 bugfix 分支与 change
+git checkout main && git pull
+git checkout -b bugfix/fix-approval-status-guard
+/openspec-propose fix-approval-status-guard
+/openspec-apply-change fix-approval-status-guard
 git add openspec/ src/
-git commit -m "Add request filter"
-git push -u origin feature/add-request-filter
-gh pr create --title "Add request filter"
+git commit -m "Fix approval status transition guard"
+git push -u origin bugfix/fix-approval-status-guard
+gh pr create --title "Fix approval status transition guard"
 
-# PR 合并后立即 archive
-git checkout main
-git pull
-/openspec-archive-change add-request-filter
+# 3. PR 合并后立刻归档
+git checkout main && git pull
+/openspec-archive-change fix-approval-status-guard
 git add openspec/
-git commit -m "Archive add-request-filter"
+git commit -m "Archive fix-approval-status-guard"
 git push
 
-# 成员 B 等 A 完成后再开始
-git checkout main
-git pull  # 拿到 A 的 specs 更新
-git checkout -b feature/add-request-sort
-/openspec-propose add-request-sort
-# ... 后续流程相同
+# 4. 切回原 feature 分支并同步最新 main 基线
+git checkout feature/add-audit-export
+git rebase main
+git stash pop
 ```
-
-#### 如果必须并行：使用 sync 命令
-
-如果 A 和 B 必须同时开始（比如紧急需求），可以这样：
-
-```bash
-# 成员 A 和 B 同时开始
-# A: feature/add-request-filter
-# B: feature/add-request-sort
-
-# A 先完成并 archive
-# （A 的流程省略）
-
-# B 在 archive 前需要 sync
-git checkout feature/add-request-sort
-git pull origin main  # 拉取 A 的更新
-
-# 运行 sync 命令（core profile 默认可用）
-/openspec-sync-specs add-request-sort
-
-# 手动处理冲突（当前做法）
-# 1. 查看 A 的 delta spec
-cat openspec/changes/archive/*-add-request-filter/specs/requests/submission/spec.md
-
-# 2. 合并到自己的 delta spec
-# 编辑 openspec/changes/add-request-sort/specs/requests/submission/spec.md
-# 确保包含 A 的修改 + 自己的修改
-
-# 3. 提交并 archive
-git add openspec/
-git commit -m "Sync with add-request-filter changes"
-/openspec-archive-change add-request-sort
-```
-
-**关键点**：
-- 尽量错开时间，避免并行修改同一个 spec
-- 如果必须并行，后 archive 的人要用 `/openspec-sync-specs` 同步，并手动审查 delta spec 是否仍然准确
-- `/openspec-sync-specs` 在当前 core profile 中默认可用
-- **退役 vs 在途修改**：若某人退役整个 capability，而另一个 in-flight change 仍在 MODIFIED 它——后者可能到 archive 才因 target 不存在而失败。退役 PR 必须盘点同 path 的 active changes，先完成/取消/重基线，而不是把 marker 当作抢占所有权。
-- **退役 vs orphan content（v1.10.0）**：即使 `retire_capabilities: true` 已声明，main spec 里的 `## Notes`、orphan paragraph/section 等未归属内容也会阻止删除。CLI 会列 blocking lines；团队要先决定迁入 `## Purpose`/canonical requirement 还是经 review 删除，不能让退役者单方面抹掉其他人的治理信息。
 
 ---
 
-### 别用 symlink 共享 `openspec/specs` 来"解决"冲突
+## Git 分支模型与常见故障处置
 
-v1.14.2/v1.14.3 起 `openspec/`、`changes/`、`specs/` 目录和单条 `spec.md` 都可以是项目内符号链接，于是很容易想到"把 `specs/` 链到一个共享目录，两个人就不用抢同一个文件了"。这解决不了上面的问题，只把冲突换了个地方：
-
-- 链接指向的仍是**同一个文件**，两人改的还是同一份正文，Git 里该冲突照样冲突；若共享目录在仓库外，clone 下来直接是断链。
-- OpenSpec 对 spec 正文没有 hash、没有变更记录，链接让"谁在什么时候手改了哪一段"更难追溯（见 [26](26-高级-治理边界与漂移维护.md) 的漂移维护）。
-- symlink 的定位是**本仓库内的目录摆放**，不是跨人协作机制。真要跨仓库共享正式 spec，用 store（见 [24](24-高级-store-跨仓库协同.md)），它带来的是可发现的索引与显式引用，而不是一个隐式共享的目录。
-
-并行改同一 capability 时的正解仍是本节的纪律：**按 capability path 切分工作**，或者错开时间、由后完成的一方 rebase 并重跑 `openspec validate`。
-
-## Git 分支策略推荐
-
-### 策略 1：Feature Branch + PR（推荐）
+### Feature Branch + PR 主线模型
 
 ```mermaid
 gitGraph
     commit id: "initial"
-    branch feature/add-dark-mode
-    checkout feature/add-dark-mode
-    commit id: "propose dark-mode"
-    commit id: "implement dark-mode"
+    branch feature/add-quality-photo-check
+    checkout feature/add-quality-photo-check
+    commit id: "propose quality-photo-check"
+    commit id: "implement quality-photo-check"
     checkout main
-    merge feature/add-dark-mode tag: "PR merged"
-    commit id: "archive dark-mode"
-    
-    branch feature/csv-export
-    checkout feature/csv-export
-    commit id: "propose csv-export"
-    commit id: "implement csv-export"
+    merge feature/add-quality-photo-check tag: "PR merged"
+    commit id: "archive quality-photo-check"
+
+    branch feature/add-audit-export
+    checkout feature/add-audit-export
+    commit id: "propose audit-export"
+    commit id: "implement audit-export"
     checkout main
-    merge feature/csv-export tag: "PR merged"
-    commit id: "archive csv-export"
+    merge feature/add-audit-export tag: "PR merged"
+    commit id: "archive audit-export"
 ```
 
-**优点**：
-- 每个 change 独立开发和 review
-- PR 可以同时 review 代码和 specs
-- 主分支始终保持稳定
+标准节奏始终是五步：从 `main` 拉分支 → 分支内 `propose` + `apply` → 代码与 delta spec 同 PR 评审 → 合并到 `main` → 立即在 `main` 上执行 archive 并提交。
 
-**工作流**：
-1. 从 main 创建 feature 分支
-2. 在分支上完成 change（propose → apply）
-3. 提交代码 + specs，创建 PR
-4. PR 合并后，在 main 上 archive
-5. 提交 archive 结果
+### 常见故障速查
 
-### 策略 2：Stacked Changes（高级）
+#### Q1：两人同时归档产生了 Git 冲突怎么办？
 
-适合大功能拆分成多个小 change（工作流如下；不再用 gitGraph 图）：
+先区分两类失败：如果是 delta 与最新主 spec 不匹配，archive 本身会中止而不落盘，按场景 3 重基线即可；如果是**两条已经各自完成 archive 的提交**在推送 `main` 时发生 Git 冲突，后推送者拉取并手工合并冲突标记：
 
-**工作流**：
-1. 先做 auth-foundation，PR 合并后 archive
-2. 从 main 创建 auth-permissions 分支
-3. 在 proposal 里声明依赖 auth-foundation
-4. 依次完成并 archive
+```bash
+git pull
+# 打开冲突的 openspec/specs/approvals/decision/spec.md
+# 保留双方已验证通过的 requirement 与 scenario，删除冲突标记
+openspec validate --specs --strict
+git add openspec/specs/approvals/decision/spec.md
+git commit -m "Resolve archive conflict on approvals/decision"
+git push
+```
 
-**优点**：
-- 大功能可以分批 review 和上线
-- 每个 change 保持小而聚焦
+预防方式很简单：归档前一律先 `git pull`，并尽量通过串行 PR 节奏完成归档。
+
+#### Q2：忘了 archive `change-a` 就开工了 `change-b`
+
+先回到 `main` 补做 `/openspec-archive-change change-a` 并推送；然后拉取最新 `main` 到 `change-b` 分支，若 `change-b` 刚起步可直接重新 `/openspec-propose`，若已写了不少内容则用 `/openspec-update-change change-b` 对照最新主 spec 更新 delta 并重跑 `openspec validate change-b --type change --strict`。
+
+#### Q3：快速判断两条 change 能否并行
+
+| 关系条件 | 能否并行 | 处理策略 |
+|---|---|---|
+| 修改不同 capability spec 文件 | 可以 | 各自独立分支推进，归档顺序任意 |
+| 修改同一 spec 的不同 requirement | 谨慎并行 | 约定先合并方提前 `/openspec-sync-specs`，后方拉 `main` 用 `/openspec-update-change` 重基线 |
+| 修改同一 requirement | 不建议 | 错开时间串行执行，避免语义覆写 |
+| 存在明确前后依赖 | 不能 | 按场景 2 串行推进，上游归档后下游再开工 |
 
 ---
 
-## 常见问题和解决方案
+## 团队落地规范与 3 人周协作节奏
 
-### Q1: 两个人同时 archive 了，怎么办？
-
-这里先区分两类问题：OpenSpec 的 delta 与最新 main spec 不匹配时，archive 自己会中止且不写文件，应按本章前面的 rebaseline 步骤处理；下面说的是两条**已经完成 archive 的 Git 提交**在合并分支时产生的 Git conflict，才会出现 marker。
-
-**场景**：
-- 成员 A archive 了 change-a
-- 成员 B 同时 archive 了 change-b
-- 两个 archive 都修改了 `specs/requests/submission/spec.md`
-
-**解决**：
-```bash
-# 后 push 的人会遇到 Git 冲突
-git pull  # 会提示冲突
-
-# 手动解决冲突
-# 1. 打开 openspec/specs/requests/submission/spec.md
-# 2. 找到冲突标记（<<<<<<< ======= >>>>>>>）
-# 3. 合并两个 change 的修改
-# 4. 删除冲突标记
-
-git add openspec/specs/requests/submission/spec.md
-git commit -m "Resolve archive conflict between change-a and change-b"
-git push
-```
-
-**预防**：
-- 团队约定：archive 前先 `git pull`
-- 使用 PR 流程，让 archive 串行化
-
-### Q2: 忘记 archive 就开始下一个 change 了
-
-**场景**：
-- 完成了 change-a，但忘记 archive
-- 直接开始了 change-b
-- change-b 看不到 change-a 的 specs
-
-**解决**：
-```bash
-# 1. 先回去 archive change-a
-/openspec-archive-change change-a
-git add openspec/
-git commit -m "Archive change-a (late)"
-git push
-
-# 2. 如果 change-b 已经开始，需要重新生成 specs
-# 方式 1：重新 propose（如果还没写太多）
-rm -rf openspec/changes/change-b/
-/openspec-propose change-b
-
-# 方式 2：手动更新 delta spec（如果已经写了很多）
-# 编辑 openspec/changes/change-b/specs/
-# 确保基于最新的 openspec/specs/
-```
-
-**预防**：
-- 养成习惯：PR 合并后立即 archive
-- 团队约定：每天结束前检查是否有未 archive 的 change
-
-### Q3: 怎么知道哪些 change 可以并行？
-
-**判断标准**：
-
-| 条件 | 可以并行？ | 原因 |
-|------|-----------|------|
-| 修改不同的 spec 文件 | ✅ 可以 | 不会冲突 |
-| 修改同一个 spec 的不同 requirement | 谨慎（需 sync） | 可能冲突，需提前 sync 或重基线 |
-| 修改同一个 requirement | ❌ 不建议 | 肯定冲突，错开时间 |
-| 有依赖关系 | ❌ 不能 | 必须串行 |
-
-### 可视化：并行判断决策树
-
-```mermaid
-graph TD
-    A[两个 change 能并行吗？] --> B{修改同一个<br/>spec 文件？}
-    B -->|否| C[✅ 可以并行]
-    B -->|是| D{修改同一个<br/>requirement？}
-    D -->|否| E[谨慎并行<br/>需要 sync]
-    D -->|是| F[❌ 不建议并行<br/>错开时间]
-    
-    A --> G{有依赖关系？}
-    G -->|是| H[❌ 不能并行<br/>必须串行]
-    G -->|否| I{继续检查<br/>spec 文件}
-    
-    style C fill:#ccffcc,stroke:#00ff00
-    style E fill:#ffffcc,stroke:#ffaa00
-    style F fill:#ffcccc,stroke:#ff0000
-    style H fill:#ffcccc,stroke:#ff0000
-```
-
-**当前做法**：OpenSpec 目前不会自动计算 change 依赖图。团队要把依赖关系写进 `proposal.md`、PR 描述或项目看板里，并在每天同步时确认谁在改哪个 spec。
-
-### Q4: 怎么处理紧急 bugfix？
-
-**场景**：
-- 正在做 feature-a
-- 突然来了紧急 bugfix
-
-**推荐流程**：
-```bash
-# 1. 暂存当前工作
-git stash  # 或者提交到当前分支
-
-# 2. 切换到 main，创建 bugfix 分支
-git checkout main
-git pull
-git checkout -b bugfix/critical-issue
-
-# 3. 快速修复
-/openspec-propose fix-critical-issue
-/openspec-apply-change
-git add openspec/ src/
-git commit -m "Fix critical issue"
-git push -u origin bugfix/critical-issue
-
-# 4. 创建 PR，快速合并
-gh pr create --title "Fix critical issue"
-
-# 5. PR 合并后 archive
-git checkout main
-git pull
-/openspec-archive-change fix-critical-issue
-git add openspec/
-git commit -m "Archive fix-critical-issue"
-git push
-
-# 6. 回到原来的工作
-git checkout feature/feature-a
-git rebase main  # 拉取最新的 specs
-git stash pop  # 恢复之前的工作
-```
-
----
-
-## 团队协作最佳实践
-
-### Do's and Don'ts 速查表
+### Do's & Don'ts、命名规范与 PR 模板
 
 | 推荐做法 | 避免做法 |
 |---|---|
-| 一个 change 一个分支 | 多个 change 共用一个分支 |
-| PR 合并后立即 archive | PR 合并后忘记 archive |
-| 每天开始前 git pull | 从不 pull，基于旧代码 |
-| 在 proposal 里声明依赖 | 依赖关系不写清楚 |
-| 团队沟通谁改哪个 spec | 不沟通，盲目并行 |
+| 一个 change 对应一个独立 Git 分支 | 多条 change 混在同一分支里打包提交 |
+| PR 合并后立即在 `main` 上 archive | 合并后把已上线 change 长期遗留在 `changes/` |
+| 每天开工前 `git pull` 对齐最新 `openspec/specs/` | 基于数天前的旧主 spec 盲写 delta |
+| 在 `proposal.md` 与 PR 中写清依赖与触及 path | 不沟通、不声明，等归档撞车才发现改了同一条 |
 
-### 1. 建立 change 命名规范
+推荐分支与 change 命名对齐：
 
 ```text
 功能类：feature/<name>  →  add-<feature>
@@ -597,22 +362,7 @@ git stash pop  # 恢复之前的工作
 重构类：refactor/<name> →  refactor-<component>
 ```
 
-### 2. 在 proposal 里声明依赖
-
-```markdown
-# Proposal: Add Authorization
-
-## Dependencies
-- `add-auth-foundation` must be archived first
-- Requires `specs/auth/spec.md` to include authentication requirements
-
-## Conflicts
-- May conflict with `add-oauth-support` if both modify auth flow
-```
-
-### 3. 使用 PR template
-
-创建 `.github/pull_request_template.md`：
+在仓库内放置 `.github/pull_request_template.md`，强制每次评审把代码、delta spec 与归档状态放在同一屏核对：
 
 ```markdown
 ## OpenSpec Change
@@ -621,190 +371,58 @@ git stash pop  # 恢复之前的工作
 
 ## Dependencies
 - [ ] No dependencies
-- [ ] Depends on: (list other changes)
+- [ ] Depends on archived change: `<upstream-change>`
 
-## Specs Modified
+## Capabilities Modified
 - [ ] No spec changes
-- [ ] Modified: (list spec files)
+- [ ] Modified paths: (e.g., `approvals/decision`, `quality/inspections`)
 
 ## Archive Checklist
-- [ ] Code changes complete
-- [ ] Tests passing
-- [ ] Ready to archive after merge
+- [ ] `openspec validate <change-name> --type change --strict` passed
+- [ ] Tests passing and ready to archive immediately after merge
 ```
 
-### 4. 团队约定
+### BuildFlow 三人团队两周协作示例
 
-**每日同步**：
-- 每天开始前 `git pull`，确保基于最新 specs
-- 只 archive 已合并到主分支、且按最新 main spec 验证通过的 change；未合并的 change 保持 active
+- **Alice**：负责工序申请与质检核对（`requests/submission`、`quality/inspections`）
+- **Bob**：负责审批流（`approvals/decision`）
+- **Carol**：负责通知与审计（`notifications/decision-events`、`audit/history`）
 
-**沟通机制**：
-- 在团队频道宣布"我要修改 `requests/submission` capability"
-- 避免多人同时修改同一个 spec
-
-**Code Review**：
-- Review 时同时看代码和 specs
-- 确保 delta spec 准确反映了代码变化
-
----
-
-## 高级话题：Change Stacking
-
-**注意**：Change Stacking 是一个高级工作流模式，目前需要手动管理依赖关系。
-
-当前更稳妥的做法，是把依赖关系写在人能看到、review 能检查的位置。
-
-### 在 proposal 里声明依赖
-
-```markdown
-## Dependencies
-- `add-auth-foundation` must be archived first.
-- This change assumes `specs/auth/spec.md` already contains authentication requirements.
-
-## Conflicts
-- Coordinate with `add-oauth-support` if both changes modify login or session behavior.
-```
-
-### 在 PR 或看板里维护顺序
-
-```markdown
-Change order:
-1. add-auth-foundation
-2. add-authorization
-3. add-role-management
-
-Blocking rule:
-- Do not start `add-authorization` until `add-auth-foundation` is archived on main.
-```
-
-### 用 review 检查冲突
-
-`openspec validate` 能检查结构、格式和最低内容门槛（场景存在等；SHALL/MUST 自 v1.8.0 起是 guidance，normal 模式缺失仅 WARNING），但它不会替你判断两个并行 change 是否语义冲突。review 时要明确检查两件事：这次 delta spec 改了哪些 requirement，以及这些 requirement 是否正被另一个 active change 修改。
-
----
-
-## `/openspec-sync-specs`：不等 archive 就把 spec 合并回主线
-
-### 为什么需要它
-
-标准流程是 `propose → apply → archive`——archive 时才把 delta spec 合并回 `specs/`。但多人协作时这个节奏太慢了。
-
-假设 Alice 和 Bob 同时开工：
+**第 1 周（全员异路径并行）**：
 
 ```text
-Alice: add-qc-check     → 改 specs/quality/spec.md（新增 Requirement: Photo Verification）
-Bob:   add-qc-report    → 也改 specs/quality/spec.md（修改 Requirement: Report Format）
-```
-
-如果 Alice 先 archive，Bob 的 delta 是基于旧 `specs/quality/spec.md` 写的——他在 `## MODIFIED Requirements` 段下的 `### Requirement: Report Format` 期望的是旧版本基线。等 Bob archive 时，如果 requirement 块与最新主 spec 冲突就会被拒绝归档，必须手动重基线。
-
-**sync 的价值就是把"等 archive 才合并"拆成两步**：先把 spec 级别的变更合并回主线（sync），代码实现可以继续留在 change 里（apply 还没完）。这样 Bob 开工时看到的 `specs/quality/spec.md` 已经包含了 Alice 的 spec 变更，不会产生基于旧基线的冲突。
-
-### 它做什么
-
-`/openspec-sync-specs` 把当前 change 的全部 delta spec 按 ADDED/MODIFIED/REMOVED/RENAMED 语义合并到 `openspec/specs/` 的对应 main spec 中。关键行为：
-
-- **智能合并，不是文件覆盖**——MODIFIED 只改提到的 requirement，不改的保留原样。ADDED 如果 main spec 已经有了同名 requirement 就当 MODIFIED 处理（sync workflow 模板原文：`If requirement already exists → update it to match (treat as implicit MODIFIED)`，`sync-specs.ts:114`。注意这是 **sync workflow 的行为**；程序化合并路径遇到同名 ADDED 会直接抛 `<spec> ADDED failed for header "### Requirement: X" - already exists`，`specs-apply.ts:577`）
-- **幂等**——同样的 delta 跑两次 sync，结果一样
-- **不归档**——change 仍然 active，代码实现和 tasks 不受影响
-- **sync 后再 archive**——sync 后的 delta 和 main spec 完全一致时，archive 是 no-op（只移动目录，不重写文件）
-
-### 什么时候用它
-
-| 场景 | 要不要 sync |
-|------|------------|
-| 你的 change 涉及 specs 变更，而同事马上要改同一个 capability | **sync**——先合并，同事基于你的 spec 开工 |
-| 你的 spec 已经稳定，但代码还没写完 | **sync**——spec 先落地，代码慢慢写 |
-| 整个 change（spec + 代码）都完了 | 直接 archive，不需要单独 sync |
-| 你的 change 是 `skip_specs: true` | 不需要 sync（没有 delta spec） |
-| 不确定 delta 是否最终版 | 可以 sync——反正 archive 时可以再 sync 一次（幂等） |
-
-### 一句话
-
-`/openspec-sync-specs` 把 spec 的合并时机从 archive 提前到"现在"，让并行开发的人看到彼此已经确定的 spec 变更，减少 archive 时的冲突——它是多人协作中"spec 级别的 rebase"。
-
----
-
-## 实战案例：3 人团队开发工程项目管理系统
-
-**团队**：
-- Alice：负责施工任务模块
-- Bob：负责质量验收模块
-- Carol：负责通知模块
-
-### 可视化：团队协作时间线
-
-**第 1 周**：
-
-```text
-Alice: feature/add-request-list      → 修改 specs/requests/submission/spec.md
+Alice: feature/add-request-filters   → 修改 specs/requests/submission/spec.md
 Bob:   feature/add-decision-history  → 修改 specs/approvals/decision/spec.md
 Carol: feature/add-decision-notify   → 修改 specs/notifications/decision-events/spec.md
 ```
 
-三人完全并行，互不干扰。
+三人分别改不同 capability path，独立 PR、独立归档，零碰撞。
 
-**第 2 周**：
+**第 2 周（含前置依赖的协同）**：
 
 ```text
-Alice: feature/add-request-export  → 修改 specs/requests/submission/spec.md
-Bob:   feature/add-approval-revoke → 依赖 Alice 新增的申请可见性规则
-Carol: feature/add-site-notify     → 修改 specs/notifications/decision-events/spec.md
+Alice: feature/add-inspection-checklist  → 修改 specs/quality/inspections/spec.md
+Bob:   feature/add-quality-gate-approval → 依赖 Alice 的核对清单状态，修改 specs/approvals/decision/spec.md
+Carol: feature/add-audit-export          → 修改 specs/audit/history/spec.md
 ```
 
-Bob 需要等 Alice 的 change archive 后再开始。
+1. **周一站会**：三人宣布本周触及的 capability path；Bob 登记对 `add-inspection-checklist` 的前置依赖。
+2. **周三**：Alice 的核对清单规格定稿后执行 `/openspec-sync-specs`（或完成合并与 `/openspec-archive-change`）并通知团队；Bob `git pull` 拉取最新 `specs/quality/inspections/spec.md` 后切出分支启动 `add-quality-gate-approval`。
+3. **周五评审与收尾**：每个 PR 同时评审代码与 delta spec；合并后立即在 `main` 归档，保证下周一全队从干净一致的主基线出发。
 
-**协作流程**：
+### 跨仓库协同提示（Store）
 
-1. **周一早上**：团队站会，宣布本周计划
-   - Alice: "我要做申请导出，会修改 `requests/submission`"
-   - Bob: "我要做审批撤回，依赖 Alice 的申请可见性规则"
-   - Carol: "我要做现场站内通知，修改 `notifications/decision-events`"
+本文聚焦单仓多开发协作；若系统拆成多个代码库并需跨仓共享能力契约，使用 OpenSpec Store（beta）通过 `references:` 按需引用外部仓库 specs，各仓仍维护自己的 `spec-driven` change 与归档节奏（完整机制见 [24](24-高级-store-跨仓库协同.md)）。
 
-2. **周三**：Alice 完成申请导出
-   - Alice archive 后在团队频道通知："申请导出已 archive，Bob 可以开始了"
-   - Bob 从 `main` 创建分支，开始审批撤回功能（`add-approval-revoke`）
-
-3. **周五**：Code Review
-   - 每个 PR 都包含代码 + specs
-   - Reviewer 检查 delta spec 是否准确
-
-4. **周五下班前**：Archive 所有完成的 change
-   - 确保 main 分支的 specs 是最新的
-   - 下周一可以基于最新基线开始
-
----
-
-## 跨仓库协作（store 场景）
-
-本文讨论的协作模式是基于「单个仓库内多个 change」的场景。多仓库场景下，store 模型提供跨仓库上下文引用：
-
-### 跨仓库协作分层
-
-使用 store 时，协作分为两层：
-
-| 层 | 内容 | 谁参与 |
-|----|------|--------|
-| **Store/Reference 层** | 声明跨仓库依赖（`references:`），取得 referenced store 的路径并按需读取 spec | 所有相关 repo 的开发者 |
-| **Repo 层** | 单个仓库的具体实现 | 该 repo 的开发者 |
-
-跨仓库协作原则：
-
-- **`references:` 声明「这个项目还关心哪些仓库的 specs」**，不包含跨仓库实现计划
-- **各 repo 各自创建 change 来实现自己的部分**，使用 `spec-driven` schema
-- **Change 生命周期不变** —— 实现完成后，各 repo 各自 archive 自己的 change
-- **`openspec context` 提供 referenced store 的 working set、路径和 `show --store` 入口**，作为按需读取的起点
-
-详细机制见 [24 高级·store 跨仓库协同](24-高级-store-跨仓库协同.md)。
+注意一条硬约束：当业务仓库的 `openspec/config.yaml` 仅作为指针指向外部 Store（配置了 `store: <id>` 且本地无独立 `specs/`/`changes/`）时，**`lifecycle:` 必须写在 Store 仓库自身的 `openspec/config.yaml` 中**——写在指针仓库里会按 fail-closed 直接校验报错，防止团队误以为配置已生效。
 
 ---
 
 ## 压缩结论
 
-1. **一个 change = 一个 Git 分支**，PR 合并后立即在 `main` 上执行 archive 闭环。
-2. **团队默认用 `global` 作用域装技能**，只把 `openspec/` 提交进 Git；若因云端托管 agent 选 `--scope project`，把 `skillsScope: project` 提交进 `config.yaml`，并提醒 Windows 成员开启 `core.symlinks=true` 与开发者模式。
-3. **并行的真正边界是 capability path**——不同 path 可自由并行，同一 path 需错开归档顺序或用 `/openspec-sync-specs` 提前同步并重基线。
-4. **有前置依赖时在 `proposal.md` 显式写明**，等上游 change archive 进 `main` 后再拉分支。
-5. **每天开工前 `git pull`**，确保始终基于最新正式 `openspec/specs/` 编写 delta。
+1. **一个 change = 一个 Git 分支**，PR 合并后及时在 `main` 上执行 `/openspec-archive-change` 完成基线闭环。
+2. **团队默认采用 `global` 技能作用域**，只提交 `openspec/`；仅当云端托管 agent 需要时选 `--scope project` 并提交 `skillsScope: project`。
+3. **并行的真实边界是 capability path**：异路径自由并行，同路径优先错开，确需并行时由先定稿方执行 `/openspec-sync-specs` 推入主 spec，后方拉取 `main` 后用 **`/openspec-update-change`** 重基线并严格校验。
+4. **切勿在过期 delta 上运行 `/openspec-sync-specs`**：它的方向永远是把 change 推向主 spec，而非把主 spec 拉进 change。
+5. **跨 change 依赖必须在 `proposal.md` 与 PR 中显式声明**，上游归档进 `main` 后下游再开工或归档。
 6. **Code Review 同时审代码与 delta spec**，合并前跑通 `openspec validate --strict`。

@@ -1,21 +1,6 @@
 # 51 · 实战：从一个真实 change 走完整条主线
 
-> 前面的几篇已经把概念一层层拆开了。这一篇不再单独讲概念，而是用一个完整的 BuildFlow 案例，把 `explore → propose → apply → archive` 整条主线真正走一遍（适用 openspec 2.3.0；下文以 Claude Code 的 `/openspec-*` 作为技能触发示例）。
-
----
-
-## 开始前的准备：这个案例假设你已经...
-
-**必须先读过的**：
-- `01` 初级篇 —— 知道几个基本动作
-- `10` 中级篇 —— 理解 `specs/`、`changes/`、artifact 与 delta spec
-
-**如果没读过上面两篇**：
-- 你会不理解"为什么要有这么多文件"
-- 你会不理解"delta spec 是什么"
-- 你会不理解"archive 在干什么"
-
-**建议**：如果你是直接跳到这篇的，先回去读 `01` 和 `10`，会顺很多。
+> 前面的几篇已经把概念一层层拆开了。这一篇不再单独讲概念，而是用一个完整的 BuildFlow 案例，把 `explore → propose → apply → archive` 整条主线真正走一遍（适用 openspec 2.3.0；下文以 Claude Code 的 `/openspec-*` 作为技能触发示例）。建议先读 [01 初级篇](01-初级-先把-openspec-用起来.md) 与 [10 中级篇](10-中级-把核心概念真正串起来.md)，熟悉 `specs/`、`changes/`、artifact 与 delta spec 的基本概念。
 
 ---
 
@@ -142,6 +127,13 @@ OpenSpec 的思路不是这样。
 
 在发起 change 之前，你可以先 `/openspec-explore` 探一下现状——施工任务页现有 spec 写了什么、过滤逻辑在哪、谁有导出权限。这是选做，但能让 `proposal.md` 的 `What Changes` 和 `Capabilities` 写得更准。
 
+> **贯穿本案例的两枚路标（`/openspec` 路由与 6 个内置 `lifecycle` 检查点）**
+> - **随时查进度**：走到任何一步拿不准下一步时，都可以直接问 `/openspec add-task-csv-export 现在进度到哪了？`，路由会按内置状态指南调 `openspec status` 汇报现状并点名下一个 skill，等你确认再动手。
+> - **若项目在 `openspec/config.yaml` 配置了 `lifecycle:`**，6 个内置检查点会按以下顺序落在这条主线上：
+>   - **第 1 步（Create）**：`change.create.before`（建目录前）→ `change.create.completed`（目录建完、写首份 artifact 前）
+>   - **第 7 / 9 步（Apply）**：`change.apply.before`（首次进入实施循环前）→ `change.apply.completed`（全部任务达到 `all_done` 且非中途暂停后）
+>   - **第 10 步（Archive）**：`change.archive.before`（确认同步选项与归档目标后、写主 spec 或移动前）→ `change.archive.completed`（目录移入 `changes/archive/` 后）
+
 ---
 
 ## 第 0.5 步：先证明该改 `task-tracking`，而不是临时造一个 `export` capability
@@ -181,6 +173,14 @@ openspec show task-tracking --type spec --json --requirements
 
 > **把原本一句模糊需求，展开成一个可实施的 change 工作包。**
 
+`/openspec-propose` 实际按固定顺序串联 CLI：
+
+1. 先调 `openspec instructions create --json` 定位权威 OpenSpec root，并提前加载项目 `context` 以及可选的 create 阶段 `lifecycle` 动作（若存在 `lifecycleError` 会直接停止）。
+2. 若配置了 **`change.create.before`**，按 `suggest` / `auto` 处理完毕后，再运行 `openspec new change add-task-csv-export` 创建目录与 `.openspec.yaml`。
+3. 目录建好后、**写入任何 planning artifact 之前**，若配置了 **`change.create.completed`**，先执行该检查点。
+4. 随后按 `openspec status --change add-task-csv-export --json` 与 `openspec instructions <artifact> --change add-task-csv-export --json` 沿依赖图依次生成 `proposal.md`、`specs/task-tracking/spec.md`、`design.md`、`tasks.md`。
+5. **规划边界（Planning boundary）**：所有规划 artifacts 写完后，`/openspec-propose` 会**主动停下来等你审查**——哪怕你在同一句话里顺口说了“顺便把代码实现了”，它也不会在同一次回复里修改业务代码，必须等你显式发起 `/openspec-apply-change` 才会开工。
+
 执行后，典型目录会变成：
 
 ```text
@@ -212,7 +212,7 @@ AI 首次生成的初稿，几乎一定有内部自洽性问题。最常见的�
 
 ## 第 2 步：先看 `proposal.md`，这一步在钉边界与影响域
 
-内置 `spec-driven` schema 要求 `proposal.md` 具备 `## Why`、`## What Changes`、`## Capabilities` 和 `## Impact` 四个核心段落（`ChangeParser` 会直接校验 `## Why` 与 `## What Changes` 是否存在）；需要防膨胀时，可以再补一节 `## Out of Scope`：
+内置 `spec-driven` schema 的模板与 instruction 要求 `proposal.md` 具备 `## Why`、`## What Changes`、`## Capabilities` 和 `## Impact` 四个核心段落（注意：`openspec validate <change>` 校验的是 delta spec，而不把 `proposal.md` 当硬门禁；只有在人工交互模式运行终端 CLI `openspec archive` 或查看历史 change 详情时，才会对缺失段落输出非阻塞提示）；需要防膨胀时，可以再补一节 `## Out of Scope`：
 
 ```markdown
 # Proposal: Add Construction Task CSV Export
@@ -462,7 +462,9 @@ Initial implementation generates CSV synchronously on demand because project tas
 - [x] 3.2 Exercise the unauthorized flow — verify: e2e request returns 403 and no file downloads
 ```
 
-这时代码与测试都到位了，但还有一个关键收口问题：**这些行为变化什么时候才算正式进入项目基线？**
+这时所有跟踪任务达到 `all_done`（若配置了 `change.apply.completed`，会在此处触发），代码与测试也都到位了。如果你通过 `openspec config profile` 在 `custom` profile 下启用了 **`/openspec-verify-change`**，现在正是介于第 9 步（`all_done`）与第 10 步（`archive`）之间的最佳验收节点——它会把真实代码实现与 `specs` / `design` / `tasks` 做逐项一致性核查（且显式忽略 `lifecycle` 动作，不会重复触发 apply 检查点）。
+
+验证无误后，还剩最后一个关键收口问题：**这些行为变化什么时候才算正式进入项目基线？**
 
 答案就是：archive。
 
@@ -470,23 +472,34 @@ Initial implementation generates CSV synchronously on demand because project tas
 
 ## 第 10 步：`/openspec-archive-change`，不是"收起来"，而是"正式沉淀"
 
-现在执行：
+在归档之前，建议先在终端显式跑一次严格校验（也可接入 CI），用确定性校验器把 delta spec 格式与 scenario-loss 提前过一遍：
+
+```bash
+openspec validate add-task-csv-export --type change --strict
+```
+
+校验通过后，在宿主工具里执行归档技能：
 
 ```text
 /openspec-archive-change add-task-csv-export
 ```
 
-宿主 archive 技能在真正执行归档前，会先拉取项目归档输入并核对磁盘与校验状态：
+注意要把 **AI 技能 `/openspec-archive-change`** 与 **终端 CLI `openspec archive`** 两条路径彻底区分开，不要混为一谈：
 
-```bash
-openspec instructions archive --change add-task-csv-export --json
-openspec status --change add-task-csv-export --json
-openspec validate add-task-csv-export --type change --strict
-```
+### 路径 A：`/openspec-archive-change` 技能（AI agent 默认推荐）
 
-第一条返回项目的 `context` 与 `operations.archive.guidance`；第三条通过后，CLI 才会把 `task-tracking` 的 delta 合并进主基线。如果团队此前已经用 `/openspec-sync-specs` 把**完全一致**的 delta 提前写进了主 spec，archive 会将其识别为幂等 no-op；只要标题、正文或 scenario 仍有差异，archive 都会先拦住要求核对，绝不静默吞掉差异。
+宿主技能实际执行的完整链路如下（它**不会**自动运行 `openspec validate <name> --type change --strict`，也不会去调用终端 CLI `openspec archive`）：
 
-archive 核心做两件事：
+1. 运行 `openspec instructions archive --change "add-task-csv-export" --json` 拉取项目 `context`、`operations.archive.guidance` 以及可选 `lifecycle` / `lifecycleError`。
+2. 运行 `openspec status --change "add-task-csv-export" --json` 检查各 artifact 状态与 `artifactPaths.specs.existingOutputPaths`，再运行 `openspec list --json` 核对精确任务完成计数（`completedTasks` / `totalTasks`）。
+3. 检查前置阻断：若有 `lifecycleError` 则直接报错停止；在写入任何主 spec 之前，先检查目标归档路径 `openspec/changes/archive/YYYY-MM-DD-add-task-csv-export/` 是否已存在冲突。
+4. 对比 delta spec 与主 spec 后，向你确认同步方式：`Sync now (recommended)` / `Archive without syncing` / `Cancel`。
+5. 若选择同步，先拉取 `openspec instructions specs --change "add-task-csv-export" --json` 获取 specs 规则快照；若配置了 **`change.archive.before`**，按 `suggest` / `auto` 处理；随后**内联执行 `openspec-sync-specs`**（agent 驱动的语义合并，把 `ADDED` / `MODIFIED` / `REMOVED` 写入 `openspec/specs/task-tracking/spec.md`），再运行 `openspec validate --specs` 并做同步后结构与内容复核——任何一项失败都会立刻停止，且不移动 change 目录。
+6. 复核全部通过后，执行 `mkdir -p` + `mv` 将 `add-task-csv-export/` 移入 `openspec/changes/archive/YYYY-MM-DD-add-task-csv-export/`；移动完成后若配置了 **`change.archive.completed`**，再执行归档后动作。
+
+> **关于终端 CLI `openspec archive`**：终端 CLI 提供了另一条纯确定性合并路径（若已同步过完全一致的 delta 会识别为幂等 no-op），但该确定性 spec merge 目前处于维护模式，且不会执行 `lifecycle:` 检查点与 `operations.archive.guidance`。日常使用 coding agent 时请优先走上文的 `/openspec-archive-change`，两条归档路径的治理边界见 [26 高级篇](26-高级-治理边界与漂移维护.md)。
+
+无论走哪条路径，archive 的核心结果都是两件事：
 
 1. 按 `ADDED` / `MODIFIED` / `REMOVED` 把 delta spec 合并回 `openspec/specs/task-tracking/spec.md`
 2. 把整个 change 目录移入 `openspec/changes/archive/YYYY-MM-DD-add-task-csv-export/`
@@ -532,10 +545,10 @@ openspec/
 
 回看整条流水线，前面各篇的概念都在这里严丝合缝地咬合在了一起：
 
-- **对应 `01` 初级篇**：`/openspec-propose → /openspec-apply-change → /openspec-archive-change` 三步主干跑通闭环。
-- **对应 `10` / `11` 中级篇**：`openspec/specs/` 守住当前基线，`changes/` 承载增量工作包，实施中遇到分页陷阱时随时回改 `design.md` 与 `tasks.md`（Actions, not phases）。
-- **对应 `20` / `26` 高级篇**：先按行为合同锁定 `task-tracking` capability path，避免新建近义 `export` 目录；`MODIFIED` 完整保留原有 scenario，`REMOVED` 精确对齐基线标题，顺利通过归档机器闸门。
-- **对应 `50` Claude Code 实战篇**：`/openspec-*` 只是宿主里的技能触发入口，所有长期资产全部沉淀在仓库的 `openspec/` 目录中。
+- **对应 [01 初级篇](01-初级-先把-openspec-用起来.md)**：`/openspec-propose → /openspec-apply-change → /openspec-archive-change` 三步主干跑通闭环。
+- **对应 [10 中级篇](10-中级-把核心概念真正串起来.md) / [11 中级篇](11-中级-定位节奏与边界.md)**：`openspec/specs/` 守住当前基线，`changes/` 承载增量工作包，实施中遇到分页陷阱时随时回改 `design.md` 与 `tasks.md`（Actions, not phases）。
+- **对应 [20 高级篇](20-高级-openspec-的软件开发生命周期思想.md) / [26 高级篇](26-高级-治理边界与漂移维护.md)**：先按行为合同锁定 `task-tracking` capability path，避免新建近义 `export` 目录；`MODIFIED` 完整保留原有 scenario，`REMOVED` 精确对齐基线标题，顺利通过归档机器闸门。
+- **对应 [50 Claude Code 实战篇](50-实战-claude-code-里的-openspec-到底怎么落地.md)**：`/openspec-*` 只是宿主里的技能触发入口，所有长期资产全部沉淀在仓库的 `openspec/` 目录中。
 
 ---
 
@@ -543,52 +556,16 @@ openspec/
 
 | 坑 | 表现 | 为什么错 | 正确做法 |
 |---|---|---|---|
-| **边界不清，标题缺失** | `proposal.md` 只写 `## Intent` / `## Scope`，漏掉 `## Why`、`## What Changes`、`## Capabilities` | 既破坏 `ChangeParser` 与 `spec-driven` 契约，又容易一路膨胀出 XLSX、邮件、定时任务 | 保留 `Why` / `What Changes` / `Capabilities` / `Impact` 四大标准段，并用 `Out of Scope` 钉死不做项 |
-| **`REMOVED` 标题与主 spec 对不上** | 主 spec 叫 `Legacy Task PDF Export`，delta 里随手写成 `PDF Export (deprecated)` | `archive` 按精确规范化名称匹配待删 requirement，名字对不上会直接拒绝归档 | 先用 `openspec show <spec> --type spec` 查准原名，原样写入 `### Requirement:` |
-| **delta spec 写成全量或乱加 `## Purpose`** | 把整份 `task-tracking` 重抄一遍，或在已有 capability 的 delta 里加 `## Purpose` | 审查者看不出增量变化，且修改既有 spec 时的 `## Purpose` 会被报未应用内容警告 | 只写 `ADDED` / `MODIFIED` / `REMOVED` / `RENAMED`（仅新建 capability 才写 `## Purpose`） |
+| **边界不清，标题缺失** | `proposal.md` 只写 `## Intent` / `## Scope`，漏掉 `## Why`、`## What Changes`、`## Capabilities` | 违背 `spec-driven` schema 模板与 instruction 契约（`openspec validate` 只校验 delta spec、不把 `proposal.md` 当硬门禁），失去结构边界后极易一路膨胀出 XLSX、邮件、定时任务 | 保留 `Why` / `What Changes` / `Capabilities` / `Impact` 四大标准段，并用 `Out of Scope` 钉死不做项 |
+| **`REMOVED` 标题与主 spec 对不上** | 主 spec 叫 `Legacy Task PDF Export`，delta 里随手写成 `PDF Export (deprecated)` | 同步与归档按精确规范化名称匹配待删 requirement，名字对不上会阻塞合并与归档 | 先用 `openspec show <spec> --type spec` 查准原名，原样写入 `### Requirement:` |
+| **delta spec 写成全量或乱加 `## Purpose`** | 把整份 `task-tracking` 重抄一遍，或在已有 capability 的 delta 里加 `## Purpose` | 审查者看不出增量变化，且修改已有 capability 时 delta 里的 `## Purpose` 会被**静默忽略**（不会更新主 spec 的 `Purpose`，造成“以为改了其实没生效”的假象） | 只写 `ADDED` / `MODIFIED` / `REMOVED` / `RENAMED`（仅新建 capability 才写 `## Purpose`） |
 | **发现问题只改代码不改 artifact** | 实现时发现分页漏数据，改了后端接口却不更新 `design.md` 和 `tasks.md` | 代码与设计记录脱节，后人复盘时被旧文档误导 | 用 `/openspec-update-change` 或手改同步修正 `design.md` / `tasks.md` |
 | **代码合入后忘记 archive** | 功能上线了，change 一直挂在 `changes/` 里不归档 | `openspec/specs/` 基线停留在旧状态，下一个改 `task-tracking` 的人拿到过时基线 | 验证通过后立即执行 `/openspec-archive-change` 闭环 |
 
 ### 典型正反对照：立项边界失控 vs 受控收敛
 
-**失控做法**：
-
-```text
-用户：给施工任务页加个导出功能
-AI：好的，我来做 CSV、XLSX、PDF 三种格式，再顺手加上邮件发送和每周定时导出
-→ 第一周纠结排版，第二周卡在邮件服务配置，第三周异步任务撞上权限模型，一个月还没上线
-```
-
-**OpenSpec 受控做法**：
-
-```markdown
-# Proposal: Add Construction Task CSV Export
-
-## Why
-Project managers need filtered construction task CSV exports for weekly client progress reviews.
-
-## What Changes
-- Add on-demand CSV export for currently filtered construction tasks
-- Restrict export to authorized project staff
-
-## Capabilities
-
-### New Capabilities
-<!-- None -->
-
-### Modified Capabilities
-- `task-tracking`: Add on-demand filtered CSV export for authorized project staff
-
-## Impact
-- `src/tasks/TaskListPage.tsx`, `src/tasks/server/exportTasksCsvHandler.ts`
-
-## Out of Scope
-- XLSX formats (future change)
-- Email delivery (future change)
-- Scheduled background exports (future change)
-```
-
-先把 CSV 导出在几天内做完并 archive 成正式基线，后续格式或异步能力再各自开独立的小 change 推进。
+- **失控做法**：口头说“给施工任务页加个导出功能”→ AI 顺手包揽 CSV、XLSX、PDF 三种格式外加邮件与定时导出 → 排版、邮件服务与异步权限连环阻塞，一个月无法上线。
+- **受控做法**：像第 2 步的 `proposal.md` 那样，在 `## What Changes` 里只收敛到“筛选后 CSV 导出 + 退役旧 PDF”，在 `## Out of Scope` 里显式挡掉 XLSX、邮件和定时任务——几天内交付并 archive 成正式基线，后续格式或异步能力再各自开独立小 change 推进。
 
 ---
 
@@ -602,4 +579,4 @@ Project managers need filtered construction task CSV exports for weekly client p
 6. `tasks.md` 让每条任务自带验证标准，把“说得清楚”真正变成“做得下去”。
 7. 初稿接缝处最容易出幻觉——进入 `apply` 前先用 `explore` 核对四份 artifact 的内部自洽。
 8. `apply` 不是盲目打勾，代码现实反咬原方案时要当场回修 `design` / `specs` / `tasks`。
-9. `archive` 不是把旧文档塞进抽屉，而是通过机器校验闸门把本次增量正式合入系统基线。
+9. `archive` 不是把旧文档塞进抽屉，而是通过先期 `validate --strict`、内联语义同步与同步后复核，把本次增量正式合入系统基线。

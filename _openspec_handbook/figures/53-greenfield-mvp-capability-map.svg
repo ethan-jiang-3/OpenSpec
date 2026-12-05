@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="790" viewBox="0 0 1360 790" role="img" aria-labelledby="title desc">
+  <title id="title">BuildFlow Greenfield MVP 架构地图：5 个核心 capability 与范围围栏</title>
+  <desc id="desc">展示 BuildFlow 从零起步（Greenfield）的 MVP capability 架构地图：左侧主区为 5 个 MVP capability（auth/roles 权限守卫 requests/submission 申请提交与状态机，流转至 approvals/decision 审批决策与幂等校验，进而向 notifications/decision-events 异步通知与 audit/history 不可变审计轨迹发出事件）；右侧虚线围栏明确将多租户计费、自定义审批流引擎、报表 BI、离线移动同步挡在 MVP 之外；底部展示用 1 个 bootstrap change（bootstrap-construction-mvp）一次编写 5 份 ADDED delta spec 并归档沉淀为首批正式基线 openspec/specs/。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .card-h { font: 700 13.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 12.6px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 11.6px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.3px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .edge-t { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-purple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#ea580c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="788" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">BuildFlow Greenfield MVP 架构地图：5 个核心 capability 与范围围栏</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">按行为合同切出最小业务闭环，明确划出 MVP 范围围栏，用 1 个 bootstrap change 一次立起首批主 spec 基线</text>
+
+  <!-- ==================== LEFT/CENTER: 5 MVP CAPABILITIES ==================== -->
+  <rect x="32" y="84" width="934" height="548" rx="14" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="32" y="84" width="934" height="38" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="band-h" x="52" y="108" fill="#14532d">MVP 闭环内 · 5 个核心 capability（各自对应独立 openspec/specs/&lt;capability&gt;/spec.md）</text>
+
+  <!-- Cap 1: auth/roles (Top Gate) -->
+  <rect x="56" y="138" width="886" height="84" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="72" y="150" width="98" height="24" rx="12" fill="#7c3aed"/>
+  <text class="badge-t" x="121" y="166" text-anchor="middle" fill="#ffffff">1 · 权限守卫</text>
+  <text class="mono-h" x="184" y="167" fill="#4c1d95">auth/roles</text>
+  <text class="mono" x="310" y="167" fill="#6d28d9">openspec/specs/auth/roles/spec.md</text>
+  <text class="body" x="72" y="202" fill="#3b0764">角色与权限边界：明确定义提交人（Submitter）、审批人（Approver）、管理员（Admin）三类角色及操作授权边界。</text>
+
+  <!-- Gate Arrows from auth/roles down to submission & decision -->
+  <line x1="256" y1="222" x2="256" y2="264" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <text class="edge-t" x="268" y="248" fill="#6d28d9">授权校验（提交人）</text>
+
+  <line x1="736" y1="222" x2="736" y2="264" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <text class="edge-t" x="748" y="248" fill="#6d28d9">授权校验（审批人）</text>
+
+  <!-- Cap 2: requests/submission -->
+  <rect x="56" y="266" width="400" height="132" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="56" y="266" width="400" height="34" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="mono-h" x="72" y="288" fill="#1e40af">2 · requests/submission</text>
+  <text class="mono" x="72" y="320" fill="#1d4ed8">openspec/specs/requests/submission/spec.md</text>
+  <text class="body" x="72" y="346">· 工序验收 / 采购申请创建与字段校验</text>
+  <text class="body" x="72" y="370">· 申请状态机流转（draft → submitted → pending）</text>
+
+  <!-- Arrow Cap 2 -> Cap 3 -->
+  <line x1="456" y1="332" x2="538" y2="332" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <text class="edge-t" x="497" y="322" text-anchor="middle" fill="#1d4ed8">提交待审</text>
+
+  <!-- Cap 3: approvals/decision -->
+  <rect x="540" y="266" width="402" height="132" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="540" y="266" width="402" height="34" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="mono-h" x="556" y="288" fill="#14532d">3 · approvals/decision</text>
+  <text class="mono" x="556" y="320" fill="#15803d">openspec/specs/approvals/decision/spec.md</text>
+  <text class="body" x="556" y="346">· 审批通过 / 驳回决策与驳回理由记录</text>
+  <text class="body" x="556" y="370">· 幂等与并发校验，防止重复审批覆盖</text>
+
+  <!-- Event Fan-out from approvals/decision to Cap 4 & Cap 5 -->
+  <line x1="741" y1="398" x2="741" y2="432" stroke="#16a34a" stroke-width="2.2"/>
+  <line x1="270" y1="432" x2="741" y2="432" stroke="#16a34a" stroke-width="2.2"/>
+  <line x1="270" y1="432" x2="270" y2="466" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <line x1="741" y1="432" x2="741" y2="466" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-orange)"/>
+  <rect x="412" y="420" width="218" height="24" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="edge-t" x="521" y="436" text-anchor="middle" fill="#14532d">触发审批决策事件（Emit）</text>
+
+  <!-- Cap 4: notifications/decision-events -->
+  <rect x="56" y="468" width="430" height="142" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="56" y="468" width="430" height="34" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="mono-h" x="72" y="490" fill="#92400e">4 · notifications/decision-events</text>
+  <text class="mono" x="72" y="522" fill="#b45309">openspec/specs/notifications/decision-events/spec.md</text>
+  <text class="body" x="72" y="548">· 异步队列消费审批结果事件，投递站内/消息通知</text>
+  <text class="body" x="72" y="572">· 失败重试与死信隔离，绝不阻塞主审批写入事务</text>
+  <text class="muted" x="72" y="596">职责边界：只管投递可靠，不改写业务审批状态</text>
+
+  <!-- Cap 5: audit/history -->
+  <rect x="512" y="468" width="430" height="142" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="512" y="468" width="430" height="34" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text class="mono-h" x="528" y="490" fill="#9a3412">5 · audit/history</text>
+  <text class="mono" x="528" y="522" fill="#c2410c">openspec/specs/audit/history/spec.md</text>
+  <text class="body" x="528" y="548">· 追加写入不可变操作审计轨迹（append-only）</text>
+  <text class="body" x="528" y="572">· 固化操作人、时间戳、对象 ID 与决策前后快照</text>
+  <text class="muted" x="528" y="596">职责边界：只读追溯与合规审计，禁止删除或篡改</text>
+
+  <!-- ==================== RIGHT: OUT-OF-SCOPE FENCE ==================== -->
+  <rect x="988" y="84" width="340" height="548" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="8,5"/>
+  <rect x="988" y="84" width="340" height="38" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text class="band-h" x="1008" y="108" fill="#991b1b">MVP 范围围栏外（Out of Scope）</text>
+
+  <text class="muted" x="1008" y="146" fill="#991b1b">明确挡在首版之外，留待后续独立 change 演进：</text>
+
+  <rect x="1008" y="164" width="300" height="82" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text class="card-h" x="1024" y="190" fill="#991b1b">✕ 多租户计费体系</text>
+  <text class="muted" x="1024" y="214">套餐配额、按量计费与账单对账逻辑</text>
+  <text class="muted" x="1024" y="234">（首版聚焦单组织核心审批闭环）</text>
+
+  <rect x="1008" y="260" width="300" height="82" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text class="card-h" x="1024" y="286" fill="#991b1b">✕ 自定义审批流引擎</text>
+  <text class="muted" x="1024" y="310">可视化拖拽编排、多级会签与条件路由</text>
+  <text class="muted" x="1024" y="330">（首版保持固定单级审批即可跑通）</text>
+
+  <rect x="1008" y="356" width="300" height="82" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text class="card-h" x="1024" y="382" fill="#991b1b">✕ 报表 BI 与统计大屏</text>
+  <text class="muted" x="1024" y="406">跨项目多维分析、定时报表与导出</text>
+  <text class="muted" x="1024" y="426">（后续可消费 audit/history 扩展）</text>
+
+  <rect x="1008" y="452" width="300" height="82" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text class="card-h" x="1024" y="478" fill="#991b1b">✕ 离线移动同步</text>
+  <text class="muted" x="1024" y="502">移动端弱网本地缓存与双向冲突合并</text>
+  <text class="muted" x="1024" y="522">（首版仅提供在线端到端提交审批）</text>
+
+  <rect x="1008" y="550" width="300" height="62" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text class="body" x="1022" y="576" fill="#7f1d1d">✓ 把「暂不做」显式写进 proposal，</text>
+  <text class="body" x="1022" y="598" fill="#7f1d1d">  防止首版 scope 膨胀、拖垮交付节奏。</text>
+
+  <!-- ==================== BOTTOM ANCHOR: BOOTSTRAP CHANGE ==================== -->
+  <rect x="32" y="650" width="1296" height="118" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="650" width="1296" height="34" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="band-h" x="52" y="672" fill="#1e40af">冷启动落盘锚点：1 个 bootstrap change 一次建立 5 份首批正式主 spec 基线</text>
+
+  <!-- Step 1 -->
+  <rect x="52" y="696" width="390" height="58" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text class="mono-h" x="68" y="720" fill="#1e40af">① openspec/changes/bootstrap-construction-mvp/</text>
+  <text class="muted" x="68" y="742">1 个初始化 change 统一界定 MVP 动机、边界与架构设计</text>
+
+  <line x1="442" y1="725" x2="474" y2="725" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 2 -->
+  <rect x="476" y="696" width="396" height="58" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="mono-h" x="492" y="720" fill="#14532d">② 一次产出 5 份全 ADDED delta spec</text>
+  <text class="muted" x="492" y="742">为 5 个 capability 分别写入初始 requirement 与 scenario</text>
+
+  <line x1="872" y1="725" x2="904" y2="725" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+  <!-- Step 3 -->
+  <rect x="906" y="696" width="402" height="58" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="mono-h" x="922" y="720" fill="#14532d">③ apply 实现 + archive 沉淀为 openspec/specs/</text>
+  <text class="muted" x="922" y="742" fill="#166534">归档后即成为 BuildFlow 首批长期主 spec 基线</text>
+</svg>

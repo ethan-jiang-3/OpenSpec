@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="760" viewBox="0 0 1360 760" role="img" aria-labelledby="title desc">
+  <title id="title">BuildFlow 多人并行协作：异 capability 零冲突 vs 同 capability 重基协同</title>
+  <desc id="desc">左右对比 BuildFlow 多开发者协同场景：左侧展示推荐的异 capability 路径安全并行——Alice 在 feat/request-attachments 通过 changes/add-request-attachments/ 修改 specs/requests/submission/spec.md，Bob 在 feat/quality-checklist 通过 changes/add-quality-checklist/ 修改 specs/quality/inspections/spec.md，各自独立 PR 与 archive，零 spec 合并冲突。右侧展示同 capability 路径（specs/approvals/decision/spec.md）协同——Step 1 Alice 提前执行 /openspec-sync-specs（或先 archive）将权威契约落入主 spec；Step 2 Bob 执行 git pull origin main、读取最新主 spec、用 /openspec-update-change 重基自己的 delta spec 并 validate --strict 后归档；并在红色反模式栏严禁 delta 过时的 Bob 直接跑 /openspec-sync-specs。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .col-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .card-h { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 12.4px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 11.6px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.3px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .edge-t { font: 600 11.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .footer-box { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; }
+  </style>
+  <defs>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="758" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">BuildFlow 多人并行协作：异 capability 安全并行 vs 同 capability 重基协同</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">优先按不同 capability 路径切分任务实现零冲突；命中同一 capability 时严格遵守「先 sync 定基线 → 后 pull 重基」</text>
+
+  <!-- ==================== LEFT PANEL: DIFFERENT CAPABILITIES ==================== -->
+  <rect x="32" y="86" width="636" height="606" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="32" y="86" width="636" height="42" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="col-h" x="52" y="112" fill="#14532d">推荐 · 异 capability 路径安全并行</text>
+  <rect x="546" y="96" width="104" height="22" rx="11" fill="#16a34a"/>
+  <text class="badge-t" x="598" y="111" text-anchor="middle" fill="#ffffff">零 spec 冲突</text>
+
+  <!-- Alice Track -->
+  <rect x="52" y="148" width="596" height="150" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="52" y="148" width="596" height="32" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="mono-h" x="68" y="169" fill="#1e40af">Alice · 分支 feat/request-attachments</text>
+
+  <rect x="68" y="194" width="248" height="88" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.3"/>
+  <text class="muted" x="80" y="214" fill="#1e40af">活跃 change 目录</text>
+  <text class="mono" x="80" y="238" fill="#1d4ed8">changes/</text>
+  <text class="mono" x="80" y="256" fill="#1d4ed8">  add-request-attachments/</text>
+  <text class="muted" x="80" y="274">只写申请附件相关 delta spec</text>
+
+  <line x1="316" y1="238" x2="366" y2="238" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text class="edge-t" x="341" y="228" text-anchor="middle" fill="#1d4ed8">归档</text>
+
+  <rect x="368" y="194" width="264" height="88" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.3"/>
+  <text class="muted" x="380" y="214" fill="#14532d">目标主 spec（路径 A）</text>
+  <text class="mono" x="380" y="238" fill="#15803d">specs/requests/</text>
+  <text class="mono" x="380" y="256" fill="#15803d">  submission/spec.md</text>
+  <text class="muted" x="380" y="274">独立 PR · 独立 archive</text>
+
+  <!-- Bob Track -->
+  <rect x="52" y="316" width="596" height="150" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="52" y="316" width="596" height="32" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text class="mono-h" x="68" y="337" fill="#4c1d95">Bob · 分支 feat/quality-checklist</text>
+
+  <rect x="68" y="362" width="248" height="88" rx="8" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.3"/>
+  <text class="muted" x="80" y="382" fill="#4c1d95">活跃 change 目录</text>
+  <text class="mono" x="80" y="406" fill="#5b21b6">changes/</text>
+  <text class="mono" x="80" y="424" fill="#5b21b6">  add-quality-checklist/</text>
+  <text class="muted" x="80" y="442">只写质检清单相关 delta spec</text>
+
+  <line x1="316" y1="406" x2="366" y2="406" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <text class="edge-t" x="341" y="396" text-anchor="middle" fill="#6d28d9">归档</text>
+
+  <rect x="368" y="362" width="264" height="88" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.3"/>
+  <text class="muted" x="380" y="382" fill="#14532d">目标主 spec（路径 B）</text>
+  <text class="mono" x="380" y="406" fill="#15803d">specs/quality/</text>
+  <text class="mono" x="380" y="424" fill="#15803d">  inspections/spec.md</text>
+  <text class="muted" x="380" y="442">独立 PR · 独立 archive</text>
+
+  <!-- Outcome Summary Box -->
+  <rect x="52" y="486" width="596" height="186" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="card-h" x="70" y="516" fill="#14532d">✓ 并行结果：各自独立 PR、独立 archive，零 spec 合并冲突</text>
+  <text class="body" x="70" y="546" fill="#166534">· 两人的 change 工作区与目标主 spec 文件路径完全正交、互不交叠</text>
+  <text class="body" x="70" y="574" fill="#166534">· 无需互相锁分支或等待对方合并，可随时各自推进 apply 与 archive</text>
+  <text class="body" x="70" y="602" fill="#166534">· 排期首选原则：尽量把并行需求切分到不同的 capability 目录下</text>
+  <text class="muted" x="70" y="638" fill="#14532d">提示：即使共用同一业务域（如 requests/），拆成细粒度子 capability 也能避免撞车。</text>
+
+  <!-- ==================== RIGHT PANEL: SAME CAPABILITY COORDINATION ==================== -->
+  <rect x="692" y="86" width="636" height="606" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="692" y="86" width="636" height="42" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="col-h" x="712" y="112" fill="#92400e">同 capability 路径协同：提前 sync + rebaseline</text>
+  <rect x="1206" y="96" width="104" height="22" rx="11" fill="#d97706"/>
+  <text class="badge-t" x="1258" y="111" text-anchor="middle" fill="#ffffff">顺序协同</text>
+
+  <!-- Shared Target Strip -->
+  <rect x="712" y="144" width="596" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+  <text class="body" x="728" y="167" fill="#4c1d95">共享冲突目标：Alice 与 Bob 的 change 同时改写同一主 spec：</text>
+  <text class="mono-h" x="728" y="188" fill="#5b21b6">openspec/specs/approvals/decision/spec.md</text>
+
+  <!-- Step 1: Alice Syncs First -->
+  <rect x="712" y="214" width="596" height="114" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="728" y="226" width="236" height="24" rx="12" fill="#2563eb"/>
+  <text class="badge-t" x="846" y="242" text-anchor="middle" fill="#ffffff">Step 1 · Alice 先落权威契约</text>
+  <text class="body" x="728" y="274">· Alice 提前跑 <tspan class="mono" fill="#1d4ed8">/openspec-sync-specs</tspan>（或率先完成 archive）</text>
+  <text class="body" x="728" y="298">· 将最新审批决策契约先行合入主 <tspan class="mono" fill="#15803d">specs/approvals/decision/spec.md</tspan></text>
+  <text class="muted" x="728" y="318">  并合入 main 分支，确立全队对齐的新基线</text>
+
+  <!-- Down Arrow Step 1 -> Step 2 -->
+  <line x1="1010" y1="328" x2="1010" y2="354" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+  <text class="edge-t" x="1024" y="346" fill="#b45309">main 主 spec 基线已更新</text>
+
+  <!-- Step 2: Bob Pulls & Rebaselines -->
+  <rect x="712" y="356" width="596" height="162" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="728" y="368" width="256" height="24" rx="12" fill="#7c3aed"/>
+  <text class="badge-t" x="856" y="384" text-anchor="middle" fill="#ffffff">Step 2 · Bob 拉取最新基线并重基</text>
+
+  <text class="body" x="728" y="416">1. <tspan class="mono-h" fill="#4c1d95">git pull origin main</tspan> 同步 Alice 更新后的主 spec 基线</text>
+  <text class="body" x="728" y="442">2. 读取最新主 <tspan class="mono" fill="#15803d">specs/approvals/decision/spec.md</tspan> 对齐上下文</text>
+  <text class="body" x="728" y="468">3. 用 <tspan class="mono-h" fill="#15803d">/openspec-update-change</tspan> 重基（rebaseline）自己的 delta spec</text>
+  <text class="body" x="728" y="494">4. 跑 <tspan class="mono-h" fill="#1e40af">openspec validate --strict</tspan> 校验无误后，再正常归档</text>
+
+  <!-- RED ANTI-PATTERN FOOTER INSIDE RIGHT PANEL -->
+  <rect x="712" y="534" width="596" height="138" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <rect x="712" y="534" width="596" height="34" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text class="card-h" x="728" y="556" fill="#991b1b">⚠ 严禁反模式：切勿让 delta 过时的 Bob 直接跑 /openspec-sync-specs！</text>
+  <text class="body" x="728" y="592" fill="#7f1d1d">· /openspec-sync-specs 的数据流方向是「把当前 change 的 delta 推入主 spec」。</text>
+  <text class="body" x="728" y="618" fill="#991b1b">· 若过时的 Bob 未先重基就直接 sync，会把基于旧基线的过时 delta 倒推回主 spec，</text>
+  <text class="body" x="728" y="644" fill="#991b1b">  方向完全反了——可能直接覆盖或破坏 Alice 刚合入的权威契约！</text>
+
+  <!-- Bottom Footer Strip -->
+  <rect class="footer-box" x="32" y="708" width="1296" height="36" rx="10"/>
+  <text class="body" x="680" y="731" text-anchor="middle" fill="#334155">协同铁律：异 capability 放心并行；同 capability 必走「先 sync 定主基线 → 后 git pull + update-change 重基 → validate --strict → archive」。</text>
+</svg>

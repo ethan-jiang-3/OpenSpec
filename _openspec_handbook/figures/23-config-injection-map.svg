@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="830" viewBox="0 0 1380 830" role="img" aria-labelledby="title desc">
+  <title id="title">openspec/config.yaml 9 个顶层字段与 5 类指令消费端映射图（v2.3.0）</title>
+  <desc id="desc">展示 OpenSpec v2.3.0 中 openspec/config.yaml 的全部 9 个顶层字段（工作流与提示：schema、context、rules、operations、lifecycle；跨仓引用：references、store；集成与作用域：skillsScope、githubCopilot）如何精确注入到 instructions create、instructions &lt;artifact&gt;、instructions apply、instructions archive 与 verify 5 个消费端，同时标明 50KB 共享预算与非指令消费端职责。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .group-h { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 13.2px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .chip-t { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .footer-box { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; }
+  </style>
+  <defs>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1378" height="828" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="690" y="38" text-anchor="middle">openspec/config.yaml 9 个顶层字段 → 5 类指令消费端注入地图</text>
+  <text class="sub" x="690" y="64" text-anchor="middle">精确掌握每个配置键被谁消费、何时注入、预算与忽略边界，避免配置写了却没生效</text>
+
+  <!-- ==================== LEFT COLUMN: 9 TOP-LEVEL FIELDS ==================== -->
+  <text class="group-h" x="36" y="96" fill="#0f172a">openspec/config.yaml（共 9 个顶层字段）</text>
+
+  <!-- Group 1: Workflow & Prompt (5 fields) -->
+  <rect x="32" y="108" width="500" height="332" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="108" width="500" height="34" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="group-h" x="50" y="130" fill="#1e40af">组 A · 工作流与提示（5 字段）</text>
+
+  <rect x="48" y="154" width="468" height="44" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text class="mono-h" x="62" y="175" fill="#1e40af">schema</text>
+  <text class="muted" x="140" y="175">默认工作流 Schema（如 spec-driven），由 new / status 读取</text>
+  <text class="muted" x="62" y="191">决定 artifact DAG 拓扑与模板集合</text>
+
+  <rect x="48" y="206" width="468" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="mono-h" x="62" y="227" fill="#1e40af">context</text>
+  <text class="body" x="140" y="227">项目背景/技术栈/全局约束（共享 50KB 预算）</text>
+  <text class="muted" x="62" y="243">全量注入所有 instructions 指令流</text>
+
+  <rect x="48" y="258" width="468" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="mono-h" x="62" y="279" fill="#1e40af">rules</text>
+  <text class="body" x="140" y="279">按 artifact ID 精细约束（proposal / specs / design / tasks）</text>
+  <text class="muted" x="62" y="295">仅注入对应 &lt;artifact&gt;；archive 同步阶段另读 rules.specs</text>
+
+  <rect x="48" y="310" width="468" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="mono-h" x="62" y="331" fill="#1e40af">operations</text>
+  <text class="body" x="156" y="331">阶段操作指南（apply.guidance / archive.guidance）</text>
+  <text class="muted" x="62" y="347">仅注入 apply 与 archive，不注入 create</text>
+
+  <rect x="48" y="362" width="468" height="64" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="mono-h" x="62" y="384" fill="#991b1b">lifecycle</text>
+  <rect x="152" y="368" width="186" height="20" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text class="chip-t" x="245" y="382" text-anchor="middle" fill="#991b1b">独立严格解析 fail-closed</text>
+  <text class="body" x="62" y="405" fill="#7f1d1d">定义 create / apply / archive / custom.* 检查点动作</text>
+  <text class="muted" x="62" y="420" fill="#991b1b">配置非法时校验立即失败，不静默降级忽略</text>
+
+  <!-- Group 2: Cross-repo References (2 fields) -->
+  <rect x="32" y="458" width="500" height="148" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="32" y="458" width="500" height="34" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="group-h" x="50" y="480" fill="#4c1d95">组 B · 跨仓引用与存储（2 字段）</text>
+
+  <rect x="48" y="504" width="468" height="44" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text class="mono-h" x="62" y="525" fill="#5b21b6">references</text>
+  <text class="body" x="158" y="525">只读外部 Store 列表 → 生成摘要索引注入指令</text>
+  <text class="muted" x="62" y="541">与 context 共享 50KB 预算，支持按需 show --store</text>
+
+  <rect x="48" y="554" width="468" height="40" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.3"/>
+  <text class="mono-h" x="62" y="578" fill="#5b21b6">store</text>
+  <text class="muted" x="130" y="578">外置规划根指针（由 root resolver 在入口层重定向）</text>
+
+  <!-- Group 3: Integration & Scope (2 fields) -->
+  <rect x="32" y="624" width="500" height="132" rx="14" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <rect x="32" y="624" width="500" height="34" rx="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text class="group-h" x="50" y="646" fill="#0f172a">组 C · 集成与作用域（2 字段 · 非指令消费）</text>
+
+  <rect x="48" y="668" width="468" height="36" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text class="mono-h" x="62" y="691" fill="#334155">skillsScope</text>
+  <text class="muted" x="172" y="691">global / project，由 openspec init / update 读取</text>
+
+  <rect x="48" y="710" width="468" height="36" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text class="mono-h" x="62" y="733" fill="#334155">githubCopilot</text>
+  <text class="muted" x="182" y="733">Copilot 集成选项，由 init / update 适配层读取</text>
+
+  <!-- ==================== CENTER ROUTING BUS ==================== -->
+  <!-- Bus spine (connects Workflow/Prompt & References groups to instructions consumers; Verify reuses Apply) -->
+  <line x1="580" y1="168" x2="580" y2="566" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+  <!-- Inputs from Left Groups into Bus -->
+  <line x1="532" y1="228" x2="580" y2="228" stroke="#2563eb" stroke-width="2.2"/>
+  <line x1="532" y1="280" x2="580" y2="280" stroke="#16a34a" stroke-width="2.2"/>
+  <line x1="532" y1="332" x2="580" y2="332" stroke="#ea580c" stroke-width="2.2"/>
+  <line x1="532" y1="394" x2="580" y2="394" stroke="#dc2626" stroke-width="2.2"/>
+  <line x1="532" y1="526" x2="580" y2="526" stroke="#7c3aed" stroke-width="2.2"/>
+
+  <!-- Outputs from Bus to 5 Consumers -->
+  <path d="M 580,168 L 626,168" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arr-blue)"/>
+  <path d="M 580,298 L 626,298" stroke="#16a34a" stroke-width="2.2" fill="none" marker-end="url(#arr-green)"/>
+  <path d="M 580,432 L 626,432" stroke="#7c3aed" stroke-width="2.2" fill="none" marker-end="url(#arr-purple)"/>
+  <path d="M 580,566 L 626,566" stroke="#ea580c" stroke-width="2.2" fill="none" marker-end="url(#arr-orange)"/>
+  <path d="M 604,432 L 604,700 L 626,700" stroke="#475569" stroke-width="2" stroke-dasharray="5,3" fill="none" marker-end="url(#arr-slate)"/>
+
+  <!-- ==================== RIGHT COLUMN: 5 CONSUMERS ==================== -->
+  <text class="group-h" x="632" y="96" fill="#0f172a">5 类指令与校验消费端（精准字段注入矩阵）</text>
+
+  <!-- Consumer 1: instructions create -->
+  <rect x="628" y="108" width="720" height="116" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="mono-h" x="648" y="134" fill="#1e40af">① openspec instructions create --json</text>
+  <rect x="648" y="148" width="96" height="24" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="chip-t" x="696" y="164" text-anchor="middle" fill="#1e40af">context</text>
+  <rect x="756" y="148" width="110" height="24" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text class="chip-t" x="811" y="164" text-anchor="middle" fill="#991b1b">lifecycle</text>
+  <rect x="880" y="148" width="214" height="24" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text class="chip-t" x="987" y="164" text-anchor="middle" fill="#64748b">✗ 不含 operationGuidance</text>
+  <text class="body" x="648" y="204">用于新建 change 前装配全局上下文与 create 生命周期钩子，不注入 apply/archive 操作指南。</text>
+
+  <!-- Consumer 2: instructions <artifact> -->
+  <rect x="628" y="238" width="720" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="mono-h" x="648" y="264" fill="#14532d">② openspec instructions &lt;artifact&gt; --change &lt;id&gt; --json</text>
+  <rect x="648" y="278" width="96" height="24" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="chip-t" x="696" y="294" text-anchor="middle" fill="#1e40af">context</text>
+  <rect x="756" y="278" width="166" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="chip-t" x="839" y="294" text-anchor="middle" fill="#166534">rules.&lt;artifact&gt;</text>
+  <rect x="934" y="278" width="162" height="24" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="chip-t" x="1015" y="294" text-anchor="middle" fill="#5b21b6">references 索引</text>
+  <rect x="1108" y="278" width="162" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text class="chip-t" x="1189" y="294" text-anchor="middle" fill="#92400e">共享 50KB 硬预算</text>
+  <text class="body" x="648" y="336">仅按当前起草的 artifact ID（如 proposal / specs / design / tasks）注入对应 rules，避免无关提示噪音。</text>
+
+  <!-- Consumer 3: instructions apply -->
+  <rect x="628" y="372" width="720" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text class="mono-h" x="648" y="398" fill="#4c1d95">③ openspec instructions apply --change &lt;id&gt; --json</text>
+  <rect x="648" y="412" width="96" height="24" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="chip-t" x="696" y="428" text-anchor="middle" fill="#1e40af">context</text>
+  <rect x="756" y="412" width="232" height="24" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+  <text class="chip-t" x="872" y="428" text-anchor="middle" fill="#9a3412">operations.apply.guidance</text>
+  <rect x="1000" y="412" width="110" height="24" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text class="chip-t" x="1055" y="428" text-anchor="middle" fill="#991b1b">lifecycle</text>
+  <rect x="1122" y="412" width="162" height="24" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="chip-t" x="1203" y="428" text-anchor="middle" fill="#5b21b6">references 索引</text>
+  <text class="body" x="648" y="470">编码实施阶段同时提供项目上下文、apply 阶段操作指南、apply 前后钩子与跨仓参考索引。</text>
+
+  <!-- Consumer 4: instructions archive -->
+  <rect x="628" y="506" width="720" height="120" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text class="mono-h" x="648" y="532" fill="#9a3412">④ openspec instructions archive --change &lt;id&gt; --json</text>
+  <rect x="648" y="546" width="96" height="24" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="chip-t" x="696" y="562" text-anchor="middle" fill="#1e40af">context</text>
+  <rect x="756" y="546" width="250" height="24" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+  <text class="chip-t" x="881" y="562" text-anchor="middle" fill="#9a3412">operations.archive.guidance</text>
+  <rect x="1018" y="546" width="110" height="24" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text class="chip-t" x="1073" y="562" text-anchor="middle" fill="#991b1b">lifecycle</text>
+  <rect x="1140" y="546" width="192" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="chip-t" x="1236" y="562" text-anchor="middle" fill="#166534">+ sync 另读 rules.specs</text>
+  <text class="body" x="648" y="604">归档指令含 archive 操作指南与钩子；当技能内联执行 openspec-sync-specs 时额外读取 rules.specs。</text>
+
+  <!-- Consumer 5: verify -->
+  <rect x="628" y="640" width="720" height="116" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <text class="mono-h" x="648" y="666" fill="#0f172a">⑤ verify（/openspec-verify-change 独立实现核验）</text>
+  <rect x="648" y="680" width="258" height="24" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="chip-t" x="777" y="696" text-anchor="middle" fill="#5b21b6">复用 instructions apply 上下文</text>
+  <rect x="920" y="680" width="328" height="24" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text class="chip-t" x="1084" y="696" text-anchor="middle" fill="#991b1b">✗ 显式忽略 lifecycle &amp; lifecycleError</text>
+  <text class="body" x="648" y="736">保持纯只读核验语义：即使 lifecycle 配置报错或含动作，verify 也不触发钩子、不被阻断。</text>
+
+  <!-- Footer -->
+  <rect class="footer-box" x="32" y="774" width="1316" height="38" rx="10"/>
+  <text class="body" x="690" y="798" text-anchor="middle" fill="#334155">设计要点：其余字段按字段容错解析，仅 lifecycle 独立 fail-closed；context 超 50KB 整段丢弃，references 索引超 50KB 按规则截断。</text>
+</svg>

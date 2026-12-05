@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="750" viewBox="0 0 1320 750" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec v2.3.0 入门总览：/openspec 统一路由 · 四步核心工作流 · 三目录真相源</title>
+  <desc id="desc">展示 OpenSpec v2.3.0 面向初学者的整体工作流：顶部 /openspec 统一路由技能承接模糊意图、进度盘点与多步串联，向下分发至 explore（可选调研）、propose（规划 artifact 与人工审阅停顿点）、apply（按 tasks 实现）与 archive（内联同步 specs/ 并归档）四个核心动词，并映射到底部 openspec/ 目录下的 config.yaml、specs/ 与 changes/ 三大事实源。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .card-h { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 13.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 12.2px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .edge-t { font: 600 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; }
+    .footer-box { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; }
+  </style>
+  <defs>
+    <marker id="arr-purple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1318" height="748" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec v2.3.0 入门总览：/openspec 统一路由 · 四步工作流 · 三目录结构</text>
+  <text class="sub" x="660" y="64" text-anchor="middle">日常只记一个入口 /openspec；核心协作由 4 个动词串联，全部状态沉淀在仓库内 openspec/ 三个目录中</text>
+
+  <!-- ==================== TOP ENTRY BAR: /openspec ROUTER ==================== -->
+  <rect x="32" y="84" width="1256" height="114" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="32" y="84" width="1256" height="36" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="mono-h" x="52" y="107" fill="#4c1d95">/openspec 统一路由技能（Core Profile 内置 · 含 references/answers.md 与 where-things-stand.md）</text>
+
+  <!-- 3 entry use-case pills -->
+  <rect x="52" y="134" width="376" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+  <text class="card-h" x="70" y="155" fill="#5b21b6">① 不确定该用哪个技能？</text>
+  <text class="muted" x="70" y="173">描述意图即可，自动分诊至核心工作流技能</text>
+
+  <rect x="448" y="134" width="396" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+  <text class="card-h" x="466" y="155" fill="#5b21b6">② "当前进展到哪了？"（Where do things stand?）</text>
+  <text class="muted" x="466" y="173">只读盘点活跃 change、spec 覆盖与卡点，给出下一步建议</text>
+
+  <rect x="864" y="134" width="404" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+  <text class="card-h" x="882" y="155" fill="#5b21b6">③ 多步任务自动串联</text>
+  <text class="muted" x="882" y="173">按阶段衔接到位，但在关键人工审阅点显式停顿确认</text>
+
+  <!-- Router fan-out lines -->
+  <line x1="660" y1="198" x2="660" y2="220" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="176" y1="220" x2="1144" y2="220" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="176" y1="220" x2="176" y2="246" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <line x1="498" y1="220" x2="498" y2="246" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <line x1="822" y1="220" x2="822" y2="246" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <line x1="1144" y1="220" x2="1144" y2="246" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+  <!-- ==================== MIDDLE BAND: 4 CORE VERBS ==================== -->
+  <!-- Verb 1: explore -->
+  <rect x="32" y="248" width="286" height="218" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.8" stroke-dasharray="6,3"/>
+  <rect x="32" y="248" width="286" height="38" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text class="mono-h" x="50" y="272" fill="#0f172a">1. explore</text>
+  <rect x="218" y="256" width="88" height="22" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text class="badge-t" x="262" y="271" text-anchor="middle" fill="#475569">可选调研</text>
+  <text class="mono" x="48" y="308" fill="#475569">/openspec-explore</text>
+  <text class="body" x="48" y="334">· 阅读代码与现有 specs/ 基线</text>
+  <text class="body" x="48" y="358">· 澄清需求边界、比较方案权衡</text>
+  <text class="body" x="48" y="382">· 探索模式不直接改动业务代码</text>
+  <text class="muted" x="48" y="416">适用：需求模糊、老模块改造前</text>
+  <text class="muted" x="48" y="438">跳过：目标清晰时可直接 propose</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="318" y1="357" x2="352" y2="357" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Verb 2: propose -->
+  <rect x="354" y="248" width="288" height="218" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="354" y="248" width="288" height="38" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="mono-h" x="372" y="272" fill="#1e40af">2. propose</text>
+  <rect x="536" y="256" width="94" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text class="badge-t" x="583" y="271" text-anchor="middle" fill="#92400e">人工审阅点</text>
+  <text class="mono" x="370" y="308" fill="#1d4ed8">/openspec-propose</text>
+  <text class="body" x="370" y="334">· 创建 change 目录 changes/&lt;name&gt;/</text>
+  <text class="body" x="370" y="358">· 生成 proposal + specs delta</text>
+  <text class="body" x="370" y="382">· 生成 design.md + tasks.md</text>
+  <rect x="368" y="400" width="260" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text class="badge-t" x="380" y="420" fill="#92400e">⏸ 关键停顿：人类审阅并确认计划</text>
+  <text class="muted" x="380" y="439" fill="#78350f">对齐范围与 delta spec 后再开始写代码</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="642" y1="357" x2="676" y2="357" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <!-- Verb 3: apply -->
+  <rect x="678" y="248" width="288" height="218" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="678" y="248" width="288" height="38" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="mono-h" x="696" y="272" fill="#14532d">3. apply</text>
+  <rect x="866" y="256" width="88" height="22" rx="11" fill="#ffffff" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="badge-t" x="910" y="271" text-anchor="middle" fill="#166534">代码实现</text>
+  <text class="mono" x="694" y="308" fill="#15803d">/openspec-apply-change</text>
+  <text class="body" x="694" y="334">· 按 tasks.md 逐项实现业务代码</text>
+  <text class="body" x="694" y="358">· 每完成一项勾选 [ ] → [x]</text>
+  <text class="body" x="694" y="382">· 同步补充测试与实现验证</text>
+  <text class="muted" x="694" y="416">发现设计偏差时可随时回改设计</text>
+  <text class="muted" x="694" y="438">或运行 verify 独立核查实现一致性</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="966" y1="357" x2="1000" y2="357" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+  <!-- Verb 4: archive -->
+  <rect x="1002" y="248" width="286" height="218" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="1002" y="248" width="286" height="38" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text class="mono-h" x="1020" y="272" fill="#9a3412">4. archive</text>
+  <rect x="1186" y="256" width="90" height="22" rx="11" fill="#ffffff" stroke="#ea580c" stroke-width="1.2"/>
+  <text class="badge-t" x="1231" y="271" text-anchor="middle" fill="#c2410c">收口归档</text>
+  <text class="mono" x="1018" y="308" fill="#c2410c">/openspec-archive-change</text>
+  <text class="body" x="1018" y="334">· 内联 openspec-sync-specs 同步</text>
+  <text class="body" x="1018" y="358">· 将 delta spec 合入 specs/ 基线</text>
+  <text class="body" x="1018" y="382">· 跑 validate --specs 验证无误</text>
+  <text class="body" x="1018" y="406">· 移入 changes/archive/ 封存</text>
+  <text class="muted" x="1018" y="438">保持活跃 changes/ 清爽整洁</text>
+
+  <!-- Mapping connectors from 4 verbs down to 3 openspec/ folders -->
+  <!-- explore reads specs & config -->
+  <path d="M 176,466 L 176,512 L 560,512 L 560,540" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,3" fill="none" marker-end="url(#arr-slate)"/>
+  <text class="edge-t" x="280" y="504" fill="#475569">只读基线与配置</text>
+
+  <!-- propose & apply write changes/<name>/ -->
+  <path d="M 498,466 L 498,494 L 990,494 L 990,540" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arr-blue)"/>
+  <path d="M 822,466 L 822,494" stroke="#16a34a" stroke-width="2" fill="none"/>
+  <text class="edge-t" x="660" y="487" text-anchor="middle" fill="#1d4ed8">起草 artifact · 勾选 tasks [x]</text>
+
+  <!-- archive syncs to specs/ and moves changes/ -->
+  <path d="M 1144,466 L 1144,512 L 730,512 L 730,540" stroke="#d97706" stroke-width="2.2" fill="none" marker-end="url(#arr-amber)"/>
+  <path d="M 1144,512 L 1144,540" stroke="#d97706" stroke-width="2.2" fill="none" marker-end="url(#arr-amber)"/>
+  <text class="edge-t" x="752" y="531" fill="#b45309">内联 sync 回 specs/ 并移入 archive/</text>
+
+  <!-- ==================== BOTTOM BAND: openspec/ 3 FOLDERS ==================== -->
+  <rect class="panel" x="32" y="542" width="1256" height="142" rx="14"/>
+  <text class="band-h" x="52" y="568">仓库内 openspec/ 三大事实源（全部纯文本入 Git，无数据库、无隐藏状态文件）</text>
+
+  <!-- Folder 1: config.yaml -->
+  <rect x="52" y="582" width="380" height="86" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text class="mono-h" x="70" y="606" fill="#92400e">openspec/config.yaml</text>
+  <text class="body" x="70" y="629" fill="#78350f">项目约定与工作流配置：context / rules</text>
+  <text class="muted" x="70" y="650" fill="#78350f">operations / lifecycle / schema / references / store</text>
+
+  <!-- Folder 2: specs/ -->
+  <rect x="454" y="582" width="390" height="86" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="mono-h" x="472" y="606" fill="#14532d">openspec/specs/&lt;capability&gt;/</text>
+  <text class="body" x="472" y="629" fill="#166534">系统当前已实现的 capability spec（长期事实基线）</text>
+  <text class="muted" x="472" y="650" fill="#166534">随每次 archive 持续演进，成为后续开发上下文</text>
+
+  <!-- Folder 3: changes/<name>/ -->
+  <rect x="866" y="582" width="402" height="86" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="mono-h" x="884" y="606" fill="#1e40af">openspec/changes/&lt;name&gt;/</text>
+  <text class="body" x="884" y="629" fill="#1e3a8a">单次 change 工作区：proposal / specs / design / tasks</text>
+  <text class="muted" x="884" y="650" fill="#1e3a8a">完成后移入 changes/archive/YYYY-MM-DD-&lt;name&gt;/</text>
+
+  <!-- Footer -->
+  <rect class="footer-box" x="32" y="698" width="1256" height="36" rx="10"/>
+  <text class="body" x="660" y="721" text-anchor="middle" fill="#334155">v2.3.0 Core Profile 默认交付 7 个技能目录（/openspec 路由 + 6 个核心工作流技能），全部遵循跨工具统一技能规范。</text>
+</svg>

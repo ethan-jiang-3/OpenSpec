@@ -2,7 +2,7 @@
 
 > 目标不是研究源码，而是先把它当工具用顺手。如果第一反应是"改个功能干嘛这么折腾"——很正常，这一篇先帮你把这股别扭解开。
 
-> **宿主入口提示。** OpenSpec 统一通过 **skills**（技能）向各 AI 工具投递工作流（1.x 的 `/opsx:*` 命令文件已在 2.0 移除）。本章用 `/openspec-*` 作为 Claude Code、Cursor、Zed、DeepSeek Harness（`dsh`）等工具的示例写法；Codex 使用 `$openspec-*`，也可以直接用自然语言唤起。新项目运行 `openspec init` 默认把 skills 装到本机全局目录（`~/.agents/skills/` 及各工具全局目录）；若传 `--scope project` 留在仓库内，所有工具共享同一份 `.agents/skills/` 真身（`dsh` 等通用工具直读 `.agents/skills/`，不写 `.dsh/skills/`）。所有宿主背后都在驱动同一套 `openspec` CLI 与文件状态。
+> **宿主入口提示。** OpenSpec 统一以 **skills**（技能）向 AI 工具投递工作流。本章以 `/openspec-*` 作为示例写法（Claude Code、Cursor、Zed 等均如此；Codex 使用 `$openspec-*`，也可直接用自然语言唤起，或使用统一路由入口 `/openspec` / `$openspec`）。无论用哪款宿主，背后驱动的都是同一套 `openspec` CLI 与仓库内的 `openspec/` 文件。
 
 ---
 
@@ -65,34 +65,19 @@ OpenSpec 做的事，就是给"改代码"也加上装修那套**"先想清楚，
 /openspec-propose  →  /openspec-apply-change  →  /openspec-archive-change
 ```
 
-这里的 `/openspec-*` 不是另一套叫 OPSX 的工具，而是 Claude 等宿主里**技能**的调用写法（1.x 的 `/opsx:*` command 入口已被 2.0 移除）。你在终端里直接运行的是 `openspec ...` CLI；在 agent 对话里触发工作流要使用宿主安装的入口（Codex 为 `$openspec-*` skills）。
+这里的 `/openspec-*` 是 agent 对话里的**工作流技能**，不是终端命令；你在终端里运行的是 `openspec ...` CLI。
 
-> **1.x 升级提示**：1.x 时代的 `/opsx:*` **命令文件**已在 OpenSpec 2.0 移除，不再生成；同一份工作流现在**唯一形态是 skill**（如 `openspec-propose`）：Claude Code、Cursor、Zed 等工具里按 `/openspec-propose` 调用，Codex 用 `$openspec-propose`，也可以直接用自然语言让 agent 自己选。CLI 本身（`openspec validate` / `archive` / `update` …）一个子命令都没少。详见 [99 FAQ（Q27h）](99-FAQ-常见问题.md)。
+> **记不住具体技能名？先用 `/openspec` 统一入口。** 如果一时忘了该调哪个 `/openspec-*`、想直接问一句“我这个 change 现在做到哪了？”，或者想一次串跑多步（例如“帮我实现完再归档”），直接输入 `/openspec`（Codex 用 `$openspec`）即可——它会自动帮你查进度、路由到对应技能，或按顺序串联多步执行。心里先把 `propose → apply → archive` 这三步主线记住就够了。
 
 ---
 
 ## 你日常最常用的 3 个动作
 
-用一张图理解整个工作流：
+先看一张全景图，把 `/openspec` 统一入口、核心工作流动作和 `openspec/` 三个目录的对应关系一次看明白：
 
-```mermaid
-stateDiagram-v2
-    [*] --> 空白: openspec init
-    空白 --> 规划中: /openspec-propose "功能名"
-    规划中 --> 规划中: 修改 proposal/specs/design/tasks
-    规划中 --> 实现中: /openspec-apply-change
-    实现中 --> 规划中: 发现问题，回头调整
-    实现中 --> archive 完成: /openspec-archive-change
-    archive 完成 --> 空白: specs/ 已更新，准备下一个 change
-    
-    note right of 规划中
-        此时生成：
-        proposal.md（为什么做）
-        specs/*.md（改什么）
-        design.md（怎么做）
-        tasks.md（步骤）
-    end note
-```
+![OpenSpec 新手工作流与 /openspec 路由全景](figures/01-workflow-and-router.svg)
+
+如果动手前心里还没谱，可以先用 `/openspec-explore` 调研摸底（只看代码与基线，不直接改业务代码）；目标清晰时，直接走下面 3 个核心动作即可。整个流程随时可以回头修改规划，不会被阶段锁死。
 
 ### 1. `/openspec-propose`
 
@@ -102,6 +87,8 @@ stateDiagram-v2
 
 - 给这次改动起名字
 - 让 AI 帮你先把"为什么改、改什么、怎么做、做哪些任务"写出来
+
+**关键边界**：`/openspec-propose` 只写规划类 artifacts，写完就会**停下来等你审阅**，不会在同一轮里直接动手改项目代码——确认计划没问题后，再明确进入下一步实现。
 
 典型例子：
 
@@ -117,7 +104,7 @@ openspec/changes/add-dark-mode/
 ├── design.md
 ├── tasks.md
 └── specs/
-    └── ui/
+    └── ui-theme/
         └── spec.md
 ```
 
@@ -129,7 +116,7 @@ openspec/changes/add-dark-mode/
 
 任务全部勾完时它会告诉你 **"All tracked tasks are complete. Review or verify the change as appropriate before archiving."**——注意这是"跟踪的任务做完了"，不是"可以归档了"。归档前值得花两分钟看一眼 diff 或跑一次 verify。
 
-顺带一个写 `tasks.md` 的小习惯：**只有归档之后才能做的事**（部署验证、清理临时开关、回填指标之类）不要写成 checkbox，把它们列在 `tasks.md` 末尾的 `## Workflow follow-up` 段里，写成**不带 checkbox 的普通项目符号**——`parseTaskLines()`（`task-progress.ts:74-80`）是逐行扫 checkbox 的，不认标题、不认段落边界，所以真正豁免的是"没有 `- [ ]`"，而**不是**"在 `## Workflow follow-up` 标题下"。写成了 `- [ ]` 照样计入进度，"任务全完成"就永远差一步。
+顺带一个写 `tasks.md` 的小习惯：OpenSpec 只把带 `- [ ]` / `- [x]` 复选框的行计入任务进度（带复选框的子项同样会计数，普通项目符号不计入）。所以**只有归档之后才能做的事**（部署验证、清理临时开关、回填指标之类）不要写成 checkbox，把它们列在 `tasks.md` 末尾的 `## Workflow follow-up` 段里，用普通 `- ` 项目符号即可——否则写成了 `- [ ]` 照样算未完成任务，"任务全完成"就会永远差一步。
 
 你可以把它理解成：
 
@@ -149,8 +136,8 @@ openspec/changes/add-dark-mode/
 
 两个新手常困惑的点：
 
-- **它会问你 `Proceed with spec updates? (Y/n)`，默认是 Yes**——直接回车就继续。不想更新 specs（比如只是归档一个纯探索的 change）就显式输入 `n`，或用 `--skip-specs`。
-- **delta spec 里的散文不会进主 spec**。你写在 `## Notes` 之类段落里的说明，archive 是不会搬过去的；现在它会 WARNING 提醒你（`... is not carried into the main spec by archive`）。看到这条，把该保留的内容挪进 requirement，或挪进 proposal/design。
+- **归档前它会先检查 delta spec 同步状态，再让你选下一步**：有未同步改动时会给出 `Sync now (recommended)` / `Archive without syncing` / `Cancel`；如果之前已经同步过，则给出 `Archive now` / `Sync anyway` / `Cancel`。正常结案选 `Sync now (recommended)`，agent 就会先把 delta spec 合并进 `openspec/specs/`，再把这次 change 挪进 `changes/archive/`；只有归档废弃或纯探索的 change 时，才选 `Archive without syncing`。
+- **delta spec 里的散文不会进主 spec**。写在 `## Notes` 这类非标准段落里的说明不会被搬进主 spec，运行 `openspec validate` 时会给出 `... is not carried into the main spec by archive` 的 WARNING。看到这条提醒，把该保留的行为约定挪进 requirement，背景说明挪进 `proposal.md` 或 `design.md`。
 
 ### 别把三个动作误解成三条终端命令
 
@@ -189,31 +176,7 @@ my-project/
 
 到这里就够了。
 
-### 但在 propose 前，要先判断“这次碰的是哪份行为合同”
-
-不要从代码目录或页面名字直接猜 spec 文件。一个 **capability** 是能独立解释、独立修改、独立验证的行为合同；它往往跨 UI、服务和存储，并支持放在嵌套 path 下：
-
-```text
-openspec/specs/
-├── identity/login/spec.md        ← capability = identity/login
-├── identity/session/spec.md      ← capability = identity/session
-└── data-export/spec.md           ← capability = data-export
-```
-
-`identity` 在这里仅是帮助导航的 domain，并不是会自动包含、继承或加载两个子 spec 的“父能力”。开始一个 change 前，只要做三个判断：
-
-1. 新需求能否自然落在已有 capability 的 requirement 上？能，就修改它。
-2. 它是否有独立的用户/调用方行为、场景和演进节奏？有，才考虑新建 capability。
-3. 它只是重构、换库、改文档等没有可观察行为变化吗？是，就在 change 的 `.openspec.yaml` 写 `skip_specs: true`，不要虚构 delta spec。
-
-第三种写法是正式的“没有 spec-level 行为变化”声明：
-
-```yaml
-schema: spec-driven
-skip_specs: true
-```
-
-它不能和任何非隐藏的 `specs/` delta 文件共存。拿不准时先 explore，别用 `skip_specs` 跳过“行为到底有没有变”的判断。
+在 `openspec/specs/` 下，每个独立的功能行为切片叫一个 `capability`，放在 `openspec/specs/<capability>/spec.md`（比如前面的 `ui-theme`）。关于更细的目录分层与纯重构场景的免 spec 标记，详见 [10](10-中级-把核心概念真正串起来.md)。
 
 ### 新手最常问：openspec init 之后会发生什么？
 
@@ -222,9 +185,10 @@ skip_specs: true
 ```text
 my-project/
 └── openspec/
-    ├── specs/          ← 空的，等第一个 change archive 后才有内容
-    ├── changes/        ← 空的，等你 propose 第一个 change
-    └── config.yaml     ← 有一个最基础的配置
+    ├── specs/              ← 空的，等第一个 change archive 后才有内容
+    ├── changes/            ← 存放当前活跃的 change
+    │   └── archive/        ← 已就绪，留给后续 archive 的历史 change
+    └── config.yaml         ← 有一个最基础的配置
 ```
 
 **重点**：
@@ -232,36 +196,7 @@ my-project/
 - 第一个 change archive 后，specs/ 才会有内容
 - 不需要手动写 specs/，它是 archive 自动生成的
 
-### 新项目想让 artifacts 使用中文或其他语言
-
-新项目可在第一次初始化时同时指定工具和 artifact 语言：
-
-```bash
-openspec init --tools zed --language "简体中文"
-```
-
-这会创建类似下面的合法 `openspec/config.yaml`：
-
-```yaml
-schema: spec-driven
-context: |
-  Language: 简体中文
-  All artifacts must be written in 简体中文.
-  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
-```
-
-这里本地化的是 proposal、design、task 描述和 requirement prose；`## ADDED Requirements`、`### Requirement:`、`#### Scenario:` 等结构 heading，以及规范关键词 `SHALL` / `MUST` 保持英文，否则 parser/validator 可能无法按预期识别。
-
-`--language` 是**新 config 的种子**，不是覆盖命令。如果项目已有 `openspec/config.yaml`，CLI 会失败并保持原文件不变：
-
-```text
---language does not overwrite an existing OpenSpec config.
-Add the language instruction to its context field instead.
-```
-
-此时手工把同样三行加入现有 `context: |`，保留项目已有技术栈和规则。空字符串、多行值、控制字符/不可见格式字符或超出 context 大小限制的值也会被拒绝。完整判断与 YAML 写法只在 [23](23-高级-config-yaml-怎么写到真正好用.md) 展开。
-
-无论 `--tools` 传 `claude`、`cursor`、`zed` 还是 `dsh`（DeepSeek Harness），OpenSpec 安装的都是同一套 **skills**，没有单独的命令文件分流：默认装到本机全局技能目录；加 `--scope project` 留在仓库内时，所有工具统一共享 `.agents/skills/openspec-*/SKILL.md` 一份真身（`zed`、`dsh`、`cursor`、`codex` 等直接读取 `.agents/skills/`，不会生成 `.dsh/skills/`；`claude` 等独立目录工具自动建好链接）。Zed Agent 需 Zed ≥ 1.4.2 并先信任当前工作树，用 `/openspec-propose` 调用。完整的支持工具列表可在终端运行 `openspec init --help` 或打开交互选择器查看。
+> **想让 AI 用中文写文档？** 新项目初始化时直接加 `--language` 即可，例如 `openspec init --language "简体中文"`。它会在新建的 `openspec/config.yaml` 里写入语言指令，同时保持 `SHALL` / `MUST` 和结构标题为英文供校验器识别（已有配置的项目直接把语言指令加进 `context` 即可）。无论 `--tools` 选 Claude Code、Cursor 还是 Zed，安装的都是同一套工作流 skills（完整列表见 `openspec init --help`），更多多语言与配置细节见 [23](23-高级-config-yaml-怎么写到真正好用.md)。
 
 ### 新手最常问：为什么要有这么多文件？
 
@@ -293,26 +228,36 @@ Add the language instruction to its context field instead.
 这时 AI 会围绕这次 change 生成几类文件：
 
 - `proposal.md`：为什么做
-- `specs/.../spec.md`：行为上要改什么
+- `specs/ui-theme/spec.md`：行为上要改什么
 - `design.md`：技术上怎么做
 - `tasks.md`：具体任务拆解
 
 **生成的 proposal.md 大概长这样：**
 
 ```markdown
-# Proposal: Add Dark Mode
+# Proposal
 
 ## Why
-用户反馈在夜间使用时界面太亮，影响体验。
+
+用户反馈在夜间使用时界面太亮，长时间操作容易疲劳。
 
 ## What Changes
-- 新增主题切换按钮（右上角）
-- 支持 light / dark 两种主题
-- 用户偏好持久化到 localStorage
 
-## Out of Scope
-- 系统级主题跟随（留给下一个 change）
-- 自定义颜色（不在本次范围内）
+- 新增右上角主题切换按钮，支持 light / dark 两种主题
+- 将用户的主题偏好持久化到 localStorage
+- 不包含系统级主题自动跟随与自定义配色（留给后续 change）
+
+## Capabilities
+
+### New Capabilities
+- `ui-theme`: 管理界面主题切换与用户主题偏好持久化
+
+### Modified Capabilities
+<!-- 本次没有修改已有 capability 的 requirement -->
+
+## Impact
+
+- 影响全局样式变量、顶部导航栏组件与前端本地存储读取逻辑
 ```
 
 ### 第二步：实现
@@ -342,8 +287,6 @@ Add the language instruction to its context field instead.
 | "archive 是删除 change" | 不是。是把 delta spec 合并回 specs/，并把 change 移到 archive/ 保留历史 |
 | "specs/ 是我手动维护的文档" | 不是。它是 archive 后自动更新的正式基线 |
 | "不用 archive 也没关系" | 不 archive 的话，specs/ 基线不会更新，下一个 change 就没有正确的基线可以参考。**后果**：你会不知道系统现在到底是什么样的，多人协作时会乱套 |
-| "目录层级会自动帮 agent 找相关 specs" | 不会。nested path 让合同可分片、可寻址；仍要由人或项目约定先列候选，再按需读取 |
-| "没有写 delta 就说明不需要 specs" | 只有确认没有 spec-level 行为变化时才可用 `skip_specs: true`；漏写不是合法理由 |
 
 ---
 
@@ -371,66 +314,27 @@ Add the language instruction to its context field instead.
 
 ---
 
-## 两个提效命令，知道就行
+## 两个顺手小命令
 
-这两个命令跟 change 生命周期无关，但能减少你日常敲命令的摩擦。先用起来，知道有它们就行。
+这两个终端命令跟 change 生命周期无关，但能明显减少日常操作摩擦：
 
-### `openspec completion`：让 shell 帮你补全
-
-```bash
-openspec completion install          # 自动检测 shell 并安装补全
-openspec completion generate         # 只生成脚本，输出到 stdout
-openspec completion uninstall        # 移除补全
-```
-
-安装后，在终端里敲 `openspec ` 然后按 Tab，shell 会自动补全：
-
-- **子命令**——`init`、`list`、`show`、`validate`、`archive`……
-- **change 名**——所有活跃 change 的 ID
-- **spec 名**——所有 capability path
-- **schema 名**——所有可用 schema
-
-支持 zsh、bash、fish、powershell。为什么值得装？OpenSpec 的命令行参数经常要填 change 名或 spec 路径，靠记忆或 `ls` 去找远不如敲两三个字母按 Tab 快。
-
-首次在终端交互运行 `openspec` 命令时，CLI 会在 `stderr` 一次性提示你安装补全（`Tip: Run 'openspec completion install' for shell completions`）以及匿名遥测说明；`--json` 或管道调用时会自动延后显示，不会污染命令的标准输出。若不想看到补全提示，设置环境变量 `OPENSPEC_NO_COMPLETIONS=1` 即可。
-
-### `openspec feedback`：从终端直接反馈
-
-```bash
-openspec feedback "archive 报了一个看不懂的错" --body "在 archive add-dark-mode 时出现的，日志如下：..."
-```
-
-这条命令会用 `gh` CLI 把反馈作为 GitHub issue 提交到 `Fission-AI/OpenSpec` 仓库。如果没装 `gh` 或没登录，它会给你一个指向 bug 表单（`template=bug_report.yml`）并预填好字段的 GitHub issue URL，复制到浏览器里就能提交。
-
-长消息会把折叠空白后的摘要截成最多 72 个字符的 issue 标题（加 `Feedback: ` 前缀），同时把原始完整消息保留在正文的 `### What happened` 下；可选 `--body` 完整放入 `### Details`，并附上 `### Minimal steps to reproduce` 复现步骤提示。所以标题变短不代表反馈正文丢失。
-
-它自动在 issue body 末尾附带元数据：
-
-```text
----
-Submitted via OpenSpec CLI
-- Version: 2.3.0
-- Platform: darwin
-- Timestamp: 2026-12-05T...
-```
-
-为什么要用它而不是手动开 issue？**结构化反馈附带版本和环境信息**，维护者不用来回追问"你用的哪个版本"——这对开源工具的迭代速度很重要。而且不用离开终端，不会打断工作流。
+- **`openspec completion install`**：给 zsh / bash / fish / powershell 装上 Tab 自动补全（自动补全子命令、活跃 change 名、capability 路径与 schema 名，比反复 `ls` 顺手得多；可用 `uninstall` 移除，若不想在终端看到首次补全提示可设 `OPENSPEC_NO_COMPLETIONS=1`）。
+- **`openspec feedback "<摘要>" [--body "<细节>"]`**：直接在终端提交结构化 GitHub issue（自动附带 OpenSpec 版本与系统环境，未装或未登录 `gh` 时会返回预填好的表单链接），遇到问题无需离开命令行。
 
 ---
 
 ## 初级阶段先别纠结什么
 
-先别急着纠结这些词：
+你刚才在命令或文件里可能已经瞥见了这些词：
 
 - `schema`
 - `.openspec.yaml`
+- `lifecycle`
 - `workflow profile`
 - `skillsScope`
 - `instructions JSON`
 
-它们都是真的，也都重要。
-
-但如果你在还没把主流程走通前就钻进去，很容易越看越乱。
+现在只要知道它们由工具自动管理（或属于进阶团队定制）就够了，不用急着深究自定义写法。先把主流程跑顺，后面自然会逐个接上。
 
 ---
 

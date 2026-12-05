@@ -1,875 +1,113 @@
 # 52 · 实战：如何正确修改 Artifacts
 
-> 这一篇解决新手最困惑的问题：**OpenSpec 的 artifacts 到底该怎么改？** 和别的 SDD 工具不同，OpenSpec 是**弱约束**——artifacts 归你所有，可以手改、可以让 AI 重写、改完跑 `validate`（适用 openspec 2.3.0）。本文教你在这个自由度下，按文件类型安全地改、不踩格式坑。core profile 是默认前提，见下方专节。
+> 这一篇解决新手最困惑的问题：**活跃 change 里的 artifacts 到底该怎么改？** OpenSpec 采用弱约束设计——artifacts 归你所有，可以手改、可以让 AI 联动修订，改完跑 `openspec validate` 验证闭环（适用 openspec 2.3.0）。
 
----
+**OpenSpec 的所有 artifacts 都是受结构化规则保护的普通文本文件：只要守住各文件的语法骨架并在改后跑通 `openspec validate`，手改、`/openspec-update-change` 联动修订与删档重建可以随时切换。**
 
-## 重要前提：Profile 说明
-
-**OpenSpec 的所有 artifacts 都是受结构化规则保护的普通文本文件：只要守住各文件的语法骨架并在改后跑通 `openspec validate`，手改、AI 局部修订与整份重建可以随时切换。**
-
-OpenSpec 有两种 profile（工作流配置模式）。这里列出的 `/openspec-*` 是 Claude Code 等宿主里调用 OpenSpec **skill（技能）** 的写法（Codex 用 `$openspec-*`，也可以直接用自然语言描述任务由 agent 自动选用），不是另一套叫 OPSX 的独立工具，也不是宿主 adapter 命令文件（1.x 的 `/opsx:*` 命令文件已在 v2.0.0 移除）。终端里的底层运行时始终是 `openspec ...` CLI。
-
-> **artifact 与 update 边界。** specs 支持嵌套 capability path；`skip_specs: true` 用于声明“本次 change 无 spec 级行为变化”。每条 task 在同一行 checkbox 内写明 verification；capability 退役若仍有未归属内容会被阻止。配置上，artifact `rules` 只注入对应 artifact 生成，Apply/Archive 读取项目的 `context` 与 `operations.apply/archive.guidance`。调用 `/openspec-update-change` 时，agent 会先起草修订方案并经你确认后才落盘写入——与 `explore` 的 capture 确认同属“写前确认”护栏。
-
-> **升级 OpenSpec CLI 后先跑一次 `openspec update`。** 你用来改 artifacts 的工作流技能是由 CLI 按**当前版本内置模板**离线安装的；升级 CLI 后跑一次 `openspec update` 才能让本机或项目里的 `openspec-*` 技能同步跟上。这一步能从 **0.12 以来任意旧版本一次升级到位**，不再需要 `--force`：未改动过的 1.x 旧命令文件靠历史内容指纹自动清理，你手改过的旧命令文件保留并列出；清理流程绝不跨符号链接误删项目外目标，而在 `--scope project` 模式下则会安全维护各工具目录指向 `.agents/skills/` 的相对技能链接（保留用户自改拷贝或自定义链接）。升级后第一次 `validate` 若报出新错误，见 [99 FAQ Q27i](99-FAQ-常见问题.md#q27i-升级后-validate-突然报错了是回归吗)。
-
-| Profile | 技能数量 | 适用场景 | 是否默认 |
-|---------|---------|---------|---------|
-| **core** | 6 个技能 | 日常快速迭代，覆盖完整主线 | 是（默认） |
-| **custom** | 最多 12 个技能 | 复杂项目，按需开启细粒度动作 | 否 |
-
-### 检查你当前的 Profile
-
-```bash
-# 查看当前 profile
-openspec config profile
-
-# 输出示例
-# profile: core
-```
-
-### Core Profile 的 6 个技能
-
-```text
-/openspec-propose <name>          # 创建 change + 生成规划 artifacts
-/openspec-explore                 # 探索/调研模式
-/openspec-apply-change [name]     # 按 tasks 推进实现
-/openspec-update-change [name]    # 自洽更新已有 planning artifacts
-/openspec-sync-specs [name]       # 提前同步 delta specs 到主 specs/
-/openspec-archive-change [name]   # 校验、合并 specs 并归档 change
-```
-
-### Custom Profile 的额外可选技能
-
-```text
-/openspec-new-change <name>       # 只创建 change 目录脚手架
-/openspec-continue-change         # 按依赖图逐个生成下一个 ready artifact
-/openspec-ff-change               # 一次快进生成所有剩余规划 artifacts
-/openspec-verify-change           # 验证代码实现与 specs 一致性
-/openspec-bulk-archive-change     # 批量归档多个 changes
-/openspec-onboard                 # 引导新成员快速走通首个小练习
-```
-
-### 如何切换到 Custom Profile
-
-```bash
-# 步骤 1：切换 profile
-openspec config profile
-# 选择 "custom" 并勾选你想启用的 workflows
-
-# 步骤 2：更新 AI 工具的 skills（可先 --dry-run 预演）
-openspec update --dry-run   # 只报告会 add/update/delete 哪些文件，不落盘
-openspec update
-
-# 步骤 3：只在 update 实际刷新了 IDE 驻留工具的 skills 且 CLI 给出提示时重启 IDE
-```
-
-`openspec update` 的重启提示是条件性的：Cursor、Cline、Kiro 等 IDE 驻留入口实际更新了技能文件时才提示重启；Claude Code、Codex、OpenCode 等 CLI 宿主重开会话或直接读取即可，不必笼统重启所有工具。
-
-`--dry-run` 和真实 `openspec update` 走同一条写入路径（`UpdateFileOps`：真实运行走 `realFileOps`，预演走 `UpdatePlanRecorder`），所以计划里的 `add` / `update` / `delete` 就是非交互真跑会执行的动作（交互式运行还会有 `notes` 里列出的确认项）。
-
-### 本文档的假设
-
-**本文档中的部分重生成示例会提到 custom profile 的 `/openspec-continue-change`**。如果你使用默认的 **core profile**，请直接参考每个场景下的“Core Profile 替代方案”（或使用 `/openspec-update-change` 修订已有文件）。
-
-## 改 spec 前的第一步：先定位 capability path，再动 requirement
-
-手改 artifact 的最大风险不只是少写一个 `#`，还包括“改对了文字、改错了合同”。spec-driven 把 capability 的完整相对 path 当 identity：`changes/<change>/specs/<path>/spec.md` 只会同步到 `openspec/specs/<path>/spec.md`。
-
-因此每次准备修改 specs 时，先按这个顺序：
-
-```bash
-openspec list --specs --json
-openspec show <candidate-path> --type spec --json --requirements
-openspec show <candidate-path> --type spec --json --requirement <n>
-```
-
-先列候选 path，查看 requirement 标题；只有要 `MODIFIED`、`REMOVED` 或 `RENAMED` 时才读取完整 block 与 scenarios。不要因为“页面上有一个导出按钮”就新建 `export-button` path：先判断它是已有合同的修改，还是有独立行为、场景和演进节奏的新 capability。
-
-| 这次实际变化 | 应编辑什么 |
-|---|---|
-| 已有 capability 的可观察行为改变 | 同 path 下的 delta，`MODIFIED`/`ADDED` 等操作写完整 requirement contract |
-| 新的独立行为合同 | 新 path 的 delta，并写可读 `## Purpose` |
-| 纯重构、换实现、工具/文档工作 | `.openspec.yaml` 的 `skip_specs: true`，且移除所有 delta spec 文件 |
-| 要拆分、合并或移动 capability path | 停止把它当普通 artifact 编辑；做受控 rebaseline，先处理 active changes |
-
-目录层次不提供继承或自动 retrieval；catalog 只能帮助你找到 path，main spec 才是行为真相。完整规划方法见 [26](26-高级-治理边界与漂移维护.md)。
+> **阅读前提**：下文默认使用 `core` profile（含 `/openspec` 路由与 `/openspec-update-change` 等 7 个技能；只读查询用 `openspec config list` 或 `openspec config get profile`，切换与技能安装见 [01 初级篇](01-初级-先把-openspec-用起来.md) 与 [50 Claude Code 实战篇](50-实战-claude-code-里的-openspec-到底怎么落地.md)）。升级 CLI 后请先运行 `openspec update`（可先 `--dry-run` 预演；项目级仓库更新不会误改本机全局技能；升级后首次校验报新错见 [99 FAQ](99-FAQ-常见问题.md#q42-升级后-openspec-validate-突然报错了是回归吗)）。改 spec 前务必先核准 capability path，完整治理边界见 [26 高级篇](26-高级-治理边界与漂移维护.md)。
 
 ---
 
 ## 为什么需要这一篇
 
-如果你已经读过前面的文档，会用 `/openspec-propose`、`/openspec-apply-change`、`/openspec-archive-change`，但可能还有这些困惑：
+跑通 `/openspec-propose`、`/openspec-apply-change` 和 `/openspec-archive-change` 之后，日常开发中最常卡壳的其实是如何安全地修改进行中的文档：
 
-| 困惑 | 典型问题 |
-|------|---------|
-| **config.yaml 怎么改？** | 手改怕破坏格式，但没有"推荐修改方式" |
-| **proposal.md 怎么改？** | 直接手改？还是让 AI 重新生成？ |
-| **specs 有问题怎么调整？** | 改了会不会破坏 delta spec 格式？ |
-| **design.md 怎么调整？** | 实现过程中发现设计不对，怎么办？ |
-| **tasks.md 怎么调整？** | 任务拆分不合理，怎么改？ |
-| **.openspec.yaml 怎么调整？** | 这个文件是干什么的？能改吗？ |
+| 常见困惑 | 典型问题 |
+|---|---|
+| **`proposal.md` 怎么改？** | 直接手改、让 AI 联动改，还是推倒重来？增删 capability 会影响哪些文件？ |
+| **`specs/` 怎么调才不坏格式？** | delta spec 的操作标题、scenario 结构和退役授权有哪些硬门禁？ |
+| **`design.md` / `tasks.md` 怎么同步？** | 实现中发现方案反咬原设计，如何改完还不和 proposal / specs 打架？ |
+| **`.openspec.yaml` 能动吗？** | 哪些键合法，哪些键会让 `validate --strict` 直接报错？ |
+| **`config.yaml` 改了会影响现有 change 吗？** | 哪些字段立刻对活跃 change 生效，改坏了怎么第一时间发现？ |
 
-这一篇重点展开最常改、也最容易改坏的两类文件：`config.yaml` 和 `proposal.md`。后面的 specs/design/tasks/.openspec.yaml 会给出安全修改原则，避免把本文变成逐字段手册。
-
----
-
-## 修改 Artifacts 的三种方式
-
-在开始具体讲解之前，先理解修改 artifacts 的三种基本方式：
-
-### 方式对比表
-
-| 方式 | 适用场景 | 优点 | 缺点 | 风险等级 |
-|------|---------|------|------|---------|
-| **手动编辑** | 小改动、微调措辞、添加细节 | 快速、精确、保留上下文 | 可能破坏格式、需要熟悉规则 | 中等 |
-| **AI 辅助编辑** | 中等改动、调整结构、重写某段 | 平衡灵活性和安全性 | 需要明确指令 | 低 |
-| **完全重新生成** | 大改动、推翻重来、格式完全错误 | 保证格式正确、省心 | 丢失之前的手动修改 | 高 |
-
-### 决策树：我该用哪种方式？
-
-```mermaid
-graph TD
-    A[我要修改 artifact] --> B{改动范围？}
-    B -->|只改几个字<br/>调整措辞| C[手动编辑]
-    B -->|改一整段<br/>调整结构| D[AI 辅助编辑]
-    B -->|推翻重来<br/>完全错误| E[完全重新生成]
-    
-    C --> F{熟悉格式规则？}
-    F -->|是| G[直接编辑]
-    F -->|否| H[先看示例<br/>再编辑]
-    
-    D --> I[在 Claude Code 里说明<br/>具体要改什么]
-    
-    E --> J[删除文件<br/>重新生成]
-    
-    G --> K[运行 validate]
-    H --> K
-    I --> K
-    J --> K
-    
-    K --> L{验证通过？}
-    L -->|是| M[完成]
-    L -->|否| N[查看错误<br/>修复问题]
-    
-    style C fill:#ffffcc,stroke:#ffaa00
-    style D fill:#ccffcc,stroke:#00ff00
-    style E fill:#ffcccc,stroke:#ff0000
-```
-
-### 三种方式的详细说明
-
-#### 方式 1：手动编辑
-
-**什么时候用**：
-- 修改几个字、调整措辞
-- 添加一个新的 requirement 或 scenario
-- 修改 Out of Scope
-- 调整任务顺序
-
-**优点**：
-- 最快速
-- 保留所有上下文
-- 精确控制
-
-**缺点**：
-- 可能破坏格式（如果不熟悉规则）
-- 需要手动保持一致性
-
-**示例场景**：
-```markdown
-# 场景：proposal 的 Why 部分写得不够清楚
-
-# 原文
-## Why
-Users want to export data.
-
-# 手动改成
-## Why
-Project managers and site supervisors need to export filtered construction task records to CSV
-for offline milestone reconciliation and weekly progress reviews with client representatives.
-```
-
-#### 方式 2：AI 辅助编辑
-
-**什么时候用**：
-- 需要重写一整段
-- 调整结构但保留大部分内容
-- 不确定格式规则
-- 需要添加复杂的 scenarios
-
-**优点**：
-- 保证格式正确
-- 可以保留部分内容
-- 不需要深入了解格式规则
-
-**缺点**：
-- 需要明确的指令
-- 可能需要多次迭代
-
-**示例场景**：
-```markdown
-# 场景：specs 里的 scenarios 不够完整
-
-# 在 Claude Code 里说：
-"请帮我在 specs/task-tracking/spec.md 的 'Filtered Task CSV Export' requirement 里，
-添加以下 scenarios：
-1. 导出空列表时的处理
-2. 导出超过 10000 条记录时的限制
-3. 导出失败时的错误提示"
-```
-
-**完整操作步骤**：
-1. 在 Claude Code 的聊天框里输入上述指令
-2. AI 会读取当前的 spec 文件
-3. AI 会分析并添加新的 scenarios
-4. AI 会保持 delta spec 格式（ADDED/MODIFIED/REMOVED）
-5. 检查 AI 的修改是否符合预期
-6. 运行 `openspec validate <change-name>` 验证格式
-
-#### 方式 3：完全重新生成
-
-**什么时候用**：
-- 整个 artifact 完全错误
-- 需求发生重大变化
-- 格式完全混乱无法修复
-- 想从头开始
-
-**优点**：
-- 保证格式完全正确
-- 省心，不需要手动修复
-
-**缺点**：
-- 丢失所有手动修改
-- 需要重新审查内容
-
-**示例场景（Custom Profile）**：
-```bash
-# 场景：proposal 完全偏离了需求，需要重写
-
-# 步骤 1：删除文件
-rm openspec/changes/add-task-csv-export/proposal.md
-
-# 步骤 2：在 Claude Code 里重新生成
-/openspec-continue-change
-```
-
-**示例场景（Core Profile 替代方案）**：
-```bash
-# 场景：proposal 完全偏离了需求，需要重写
-
-# 步骤 1：删除文件
-rm openspec/changes/add-task-csv-export/proposal.md
-
-# 步骤 2：在 Claude Code 里说：
-"请重新生成 proposal.md，需求是：[描述你的需求]"
-
-# 或者，如果想重新开始整个 change
-rm -rf openspec/changes/add-task-csv-export/
-/openspec-propose add-task-csv-export
-```
-
+本文围绕活跃 change 中的五类 artifact 展开安全修改方法，并在文末补充修改项目级 `openspec/config.yaml` 的影响与验证速查。
 
 ---
 
-## `/openspec-update-change`：修改 artifact 的正式工作流
+## 修改 Artifacts 的四条路径与选择决策
 
-上面三种方式告诉你"怎么动手改"，但它们各自独立——手动改了 proposal，design 和 tasks 可能已经不一致了。`/openspec-update-change` 解决的就是这个问题。
+面对一份需要修订的 artifact，先按改动范围与跨文件影响选择路径，再动手：
 
-### 它做什么
+![修改 Artifacts 的四条路径决策树](figures/52-artifact-editing-decision-tree.svg)
 
-`/openspec-update-change` 读一遍 change 的全部已有 artifact，按你的意图改目标文件，然后**检查并修复其他 artifact 的一致性**。它不创建新 artifact（那是 `/openspec-continue-change` 的事），也不改代码（那是 `/openspec-apply-change` 的事）——它的边界就是"planning artifact 内部的自洽"。
+| 路径 | 适用场景 | 优点 | 注意事项 |
+|---|---|---|---|
+| **路径 1 · 直接手动编辑** | 细小文字、单点明确修改（补 `Out of Scope`、勾选或微调单条 task） | 零模型开销、最快、落点精准 | 需自守格式骨架；一旦波及其他 artifact 立刻转路径 2 |
+| **路径 2 · `/openspec-update-change`（推荐主路径）** | 改了方案或需求范围，需要跨 `proposal` / `specs` / `design` / `tasks` 保持自洽 | 自动做双向一致性检查，先出草案经你确认再落盘 | 只修订已有 planning artifacts，不改业务代码 |
+| **路径 3 · 对话让 AI 定向修改** | 明确知道要改哪一份具体文件（重写单段、按规则补多个 scenarios） | 保持格式规范，限制修改面不乱扩散 | 落盘后人工逐行复核 diff，确认不与 proposal / tasks 矛盾 |
+| **路径 4 · 废弃旧 change + 新建（或删档重建）** | 方向/目标彻底推翻，或单份 artifact 格式严重损坏 | 重开干净上下文，避免历史噪音污染 | 选 `Archive without syncing` 保留审计痕迹或直接删目录，再重开新 change |
+
+### 何时废弃重开 vs 单文件删除重生成（唯一标准做法）
+
+微调措辞、补背景、调 `Out of Scope` 都不需要推倒重来；只有在两类极端情况下才重建：
+
+- **整个 change 方向彻底推翻**：用 `/openspec-archive-change` 选择 **`Archive without syncing`** 留存审计痕迹（或直接删除 `openspec/changes/<old-name>/`），再通过 `openspec new change <new-name>` 或 `/openspec-propose <new-name>` 开干净工作区。
+- **仅单份 artifact 格式损坏或偏离，其余文件仍有效**：删除该目标文件后按当前 profile 重生成：
+
+```bash
+# 1. 删除需要重写的目标 artifact（以 BuildFlow 的 proposal.md 为例）
+rm openspec/changes/add-task-csv-export/proposal.md
+```
+
+2. 按当前 profile 补齐该文件：
+   - **`core` profile（默认）**：运行 `openspec instructions proposal --change add-task-csv-export --json`，让 AI 按最新模板与新需求重写 `proposal.md`。
+   - **`custom` profile（已开启 `continue` 工作流）**：直接在对话里运行 `/openspec-continue-change`，它会按依赖图自动补齐缺失的 `proposal.md`。
+
+---
+
+## 主路径：用 `/openspec-update-change` 做跨文件联动修订
+
+手动编辑与单文件 AI 改写最大的隐患是**单向思维**——改了 `design.md` 的同步/异步方案，却忘了 `proposal.md` 的 `Out of Scope` 和 `tasks.md` 的拆解还留着旧假设。`/openspec-update-change` 正是把跨文件修订锁成一次自洽操作的正式入口。
+
+### 它做什么、不做什么
+
+`/openspec-update-change` 会读取当前 change 的全部已有 artifacts，先向你展示起草的修订方案，**经你确认后才落盘写入**，并同步检查其他 artifact 是否仍与改动自洽：
 
 ```text
-propose 产出第一版 → explore 发现漏洞 → update 修 proposal + specs + design + tasks
-                                                      ↓
-                                          全部一致了才 apply
+propose 产出初稿 → explore / apply 发现偏差 → /openspec-update-change 联动修订 proposal + specs + design + tasks
+                                                              ↓
+                                                   全部自洽、validate 通过后再 apply / archive
 ```
 
-### 为什么需要它，而不是手改
+以 BuildFlow 为例：`add-qc-check` 的 `proposal.md` 写“质检员在 App 上打勾即可”，`design.md` 却设计了一套拍照 + GPS 定位验收流程。跑完 `/openspec-explore` 发现矛盾后，执行 `/openspec-update-change add-qc-check` 会同时修实 `proposal.md` 边界、补齐 delta spec 的拍照与定位 scenario，并让 `design.md` 与 `tasks.md` 全部回溯到同一套需求。
 
-手改的风险在于**单向思维**——你改 design 的时候脑子里只有 design，很难同时检查 proposal 和 tasks 是否还跟它一致。而 `update` 是双向检查：改 design 会影响 tasks，反过来你在实现中推翻的设计假设也应该回流到 proposal。
+| 场景 | 正确动作 |
+|---|---|
+| `explore` 后发现 proposal / specs / design / tasks 互相打架 | **`/openspec-update-change`** |
+| `apply` 途中发现原方案不现实，要回头改 design 与 tasks | **`/openspec-update-change`**（改完再继续 `apply`） |
+| 只想做一次跨文档一致性体检（coherence review） | **`/openspec-update-change`** |
+| 要创建尚未存在的 `ready` / `blocked` artifact（如补建空白 `design.md`） | 按指令运行 `openspec instructions "<artifact-id>" --change "<name>" --json`（`custom` profile 可用 `/openspec-continue-change`），**不是 update** |
+| 整个 change 的核心意图已经彻底变化 | 另起新名称运行 `openspec new change "<new-change-name>"`（或重新 `/openspec-propose`），**不是 update** |
 
-实际场景：
+### `specs/` glob 缺文件的双护栏
 
-> 以 BuildFlow 为例——`add-qc-check` 这个 change 的 proposal 说"质检员在 App 上打勾就行"，design 写了一套拍照+GPS 定位的验收流程。propose 阶段没人发现这个矛盾。跑完 explore 后你意识到 proposal 太乐观了，`/openspec-update-change add-qc-check` 会同时修 proposal（把约束写实）和 design（让拍照流程能追溯到 proposal 里的 requirement），而不是改一个留一个。
-
-### 什么时候用它
-
-| 场景 | 用什么 |
-|------|--------|
-| explore 后发现 proposal 不够 | **update** |
-| 实现中发现 design 不现实，要回头改 | **update**（改完再 apply） |
-| 说"update"看看有没有不一致 | **update**（先做 coherence review） |
-| 要加一个全新的 artifact（比如补 design） | `/openspec-continue-change`，不是 update |
-| 整个 change 的方向错了 | `/openspec-new-change`，不是 update |
-
-核心判断：**改的是已有 artifact 的内容 → update；要创建还不存在的 artifact → continue**。
-
-### 两个 glob 相关的细节
-
-`specs` 这类 artifact 的输出是一个 pattern（`specs/**/*.md`），不是单个文件。这带来两处容易踩的边界，update 的模板对它们都有明确规则：
+`specs` 的输出路径是 glob 模式（`specs/**/*.md`），不是固定单文件。`/openspec-update-change` 对此设置了严格护栏：
 
 | 情形 | 规则 |
 |---|---|
-| 改已有文件 | 只编辑 `artifactPaths.<id>.existingOutputPaths` 里列出的**具体文件**；glob 的 `resolvedOutputPath` 还是 pattern，绝不能当写入目标 |
-| 某个 capability 确实少了 spec 文件 | 这是一条**明确的例外**：先起草 → 问用户确认 → 在 change 目录内选一个不存在的具体路径（要匹配 `outputPath`、且解析 symlink 后仍在 change 目录内）创建。这也是 update 唯一允许建新文件的口子，其余"还没有文件"的 artifact 交给 `/openspec-continue-change` |
+| 修改已有 delta spec | 只编辑 `artifactPaths.<id>.existingOutputPaths` 中列出的**具体文件路径**，绝不把 glob 模式字符串本身当写入目标 |
+| 该 glob artifact 已部分填充（`existingOutputPaths` 非空），但某个新增 capability 确实缺少对应的 `spec.md` | 这是 `/openspec-update-change` 唯一允许新建文件的例外口子，必须走完两道护栏：<br/>① **起草前查指令与依赖**：先调 `openspec instructions "<artifact-id>" --change "<name>" --json` 获取模板与规则；若返回 `skipped: true` 绝不创建；读取磁盘上的上游依赖，若有必需的非 `skipped` 依赖缺失则停下来让用户恢复。<br/>② **确认后写入前二次复核与防覆盖**：展示起草内容并获确认后，真正落盘前**再次刷新 `status` 与 `instructions`**，确认该 artifact 仍未 `skipped` 且仍处于部分填充状态，校验目标路径匹配 `outputPath` 且解析 symlink 后严格落在 `changeRoot` 内，并使用**目标已存在即失败（fail-if-exists）**方式创建，任一项不符立即停止，绝不覆盖已有文件。若 `existingOutputPaths` 本身为空，则交给 `openspec instructions` 或 `/openspec-continue-change`。 |
 
-顺带说明为什么这个例外要写两遍：step 2 原本只说"只编辑 `existingOutputPaths`"，而例外要建的文件按定义不在其中——照字面执行会把流程自己要求做的事否掉。所以现在 step 2 与 guardrails 两处口径一致。
-
-### 一句话
-
-`/openspec-update-change` 是"迭代打磨 planning"的正式入口。它把"改 proposal → 改 design → 改 tasks"这个容易三步各写各的流程，锁成一次自洽操作。
+> **中性归档交接**：当所有规划 artifacts 已就绪且代码任务全部完成时，`/openspec-update-change` 在收口阶段只会提示你审查已完成的工作并发起归档（走 `/openspec-archive-change`），而不再硬推处于维护模式的终端 CLI `openspec archive`。
 
 ---
 
-## 每个 Artifact 的详细修改指南
+## 逐类修改实战指南
 
-现在我们逐个讲解每个 artifact 的修改方法，包含大量真实场景和完整示例。
+### 1. 修改 `proposal.md`（范围变动、Capabilities 增删）
 
-### 1. config.yaml — 项目级配置
-
-#### 文件位置
-```text
-openspec/config.yaml
-```
-
-#### 这个文件是干什么的？
-
-`config.yaml` 是**项目级配置文件**，定义：
-- 项目背景（技术栈、测试策略）
-- 全局约束规则（编码规范、回归要求）
-- 默认 schema 选择
-
-**关键特点**：
-- 影响**所有 change** 的生成质量
-- 修改后，新创建的 change 会使用新配置
-- 已存在的 change 不受影响
-
-#### 可以手动改的内容
-
-| 内容 | 示例 | 风险 |
-|------|------|------|
-| **context** | 添加技术栈信息 | 低 |
-| **rules** | 添加项目约束 | 低 |
-| **schema** | 改变默认 schema | 中 |
-
-#### 不建议手动改的内容
-
-| 内容 | 原因 | 替代方案 |
-|------|------|---------|
-| **YAML 结构** | 容易出错 | 让 AI 帮你改 |
-| **复杂的嵌套规则** | 难以维护 | 用简单的列表 |
-
-#### 完整示例：从空配置到强配置
-
-**场景**：你刚 `openspec init`，得到一个最基础的 config.yaml
-
-**初始状态**（空配置）：
-```yaml
-schema: spec-driven
-```
-
-**问题**：AI 生成的 artifacts 过于笼统，不符合项目特点。
-
-**改进步骤**：
-
-**步骤 1：添加项目背景**
-```yaml
-schema: spec-driven
-
-context: |
-  Project: BuildFlow
-  Tech stack: TypeScript, React, Node.js, PostgreSQL
-  Testing: Vitest (unit) + Playwright (e2e)
-```
-
-**效果**：AI 生成的 design.md 会考虑 TypeScript 和 React 的特点。
-
-**步骤 2：添加基本约束**
-```yaml
-schema: spec-driven
-
-context: |
-  Project: BuildFlow
-  Tech stack: TypeScript, React, Node.js, PostgreSQL
-  Testing: Vitest (unit) + Playwright (e2e)
-  Deployment: Vercel
-  Compatibility: Support last 2 major versions
-
-rules:
-  specs:
-    - New user-visible behavior must be reflected in specs before implementation
-  tasks:
-    - Core business logic should be developed test-first
-  design:
-    - Do not bypass domain module boundaries
-```
-
-**效果**：AI 生成的 tasks.md 会包含"先写测试"的任务。
-
-**步骤 3：添加具体的 artifact 约束**
-
-**注意**：OpenSpec 的 config.yaml 支持**结构化 rules 格式**（按 artifact 分类）：
-
-```yaml
-schema: spec-driven
-
-context: |
-  Project: BuildFlow
-  Tech stack: TypeScript, React, Node.js, PostgreSQL
-  Testing: Vitest (unit) + Playwright (e2e)
-  Deployment: Vercel
-  Compatibility: Support last 2 major versions
-
-rules:
-  proposal:
-    - Include rollback plan if behavior changes existing flow
-    - Estimate implementation time
-  specs:
-    - Add unhappy-path scenarios (error cases)
-    - Include authorization checks
-  design:
-    - Explain migration risk when schema changes
-    - Consider performance impact
-  tasks:
-    - Break down into tasks < 2 hours each
-    - Include testing tasks
-```
-
-**效果**：每个 artifact 都会遵循这些约束。
-
-**验证**：查看 OpenSpec 仓库的 `openspec/config.yaml` 可以看到真实的结构化 rules 示例。
-
-#### 真实场景 1：添加新的技术栈约束
-
-**场景**：项目引入了 tRPC，需要让 AI 知道这个约束。
-
-**修改前**：
-```yaml
-context: |
-  Tech stack: TypeScript, React, Node.js
-```
-
-**修改后**：
-```yaml
-context: |
-  Tech stack: TypeScript, React, Node.js
-  API: tRPC (type-safe RPC)
-  Rules: All API calls must use tRPC procedures, no direct fetch
-```
-
-**如何修改**：
-
-**方式 1：手动编辑**（推荐）
-```bash
-# 直接编辑文件
-vim openspec/config.yaml
-```
-
-改完后先运行 `openspec validate --all` 检查 `config.yaml` 的可读性与 YAML 语法（损坏会直接以退出码 `1` 报错），再运行 `openspec schemas` 核对 `schema:` 解析来源。
-
-**方式 2：让 AI 帮你改**
-```markdown
-# 在 Claude Code 里说：
-"请帮我更新 openspec/config.yaml，在 context 里添加：
-- API: tRPC (type-safe RPC)
-- Rules: All API calls must use tRPC procedures, no direct fetch"
-```
-
-#### 真实场景 2：添加回归测试要求
-
-**场景**：团队决定，所有涉及施工任务与工序验收的 change 都必须保证回归测试通过。
-
-**修改前**：
-```yaml
-rules:
-  tasks:
-    - Write tests for new features
-```
-
-**修改后**：
-```yaml
-rules:
-  tasks:
-    - Write tests for new features
-    - Changes touching task domain must preserve task creation regression tests
-    - Changes touching inspection flow must preserve inspection approval authorization tests
-```
-
-**效果**：AI 生成的 tasks.md 会包含"运行回归测试"的任务。
-
-#### 真实场景 3：改变默认 schema
-
-**场景**：你的项目不需要 design.md，想用更简单的 schema。
-
-**修改前**：
-```yaml
-schema: spec-driven
-```
-
-**注意**：
-- OpenSpec 支持 package、user、project 三层 schema 来源
-- 如果你需要不同的 artifact 结构，优先在项目内创建 `openspec/schemas/<name>/`
-- 运行 `openspec schemas` 查看可用 schema，运行 `openspec schema which <name>` 查看解析来源
-
-**如何验证修改是否生效**：
-```bash
-# 创建一个新 change
-/openspec-propose test-new-schema
-
-# 检查生成的 artifacts
-ls openspec/changes/test-new-schema/
-
-# 应该看到不同的 artifact 结构
-```
-
-#### 常见错误和修复
-
-**错误 1：YAML 格式错误**
-```yaml
-# 错误：缩进不对
-rules:
-- Write tests
-  - Add docs
-```
-
-**修复**：
-```yaml
-# 正确：统一缩进
-rules:
-  tasks:
-    - Write tests
-    - Add docs
-```
-
-**错误 2：context 和 rules 混淆**
-```yaml
-# 错误：把约束写在 context 里
-context: |
-  Tech: TypeScript
-  You must write tests
-```
-
-**修复**：
-```yaml
-# 正确：约束放在 rules 里
-context: |
-  Tech: TypeScript
-
-rules:
-  tasks:
-    - Write tests for all new features
-```
-
-**错误 3：规则太模糊**
-```yaml
-# 错误：太模糊
-rules:
-  - Write good code
-  - Be careful
-```
-
-**修复**：
-```yaml
-# 正确：具体明确
-rules:
-  design:
-    - Keep domain code grouped by capability, not by technical layer
-    - Do not bypass published module interfaces
-```
-
-#### 验证 config.yaml 的修改
-
-**步骤 1：检查 `config.yaml` 语法与 schema 解析**
-
-自 v1.16.0（`#2127`）起，**`openspec validate` 是唯一对坏配置硬失败的 CLI 命令**——如果 `openspec/config.yaml`（或 `.yml`）不可读或 YAML 语法损坏，`openspec validate` 会直接以退出码 `1` 失败（`--json` 下返回 `unreadable_config` 或 `unparseable_config`）；而 `openspec schemas` 等其他命令遇到坏配置只会打印警告并回退默认值。因此改完 `config.yaml` 后，按这个顺序检查：
-
-```bash
-# 1) 先抓 config.yaml 可读性与 YAML 语法错误（坏配置直接退出 1）
-openspec validate --all
-
-# 2) 若改过 schema:，再确认 schema 存在且来自预期层级（project/user/package）
-openspec schemas
-openspec schema which <schema-name>
-```
-
-此外，`rules` 若写了任何可用 schema 里都不存在的未知 artifact ID，首次运行 `openspec instructions` 时会在 stderr 打印告警。
-
-**它能帮你发现**：
-- `config.yaml` / `config.yml` 无法读取或 YAML 语法损坏（`openspec validate --all` 退出 1）
-- `schema` 指向不存在的 schema，或解析来源不是你预期的层级（`openspec schema which`）
-- `rules.<artifact>` 写错了 artifact ID（`openspec instructions` 告警）
-
-**它不会检查**：
-- rules 文案本身是否合理、粒度是否合适
-- context 背景是否完整
-
-**步骤 2：检查 context/rules 是否真正注入到运行时指令**
-
-创建一个临时 change（或指定已有活跃 change），用 `openspec instructions <artifact> --change <name>` 查看实际注入结果：
-
-```bash
-# 查看 AI 生成 proposal 时实际收到的 context 与 rules
-openspec new change test-config-runtime
-openspec instructions proposal --change test-config-runtime --json | jq '.context, .rules'
-
-# 检查完后删除临时 change
-rm -rf openspec/changes/test-config-runtime/
-```
-
-**步骤 3：创建测试 change 验证**
-
-**Custom Profile**：
-```bash
-# 创建一个测试 change
-/openspec-propose test-config-output
-
-# 检查生成的 proposal 是否符合新的 rules
-cat openspec/changes/test-config-output/proposal.md
-
-# 如果满意，删除测试 change
-rm -rf openspec/changes/test-config-output/
-```
-
-**Core Profile**：
-```bash
-# 创建一个测试 change（会生成所有 artifacts）
-/openspec-propose test-config-output
-
-# 检查生成的 proposal 是否符合新的 rules
-cat openspec/changes/test-config-output/proposal.md
-
-# 如果满意，删除测试 change
-rm -rf openspec/changes/test-config-output/
-```
-
-
-### 2. proposal.md — change proposal
-
-#### 文件位置
-```text
-openspec/changes/<change-name>/proposal.md
-```
-
-#### 这个文件是干什么的？
-
-`proposal.md` 是**change proposal**，回答：
-- **Why**：为什么要做这个 change？
-- **What Changes**：要改什么？
-- **Capabilities**：新增/修改哪些 capability（决定要几个 spec 文件）
-- **Impact**：影响面
-- **Out of Scope**（可选，自加）：明确不做什么？
-- **Approach**（可选，自加）：大致怎么做？
-
-**关键特点**：
-- 是整个 change 的**起点**
-- 定义了 change 的**边界**
-- 其他 artifacts（specs/design/tasks）都基于它
-
-#### 必须保留的结构
-
-```markdown
-## Why
-<为什么做这个 change>
-
-## What Changes
-<要改什么>
-
-## Capabilities
-### New Capabilities
-<新增能力>
-### Modified Capabilities
-<修改既有能力>
-
-## Impact
-<影响面>
-```
-
-**`## Capabilities` 不能省**：它决定这个 change 需要几个 specs 文件——proposal 里列的每个 capability 对应一个 `specs/<capability-path>/spec.md`。模板与 schema instruction 里没有 `## Out of Scope`，需要时自行加一节即可（它不是必须保留的结构）。
-
-**注意**：标题（`## Why` 等）必须保留，但内容可以自由修改。v1.13.1 起生成的 artifact 文件以顶层 `# Proposal`/`# Spec Delta`/`# Design`/`# Tasks` 标题开头（markdownlint MD041 友好）——编辑时保留这个顶层标题即可。
-
-#### 真实场景 1：Why 部分太简单，需要补充背景
-
-**场景**：AI 生成的 proposal 太简单，没有说清楚业务背景。
-
-**原始内容**：
-```markdown
-## Why
-Users want to export tasks.
-```
-
-**问题**：
-- 哪些用户？
-- 为什么要导出？
-- 解决什么问题？
-
-**修改方式 1：手动编辑**（推荐）
-```markdown
-## Why
-Project managers and site supervisors need to export filtered construction task records to CSV for:
-1. Offline progress reconciliation against milestone schedules
-2. Sharing weekly progress tables with client representatives
-3. Auditing delayed work zones with complete status history
-
-Current pain point: staff have to manually copy-paste rows from the UI,
-which is error-prone and time-consuming (30+ minutes per weekly report).
-```
-
-**修改方式 2：让 AI 辅助**
-
-**Custom Profile / Core Profile（操作相同）**：
-```markdown
-# 在 Claude Code 里说：
-"请帮我扩展 proposal.md 的 Why 部分，补充以下信息：
-- 用户是项目经理与现场监理团队
-- 用途是里程碑进度核对、甲方周报同步、延期工区排查
-- 当前痛点是手动逐页复制粘贴，每份周报耗时 30 分钟以上"
-```
-
-**完整操作步骤**：
-1. 在 Claude Code 的聊天框里输入上述指令（或调用 `/openspec-update-change`）
-2. AI 会读取当前的 proposal.md 并先给出起草修改
-3. 确认无误后写回文件
-4. 检查修改是否符合预期；如果不满意，继续给出更具体的指令
-
-#### 真实场景 2：Out of Scope 不够明确
-
-**场景**：担心 scope 失控，需要明确不做什么。
-
-**原始内容**：
-```markdown
-## Out of Scope
-- Advanced features
-```
-
-**问题**：太模糊，"advanced features" 是什么？
-
-**修改后**：
-```markdown
-## Out of Scope
-- XLSX export (only CSV in this change)
-- Scheduled/automated exports (manual only)
-- Background export jobs (synchronous only)
-- Email delivery of exported files
-- Custom column selection (export fixed columns)
-- Export history tracking
-```
-
-**为什么这样改**：
-- 具体列出不做的功能
-- 避免后续 scope 蔓延
-- 让 AI 和团队都清楚边界
-
-#### 真实场景 3：发现需求变了，需要调整 What Changes
-
-**场景**：实现过程中，产品经理说"还要支持导出带签章排版的 PDF"。
-
-**原始内容**：
-```markdown
-## What Changes
-- Add CSV export button to Construction Tasks page
-- Export filtered construction task data
-```
-
-**选择 1：扩大 scope（不推荐）**
-```markdown
-## What Changes
-- Add export button to Construction Tasks page
-- Support CSV and signed PDF formats
-- Export filtered construction task data
-```
-
-**问题**：scope 变大了，可能影响工期。
-
-**选择 2：保持 scope，创建新 change（推荐）**
-```markdown
-# 保持当前 proposal 不变
-## What Changes
-- Add CSV export button to Construction Tasks page
-- Export filtered construction task data
-
-# 创建新的 change
-/openspec-propose add-signed-task-pdf-export
-```
-
-**为什么推荐选择 2**：
-- 保持每个 change 小而聚焦
-- 可以分批上线
-- 降低风险
-
-#### 真实场景 4：Approach 部分需要调整
-
-**场景**：实现过程中发现超大型工地同步导出会阻塞，需要改成异步任务。
-
-**原始内容**：
-```markdown
-## Approach
-Generate CSV on demand and return as file download.
-```
-
-**修改后**：
-```markdown
-## Approach
-~~Generate CSV on demand and return as file download.~~
-
-**Updated approach** (discovered during implementation):
-- Use background job for CSV generation (avoid blocking)
-- Show progress indicator while generating
-- Download link available when complete
-- Job timeout: 5 minutes
-
-**Reason for change**:
-Synchronous generation blocks the UI for mega-project datasets (10k+ tasks).
-Background job provides better UX.
-```
-
-**如何修改**：
-
-**方式 1：手动编辑**（推荐）
-```bash
-# 直接编辑文件
-vim openspec/changes/add-task-csv-export/proposal.md
-
-# 用删除线标记旧内容，添加新内容（同时记得用 /openspec-update-change 同步检查 design.md 与 tasks.md）
-```
-
-**方式 2：让 AI 帮你更新**
-```markdown
-# 在 Claude Code 里说（推荐触发 /openspec-update-change）：
-"我发现超大型工地同步导出会阻塞 UI，请帮我更新 proposal.md（并同步检查 design/tasks），
-把导出方案改成异步后台任务：
-- 后台任务生成 CSV
-- 显示进度条
-- 完成后提供下载链接
-- 超时 5 分钟
-
-并说明原因：10k+ 施工任务时同步生成会阻塞 UI"
-```
-
-#### 完整示例：一个好的 proposal.md
-
-注意这里完整保留了上文要求的 **`## Why`、`## What Changes`、`## Capabilities`、`## Impact`** 四大标准段落，并在其基础上补充了 `## Out of Scope` 与 `## Approach`：
+文件路径：`openspec/changes/<change-name>/proposal.md`。`proposal.md` 定义整个 change 的边界与受影响 capabilities，编辑时必须守住顶层标题（`# Proposal:`）与四大核心段落：
 
 ```markdown
 # Proposal: Add Construction Task CSV Export
 
 ## Why
-Project managers and site supervisors need to export filtered construction task records to CSV for:
-1. Offline progress reconciliation against milestone schedules
-2. Sharing weekly progress tables with client representatives
-3. Auditing delayed work zones with complete status history
-
-**Current pain point**:
-Staff manually copy-paste rows page by page from the UI, which is error-prone
-and time-consuming (30+ minutes per weekly report).
+Project managers and site supervisors need to export filtered construction task records to CSV
+for offline milestone reconciliation and weekly progress reviews with client representatives.
 
 ## What Changes
-- Add an "Export CSV" button to the Construction Tasks page next to filter controls
-- Export all construction task rows matching the active filter criteria
-- Include columns: Task ID, Work Zone, Assignee, Planned Date, Status, Inspection Stage
+- Add an "Export CSV" action on the Construction Tasks page
+- Export all construction tasks matching the active filter criteria
 - Restrict CSV export to authorized project staff
 
 ## Capabilities
@@ -883,217 +121,272 @@ and time-consuming (30+ minutes per weekly report).
 ## Impact
 - Frontend: `src/tasks/TaskListPage.tsx`, `src/tasks/api/exportTasksCsv.ts`
 - Backend: `src/tasks/server/exportTasksCsvHandler.ts`
+```
+
+需要防范围蔓延或说明总体路线时，可以自加 `## Out of Scope` 与 `## Approach`（模板未强制，但对控边界极有效）。日常有四类高频改法：
+
+#### 场景 A：补强 `Why` 与细化 `Out of Scope`（手改最快）
+
+把笼统句子改成可核对的业务痛点与具体不做项：
+
+```markdown
+<!-- 改前：过于模糊 -->
+## Why
+Users want to export tasks.
+
+## Out of Scope
+- Advanced features
+
+<!-- 改后：明确角色、痛点与排除边界 -->
+## Why
+Project managers and site supervisors manually copy-paste filtered construction tasks page by page
+for weekly client reports (30+ minutes per report) and need a one-click CSV export.
 
 ## Out of Scope
 - XLSX export (CSV only in this change)
-- Scheduled/automated exports (manual trigger only)
-- Background export jobs (synchronous streaming up to 1,000 tasks)
-- Email delivery of exported files
+- Scheduled/automated exports and email delivery
 - Custom column selection (fixed column set)
+```
 
+#### 场景 B：增删 `## Capabilities` 或遇到范围蔓延
+
+- **增删 `## Capabilities`**：`proposal.md` 列出的每个 capability path 都对应一份 `specs/<capability-path>/spec.md`。只要增删了 capability，务必跑 `/openspec-update-change` 同步补齐或清理对应的 delta spec 与 `tasks.md`。
+- **需求突然扩大时优先拆新 change**：例如做到一半，业务方提出“顺便支持带签章排版的 PDF 导出”。不要撑爆当前 `What Changes`，保持当前 change 只交付 CSV，另开新 change 推进：
+
+```text
+/openspec-propose add-signed-task-pdf-export
+```
+
+#### 场景 C：实现途中技术路线转向
+
+发现超大型工地（10k+ 任务）同步生成 CSV 会阻塞 UI，需要改为异步后台任务时，在 `proposal.md` 记录变更原因并立刻用 `/openspec-update-change` 同步刷新 `design.md` 与 `tasks.md`：
+
+```markdown
 ## Approach
-Stream CSV rows on demand from the filtered task query and return as a file download, sanitizing cell values against spreadsheet formula injection.
+~~Generate CSV on demand and return as file download.~~
+
+**Updated approach** (discovered during implementation):
+- Run CSV generation as a background job with progress indicator and 5-minute timeout
+- Provide a download link once generation completes
+
+**Reason for change**: Synchronous export blocks the UI for mega-project datasets (10k+ tasks).
 ```
 
-#### 常见错误和修复
-
-**错误 1：删除了必需的标题**
-```markdown
-# 错误：删除了 ## Why 与 ## Capabilities
-This change adds CSV export.
-```
-
-**修复**：
-```markdown
-# 正确：保留 ## Why、## What Changes、## Capabilities、## Impact
-## Why
-This change adds CSV export so project managers can reconcile weekly task schedules.
-```
-
-**错误 2：Out of Scope 太模糊**
-```markdown
-# 错误
-## Out of Scope
-- Other stuff
-```
-
-**修复**：
-```markdown
-# 正确
-## Out of Scope
-- XLSX export
-- Scheduled exports
-- Background jobs
-```
-
-**错误 3：What Changes 和 Approach 混淆**
-```markdown
-# 错误：把实现细节写在 What Changes
-## What Changes
-- Use streaming CSV generation with Papa Parse library
-- Add button with onClick handler
-```
-
-**修复**：
-```markdown
-# 正确：What Changes 写"做什么"，Approach（或 design.md）写"怎么做"
-## What Changes
-- Add CSV export button on the Construction Tasks page
-- Export filtered construction task data
-
-## Approach
-Use streaming CSV generation with Papa Parse library.
-```
-
-#### 何时需要重新生成 proposal？
-
-| 场景 | 是否重新生成 | 推荐做法 |
-|------|-------------|---------|
-| 微调措辞 | 不需要 | 手动编辑 |
-| 补充背景信息 | 不需要 | 手动编辑或 AI 辅助 |
-| 调整 Out of Scope | 不需要 | 手动编辑 |
-| 需求完全变了 | 需要 | 删除后让 AI 重新生成 |
-| 格式完全乱了 | 需要 | 删除后让 AI 重新生成 |
-
-**重新生成的步骤（Custom Profile）**：
-```bash
-# 1. 删除文件
-rm openspec/changes/add-task-csv-export/proposal.md
-
-# 2. 在 Claude Code 里重新生成
-/openspec-continue-change
-```
-
-**重新生成的步骤（Core Profile）**：
-```bash
-# 1. 删除文件
-rm openspec/changes/add-task-csv-export/proposal.md
-
-# 2. 在 Claude Code 里说：
-"请重新生成 proposal.md，需求是：[详细描述你的需求]"
-
-# 或者，重新开始整个 change
-rm -rf openspec/changes/add-task-csv-export/
-/openspec-propose add-task-csv-export
-```
+> **常见手改雷区**：① 删掉 `## Why` / `## Capabilities` 等核心标题；② 把库名、事件回调（如 `Use Papa Parse with onClick handler`）塞进 `## What Changes`——`What Changes` 只写“做什么”，实现手段放 `## Approach` 或 `design.md`。
 
 ---
 
-### 3. specs/design/tasks/.openspec.yaml — 其他文件怎么改
+### 2. 修改 `specs/`（delta spec 规则、scenario 完整性与 capability 退役）
 
-这几类文件也能改，但修改原则不一样：
+#### 改 spec 前先定位 capability path
 
-| 文件 | 推荐修改方式 | 关键风险 |
-|------|--------------|----------|
-| `specs/<capability>/spec.md` | 小步编辑 delta spec，保留 `ADDED/MODIFIED/REMOVED/RENAMED` 结构和 scenarios | 把 delta spec 写成全量重写；REMOVED 最后一个 requirement 时，先清理未归属内容，再用合法 `retire_capabilities: true` 明确授权删除 |
-| `design.md` | 实现发现方案变化时及时回头修改，说明原因和风险 | 只改代码不改设计，后人看不到真实取舍 |
-| `tasks.md` | apply 过程中同步更新 checkbox，必要时拆细任务 | 任务状态和实现状态脱节；**v1.8.0 起缩进的子任务也计入进度**（`  - [ ] 1.1.1` 会阻止 "✓ Complete"），别只盯顶层 checkbox |
-| `.openspec.yaml` | 一般不手动改；只在明确要改 schema 绑定或元数据时改 | 改错 schema 会影响后续 status/instructions 解析（`retire_capabilities` 与 `schema:` 并存，见上）；**未知键会告警**——白名单键是 `schema`/`created`/`goal`/`affected_areas`/`initiative`/`skip_specs`/`retire_capabilities`，**外加 v1.14.2 起豁免的小写 `x-*` 扩展键**（`x-tracker: PROJ-12` 不告警、`--strict` 也通过；大写的 `X-Tracker`、裸 `x-`、`x- tracker` 仍算未知键），写错的键在 status/validate/archive 都会提示，`validate --strict` 直接失败 |
+`spec-driven` 把 capability 的完整相对路径作为身份标识：`changes/<change>/specs/<path>/spec.md` 只会同步到 `openspec/specs/<path>/spec.md`。动笔前先核准 path 与现有 requirement 标题：
 
-一条实用判断准则：
-
-- 行为承诺变了，优先改 delta spec
-- 技术路径变了，优先改 design
-- 执行拆解变了，优先改 tasks
-- change 的 schema/元数据变了，才考虑 `.openspec.yaml`
-
-两个影响 diff 观感的守卫：
-
-- **行尾保持**：写回文件时 CLI 保持原有行尾（CRLF 文件写回仍是 CRLF，只有新文件才写 LF）。在 Windows 仓库手改或让 AI 重写 artifact，不会再出现"整文件被重写成 LF"的噪声 diff——review 时看到的差异就是真实的内容改动。
-- **未知键告警**：`.openspec.yaml` 写进白名单之外的键不会静默被忽略，status/validate/archive 都会点名；用 `validate --strict` 可以把它变成硬失败，适合放进 CI。
-
-#### scenario 必须有 WHEN/GIVEN 和 THEN（v1.16.0 起会告警）
-
-写 `#### Scenario:` 时，正文要给**触发步**和**结果步**：
-
-```markdown
-#### Scenario: Export succeeds
-- **WHEN** a user exports the selected rows
-- **THEN** the legacy file is returned
+```bash
+openspec list --specs --json
+openspec show <candidate-path> --type spec --json --requirements
+openspec show <candidate-path> --type spec --json --requirement <n>   # 仅在 MODIFIED/REMOVED/RENAMED 时拉取完整块
 ```
 
-v1.16.0 起（#2079），缺 WHEN/GIVEN 或 缺 THEN 会报 **WARNING**。级别要记准：普通 `validate` 和 `archive` **行为不变**，只有 `validate --strict` 失败。这个检查对 delta spec 和主 spec 走同一套判断，所以“什么都不断言”的 scenario 在哪个位置都会被点出来。
+| 这次实际变化 | 应编辑什么 |
+|---|---|
+| 已有 capability 的可观察行为改变 | 同 path 下的 delta spec，写完整 requirement contract |
+| 新的独立行为合同 | 新 path 下的 delta spec，并写可读的 `## Purpose` |
+| 纯重构、换实现、文档/工具链调整 | `.openspec.yaml` 设 `skip_specs: true`，并移除全部 delta spec 文件 |
+| 拆分、合并或迁移 capability path | 停止当普通编辑处理；先收敛活跃 changes，按 [26 高级篇](26-高级-治理边界与漂移维护.md) 做受控 rebaseline |
 
-只写 `**AND**` 行、或整段散文，仍然是合法的 scenario（不会被判结构错误），但会被标警告——它至少没有说清“什么时候”和“结果是什么”。
+#### delta spec 四类合法操作标题与编辑示范
 
-> **别把段落标题写错。** requirement 必须落在 `## ADDED Requirements` / `## MODIFIED Requirements` / `## REMOVED Requirements` / `## RENAMED Requirements` 四者之一下面。写成 `## DEPRECATED Requirements`、`## Add Requirements` 这类“读起来像 delta 操作但不是合法段”的标题时，v1.16.1 起是 **ERROR**（`validate` 报错、`archive` 拒绝），因为以前它会**警告后把那条 requirement 静默丢掉**。想写备注就用 `## Notes`、`## Behavior` 这类不含 Requirements 的标题——那里的孤立 requirement 只是 WARNING。
+所有 requirement 必须落在以下四类 H2 标题之一：
 
-#### tasks：可追踪不等于可验证
+- `## ADDED Requirements`
+- `## MODIFIED Requirements`（必须携带完整 requirement 与原有 scenarios，避免触发 scenario-loss 拦截）
+- `## REMOVED Requirements`（名称必须与主 spec 基线精确匹配，并写明 `**Reason**` 与 `**Migration**`）
+- `## RENAMED Requirements`
 
-v1.10.0 的内置 tasks instruction 要求每个 checkbox 自己回答“如何证明完成”。下面这种写法能被进度 parser 追踪，却不符合生成契约：
+当某个 requirement 漏了边界场景时，可以直接手补或让 AI 局部补充（例如在对话框里说：“请在 `specs/task-tracking/spec.md` 的 `Filtered Task CSV Export` 下补充空列表、超过 10,000 行上限、以及导出失败提示三个 scenarios，保持 delta spec 格式”）：
 
 ```markdown
+### Requirement: Filtered Task CSV Export
+The system SHALL allow authorized project staff to export all construction tasks matching the active filter criteria as a CSV file.
+
+#### Scenario: Export filtered tasks succeeds
+- **WHEN** an authorized project staff user filters the Construction Tasks page and clicks Export CSV
+- **THEN** the system downloads a CSV file containing all matching construction tasks
+
+#### Scenario: Export returns header-only CSV when filter matches zero tasks
+- **WHEN** an authorized project staff user clicks Export CSV while no tasks match the active filters
+- **THEN** the system downloads a CSV containing only the header row and displays an empty-export notice
+```
+
+> **禁止自造类操作标题**：写成 `## DEPRECATED Requirements`、`## Add Requirements` 这类像操作段但不合法的标题会被判定为 **ERROR**（`validate` 直接报错、`archive` 拒绝合并）。如需补充说明，使用不含 `Requirements` 的标题如 `## Notes` 或 `## Behavior`（其中孤立 requirement 仅触发 WARNING）。修改已有 capability 时也不要在 delta spec 中写 `## Purpose`，它会被静默忽略。
+
+#### scenario 完整性与严格校验细则
+
+1. **必须包含触发步与结果步**：每条 `#### Scenario:` 正文都必须写明触发条件（`WHEN` 或 `GIVEN`）与可观察结果（`THEN`）。只写 `AND` 或整段散文会触发 **WARNING**——普通 `validate` 仍通过，但 `validate --strict` 会直接失败，主 spec 与 delta spec 走同一套检查。
+2. **超长 requirement 正文告警**：`ADDED` requirement 正文超过 500 字符会报 WARNING；`MODIFIED` requirement 正文总长超过 500 字符**且比主 spec 基线更长**时也会报 WARNING，以便 `validate --strict` 拦住不断膨胀的 requirement（缩短已有超长 requirement 不会误报）。
+3. **delta spec 顶部 YAML frontmatter 豁免**：合法的 YAML frontmatter 不会在 `validate --strict` 下报错，归档也不会将其算作未应用散文警告，仅打印提示说明 frontmatter 不会带入主 spec。
+
+#### capability 退役（`retire_capabilities: true` 三分支排查）
+
+当 delta `REMOVED` 了某个主 spec 的最后一条 requirement 时，归档会严格审计主 spec 剩余内容。假设待退役的旧主 spec 尾部带有未归属章节：
+
+```markdown
+## Requirements
+
+### Requirement: Legacy Task PDF Export
+The system SHALL allow authorized project staff to download the current task page as a static PDF snapshot.
+
+#### Scenario: Export current page as PDF
+- **WHEN** an authorized project staff user clicks Export PDF
+- **THEN** the system downloads a static PDF snapshot of the visible page
+
+## Notes
+
+Owned by the field reporting team.
+```
+
+此时归档会按三种分支处理：
+
+| 重建结果 | 正确处理 |
+|---|---|
+| 只剩标准 `## Purpose` / 空壳，且未声明授权 | CLI 提示在合法 `.openspec.yaml` 中加入 `retire_capabilities: true` |
+| 主 spec 仍有 `## Notes`、孤立段落或章节等未归属内容 | 归档列出 blocking lines 并阻断；此时强加 `retire_capabilities: true` 也不会放行 |
+| 已写 `retire_capabilities: true`，但 `.openspec.yaml` 校验无效或授权状态变更 | CLI 拒绝删除文件并报告具体原因 |
+
+遇到未归属内容阻断时，按三步清理：
+
+1. 打开 CLI 点名的 **main spec**（`openspec/specs/<path>/spec.md`），而不是只改 delta。
+2. 将仍有行为意义的内容迁入 `## Purpose` 或某个正式 requirement，无意义备注经 review 删除（不要靠机械改名 `## Notes` 蒙混）。
+3. 重新跑 `validate` 与归档；确认只差删除授权后再添加 `retire_capabilities: true`。
+
+> 阻断输出默认展示前 3 条 blocking lines（替换控制字符、单行截断 200 字符，其余以计数汇总），失败时主 spec 与活跃 change 均保持原样；requirement 或 scenario 折行正文里以 `<` 开头的普通文本（如 `<args> are passed on`）不会被误判为原始 HTML 块，只有真正的 CommonMark HTML 块或独占一行的标签才会触发阻断。
+
+---
+
+### 3. 修改 `design.md`、`tasks.md` 与 `.openspec.yaml`
+
+一条通用的修改分流准则是：**行为承诺变了改 delta spec，技术路径变了改 `design.md`，执行拆解变了改 `tasks.md`，change 元数据变了才碰 `.openspec.yaml`**。
+
+#### 修改 `design.md`：代码现实反咬原设计时当场回修
+
+在 BuildFlow 实现 CSV 导出时，如果发现列表接口默认带 `LIMIT 20` 分页，不能只改后端代码，必须立刻更新 `design.md` 的 `Decisions` 与 `Risks / Trade-offs`（必要时通过 `/openspec-update-change` 联动补一条 task）：
+
+```markdown
+### Decision: Use a dedicated non-paginated cursor query for CSV export
+Reuse the task filter schema from the list API, but execute a separate streaming query cursor
+without the UI's `LIMIT 20` pagination so exported reports include every matching task.
+
+## Risks / Trade-offs
+- [Large filter windows increase DB read duration] -> Stream rows via cursor and enforce a 10,000-row safety cap
+```
+
+> **行尾保持**：CLI 写回文件时会保持原有行尾（CRLF 文件写回仍是 CRLF，仅新建文件使用 LF），在 Windows 仓库手改或让 AI 重写 artifact 不会产生整文件换行噪声 diff。
+
+#### 修改 `tasks.md`：可追踪不等于可验证
+
+推进实现时及时勾选 checkbox，遇到新任务就地拆细。务必留意两点：
+
+1. **缩进子任务同样计入进度**：无论是顶层 `- [ ] 1.1` 还是缩进子任务 `  - [ ] 1.1.1`，都会被进度解析器计入任务总数，留一个未勾的子任务就会阻止状态显示完成。
+2. **每条任务内嵌验收标准**：只写动作名称虽然可追踪，却无法指导验收；每条实现 checkbox 应在同一行写明验证方式（test、command、可观察行为或交付产物），跨多条任务的端到端检查单列到末尾 `Integration Verification`：
+
+```markdown
+<!-- 不推荐：只可追踪，不可验证 -->
 ## 1. Export
 - [ ] 1.1 Implement CSV export
 - [ ] 1.2 Add tests
-```
 
-应改成：
-
-```markdown
+<!-- 推荐：每条自带 verify 契约 -->
 ## 1. Export
 - [ ] 1.1 Implement filtered CSV export — verify: API integration test returns only rows matching status/date filters
+  - [ ] 1.1.1 Add non-paginated streaming cursor path — verify: integration test exports rows beyond page 1
 - [ ] 1.2 Add authorization guard — verify: unauthorized request returns 403 and creates no export
 
 ## 2. Integration Verification
 - [ ] 2.1 Exercise UI → API → download end to end — verify: `pnpm test:e2e -- --grep "filtered CSV export"` passes
 ```
 
-verification 可以是 test、command、可观察行为或交付 artifact；只有最后一条这种跨多个 implementation tasks 的系统检查才单列。`openspec validate` 会检查 Markdown/delta 的结构和最低门槛，但不会因 `1.1` 没写 verification 而新增专门硬错误；这仍是 schema instruction 与 reviewer 应守的质量合同。
+#### 修改 `.openspec.yaml`：白名单键、`x-*` 扩展与 `skip_specs`
 
-#### capability 退役：marker 不是万能绕过开关
+`.openspec.yaml` 一般不手工改动，只在需要调整 schema 绑定、声明跳过 spec、授权 capability 退役或附带追踪编号时编辑。官方白名单键只有 7 个：`schema`、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`。
 
-先看这个 main spec 尾部：
-
-```markdown
-## Requirements
-
-### Requirement: Legacy Export
-The system SHALL provide the legacy export.
-
-#### Scenario: Export succeeds
-- **WHEN** a user exports
-- **THEN** the legacy file is returned
-
-## Notes
-
-Owned by the platform team.
+```yaml
+schema: spec-driven
+created: 2026-11-21
+x-tracker: BF-412             # 合法：小写 x-* 自定义扩展键，validate --strict 放行
+# X-Tracker: BF-412           # 非法：大写前缀算未知键，status/validate 告警，--strict 失败
+# skip_specs: true            # 仅用于纯重构/文档等无行为变更的 change，且必须删除所有 delta spec 文件
+# retire_capabilities: true   # 仅在清理完主 spec 未归属内容、确认删除整个 capability 时声明
 ```
 
-若 delta REMOVED 最后一个 requirement，archive 有三种分支：
-
-| 重建结果 | 正确处理 |
-|---|---|
-| 只剩标准 Purpose/空壳，且未声明 marker | CLI 才会建议在合法 `.openspec.yaml` 加 `retire_capabilities: true` |
-| 仍有 `## Notes`、orphan paragraph/section 等未归属内容 | archive 列出 blocking lines；此时加 marker也不会放行 |
-| marker 已写但 metadata 类型/schema 无效，或 marker 已变更 | CLI 报 `cannot be honored` / 授权变化原因，不删除文件 |
-
-blocking content 的三步修复：
-
-1. 打开 CLI 列出的 main spec，而不是只改 delta。
-2. 把仍有行为意义的内容移进 `## Purpose` 或某个 canonical requirement；无意义内容经 review 后删除。不要把 `## Notes` 机械改名来蒙混。
-3. 重新 validate/archive；只有清理后确实只差删除授权，才加 `retire_capabilities: true`。
-
-输出只展示前 3 条 blocking lines；控制字符会替换为 `?`，单行最多展示 200 个 code points，剩余行以计数说明。这既防终端注入，也不会让超长 note 淹没修复建议。任何失败路径都保持 main spec 和 active change 不变。
-
-改完这些文件后，再运行：
-
-```bash
-openspec validate <change-name>
-openspec status --change <change-name> --json
-```
-
-前者检查 change/spec 结构，后者检查当前 artifact 状态和下一步运行时上下文。
+凡白名单之外的键（包括大写的 `X-Tracker`、裸 `x-` 或含空格的 `x- tracker`）都不会被静默忽略，会在 `status`、`validate` 与 `archive` 中点名告警，并在 `validate --strict` 中直接失败。
 
 ---
 
-## 最该带走的 7 句话
+### 4. 改后验证闭环
 
-1. **Artifacts 归你支配**：小措辞直接手改，跨文件联动交给 `/openspec-update-change`，方向全偏再删文件重建。
-2. **改 spec 先认准 capability path**：先用 `openspec list --specs` 与 `openspec show <spec> --type spec` 查准既有合同，不要随手造近义目录。
-3. **改 `config.yaml` 后先跑 `openspec validate --all`**：它会硬拦不可读或 YAML 语法损坏的配置文件（退出码 `1`），再用 `openspec instructions` 核对 `context` 与 `rules` 是否如期注入。
-4. **`proposal.md` 守住四大标准段**：保留 `## Why`、`## What Changes`、`## Capabilities`、`## Impact`，新冒出的旁支需求优先拆成新 change。
-5. **delta spec 严守四类操作标题**：只用 `ADDED` / `MODIFIED` / `REMOVED` / `RENAMED Requirements`，每条 scenario 写清 `WHEN`/`GIVEN` 触发步与 `THEN` 结果步。
-6. **`tasks.md` 既要可追踪也要可验证**：每条实现 checkbox 内嵌验证标准，并留意缩进子任务同样计入完成进度。
-7. **升级 CLI 后跑一次 `openspec update`**：让本机或项目内的 `openspec-*` 技能跟上当前 CLI 版本（可先 `--dry-run` 预演）。
+无论走手改、AI 局部修订、`/openspec-update-change` 还是删档重建，改完后务必跑这两条命令收口：
 
+```bash
+openspec status --change add-task-csv-export --json                # 确认 artifact DAG 状态与就绪项
+openspec validate add-task-csv-export --type change --strict       # 严格检查 delta spec、scenario 与元数据
+```
+
+- **`openspec status`**：确认改完后没有把必需 artifact 删成缺失态，且目标依赖关系正常。
+- **`openspec validate --strict`**：一次性拦截非法操作段标题、scenario 缺失 `WHEN`/`THEN`、requirement 超长膨胀、`.openspec.yaml` 未知键以及 `MODIFIED` 丢失原有 scenario 等问题。
+
+两条全部通过，再回到 `/openspec-apply-change` 继续实现，或进入 `/openspec-archive-change` 结案归档。
+
+---
+
+## 补充：修改 `openspec/config.yaml` 的影响与验证速查
+
+`openspec/config.yaml` 是**项目级配置**，不属于单个 change 的 artifact（完整 9 项顶层字段与编写实战见 [23 高级篇](23-高级-config-yaml-怎么写到真正好用.md)）。如果你在推进 change 的中途调整了 `config.yaml`，只需记住三条影响与排查规则：
+
+1. **大部分字段实时生效，仅 `schema:` 在建 change 时锁定**：`context`、`rules`、`operations.{apply,archive}.guidance` 与 `lifecycle:` 在每次调用 `openspec instructions` 时都是实时直读，改动会立刻作用于所有现存活跃 change；只有 `schema:` 在 `openspec new change` 时写入 `.openspec.yaml`，已建好的 change 不会自动切换 schema。
+2. **`rules:` 里包含 `": "`（冒号加空格）必须整条加引号**：YAML 会把裸写 `": "` 的列表项解析成 key/value mapping 而不是字符串，导致该 artifact 整组 rules 被丢弃并在 stderr 告警：
+
+```yaml
+# 错误：裸冒号+空格会被解析成 mapping，整组 tasks rules 被忽略
+rules:
+  tasks:
+    - Note: run unit tests before marking done
+
+# 正确：整条字符串加引号
+rules:
+  tasks:
+    - "Note: run unit tests before marking done"
+```
+
+3. **改后三步速查**：`openspec validate --all` 会对不可读、YAML 语法损坏或 `lifecycle:` 非法的配置文件直接以退出码 `1` 硬失败（单项 `validate` 不检查 `lifecycle:`），改完按顺序执行：
+
+```bash
+openspec validate --all                                                               # 抓 config.yaml 语法与 lifecycle: 严格错误
+openspec lifecycle actions                                                            # 若配了 lifecycle:，核对解析后的动作清单
+openspec instructions proposal --change add-task-csv-export --json | jq '.context, .rules'  # 核对实际注入结果
+```
+
+（若改过 `schema:`，再运行 `openspec schemas` 与 `openspec schema which <schema-name>` 确认解析层级。）
+
+---
+
+## 常见踩坑对照表
+
+| 踩坑 | 典型现象 | 根因 | 正确做法 |
+|---|---|---|---|
+| **只手改单份文件不联动** | `design.md` 已改成异步任务，`proposal.md` 与 `tasks.md` 还写着同步下载 | 手改单向思维导致跨 artifact 语义分裂 | 凡涉及范围、行为或方案的实质改动，统一用 `/openspec-update-change` 联动修订 |
+| **delta spec 自造标题或写成全量** | `validate` 直接报 ERROR，或审阅时看不出增量变化 | 使用了 `## DEPRECATED Requirements` 等非标操作段，或把主 spec 全文重抄 | 严守 `ADDED` / `MODIFIED` / `REMOVED` / `RENAMED` 四段，改前先 `openspec show` 对齐基线 |
+| **Scenario 缺少 `WHEN`/`GIVEN` 或 `THEN`** | 普通 `validate` 过关，一进 CI 的 `validate --strict` 就红灯 | 只写散文或只有 `AND` 行，缺少触发步与结果步断言 | 每条 scenario 显式写出触发步（`WHEN`/`GIVEN`）和结果步（`THEN`） |
+| **`tasks.md` 漏看子任务或漏写验收标准** | 顶层任务全勾了，`status` 仍不显示完成；实现后不知如何验收 | 缩进子任务同样计入完成进度；任务只写动作没写 `verify:` | 核对全部缩进 checkbox，并在每条实现任务同行写清 `— verify: ...` |
+| **`.openspec.yaml` 键名不合规或强行退役** | `validate --strict` 报未知键；加了 `retire_capabilities: true` 仍被阻断 | 写了 `X-Tracker` 等非小写 `x-*` 键；主 spec 残留 `## Notes` 等未归属内容 | 扩展键严格用小写 `x-*`；退役前先清理 main spec 的未归属内容再加授权 |
+| **`config.yaml` 规则含未加引号 `": "` 或语法错** | 某组 `rules` 神秘失效，或团队校验失败 | YAML 把裸 `": "` 列表项解析为 mapping；未跑全量配置校验 | 含 `": "` 的规则整条加引号，改后必跑 `openspec validate --all` 与 `instructions` 抽查 |
+
+---
+
+## 压缩结论
+
+1. **按改动幅度选路径**：小措辞手改，单段重写用 AI 辅助，跨文件实质调整走 `/openspec-update-change`，方向全偏再删档重建。
+2. **改 spec 先认准 capability path**：先查 `openspec list --specs` 与 `openspec show <path> --type spec`，再写 `ADDED` / `MODIFIED` / `REMOVED` / `RENAMED` delta spec，严禁自造操作标题。
+3. **每条 scenario 与 task 都要可验证**：scenario 必含 `WHEN`/`GIVEN` 与 `THEN`，task 同行写清 `verify:`，并留意缩进子任务同样计入完成度。
+4. **退役与元数据宁严勿松**：`.openspec.yaml` 自定义字段只用小写 `x-*`；`retire_capabilities: true` 不是绕过开关，须先清理主 spec 未归属内容。
+5. **改完必走验证闭环**：改 change artifact 后跑 `openspec status` 与 `openspec validate <name> --type change --strict`；改 `config.yaml` 后跑 `openspec validate --all` 与 `openspec instructions` 确认实时注入。

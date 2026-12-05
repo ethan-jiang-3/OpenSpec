@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="780" viewBox="0 0 1360 780" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 自定义 Schema 四级递进阶梯与三层解析优先级</title>
+  <desc id="desc">上半部分展示 OpenSpec 自定义工作流的四级递进选型阶梯：Level 1 不动 schema（通过 config.yaml 的 context、rules、operations、lifecycle 含 custom.* 满足绝大多数需求）；Level 2 使用 openspec schema fork spec-driven 微调默认模板与指令；Level 3 增删 artifact 与改写 DAG（移除 specs/ 节点自动触发 skip_specs: true，如需 delta 同步回主 specs/ 必须保留 id: specs）；Level 4 使用 openspec schema init 手工定制专有领域流（配合 apply.tracks 与 custom.*）。下半部分展示三层 Schema 同名解析优先级（Tier 1 project &gt; Tier 2 user &gt; Tier 3 package 内置 spec-driven）及 schema which / schema validate 排查校验命令。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .card-h { font: 700 13.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 12.6px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 11.8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.3px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .edge-t { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+  </style>
+  <defs>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="778" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">自定义 Schema 四级递进选型阶梯 · 三层解析优先级</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">优先用 config.yaml 解决约定，确有结构差异再逐级升级；同名 Schema 按 project &gt; user &gt; package 顺序解析覆盖</text>
+
+  <!-- ==================== TOP BAND: 4-LEVEL ESCALATION ==================== -->
+  <rect class="panel" x="32" y="84" width="1296" height="368" rx="14"/>
+  <text class="band-h" x="52" y="114">Part 1 · 四级递进选型阶梯（Level 1 → Level 4 · 成本与维护面逐级递增）</text>
+
+  <!-- Level 1 -->
+  <rect x="52" y="132" width="292" height="300" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="52" y="132" width="292" height="38" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="card-h" x="68" y="156" fill="#14532d">Level 1 · 不动 schema</text>
+  <rect x="252" y="140" width="80" height="22" rx="11" fill="#16a34a"/>
+  <text class="badge-t" x="292" y="155" text-anchor="middle" fill="#ffffff">首选默认</text>
+
+  <rect x="68" y="184" width="260" height="34" rx="7" fill="#ffffff" stroke="#4ade80" stroke-width="1.3"/>
+  <text class="mono-h" x="198" y="205" text-anchor="middle" fill="#15803d">openspec/config.yaml</text>
+
+  <text class="body" x="68" y="242">· context 注入项目技术背景</text>
+  <text class="body" x="68" y="266">· rules.&lt;artifact&gt; 约束写法</text>
+  <text class="body" x="68" y="290">· operations.{apply,archive}</text>
+  <text class="body" x="68" y="314">· lifecycle: 挂接检查点动作</text>
+  <text class="muted" x="68" y="336">  （含 custom.&lt;kebab&gt; 扩展点）</text>
+
+  <rect x="68" y="366" width="260" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="muted" x="80" y="387" fill="#14532d">✓ 80%+ 团队需求可在此解决</text>
+  <text class="muted" x="80" y="405" fill="#166534">零模板维护债，随上游平滑升级</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="344" y1="282" x2="368" y2="282" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+
+  <!-- Level 2 -->
+  <rect x="370" y="132" width="292" height="300" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="370" y="132" width="292" height="38" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="card-h" x="386" y="156" fill="#1e40af">Level 2 · Fork 微调模板</text>
+  <rect x="570" y="140" width="80" height="22" rx="11" fill="#2563eb"/>
+  <text class="badge-t" x="610" y="155" text-anchor="middle" fill="#ffffff">轻量定制</text>
+
+  <rect x="386" y="184" width="260" height="46" rx="7" fill="#ffffff" stroke="#60a5fa" stroke-width="1.3"/>
+  <text class="mono" x="398" y="203" fill="#1e40af">openspec schema fork</text>
+  <text class="mono" x="398" y="221" fill="#1d4ed8">  spec-driven &lt;name&gt;</text>
+
+  <text class="body" x="386" y="254">· 拷贝内置 spec-driven 为基线</text>
+  <text class="body" x="386" y="278">· 保持 4 个核心 artifact 不变</text>
+  <text class="body" x="386" y="302">· 微调模板章节与提示词指令</text>
+  <text class="body" x="386" y="326">· 统一团队固定文档格式骨架</text>
+
+  <rect x="386" y="366" width="260" height="50" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="muted" x="398" y="387" fill="#1e3a8a">在 config.yaml 写入 schema: &lt;name&gt;</text>
+  <text class="muted" x="398" y="405" fill="#1e40af">或建 change 时传 --schema &lt;name&gt;</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="662" y1="282" x2="686" y2="282" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arr-purple)"/>
+
+  <!-- Level 3 -->
+  <rect x="688" y="132" width="292" height="300" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="688" y="132" width="292" height="38" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="card-h" x="704" y="156" fill="#4c1d95">Level 3 · 裁剪 DAG 拓扑</text>
+  <rect x="888" y="140" width="80" height="22" rx="11" fill="#7c3aed"/>
+  <text class="badge-t" x="928" y="155" text-anchor="middle" fill="#ffffff">结构调整</text>
+
+  <rect x="704" y="184" width="260" height="34" rx="7" fill="#ffffff" stroke="#a78bfa" stroke-width="1.3"/>
+  <text class="mono-h" x="834" y="205" text-anchor="middle" fill="#5b21b6">增删 artifact &amp; requires</text>
+
+  <text class="body" x="704" y="242">· 新增/删减 artifact 与前置依赖</text>
+  <text class="body" x="704" y="266">· 若无 specs/ 节点，自动启用</text>
+  <text class="mono" x="704" y="288" fill="#5b21b6">  skip_specs: true</text>
+  <text class="body" x="704" y="314">· 若仍需 delta 同步回主 specs/：</text>
+  <text class="mono" x="704" y="336" fill="#5b21b6">  必须保留 id: specs 节点</text>
+
+  <rect x="704" y="366" width="260" height="50" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="muted" x="716" y="387" fill="#4c1d95">如插入安全评审 / 架构 ADR 前置</text>
+  <text class="muted" x="716" y="405" fill="#5b21b6">DAG 门控文件存在性，非内容一致</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="980" y1="282" x2="1004" y2="282" stroke="#ea580c" stroke-width="2.4" marker-end="url(#arr-orange)"/>
+
+  <!-- Level 4 -->
+  <rect x="1006" y="132" width="302" height="300" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="1006" y="132" width="302" height="38" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text class="card-h" x="1022" y="156" fill="#9a3412">Level 4 · 全新领域工作流</text>
+  <rect x="1216" y="140" width="80" height="22" rx="11" fill="#ea580c"/>
+  <text class="badge-t" x="1256" y="155" text-anchor="middle" fill="#ffffff">完全自建</text>
+
+  <rect x="1022" y="184" width="270" height="34" rx="7" fill="#ffffff" stroke="#fb923c" stroke-width="1.3"/>
+  <text class="mono-h" x="1157" y="205" text-anchor="middle" fill="#c2410c">openspec schema init &lt;name&gt;</text>
+
+  <text class="body" x="1022" y="242">· 从零编排专属领域研发/内容流</text>
+  <text class="muted" x="1022" y="264">  （合规审批 / 专栏文章 / 数据管道）</text>
+  <text class="body" x="1022" y="290">· 配置 apply.tracks 跟踪进度文件</text>
+  <text class="body" x="1022" y="314">· 搭配 lifecycle custom.* 检查点</text>
+  <text class="body" x="1022" y="338">· 自主维护全部模板与验证边界</text>
+
+  <rect x="1022" y="366" width="270" height="50" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+  <text class="muted" x="1034" y="387" fill="#9a3412">仅当 spec-driven 范式完全不适用</text>
+  <text class="muted" x="1034" y="405" fill="#7c2d12">时启用，避免过早引入高维护复杂度</text>
+
+  <!-- ==================== BOTTOM BAND: 3-TIER RESOLUTION ==================== -->
+  <rect class="panel" x="32" y="472" width="1296" height="286" rx="14"/>
+  <text class="band-h" x="52" y="502">Part 2 · 三层 Schema 解析优先级（同名按序查找，高优先级覆盖低优先级）</text>
+
+  <!-- Tier 1: project -->
+  <rect x="52" y="520" width="820" height="62" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="66" y="534" width="118" height="34" rx="8" fill="#2563eb"/>
+  <text class="badge-t" x="125" y="555" text-anchor="middle" fill="#ffffff">Tier 1 · project</text>
+  <text class="mono-h" x="200" y="546" fill="#1e40af">&lt;root&gt;/openspec/schemas/&lt;name&gt;/</text>
+  <text class="body" x="200" y="569" fill="#1e3a8a">最高优先级 · 随项目仓库入 Git，确保团队所有成员与 CI 命中完全一致的 Schema</text>
+
+  <!-- Fallback arrow 1 -> 2 -->
+  <line x1="125" y1="582" x2="125" y2="600" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-t" x="142" y="596">未命中 → 向下回退</text>
+
+  <!-- Tier 2: user -->
+  <rect x="52" y="602" width="820" height="62" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="66" y="616" width="118" height="34" rx="8" fill="#7c3aed"/>
+  <text class="badge-t" x="125" y="637" text-anchor="middle" fill="#ffffff">Tier 2 · user</text>
+  <text class="mono-h" x="200" y="628" fill="#4c1d95">~/.local/share/openspec/schemas/&lt;name&gt;/</text>
+  <text class="body" x="200" y="651" fill="#5b21b6">本机用户级 · 跨多个本地项目复用个人或组织通用 Schema（不自动随单仓入 Git）</text>
+
+  <!-- Fallback arrow 2 -> 3 -->
+  <line x1="125" y1="664" x2="125" y2="682" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-t" x="142" y="678">未命中 → 兜底命中</text>
+
+  <!-- Tier 3: package -->
+  <rect x="52" y="684" width="820" height="58" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <rect x="66" y="696" width="118" height="34" rx="8" fill="#475569"/>
+  <text class="badge-t" x="125" y="717" text-anchor="middle" fill="#ffffff">Tier 3 · package</text>
+  <text class="mono-h" x="200" y="710" fill="#0f172a">OpenSpec 内置 spec-driven</text>
+  <text class="body" x="200" y="731" fill="#334155">兜底基线 · 随 CLI 安装包分发，保证任意仓库开箱即用</text>
+
+  <!-- Right Callout Box: Diagnostics & Validation -->
+  <rect x="896" y="520" width="412" height="222" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="896" y="520" width="412" height="36" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="card-h" x="914" y="543" fill="#92400e">定位命中来源 &amp; 合法性校验命令</text>
+
+  <rect x="914" y="570" width="376" height="72" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text class="mono-h" x="928" y="594" fill="#92400e">openspec schema which &lt;name&gt;</text>
+  <text class="body" x="928" y="616">查清实际命中的 Tier 来源与完整路径，</text>
+  <text class="muted" x="928" y="634">防止本机 user 层或同名覆盖造成意外行为</text>
+
+  <rect x="914" y="654" width="376" height="74" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text class="mono-h" x="928" y="678" fill="#92400e">openspec schema validate [name]</text>
+  <text class="body" x="928" y="700">静态检查 DAG 无环、模板路径与字段合法性，</text>
+  <text class="muted" x="928" y="718">改完 schema.yaml 后必跑，再提交入仓</text>
+</svg>

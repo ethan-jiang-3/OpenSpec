@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec v2.3.0 机器运行时协议闭环（Agent ↔ Router ↔ CLI JSON API ↔ Filesystem）</title>
+  <desc id="desc">展示 OpenSpec v2.3.0 的机器协议闭环：Host Agent 与 /openspec 统一路由（SKILL.md 加 references/answers.md 与 where-things-stand.md，含缺失技能硬阻断规则：缺少目标技能时必须立即停止并引导用户执行 openspec config profile 与 openspec update，严禁静默退化到裸 CLI）协同，调用确定性 CLI JSON API（status [--all] --json、instructions {create,&lt;artifact&gt;,apply,archive} --json、lifecycle actions [--at] --json、validate --json、list/show/context --json）读写文件系统唯一事实源（config.yaml、specs/、changes/&lt;name&gt;/、.openspec.yaml），并在底部展示 JSON 错误信封 { ..., status: [...] } 与进程退出码 0 / 1 / 130 契约。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .card-h { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .edge-t { font: 600 11.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-purple" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="798" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">OpenSpec v2.3.0 机器运行时协议闭环（Agent · Router · CLI JSON API · Filesystem）</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">宿主模型只通过路由与结构化 JSON API 驱动状态流转，文件系统承载唯一事实，零隐式内存态</text>
+
+  <!-- ==================== MAIN RUNTIME LOOP PANEL ==================== -->
+  <rect class="panel" x="32" y="84" width="1296" height="528" rx="14"/>
+  <text class="band-h" x="52" y="112">四层运行时交互闭环（状态查询 → 指令装配 → 文件落盘 → 状态跃迁）</text>
+
+  <!-- Top-Left: Host Agent -->
+  <rect x="52" y="132" width="356" height="206" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="52" y="132" width="356" height="36" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="card-h" x="70" y="155" fill="#1e40af">① Host Agent（宿主推理引擎）</text>
+  <text class="body" x="70" y="190">· Claude Code / Codex / Cursor / Gemini</text>
+  <text class="body" x="70" y="216">· 接收用户意图，加载对应 SKILL.md 协议</text>
+  <text class="body" x="70" y="242">· 只做推理、写代码、起草文档与勾选 [x]</text>
+  <text class="body" x="70" y="268">· 遵循 status 返回的 allowedEditRoots</text>
+  <text class="muted" x="70" y="302">不手算 DAG 拓扑，不猜配置解析规则，</text>
+  <text class="muted" x="70" y="320">一切状态事实以 CLI JSON 输出为准。</text>
+
+  <!-- Bidirectional arrows Host Agent <-> Router -->
+  <line x1="408" y1="214" x2="482" y2="214" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <text class="edge-t" x="445" y="204" text-anchor="middle" fill="#6d28d9">意图分诊</text>
+  <line x1="482" y1="256" x2="410" y2="256" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text class="edge-t" x="445" y="276" text-anchor="middle" fill="#1d4ed8">路由目标</text>
+
+  <!-- Top-Right: /openspec Unified Router -->
+  <rect x="484" y="132" width="824" height="206" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="484" y="132" width="824" height="36" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="mono-h" x="502" y="155" fill="#4c1d95">② /openspec Unified Router（统一入口技能 + 静态参考文档）</text>
+
+  <!-- Router internal files -->
+  <rect x="502" y="182" width="376" height="140" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.5"/>
+  <text class="mono-h" x="518" y="206" fill="#4c1d95">技能包结构（~/.agents/skills/openspec/）</text>
+  <text class="mono" x="518" y="232" fill="#5b21b6">├── SKILL.md（路由决策与分派协议）</text>
+  <text class="mono" x="518" y="256" fill="#5b21b6">└── references/</text>
+  <text class="mono" x="534" y="278" fill="#6d28d9">├── answers.md（常见问题权威应答）</text>
+  <text class="mono" x="534" y="300" fill="#6d28d9">└── where-things-stand.md（只读盘点协议）</text>
+
+  <!-- Missing Skill Stop Rule Box -->
+  <rect x="894" y="182" width="396" height="140" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text class="mono-h" x="910" y="206" fill="#991b1b">⚠ 缺失技能硬阻断规则（No CLI Fallback）</text>
+  <text class="body" x="910" y="232" fill="#7f1d1d">若路由命中的目标技能未安装（如 custom 技能）：</text>
+  <text class="body" x="910" y="256" fill="#991b1b">1. 立即停止，严禁退化为裸 CLI 命令拼凑流程！</text>
+  <text class="body" x="910" y="280" fill="#7f1d1d">2. 明确指引用户补齐技能后重试：</text>
+  <text class="mono" x="910" y="304" fill="#991b1b">openspec config profile &amp;&amp; openspec update</text>
+
+  <!-- Vertical arrow Agent <-> CLI API -->
+  <line x1="230" y1="338" x2="230" y2="394" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arr-green)"/>
+  <text class="edge-t" x="242" y="370" fill="#15803d">调 JSON API</text>
+
+  <!-- Vertical arrow Router/Skill -> CLI API -->
+  <line x1="650" y1="338" x2="650" y2="394" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-purple)"/>
+  <text class="edge-t" x="664" y="380" fill="#6d28d9">技能按协议调用</text>
+
+  <!-- Bottom-Left: Deterministic CLI JSON API -->
+  <rect x="52" y="396" width="760" height="196" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="52" y="396" width="760" height="36" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="card-h" x="70" y="419" fill="#14532d">③ Deterministic CLI JSON API（确定性状态计算、指令装配与校验接口）</text>
+
+  <rect x="70" y="446" width="368" height="130" rx="8" fill="#ffffff" stroke="#4ade80" stroke-width="1.3"/>
+  <text class="mono" x="84" y="469" fill="#14532d">openspec status [--all] --json</text>
+  <text class="mono" x="84" y="493" fill="#14532d">openspec instructions create --json</text>
+  <text class="mono" x="84" y="517" fill="#14532d">openspec instructions &lt;artifact&gt; --json</text>
+  <text class="mono" x="84" y="541" fill="#14532d">openspec instructions apply --json</text>
+  <text class="mono" x="84" y="565" fill="#14532d">openspec instructions archive --json</text>
+
+  <rect x="452" y="446" width="342" height="130" rx="8" fill="#ffffff" stroke="#4ade80" stroke-width="1.3"/>
+  <text class="mono" x="466" y="469" fill="#14532d">openspec lifecycle actions [--at] --json</text>
+  <text class="mono" x="466" y="495" fill="#14532d">openspec validate [--all] --json</text>
+  <text class="mono" x="466" y="521" fill="#14532d">openspec list --json</text>
+  <text class="mono" x="466" y="545" fill="#14532d">openspec show &lt;item&gt; --json</text>
+  <text class="mono" x="466" y="569" fill="#14532d">openspec context --json</text>
+
+  <!-- Bidirectional arrows CLI <-> Filesystem -->
+  <line x1="812" y1="474" x2="884" y2="474" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-orange)"/>
+  <text class="edge-t" x="848" y="464" text-anchor="middle" fill="#c2410c">读取/校验</text>
+  <line x1="884" y1="518" x2="814" y2="518" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text class="edge-t" x="848" y="538" text-anchor="middle" fill="#15803d">磁盘事实</text>
+
+  <!-- Bottom-Right: Filesystem Truth -->
+  <rect x="886" y="396" width="422" height="196" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="886" y="396" width="422" height="36" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text class="card-h" x="904" y="419" fill="#9a3412">④ Filesystem Truth（文件系统唯一事实源）</text>
+
+  <text class="mono-h" x="904" y="458" fill="#9a3412">openspec/</text>
+  <text class="mono" x="904" y="482" fill="#7c2d12">├── config.yaml       (9 顶层字段配置)</text>
+  <text class="mono" x="904" y="506" fill="#7c2d12">├── specs/&lt;cap&gt;/      (已上线主 spec 基线)</text>
+  <text class="mono" x="904" y="530" fill="#7c2d12">└── changes/&lt;name&gt;/   (活跃 change 与归档)</text>
+  <text class="mono" x="920" y="554" fill="#9a3412">├── .openspec.yaml  (schema 元数据)</text>
+  <text class="mono" x="920" y="576" fill="#9a3412">└── proposal / specs / design / tasks.md</text>
+
+  <!-- Feedback arc from Agent writing to Filesystem -->
+  <path d="M 1096,396 L 1096,360 L 348,360 L 348,340" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,3" fill="none" marker-end="url(#arr-orange)"/>
+  <text class="edge-t" x="880" y="353" text-anchor="middle" fill="#c2410c">Agent 落盘 change 文件 / 勾选 tasks.md → 驱动下一轮 status 跃迁</text>
+
+  <!-- ==================== BOTTOM PROTOCOL CONTRACT BAR ==================== -->
+  <rect x="32" y="630" width="1296" height="148" rx="14" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <text class="band-h" x="52" y="658">机器可读协议契约（JSON Error Envelope &amp; 进程退出码规范）</text>
+
+  <!-- Left: JSON Error Envelope -->
+  <rect x="52" y="672" width="690" height="88" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text class="mono-h" x="68" y="696" fill="#0f172a">JSON 错误信封：{ ..., "status": [ { "severity", "code", "message", "fix" } ] }</text>
+  <text class="body" x="68" y="722">· 携带 --json 时保持 stdout 纯净 JSON，错误与告警统一结构化输出在 status 数组中</text>
+  <text class="muted" x="68" y="744">· Agent 可直接解析 error code 与 fix 字段定位问题（如断链 Store、lifecycle 配置错误）</text>
+
+  <!-- Right: Exit Codes -->
+  <rect x="760" y="672" width="548" height="88" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text class="mono-h" x="776" y="696" fill="#0f172a">标准退出码（Exit Codes）</text>
+
+  <rect x="776" y="710" width="150" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+  <text class="mono-h" x="851" y="733" text-anchor="middle" fill="#14532d">0 · 成功通过</text>
+
+  <rect x="940" y="710" width="188" height="36" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text class="mono-h" x="1034" y="733" text-anchor="middle" fill="#991b1b">1 · 校验/配置错误</text>
+
+  <rect x="1142" y="710" width="150" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text class="mono-h" x="1217" y="733" text-anchor="middle" fill="#92400e">130 · SIGINT</text>
+</svg>

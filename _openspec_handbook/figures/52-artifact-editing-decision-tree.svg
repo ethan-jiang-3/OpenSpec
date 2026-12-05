@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="760" viewBox="0 0 1360 760" role="img" aria-labelledby="title desc">
+  <title id="title">修改已有 change 中 artifact 的四路径决策树</title>
+  <desc id="desc">展示在已有 change 中修改 artifact 的 4 条路径：路径 1 细小单点修改直接手动编辑；路径 2 改了方案或需求需跨 artifact 自洽时使用 /openspec-update-change（推荐主路径，审阅受影响 artifact、先出改动草案确认再落盘，glob 缺文件遵循双重护栏）；路径 3 明确单文件局部重写时对话让 AI 定向修改并人工复核 diff；路径 4 方向彻底推翻时废弃旧 change（Archive without syncing 或删除）并新建 change。底部展示所有路径共享的统一验证收口：openspec status 与 openspec validate --type change --strict。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .card-h { font: 700 13.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 12.6px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 11.8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.3px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-purple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
+    </marker>
+    <marker id="arr-green" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#ea580c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="758" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">已有 change 中修改 artifact 的四路径决策树</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">OpenSpec 没有阶段锁，artifact 随时可改；按改动波及面选对编辑路径，改完统一跑状态与严格校验</text>
+
+  <!-- Top Entry Pill -->
+  <rect x="330" y="82" width="700" height="44" rx="22" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="band-h" x="680" y="109" text-anchor="middle" fill="#4c1d95">起点：要修改已有 change 里的 artifact（proposal / specs / design / tasks），怎么选路径？</text>
+
+  <!-- Fan-out Bus -->
+  <line x1="680" y1="126" x2="680" y2="146" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="185" y1="146" x2="1175" y2="146" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="185" y1="146" x2="185" y2="168" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="515" y1="146" x2="515" y2="168" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <line x1="845" y1="146" x2="845" y2="168" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="1175" y1="146" x2="1175" y2="168" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)"/>
+
+  <!-- ==================== COLUMN 1: DIRECT MANUAL EDIT ==================== -->
+  <rect x="32" y="170" width="306" height="60" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text class="card-h" x="185" y="194" text-anchor="middle" fill="#0f172a">细小文字 / 单点明确修改</text>
+  <text class="muted" x="185" y="216" text-anchor="middle">不牵连其他 artifact，无需跨文件联动</text>
+
+  <line x1="185" y1="230" x2="185" y2="256" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  <rect x="32" y="258" width="306" height="312" rx="12" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <rect x="32" y="258" width="306" height="38" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text class="card-h" x="48" y="282" fill="#0f172a">路径 1 · 直接手动编辑</text>
+
+  <text class="mono-h" x="48" y="322" fill="#334155">编辑目标文件：</text>
+  <text class="mono" x="48" y="346" fill="#475569">proposal.md / specs/</text>
+  <text class="mono" x="48" y="368" fill="#475569">design.md / tasks.md</text>
+
+  <text class="body" x="48" y="402">· 零模型开销，落点 100% 精准</text>
+  <text class="body" x="48" y="426">· 适合修错字、补一条验收细节</text>
+  <text class="body" x="48" y="450">· 或微调单条 task 描述与拆分</text>
+
+  <rect x="48" y="494" width="274" height="58" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+  <text class="muted" x="60" y="517" fill="#334155">边界提示：一旦发现改动影响范围</text>
+  <text class="muted" x="60" y="537" fill="#334155">或需要联动改 spec，立刻转路径 2</text>
+
+  <!-- ==================== COLUMN 2: /openspec-update-change (RECOMMENDED) ==================== -->
+  <rect x="362" y="170" width="306" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="card-h" x="515" y="194" text-anchor="middle" fill="#14532d">改了方案 / 需求范围</text>
+  <text class="muted" x="515" y="216" text-anchor="middle" fill="#166534">需要跨 artifact 保持语义自洽</text>
+
+  <line x1="515" y1="230" x2="515" y2="256" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arr-green)"/>
+
+  <rect x="362" y="258" width="306" height="312" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+  <rect x="362" y="258" width="306" height="38" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+  <text class="mono-h" x="376" y="282" fill="#14532d">/openspec-update-change</text>
+  <rect x="574" y="266" width="84" height="22" rx="11" fill="#16a34a"/>
+  <text class="badge-t" x="616" y="281" text-anchor="middle" fill="#ffffff">推荐主路径</text>
+
+  <text class="body" x="378" y="324">· 审阅全部受影响的 artifact</text>
+  <text class="body" x="378" y="348">· 先输出完整改动草案，由人类</text>
+  <text class="body" x="378" y="370">  确认后再统一落盘修改</text>
+  <text class="body" x="378" y="396">· 保持 proposal / delta spec /</text>
+  <text class="body" x="378" y="418">  design / tasks 四者语义一致</text>
+  <text class="body" x="378" y="444">· 也用于多开发同 capability 重基</text>
+
+  <rect x="378" y="472" width="274" height="80" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.4"/>
+  <text class="badge-t" x="390" y="494" fill="#14532d">✓ glob 缺文件双重护栏</text>
+  <text class="muted" x="390" y="516" fill="#166534">1. 先定并校验 change 内合法输出路径</text>
+  <text class="muted" x="390" y="536" fill="#166534">2. 发现 glob 缺件按补完协议对齐落盘</text>
+
+  <!-- ==================== COLUMN 3: TARGETED AI EDIT ==================== -->
+  <rect x="692" y="170" width="306" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="card-h" x="845" y="194" text-anchor="middle" fill="#1e40af">局部定向重写</text>
+  <text class="muted" x="845" y="216" text-anchor="middle" fill="#1e3a8a">明确知道要改哪一份具体文件</text>
+
+  <line x1="845" y1="230" x2="845" y2="256" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <rect x="692" y="258" width="306" height="312" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="692" y="258" width="306" height="38" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="card-h" x="708" y="282" fill="#1e40af">路径 3 · 对话让 AI 定向修改</text>
+
+  <text class="body" x="708" y="324">· 直接点名目标文件与修改要求</text>
+  <text class="body" x="708" y="348">· 明确约束 AI 只改指定文件，</text>
+  <text class="body" x="708" y="370">  不擅自扩散改动其他 artifact</text>
+  <text class="body" x="708" y="396">· 落盘后人工逐行复核 diff</text>
+
+  <text class="muted" x="708" y="432">典型例子：重写 design 某段接口</text>
+  <text class="muted" x="708" y="452">设计，或补齐某条 scenario 边界</text>
+
+  <rect x="708" y="494" width="274" height="58" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="1.3"/>
+  <text class="muted" x="720" y="517" fill="#1e3a8a">复核重点：确认没有引入与</text>
+  <text class="muted" x="720" y="537" fill="#1e3a8a">proposal / tasks 矛盾的描述</text>
+
+  <!-- ==================== COLUMN 4: DISCARD + NEW CHANGE ==================== -->
+  <rect x="1022" y="170" width="306" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="card-h" x="1175" y="194" text-anchor="middle" fill="#991b1b">方向 / 目标彻底推翻</text>
+  <text class="muted" x="1175" y="216" text-anchor="middle" fill="#7f1d1d">原 change 边界与方案整体失效</text>
+
+  <line x1="1175" y1="230" x2="1175" y2="256" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)"/>
+
+  <rect x="1022" y="258" width="306" height="312" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <rect x="1022" y="258" width="306" height="38" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
+  <text class="card-h" x="1038" y="282" fill="#9a3412">路径 4 · 废弃旧 change + 新建</text>
+
+  <text class="mono-h" x="1038" y="322" fill="#9a3412">Step 1 · 退场旧 change</text>
+  <text class="body" x="1038" y="346">· 选 Archive without syncing</text>
+  <text class="muted" x="1038" y="366">  保留审计痕迹，或直接删除目录</text>
+
+  <text class="mono-h" x="1038" y="404" fill="#9a3412">Step 2 · 重开干净工作区</text>
+  <text class="mono" x="1038" y="428" fill="#c2410c">openspec new change &lt;new&gt;</text>
+  <text class="body" x="1038" y="452">或直接唤起 /openspec-propose</text>
+
+  <rect x="1038" y="494" width="274" height="58" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text class="muted" x="1050" y="517" fill="#991b1b">切忌在废弃 change 上硬缝补，</text>
+  <text class="muted" x="1050" y="537" fill="#991b1b">避免历史噪音污染 Agent 上下文</text>
+
+  <!-- Converging Bus to Verification Bar -->
+  <line x1="185" y1="570" x2="185" y2="590" stroke="#475569" stroke-width="2"/>
+  <line x1="515" y1="570" x2="515" y2="590" stroke="#16a34a" stroke-width="2"/>
+  <line x1="845" y1="570" x2="845" y2="590" stroke="#2563eb" stroke-width="2"/>
+  <line x1="1175" y1="570" x2="1175" y2="590" stroke="#ea580c" stroke-width="2"/>
+  <line x1="185" y1="590" x2="1175" y2="590" stroke="#2563eb" stroke-width="2"/>
+  <line x1="680" y1="590" x2="680" y2="612" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+
+  <!-- ==================== BOTTOM SHARED VERIFICATION BAR ==================== -->
+  <rect x="32" y="614" width="1296" height="124" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="614" width="1296" height="34" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="band-h" x="52" y="636" fill="#1e40af">任何路径改完后的统一验证收口（确保 DAG 与格式健康，再继续推进）</text>
+
+  <!-- Step 1: status -->
+  <rect x="52" y="660" width="378" height="64" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text class="mono-h" x="68" y="684" fill="#1e40af">① openspec status --change &lt;name&gt;</text>
+  <text class="muted" x="68" y="708">重算 artifact DAG 状态，确认依赖链无缺件或阻塞</text>
+
+  <line x1="430" y1="692" x2="462" y2="692" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 2: validate -->
+  <rect x="464" y="660" width="432" height="64" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="mono-h" x="480" y="684" fill="#14532d">② openspec validate &lt;name&gt; --type change --strict</text>
+  <text class="muted" x="480" y="708">严格核查格式、delta spec 语义与 scenario 完整性</text>
+
+  <line x1="896" y1="692" x2="928" y2="692" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+  <!-- Step 3: continue -->
+  <rect x="930" y="660" width="378" height="64" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text class="mono-h" x="946" y="684" fill="#9a3412">③ 继续交付：apply 或 archive</text>
+  <text class="muted" x="946" y="708">校验通过后进入 /openspec-apply-change 或 archive</text>
+</svg>

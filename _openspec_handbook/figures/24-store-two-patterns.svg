@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="790" viewBox="0 0 1360 790" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec Store 双模式对比与三大检视镜头（v2.3.0）</title>
+  <desc id="desc">左右并排对比 OpenSpec v2.3.0 的两种 Store 使用模式：Pattern A 外置规划根（指针仓通过 store: 指向独立 Store 仓库，且严格要求 lifecycle: 必须写在 Store 自身的 config.yaml 中，写在指针仓报 fail-closed ERROR，references: 在指针仓为 doctor inert warning）；Pattern B 本地 openspec/ 加只读 references:（共享 50KB 摘要索引注入 instructions，按需 openspec show --store 拉取原文）；底部展示 context、doctor、workset 三大检视镜头。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .col-h { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .box-h { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 12.2px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .edge-t { font: 600 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="788" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">跨仓规划 Store 双模式对比：外置规划根 vs 本地规划 + 只读引用</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">选清「spec 写在哪里」与「谁只读参考谁」，并用 context / doctor / workset 三个镜头检视全局状态</text>
+
+  <!-- ==================== LEFT: PATTERN A ==================== -->
+  <rect x="32" y="86" width="636" height="492" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="86" width="636" height="40" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="col-h" x="52" y="112" fill="#1e40af">模式 A · 外置规划根（Externalized Planning · store: &lt;id&gt;）</text>
+
+  <!-- Pointer Repo Box -->
+  <rect x="52" y="144" width="246" height="172" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+  <text class="box-h" x="68" y="168" fill="#1e3a8a">业务代码仓（Pointer Repo）</text>
+  <text class="mono" x="68" y="194" fill="#1d4ed8">openspec/config.yaml</text>
+  <rect x="68" y="206" width="214" height="32" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="mono-h" x="80" y="227" fill="#1e40af">store: platform-specs</text>
+  <text class="body" x="68" y="262">· 不存放本地 specs/ 或 changes/</text>
+  <text class="body" x="68" y="284">· CLI 入口自动将规划根重定向</text>
+  <text class="muted" x="68" y="304">  到已注册的独立 Store 目录</text>
+
+  <!-- Arrow Pointer -> Store -->
+  <line x1="298" y1="226" x2="352" y2="226" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <text class="edge-t" x="325" y="216" text-anchor="middle" fill="#1d4ed8">重定向</text>
+
+  <!-- Standalone Store Repo Box -->
+  <rect x="354" y="144" width="294" height="172" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="box-h" x="370" y="168" fill="#14532d">独立 Store 仓库（唯一规划事实源）</text>
+  <text class="mono" x="370" y="194" fill="#15803d">├── config.yaml  (完整配置)</text>
+  <text class="mono" x="370" y="218" fill="#15803d">├── specs/&lt;cap&gt;/spec.md</text>
+  <text class="mono" x="370" y="242" fill="#15803d">└── changes/&lt;name&gt;/</text>
+  <text class="body" x="370" y="274">· 独立版本演进、独立权限管控</text>
+  <text class="muted" x="370" y="298">· 适合多代码仓共享同一规划中心</text>
+
+  <!-- RED FAIL-CLOSED CALLOUT -->
+  <rect x="52" y="336" width="596" height="136" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <rect x="52" y="336" width="596" height="32" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text class="box-h" x="68" y="357" fill="#991b1b">⚠ 强约束（Fail-Closed 边界）：指针仓配置规则</text>
+  <text class="body" x="68" y="392" fill="#7f1d1d">1. lifecycle: 必须写在 Store 仓库自身的 config.yaml 中。</text>
+  <text class="body" x="68" y="416" fill="#991b1b">   若误写在指针仓 → 触发 fail-closed ERROR（校验与命令直接拒绝执行）！</text>
+  <text class="body" x="68" y="444" fill="#92400e">2. references: 写在指针仓时处于惰性无效状态（inert），</text>
+  <text class="muted" x="68" y="463" fill="#78350f">   运行 openspec doctor 会明确报 warning 提醒迁移至 Store 仓库。</text>
+
+  <text class="muted" x="52" y="502">典型适用：安全合规要求文档与源码分仓、或一个平台团队跨多个微服务仓统一排期。</text>
+  <text class="muted" x="52" y="524">CLI 显式覆盖：也可通过 --store &lt;id&gt; 在单次会话粘性指定目标 Store。</text>
+  <text class="muted" x="52" y="546">注册管理：openspec store register / setup / list / remove 维护本机映射表。</text>
+
+  <!-- ==================== RIGHT: PATTERN B ==================== -->
+  <rect x="692" y="86" width="636" height="492" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="692" y="86" width="636" height="40" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="col-h" x="712" y="112" fill="#4c1d95">模式 B · 本地规划 + 只读跨仓参考（Local openspec/ + references:）</text>
+
+  <!-- Local Repo Box -->
+  <rect x="712" y="144" width="290" height="172" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text class="box-h" x="728" y="168" fill="#4c1d95">当前代码仓（本地完整 openspec/）</text>
+  <text class="mono" x="728" y="194" fill="#5b21b6">openspec/config.yaml</text>
+  <rect x="728" y="206" width="258" height="32" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="mono-h" x="740" y="227" fill="#4c1d95">references: [shared-arch]</text>
+  <text class="mono" x="728" y="262" fill="#334155">├── specs/     (本仓读写)</text>
+  <text class="mono" x="728" y="284" fill="#334155">└── changes/   (本仓读写)</text>
+  <text class="muted" x="728" y="304">lifecycle / rules 照常写在本仓 config</text>
+
+  <!-- Read-only Arrow from External Store to Local -->
+  <line x1="1062" y1="226" x2="1004" y2="226" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="6,3" marker-end="url(#arr-purple)"/>
+  <text class="edge-t" x="1033" y="214" text-anchor="middle" fill="#6d28d9">只读引用</text>
+
+  <!-- Referenced Store Box -->
+  <rect x="1064" y="144" width="244" height="172" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.6"/>
+  <text class="box-h" x="1080" y="168" fill="#5b21b6">外部参考 Store（只读）</text>
+  <text class="mono" x="1080" y="194" fill="#6d28d9">shared-arch / api-std</text>
+  <text class="body" x="1080" y="224">· 公司公共 API 契约</text>
+  <text class="body" x="1080" y="248">· 上游核心域 spec 基线</text>
+  <text class="body" x="1080" y="272">· 跨团队设计标准库</text>
+  <text class="muted" x="1080" y="302">本仓任何写操作绝不修改此处</text>
+
+  <!-- Injection & On-demand Detail Box -->
+  <rect x="712" y="336" width="596" height="136" rx="10" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.6"/>
+  <rect x="712" y="336" width="596" height="32" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.6"/>
+  <text class="box-h" x="728" y="357" fill="#4c1d95">渐进式上下文加载机制（预算受控 · 按需展开）</text>
+  <text class="body" x="728" y="392">1. 自动摘要注入：CLI 将 references 索引注入 instructions（&lt;artifact&gt; / apply），</text>
+  <text class="body" x="728" y="416">   与本仓 context 共享 50KB 硬预算，超限即按规则裁剪并告警。</text>
+  <text class="body" x="728" y="444">2. 按需拉取全文：当 Agent 需要某条外部 spec 细节时，按需执行：</text>
+  <text class="mono-h" x="744" y="464" fill="#5b21b6">openspec show &lt;spec-id&gt; --type spec --store &lt;id&gt; --json</text>
+
+  <text class="muted" x="712" y="502">典型适用：各业务仓保持自治演进，同时需要对齐公共平台 spec 或上游服务协议。</text>
+  <text class="muted" x="712" y="524">写边界清晰：propose / apply / archive 全程只写本仓 openspec/。</text>
+  <text class="muted" x="712" y="546">支持多参考：references 可声明多个 Store ID，自动聚合目录索引。</text>
+
+  <!-- ==================== BOTTOM BAR: 3 INSPECTION LENSES ==================== -->
+  <rect x="32" y="598" width="1296" height="164" rx="14" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <rect x="32" y="598" width="1296" height="36" rx="14" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <text class="col-h" x="52" y="621" fill="#0f172a">三大检视镜头（看清当前生效根、配置健康度与个人多目录视角）</text>
+
+  <!-- Lens 1: context -->
+  <rect x="52" y="648" width="404" height="98" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="mono-h" x="68" y="672" fill="#1e40af">① openspec context [--json]</text>
+  <text class="body" x="68" y="696" fill="#1e3a8a">查看当前工作集（Working Set）</text>
+  <text class="muted" x="68" y="718">展示解析后的规划根、活跃 change 与生效 references</text>
+  <text class="muted" x="68" y="736">定位「我现在到底连在哪个 Store」首选命令</text>
+
+  <!-- Lens 2: doctor -->
+  <rect x="478" y="648" width="404" height="98" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text class="mono-h" x="494" y="672" fill="#92400e">② openspec doctor [--json]</text>
+  <text class="body" x="494" y="696" fill="#78350f">体检诊断根/Store 漂移与引用健康</text>
+  <text class="muted" x="494" y="718">检测断链 Store 指针、当前 Store 远端漂移、</text>
+  <text class="muted" x="494" y="736">指针仓 inert references 与失效参考源（附修复命令）</text>
+
+  <!-- Lens 3: workset -->
+  <rect x="904" y="648" width="404" height="98" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="mono-h" x="920" y="672" fill="#14532d">③ openspec workset</text>
+  <text class="body" x="920" y="696" fill="#166534">本机个人多目录 IDE 视图</text>
+  <text class="muted" x="920" y="718">纯本地个人工作台聚合（不入 Git）</text>
+  <text class="muted" x="920" y="736">与仓内 config.yaml 的 references: 完全独立</text>
+</svg>

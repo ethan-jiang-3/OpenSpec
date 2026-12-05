@@ -1,14 +1,12 @@
 # 90 · 附录：给机器看的 Agent 协议
 
-> 这一篇不是给第一次上手的人看的，而是给集成开发者与想研究“OpenSpec 怎样把结构化上下文喂给宿主 agent”的人看的（适用 openspec 2.3.0，字段契约对齐 `docs/agent-contract.md` 与 `src/` 实现）。
+> 这一篇不是给第一次上手的人看的，而是给集成开发者与想研究“OpenSpec 怎样把结构化上下文喂给宿主 agent”的人看的（适用 openspec 2.3.0；基础命令契约对齐 `docs/agent-contract.md`，`instructions create`、`lifecycle`/`lifecycleError`、`lifecycle actions` 与 `validate --all` 的 `type: "config"` 直接对齐 `src/` 实现）。
 
 ---
 
 ## 先明确三方角色与通用协议约定
 
-```text
-用户  ←→  宿主 Agent（Claude Code / Codex / Cursor 等）  ←→  OpenSpec CLI
-```
+![OpenSpec 机器协议运行时闭环](figures/90-agent-protocol-loop.svg)
 
 三者分工非常明确：
 
@@ -51,23 +49,27 @@
 | 命令 | 机器拿来做什么 | 人类可理解成 |
 |------|---------------|-------------|
 | `openspec status --change "<name>" --json` | 查询单个 change 的 schema、绝对路径表、DAG 状态与下一步命令（批量巡检用 `status --all --json`） | 看单个 change 的仪表盘 |
+| `openspec instructions create --json` | 创建 change 前获取项目 `context` 与 `change.create.*` 生命周期动作（或 `lifecycleError`）；**既不传 `--change` 也不传 `--schema`**，且强制要求显式 root（`allowImplicitRoot: false`） | 拿到一份“立项前置任务单” |
 | `openspec instructions <artifact> --change "<name>" --json` | 生成某个规划 artifact 时获取模板、`context`、`rules`、依赖状态与绝对输出路径 | 拿到一份“写作任务单” |
-| `openspec instructions apply --change "<name>" --json` | 获取实施阶段状态（`blocked` / `ready` / `all_done`）、带行号的任务列表、`contextFiles` 与 `operationGuidance` | 拿到一份“施工任务单” |
-| `openspec instructions archive --change "<name>" --json` | 只读获取归档前的项目 `context` 与 `operations.archive.guidance` | 拿到一份“归档前置提醒” |
-| `openspec validate --all --strict --json` | 校验 `config.yaml` 语法及全部活跃 change / main spec 结构（精简输出可加 `--report findings`） | 跑结构与契约门禁 |
+| `openspec instructions apply --change "<name>" --json` | 获取实施阶段状态（`blocked` / `ready` / `all_done`）、带行号的任务列表、`contextFiles`、`operationGuidance` 与 `change.apply.*` 生命周期动作 | 拿到一份“施工任务单” |
+| `openspec instructions archive --change "<name>" --json` | 只读获取归档前的项目 `context`、`operations.archive.guidance` 与 `change.archive.*` 生命周期动作 | 拿到一份“归档前置提醒” |
+| `openspec lifecycle actions [--at <hook>] --json` | 只读列出并校验生效 root 中 `openspec/config.yaml` 的 `lifecycle:` 动作配置（CLI 从不代为执行） | 查项目挂了哪些生命周期动作 |
+| `openspec validate --all --strict --json` | 校验 `config.yaml` 语法、`lifecycle:` 配置及全部活跃 change / main spec 结构（精简输出可加 `--report findings`） | 跑结构与契约门禁 |
 | `openspec schemas --json` / `openspec templates --json` | 查询可用 schema 列表与各 artifact 模板来源路径 | 查工作流骨架与模板表 |
 
-> **`--change` 必填陷阱**：只要项目里有 **1 个及以上**活跃 change，`status`（未加 `--all` 时）与三条 `instructions` 命令漏传 `--change` 都会以退出码 `1` 失败。当项目有 **0 个**活跃 change 时，`openspec status --json` 则合法返回退出码 `0`：
->
-> ```json
-> {
->   "changes": [],
->   "message": "No active changes.",
->   "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
-> }
-> ```
->
-> 所以“在空仓库里不带 `--change` 试通了”不能证明调用方代码正确——自动化调用单 change 状态时永远显式传 `--change "<name>"`，批量扫描永远显式传 `--all`。
+> **四个 `instructions` 分支的路由与 `--change` 陷阱**：`openspec instructions` 按子分支分为 **`create`**、**`apply`**、**`archive`** 与 **`<artifact>`** 四个入口：
+> - **`create` 分支必须既不传 `--change` 也不传 `--schema`**：传入任一选项会路由到 `<artifact>` 分支（允许自定义 schema 定义名为 `create` 的 artifact）；同时禁用隐式 root（`allowImplicitRoot: false`），在无效目录外输出 `{ "root": null, "status": [...] }` 并退出 `1`。
+> - **其余分支（`<artifact>` / `apply` / `archive`）与未加 `--all` 的 `status`**：只要存在 **1 个及以上**活跃 change，漏传 `--change` 都会退出 `1`；但项目有 **0 个**活跃 change 时，`openspec status --json` 合法返回退出码 `0`：
+
+```json
+{
+  "changes": [],
+  "message": "No active changes.",
+  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+}
+```
+
+因此不能用空仓库测试代表正确——自动化调用单 change 状态永远显式传 `--change "<name>"`，批量扫描永远显式传 `--all`。
 
 ---
 
@@ -84,22 +86,31 @@ sequenceDiagram
     participant FS as 文件系统
 
     User->>Host: /openspec-propose add-task-csv-export
+    Host->>CLI: openspec instructions create --json
+    CLI-->>Host: { context?, lifecycle?, lifecycleError?, root }
+    Note over Host: 若含 lifecycleError 立即中止；否则先执行 change.create.before
+
     Host->>CLI: openspec new change add-task-csv-export --json
     CLI->>FS: 创建 change 目录与 .openspec.yaml
     CLI-->>Host: { change, root }
+    Note over Host: 写入任何规划 artifact 前先执行 change.create.completed
 
     Host->>CLI: openspec status --change add-task-csv-export --json
-    CLI->>FS: 解析 schema 与磁盘产物状态
-    CLI-->>Host: status JSON（proposal 为 ready）
+    CLI->>FS: 解析 schema DAG 与磁盘 artifact 状态
+    CLI-->>Host: status JSON（返回 DAG 与就绪 artifact）
 
-    Host->>CLI: openspec instructions proposal --change add-task-csv-export --json
-    CLI->>FS: 读取 schema + template + config.yaml
-    CLI-->>Host: instructions JSON（含绝对 resolvedOutputPath）
+    loop 按 DAG 依赖序生成 proposal / specs / design / tasks
+        Host->>CLI: openspec instructions <artifact> --change add-task-csv-export --json
+        CLI->>FS: 读取 schema + template + config.yaml
+        CLI-->>Host: instructions JSON（含绝对 resolvedOutputPath）
+        Host->>LLM: 结合代码库与 instructions 推理
+        LLM-->>Host: artifact 正文
+        Host->>FS: 写入 resolvedOutputPath
+    end
 
-    Host->>LLM: 结合代码库与 instructions 推理
-    LLM-->>Host: proposal.md 正文
-    Host->>FS: 写入 resolvedOutputPath
-    Host-->>User: 继续解锁 specs / design / tasks
+    Host->>CLI: openspec status --change add-task-csv-export --json
+    CLI-->>Host: status JSON（isPlanningComplete: true）
+    Host-->>User: 规划齐备，暂停等待人工审查
 ```
 
 ---
@@ -152,22 +163,17 @@ sequenceDiagram
     { "id": "design", "outputPath": "design.md", "status": "ready", "requires": ["proposal"] },
     { "id": "tasks", "outputPath": "tasks.md", "status": "blocked", "requires": ["specs", "design"], "missingDeps": ["design"] }
   ],
-  "root": {
-    "path": "/srv/stores/platform-api",
-    "source": "nearest"
-  }
+  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
 }
 ```
 
 **字段说明**：
 - `planningHome` 与 `root`：标识本次解析到的 OpenSpec 根目录（`root.source` 为 `store` | `declared` | `global_default` | `nearest` | `implicit`；命中 store 时额外带 `root.store_id`）。读取主 spec 时一律以 `<planningHome.root>/openspec/specs/<capability-path>/spec.md` 为准。
-- `artifactPaths.<id>`：给出 schema 声明的相对 `outputPath`、拼接 `changeRoot` 后的**绝对** `resolvedOutputPath`（glob 工件仍含通配符），以及磁盘上已匹配的**绝对文件路径数组** `existingOutputPaths`。
-- `isPlanningComplete` / `isComplete`：所有非 `skipped` 规划产物均已落盘时为 `true`（`isComplete` 是保持同值的兼容别名；它只代表规划齐备，不代表 `tasks.md` 实现任务已完成）。`applyRequires` 列出进入 `apply` 所需的直连前置产物 ID。
-- `artifacts[]`：严格按拓扑依赖序排列（同时就绪的产物按 `schema.yaml` 声明顺序打破平局，绝不按字母序重排），因此第一个 `status: "ready"` 的元素就是要写的下一个产物。每项始终携带直接依赖数组 `requires`；仅在 `blocked` 时携带 `missingDeps`；change 声明 `skip_specs: true` 时，`specs/` 下的产物状态为 `skipped`。
+- `artifactPaths.<id>`：给出 schema 声明的相对 `outputPath`、拼接 `changeRoot` 后的**绝对** `resolvedOutputPath`（glob artifact 仍含通配符），以及磁盘上已匹配的**绝对文件路径数组** `existingOutputPaths`。
+- `isPlanningComplete` / `isComplete`：所有非 `skipped` 规划 artifact 均已落盘时为 `true`（`isComplete` 是保持同值的兼容别名；它只代表规划齐备，不代表 `tasks.md` 实现任务已完成）。`applyRequires` 列出进入 `apply` 所需的直连前置 artifact ID。
+- `artifacts[]`：严格按拓扑依赖序排列（同时就绪的 artifact 按 `schema.yaml` 声明顺序打破平局，绝不按字母序重排），因此第一个 `status: "ready"` 的元素就是要写的下一个 artifact。每项始终携带直接依赖数组 `requires`；仅在 `blocked` 时携带 `missingDeps`；change 声明 `skip_specs: true` 时，`specs/` 下的 artifact 状态为 `skipped`。
 - `actionContext.allowedEditRoots`：限定允许编辑的根目录；若当前项目通过 `store:` 指针声明了外部 planning store，数组会同时包含 `[<当前代码仓库>, <外部 store>]`。
 - **批量模式 `openspec status --all --json`**：与 `--change` 互斥，返回 `{ "changes": [ ... ], "root": { ... } }`（每个元素与单 change 结构一致但去掉重复的内层 `root`，按 `changeName` 排序）。若其中某个 change 损坏或嵌套错误，该位置输出 `{ "changeName": "...", "status": [diagnostic] }`，整轮扫描不中断，最终退出码置为 `1`。
-
----
 
 ### 2. `openspec show <item> --json` 的规范化 `name` 契约
 
@@ -197,8 +203,6 @@ sequenceDiagram
 **字段说明**：
 - `requirements[].name`：经 `normalizeRequirementName` 规范化后的精确名称（剥离 `Requirement:` 前缀与行尾空白分隔的闭合 `#` 串）。**`archive` 匹配 `MODIFIED` / `REMOVED` / `RENAMED` 时完全按此字符串做区分大小写的精确比对**，调用方绝不要从 `text` 句子里自行猜测标题。
 - `scenarios[].name`：剥离四井号 `#### Scenario:` 前缀与闭合 `#` 串后的场景名称，`validate` 与 `archive` 的 `MODIFIED` scenario-loss 检查即按此名称比对；`rawText` 保留场景正文原貌。
-
----
 
 ### 3. `openspec instructions <artifact> --change <name> --json`
 
@@ -234,20 +238,15 @@ sequenceDiagram
     }
   ],
   "unlocks": ["tasks"],
-  "root": {
-    "path": "/srv/stores/platform-api",
-    "source": "nearest"
-  }
+  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
 }
 ```
 
 **字段说明**：
-- `resolvedOutputPath` 与 `existingOutputPaths`：**均为绝对路径**（基于 `changeDir` 解析，而非相对工作目录路径）！单文件产物可直接写入 `resolvedOutputPath`；glob 产物（如 `specs/**/*.md`）则必须在 `changeDir` 内构造匹配 `outputPath` 的具体子路径（如 `specs/<capability-path>/spec.md`），更新已有文件时只改 `existingOutputPaths` 中列出的具体文件。
-- `description`、`instruction`、`template`：均来自生效 schema 的产物定义与模板文件。
+- `resolvedOutputPath` 与 `existingOutputPaths`：**均为绝对路径**（基于 `changeDir` 解析，而非相对工作目录路径）！单文件 artifact 可直接写入 `resolvedOutputPath`；glob artifact（如 `specs/**/*.md`）则必须在 `changeDir` 内构造匹配 `outputPath` 的具体子路径（如 `specs/<capability-path>/spec.md`），更新已有文件时只改 `existingOutputPaths` 中列出的具体文件。
+- `description`、`instruction`、`template`：均来自生效 schema 的 artifact 定义与模板文件。
 - `context` 与 `rules`：从生效 root 的 `openspec/config.yaml` 按需提取（`context` 有 50 KB 上限；`rules` 仅过滤出当前 `artifactId` 对应的规则列表，无配置时这两个可选键直接省略）。若配置了跨仓库 `references:`，还会附带上限 50 KB 的 `references` 索引数组。
-- `dependencies[]` 与 `unlocks[]`：前置依赖产物的状态（若某依赖因 `skip_specs: true` 被跳过，会带 `"skipped": true`，agent 不应尝试读取其文件）以及本产物完成后按 schema 声明序解锁的下游产物 ID。
-
----
+- `dependencies[]` 与 `unlocks[]`：前置依赖 artifact 的状态（若某依赖因 `skip_specs: true` 被跳过，会带 `"skipped": true`，agent 不应尝试读取其文件）以及本 artifact 完成后按 schema 声明序解锁的下游 artifact ID。
 
 ### 4. `openspec instructions apply --change <name> --json`（及 `archive`）
 
@@ -283,25 +282,99 @@ sequenceDiagram
   "state": "ready",
   "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
   "context": "Project: BuildFlow\nStack: TypeScript, React, Node.js, PostgreSQL",
-  "operationGuidance": "Run targeted unit tests before marking any backend task complete.",
-  "root": {
-    "path": "/srv/stores/platform-api",
-    "source": "nearest"
-  }
+  "operationGuidance": [
+    "Run targeted unit tests before marking any backend task complete."
+  ],
+  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
 }
 ```
 
 **字段说明**：
-- `state`：`blocked`（缺前置产物或任务文件无有效任务；此时附带直接阻塞项 `missingArtifacts` 与按构建序展开的完整传递闭包 `missingPrerequisites`）| `ready`（可执行待办任务）| `all_done`（所有已追踪 checkbox 均已勾选，提示归档前先做复核/验证）。
-- `contextFiles`：仅给出各已存在规划产物的**绝对路径数组**，不内联全文，避免撑爆上下文窗口。
-- `tasks[]` 与 `progress`：从 `schema.apply.tracks` 匹配到的任务文件中解析出的待办项，每项携带绝对 `sourcePath`、1-based 起始行号 `line` 以及完整多行 `description`（含续行内容，`#2228`）。无描述文字的空 `- [ ]` 仍计入 `progress`，但不会进入 `tasks[]`。
-- `context` vs `operationGuidance`：`context` 是必须遵循的项目事实与工程约束；`operationGuidance` 来自 `config.yaml` 的 `operations.apply.guidance`，属于与内置流程兼容时采纳的补充指引。
-- **动态生命周期检查点（v2.3.0，`lifecycle` / `lifecycleError`）**：`openspec instructions create --json`（创建前，无 `--change`/`--schema` 时命中）、`openspec instructions apply --json` 与 `openspec instructions archive --json` 会按需附带 `lifecycle: { before?, completed?, handling }` 或 `lifecycleError: { message, issues, fix }`。CLI 自身从不执行这些动作，只负责按配置投递给宿主技能；只读排查端点为 `openspec lifecycle actions [--at <hook>] --json`。
-- **配套的 `openspec instructions archive --change <name> --json`**：只读返回 `{ "changeName", "context"?, "operationGuidance"?, "lifecycle"?, "lifecycleError"?, "root" }`（读取 `operations.archive.guidance` 与 `change.archive.*`），本身不合并 spec 也不移动目录；真正执行非交互归档使用 `openspec archive <name> --yes --json`（注：v2.3.0 起 CLI 的确定性 spec merge 处于维护模式，AI agent 请优先走 `archive` 技能）。
+- `state`：`blocked`（缺前置 artifact 或任务文件无有效任务；此时附带直接阻塞项 `missingArtifacts` 与按构建序展开的完整传递闭包 `missingPrerequisites`）| `ready`（可执行待办任务）| `all_done`（所有已追踪 checkbox 均已勾选，提示归档前先做复核/验证）。
+- `contextFiles`：仅给出各已存在规划 artifacts 的**绝对路径数组**，不内联全文，避免撑爆上下文窗口。
+- `tasks[]` 与 `progress`：从 `schema.apply.tracks` 匹配到的任务文件中解析出的待办项，每项携带绝对 `sourcePath`、1-based 起始行号 `line` 以及完整多行 `description`（含续行内容）。无描述文字的空 `- [ ]` 仍计入 `progress`，但不会进入 `tasks[]`。若部分任务追踪文件不可读，payload 会附带可选字段 `unavailableTrackingFiles: [{ path, reason }]`（验证技能如 `verify` 见到它时必须将 Task Completion 标为 not verified，不得用不完整的 `progress` 推断完成）；若 change 已进入可实施状态但既没有 delta spec 也没有声明 `skip_specs: true`，还会附带可选的 `warnings: string[]`。
+- `context` vs `operationGuidance`：`context`（`string`）是必须遵循的项目事实与工程约束；`operationGuidance`（**`string[]` 字符串数组**）来自 `config.yaml` 的 `operations.apply.guidance`，属于与内置流程兼容时采纳的补充指引。
+- **动态生命周期检查点（`lifecycle` / `lifecycleError`）**：`openspec instructions create --json`、`openspec instructions apply --json` 与 `openspec instructions archive --json` 会按需附带 `lifecycle: { before?, completed?, handling }` 或 `lifecycleError: { message, issues, fix }`（结构详见下节）。CLI 自身从不执行这些动作，只负责按配置投递给宿主技能。
+- **配套的 `openspec instructions archive --change <name> --json`**：只读返回 `{ "changeName", "context"?, "operationGuidance"?, "lifecycle"?, "lifecycleError"?, "root" }`（读取 `operations.archive.guidance` 与 `change.archive.*`），本身不合并 spec 也不移动目录；真正执行非交互归档使用 `openspec archive <name> --yes --json`（注：CLI 的确定性 spec merge 处于维护模式，AI agent 应优先走 `/openspec-archive-change` 技能）。
 
----
+### 5. `openspec instructions create --json`
 
-### 5. `openspec validate --json`
+```json
+{
+  "context": "Project: BuildFlow\nStack: TypeScript, React, Node.js, PostgreSQL",
+  "lifecycle": {
+    "before": [
+      {
+        "id": "confirm-issue-link",
+        "mode": "suggest",
+        "title": "Link BuildFlow issue before scaffolding",
+        "description": "Ask the user for the BuildFlow ticket ID to record in proposal.md.",
+        "instructions": "Ask for the issue ID and include it under ## Why in proposal.md."
+      }
+    ],
+    "completed": [
+      {
+        "id": "init-branch-reminder",
+        "mode": "auto",
+        "title": "Check current Git branch",
+        "instructions": "Verify you are on a feature branch before writing planning artifacts."
+      }
+    ],
+    "handling": "Handle `before` actions once, before you change any files for this operation. Handle `completed` actions once after `openspec new change` succeeds, before writing any planning artifacts. Keep the listed order. `suggest`: offer the action by its title and description, then stop and wait for the user's answer before doing anything else, including later actions and any file changes. Follow its instructions only if the user accepts. `auto`: follow its instructions without asking first. Your normal tool permissions still apply."
+  },
+  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+}
+```
+
+**字段说明**：
+- **触发条件与失败形态**：仅在既未传 `--change` 也未传 `--schema` 时命中 `create` 分支（传入任一选项会转入 `<artifact>` 分支）；强制 `allowImplicitRoot: false`，在非 OpenSpec 项目外失败返回 `{ "root": null, "status": [diagnostic] }` 并退出 `1`。不携带 `operationGuidance`（`create` 仅注入 `context` 与生命周期字段）。
+- **`lifecycle` 对象**：仅当至少有一个 `change.create.before` 或 `change.create.completed` 触发器匹配时出现；`before` / `completed` 均为 `LifecycleActionItem[]`，每项形状为 `{ "id": string, "mode": "suggest" | "auto", "title": string, "description"?: string, "instructions": string }`；`handling` 为 CLI 按实际出现的检查点与模式动态生成的执行纪律说明（`create` 的 `completed` 明确落在 `openspec new change` 成功之后、写入任何规划 artifact 之前）。
+- **`lifecycleError` 对象**：若 `openspec/config.yaml` 中的 `lifecycle:` 块配置损坏（如引用未定义 action、无效 hook 名），响应省略 `lifecycle` 并改为返回 `"lifecycleError": { "message": string, "issues": string[], "fix": string }`；宿主技能见到 `lifecycleError` 时必须汇报 `issues` 与 `fix` 并中止本次操作，绝不静默跳过。
+
+### 6. `openspec lifecycle actions [--at <hook>] --json`
+
+带 `--at <hook>` 查询单个钩子时返回 `{ hook, root, actions }`：
+
+```json
+{
+  "hook": "change.apply.completed",
+  "root": { "path": "/srv/stores/platform-api", "source": "nearest" },
+  "actions": [
+    {
+      "id": "run-task-export-tests",
+      "mode": "auto",
+      "title": "Run BuildFlow backend test suite",
+      "description": "Verify task-tracking API tests pass before concluding apply.",
+      "instructions": "Run `pnpm test -- filter task-tracking` and summarize any failures."
+    }
+  ]
+}
+```
+
+不带 `--at` 时列出全部已配置钩子，返回 `{ "root": RootOutput, "hooks": [{ "hook": "<hook>", "actions": LifecycleActionItem[] }] }`（钩子按首个触发器声明序排列，同钩子内动作按触发器顺序排列；未配置时 `hooks` 为 `[]`）。
+
+配置无效或钩子名非法时以退出码 `1` 输出错误信封（传了 `--at` 时携带 `"hook"` 键，未传时省略）：
+
+```json
+{
+  "hook": "change.unknown.before",
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_hook",
+      "message": "Unknown lifecycle hook \"change.unknown.before\".",
+      "target": "hook",
+      "fix": "Pass a built-in hook such as change.apply.before, or a custom hook such as custom.security-review.completed."
+    }
+  ]
+}
+```
+
+**字段说明**：
+- `status[].code`：钩子名非法时为 `invalid_lifecycle_hook`（`target: "hook"`）；`openspec/config.yaml` 中 `lifecycle:` 块校验失败时为 `invalid_lifecycle_config`（`target: "lifecycle"`，每条问题生成一条 `status` 项）。
+- **只读契约**：该命令既可用于人工排障，也可供宿主技能查询 `custom.*` 钩子；CLI 本身不执行任何动作、也不拉起子 agent。
+
+### 7. `openspec validate --json`
 
 ```json
 {
@@ -321,10 +394,7 @@ sequenceDiagram
     }
   },
   "version": "1.0",
-  "root": {
-    "path": "/srv/stores/platform-api",
-    "source": "nearest"
-  }
+  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
 }
 ```
 
@@ -333,11 +403,9 @@ sequenceDiagram
 - `version`：固定为 `"1.0"`（目前唯一携带顶层 `version` 字段的命令表面）；若批量巡检传入 `--report findings --json`，则只返回有问题的 `itemFindings` 并以 `report: { kind: "validation-findings", version: "1.0", scope, returnedItems, totalItems }` 标识。
 - **前置 `config.yaml` 门禁**：若 `openspec/config.yaml`（或 `.yml`）不可读或 YAML 语法损坏，`validate --json` 在扫描条目前直接输出 `{ "status": [{ "severity": "error", "code": "unreadable_config" | "unparseable_config", ... }] }` 并以退出码 `1` 终止。
 
----
+### 8. 其余常用机器表面与退出码契约
 
-### 6. 元信息、升级预演与个人视图的 JSON 表面
-
-除核心工作流外，自动化脚本与工具集成还常调用以下四组机器接口：
+除上述核心契约外，自动化脚本与工具集成还常调用以下 `--json` 接口（以 `openspec version --check --json` 为例）：
 
 ```json
 {
@@ -357,34 +425,51 @@ sequenceDiagram
 }
 ```
 
-**字段说明（含其余三组辅助 `--json` 接口）**：
-- `openspec version [--check] --json`（如上示例）：报告 `schemaVersion: 1`、当前 `version` 与安装归属 `install`（`packageManager` 可识别 `npm` | `pnpm` | `bun` | `yarn` | `volta` | `homebrew` | `nix`，standalone 单文件则 `scope: "standalone"` 且 `packageManager: null`）。显式加 `--check` 时才会请求远端并返回 `update`（`status` 为 `available` | `current` | `disabled` | `offline`，有新版本时按安装方式给出精确升级命令，如 Homebrew 给 `brew upgrade openspec`、Nix 给 `null`）。
-- `openspec update --dry-run --json`（`--json` 必须与 `--dry-run` 同用，单独传 `--json` 直接退出 `1`）：复用真实更新的同一条 `UpdateFileOps` 路径返回 `{ "changes": [{ "path", "action": "add"|"update"|"delete", "tool" }], "notes": [{ "code", "message" }], "failures": [{ "tool", "error" }] }`，零磁盘写入。
-- `openspec schemas --json` 与 `openspec templates --json`：`schemas --json` 成功时保持兼容性的**顶层裸数组** `[{ "name", "description", "artifacts", "source" }]`（支持 `--store <id>`，仅在 root 解析失败时返回 `{ "schemas": [], "root": null, "status": [d] }` 退出 `1`）；`templates --json` 基于当前工作目录返回映射对象 `{ "<artifactId>": { "path", "source" } }`。
-- `openspec workset create|list|remove --json`：分别返回 `{ "workset": {...}, "status": [] }`、`{ "worksets": [...], "status": [] }` 与 `{ "removed": { "name" }, "status": [] }`（非交互 `remove` 须带 `--yes`）。唯独 **`openspec workset open` 不支持 `--json`**——因为它要把当前终端或窗口移交给目标工具，传入 `--json` 会立即返回 `workset_open_json_unsupported` 并退出 `1`。
+**其余机器表面速查**：
+
+| 命令 | 关键 JSON 顶层字段 | 失败负载 |
+|------|-------------------|---------|
+| `openspec version [--check] --json` | `schemaVersion: 1`、`version`、`install: { location, packageManager, scope }`（`packageManager`: `npm\|pnpm\|bun\|yarn\|volta\|homebrew\|nix\|null`；`install.scope`: `global\|project\|temporary\|source\|standalone\|null`，standalone 为 `scope: "standalone"` 且 `packageManager: null`）；显式 `--check` 附带 `update: { status, latest, command, canSelfUpgrade }`（`status`: `available\|current\|disabled\|offline`，Homebrew 给 `brew upgrade openspec`，Nix 给 `null`） | 非法参数退出 `1` 并返回 `status: [d]` |
+| `openspec list [--specs\|--archived\|--all] --json` | `{ changes: [{ name, completedTasks, totalTasks, lastModified, status, archived?, nested? }], warnings?, root }`（`--specs` 返回 `{ specs: [{ id, requirementCount }], root }`）；误建嵌套目录带 `nested` 与顶层 `warnings`（`code: "nested_change_directory"`），其 `status` 无意义，集成方只汇报告警 | root 无效或互斥参数退出 `1`，输出 null-shape + `status: [d]` |
+| `openspec context --json` | `{ root: { path, source, store_id?, role: "openspec_root" }, members: [{ role: "referenced_store", id, path?, remote?, fetch?, status }], status }`（`path` 存在且 `status` 为空即健康） | `{ root: null, members: [], status: [d] }`，退出 `1` |
+| `openspec archive <name> --yes --json` | `{ archive: { change, archivedAs, path, specsUpdated, totals?, warnings? }, root }`（严格非交互；`archivedAs` 为 `YYYY-MM-DD-<name>`） | `{ archive: null, root?, status: [d] }`（`archive_*` 错误码，退出 `1`；`archive: null` 不保证磁盘零改动，遇 `archive_retirement_cleanup_failed` 或 `archive_error` 须先核查路径） |
+| `openspec update --dry-run --json` | `{ changes: [{ path, action: "add"\|"update"\|"delete", tool }], notes: [{ code, message }], failures: [{ tool, error }] }`（复用真实 `UpdateFileOps` 路径，零磁盘写入） | `{ changes: [], notes: [], failures: [], status: [d] }`，退出 `1`（`--json` 必须配 `--dry-run`，单传 `--json` 立即退出 `1`） |
+| `openspec schemas --json` / `openspec templates --json` | `schemas` 保持兼容**顶层裸数组** `[{ name, description, artifacts, source }]`（支持 `--store <id>`）；`templates` 基于当前目录返回 `{ "<artifactId>": { path, source } }` | `schemas` 解析 root 失败输出 `{ schemas: [], root: null, status: [d] }`，退出 `1` |
+| `openspec workset create\|list\|remove --json` | 分别返回 `{ workset, status }`、`{ worksets, status }`、`{ removed: { name }, status }`（非交互 `remove` 须带 `--yes`） | `workset open` 不支持 `--json`，传入即报 `workset_open_json_unsupported` 并退出 `1` |
+
+**退出码契约（Exit-code contract）**：
+
+| 退出码 | 触发场景 | `stdout` 行为（`--json` 模式） |
+|---|---|---|
+| **`0`** | 命令成功；包括 `doctor` / `context` / `store doctor` 检出任意严重级别健康诊断，以及项目无活跃 change 时的 `status --json` | 输出该命令的完整 JSON 载荷 |
+| **`1`** | 命令失败、`validate` 存在未通过条目、或 `--json` 参数组合非法（如单独 `update --json`、`workset open --json`） | 输出单份 JSON 文档（失败时为该命令 null-shape + `status: [d]`；`validate` 输出完整报告） |
+| **`130`** | 人工交互确认被取消（如 `store` 命令族交互式取消） | 仅写 `stderr`，不输出 JSON |
+| **`128+n`** | `openspec workset open` 将进程移交给外部工具，且子进程被信号 `n` 终止时的信号透传退出码 | 不适用（`workset open` 无 `--json` 模式） |
 
 ---
 
-## v2.3.0 的技能投递与安装层架构
+## 技能投递与安装层架构
 
 理解机器协议时，还要把 **workflow**、**skill** 与**安装层实现**区分清楚：
 
-| 概念 | 在 v2.3.0 中的真实形态 |
+| 概念 | 当前真实形态 |
 |---|---|
 | **workflow** | 逻辑动作 ID（`core` 默认 6 个：`propose`、`explore`、`apply`、`update`、`sync`、`archive`；`custom` 另含 `new`、`continue`、`ff`、`verify`、`bulk-archive`、`onboard`）；另随任意非空 profile 自动安装 `/openspec` 路由技能（`router`，共 13 个技能） |
-| **skill** | **唯一的宿主投递形态**（`openspec-<workflow>/SKILL.md` 及带 `references/` 的 `openspec/SKILL.md`）。1.x 的 `/opsx:*` 命令文件与 `delivery` 配置已在 v2.0.0 彻底移除 |
-| **安装引擎（`skills@1.9.0`）** | 运行时依赖 `skills` 包负责跨工具落盘；v2.1.1（`#2283`）起直接从本地已安装的 npm 包内置模板写入临时源目录后离线安装，不依赖网络与 Git |
+| **skill** | **唯一的宿主投递形态**（`openspec-<workflow>/SKILL.md` 及带 `references/` 的 `openspec/SKILL.md`）。不再生成 1.x 命令文件；`delivery` 配置已退役为忽略项（`openspec config set delivery` 仅为向后兼容接受，`openspec config list` 标注 `(retired in 2.0, ignored)`） |
+| **安装引擎（`skills@1.9.0`）** | 运行时依赖 `skills` 包负责跨工具落盘：直接从本地已安装的 npm 包内置模板写入临时源目录后离线安装，不依赖网络与 Git |
 
-当前 `src/core/config.ts` 的 `AI_TOOLS` 共暴露 **87 个工具目标**，按读取技能的目录机制分为两类：
+**`/openspec` 路由技能与缺失技能契约**：随任意非空 profile 自动安装的 `skills/openspec/references/` 目录下**仅包含 `answers.md` 与 `where-things-stand.md`**。当用户请求某个未安装的 workflow skill 时，`/openspec` 路由器**必须停下来并引导用户运行 `openspec config profile` 与 `openspec update` 补装该技能**，绝不用裸 CLI 步骤代跑缺失的工作流；若用户在一条消息里串联了多步请求（例如“实现然后验证”），路由器会停在**第一个缺失技能**之前，完整保留已完成步骤的改动。
 
-1. **33 个通用目录工具（universal tools）**：原生直接读取 `.agents/skills/`，无需额外建链接——包括 `codex`（`$openspec-*` 调用）、`zed`、`opencode`、`cursor`、`github-copilot`、`antigravity`、`amp`、`gsd`、`dsh`、`warp`、`veai` 以及兜底的 vendor-neutral 目标 `agents` 等。
-2. **54 个独立目录链接工具（`SKILL_LINKED_TOOL_IDS`）**：工具只读自己的技能目录（如 Claude Code 读 `.claude/skills/`、Kiro 读 `.kiro/skills/`、Cline 读 `.cline/skills/`、Grok Build 读 `.grok/skills/`）。OpenSpec 仍在 `.agents/skills/` 写唯一真身，再在工具目录下为每个技能创建指向真身的**相对符号链接**（Windows 项目级安装或文件系统不支持符号链接时自动退化为普通文件拷贝；Vercel `eve` 则写入剥离 `allowed-tools` 后的专用副本）。
+当前 `src/core/config.ts` 的 `AI_TOOLS` 共暴露 **87 个工具目标**，按 `skills@1.9.0` 的 `universal` 标志分为两类：
+
+1. **33 个通用目录工具（universal tools）**：原生直接读取 `.agents/skills/`，无需额外建链接——包括 `codex`（`$openspec-*` 调用）、`cline`（在 `skills@1.9.0` 中 `universal: true`，直接读 `.agents/skills/`）、`zed`、`opencode`、`cursor`、`github-copilot`、`antigravity`、`amp`、`gsd`、`dsh`、`warp`、`veai` 以及兜底的 vendor-neutral 目标 `agents` 等。
+2. **54 个独立目录链接工具（`SKILL_LINKED_TOOL_IDS`）**：工具只读自己的技能目录（如 Claude Code 读 `.claude/skills/`、Kiro 读 `.kiro/skills/`、Devin Desktop 读 `.devin/skills/`、Command Code 读 `.commandcode/skills/`、Code Studio 读 `.codestudio/skills/`、Grok Build 读 `.grok/skills/`）。OpenSpec 仍在 `.agents/skills/` 写唯一真身，再在工具目录下为每个技能创建指向真身的**相对符号链接**（Windows 项目级安装或文件系统不支持符号链接时自动退化为普通文件拷贝；**`Eve`**（`eve`，项目目录 `agent/skills/`，`globalSkillsDir: null`）由 Vercel 维护的 `skills` 安装器在落盘时写入一份剥离 `allowed-tools` 后的专用副本）。
 
 配套的四个底层状态细节，排查项目文件时会经常遇到：
 
 - **`global` vs `project` 作用域**：新项目 `openspec init` 默认走 `global`（写 `~/.agents/skills/` + 全局工具链接 + `~/.agents/.skill-lock.json` 或 `$XDG_STATE_HOME/skills/.skill-lock.json`）；加 `--scope project` 则写入仓库 `.agents/skills/`，在 `.agents/skills/.openspec-target` 按行记录已配置工具（带自有链接的工具标 `claude own-files`），并可通过 `openspec/config.yaml` 的 `skillsScope: project` 固化团队选择。
 - **剥离易变头部（`stripVolatileFrontmatter`）**：写入磁盘的 `SKILL.md` 移除了 `generatedBy:` 版本号行，只要工作流正文没变，跨小版本 `openspec update` 不会制造无意义的 Git diff。
-- **保留的 34 个命令适配器（`src/core/command-generation/adapters/`）**：命令生成逻辑已在 2.0 删除，但这 34 个适配器文件仍保留在源码中——唯一职责是告诉清理器“1.x 时代旧命令文件曾经写在哪条路径”，配合历史发布指纹库安全删除未改动的旧文件、保留用户手改文件。
+- **保留的 34 个命令适配器（`src/core/command-generation/adapters/`）**：命令生成逻辑已移除，但这 34 个适配器文件仍保留在源码中——唯一职责是告诉清理器 1.x 旧命令文件的历史路径，配合历史发布指纹库安全删除未改动的旧文件、保留用户手改文件。
 - **结构化工具退役（`RETIRED_TOOLS`）与改名别名（`TOOL_ID_ALIASES`）**：无法加载 skills 的 `amazon-q` 已退役，`init --tools amazon-q` 直接报错并指引改用 `openspec init --tools kiro`；已更名的 `--tools windsurf` 则自动解析到 `devin`。
 
 ---

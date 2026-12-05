@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="790" viewBox="0 0 1360 790" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 双环 DevOps 架构：Agent 工作流软检查点 vs CI/CD 硬门禁流水线</title>
+  <desc id="desc">展示 OpenSpec v2.3.0 的双环 DevOps 架构：上方环路为 Agent 工作流检查点（Soft），串联 create（before/completed 于 artifact 生成前）、apply（before/completed 于 all_done）、archive（before/completed 于目录移档后）以及 custom.&lt;kebab&gt;，统一经 openspec lifecycle actions --at &lt;hook&gt; --json 查询并按 suggest 暂停或 auto 继续执行；下方环路为 CI/CD 硬门禁流水线（Hard），包含无 Node.js 独立二进制安装与 SHA256SUMS 校验、openspec validate --all --strict --json 全量门禁、openspec validate --archived --report findings --json 归档审计，以及 CI=true 与 OPENSPEC_NO_UPDATE_CHECK=1 自动化约束。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .card-h { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .edge-t { font: 600 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="788" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">双环 DevOps 协同：Agent 工作流软检查点（Soft）+ CI/CD 硬门禁流水线（Hard）</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">开发态用 lifecycle 钩子提前引导对齐，交付态用独立二进制与 --strict 在 CI 中确定性守门</text>
+
+  <!-- ==================== TOP LOOP: AGENT WORKFLOW CHECKPOINTS (SOFT) ==================== -->
+  <rect x="32" y="86" width="1296" height="316" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="32" y="86" width="1296" height="40" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="band-h" x="52" y="112" fill="#92400e">Loop 1 · Agent 工作流检查点（Soft · 本地协作态 · 提前反馈与对齐）</text>
+  <rect x="1142" y="95" width="166" height="24" rx="12" fill="#d97706"/>
+  <text class="badge-t" x="1225" y="111" text-anchor="middle" fill="#ffffff">Soft · Agent 配合执行</text>
+
+  <!-- Hook Stage 1: create -->
+  <rect x="52" y="144" width="278" height="128" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+  <text class="mono-h" x="68" y="168" fill="#92400e">① create 检查点</text>
+  <rect x="68" y="180" width="246" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text class="mono" x="80" y="198" fill="#78350f">change.create.before</text>
+  <rect x="68" y="212" width="246" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text class="mono" x="80" y="230" fill="#78350f">change.create.completed</text>
+  <text class="muted" x="68" y="260">新建 change 目录后、起草 artifact 前触发</text>
+
+  <line x1="330" y1="208" x2="366" y2="208" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+  <!-- Hook Stage 2: apply -->
+  <rect x="368" y="144" width="278" height="128" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+  <text class="mono-h" x="384" y="168" fill="#92400e">② apply 检查点</text>
+  <rect x="384" y="180" width="246" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text class="mono" x="396" y="198" fill="#78350f">change.apply.before</text>
+  <rect x="384" y="212" width="246" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text class="mono" x="396" y="230" fill="#78350f">change.apply.completed</text>
+  <text class="muted" x="384" y="260">开始写码前 &amp; tasks 全部勾选完成时</text>
+
+  <line x1="646" y1="208" x2="682" y2="208" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+  <!-- Hook Stage 3: archive -->
+  <rect x="684" y="144" width="278" height="128" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+  <text class="mono-h" x="700" y="168" fill="#92400e">③ archive 检查点</text>
+  <rect x="700" y="180" width="246" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text class="mono" x="712" y="198" fill="#78350f">change.archive.before</text>
+  <rect x="700" y="212" width="246" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text class="mono" x="712" y="230" fill="#78350f">change.archive.completed</text>
+  <text class="muted" x="700" y="260">同步归档前 &amp; 目录移入 archive/ 后</text>
+
+  <!-- Separator dotted line -->
+  <line x1="984" y1="150" x2="984" y2="268" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+  <!-- Hook Stage 4: custom.<kebab> -->
+  <rect x="1006" y="144" width="302" height="128" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6,3"/>
+  <text class="mono-h" x="1022" y="168" fill="#4c1d95">★ custom.&lt;kebab&gt; 自定义点</text>
+  <text class="body" x="1022" y="196" fill="#5b21b6">· 如 custom.release-readiness</text>
+  <text class="body" x="1022" y="220" fill="#5b21b6">· 如 custom.security-review</text>
+  <text class="muted" x="1022" y="248">按团队需要声明，通过 --at 显式按名查询</text>
+
+  <!-- Query Protocol Strip inside Loop 1 -->
+  <rect x="52" y="290" width="1256" height="94" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+  <text class="mono-h" x="70" y="316" fill="#92400e">投递与查询：内置技能随 instructions create|apply|archive 获取；自定义点用 openspec lifecycle actions --at &lt;hook&gt; --json</text>
+
+  <rect x="70" y="330" width="398" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text class="body" x="84" y="355" fill="#78350f">mode: suggest → 暂停并向用户展示待办，获准后执行</text>
+
+  <rect x="484" y="330" width="376" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="body" x="498" y="355" fill="#14532d">mode: auto → Agent 直接按动作说明继续执行</text>
+
+  <rect x="876" y="330" width="414" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text class="body" x="890" y="355" fill="#991b1b">CLI 边界：严格校验配置，但不启动子进程执行动作</text>
+
+  <!-- ==================== CENTER BRIDGE ==================== -->
+  <line x1="680" y1="402" x2="680" y2="444" stroke="#475569" stroke-width="2.4" marker-end="url(#arr-slate)"/>
+  <rect x="424" y="408" width="512" height="28" rx="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+  <text class="edge-t" x="680" y="427" text-anchor="middle" fill="#0f172a">git push / Pull Request → 从本地 Soft 协作进入 CI Hard 阻断门禁</text>
+
+  <!-- ==================== BOTTOM LOOP: CI/CD PIPELINE (HARD) ==================== -->
+  <rect x="32" y="446" width="1296" height="318" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="446" width="1296" height="40" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="band-h" x="52" y="472" fill="#1e40af">Loop 2 · CI/CD 流水线门禁（Hard · 交付态确定性校验 · 不可绕过）</text>
+  <rect x="1142" y="455" width="166" height="24" rx="12" fill="#2563eb"/>
+  <text class="badge-t" x="1225" y="471" text-anchor="middle" fill="#ffffff">Hard · 退出码阻断</text>
+
+  <!-- CI Stage 1: Standalone Binary -->
+  <rect x="52" y="506" width="274" height="164" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="card-h" x="68" y="530" fill="#1e40af">Stage 1 · 独立二进制安装</text>
+  <text class="body" x="68" y="556">· 官方 Standalone Binary 发行包</text>
+  <text class="body" x="68" y="580">· 零 Node.js / npm 运行时依赖</text>
+  <text class="mono" x="68" y="608" fill="#1d4ed8">sha256sum -c SHA256SUMS</text>
+  <text class="muted" x="68" y="636">校验完整哈希后赋权执行</text>
+  <text class="muted" x="68" y="656">冷启动快，适配任意轻量 CI 镜像</text>
+
+  <line x1="326" y1="588" x2="358" y2="588" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <!-- CI Stage 2: Strict Validate All -->
+  <rect x="360" y="506" width="352" height="164" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="card-h" x="376" y="530" fill="#1e40af">Stage 2 · 全量严格门禁校验</text>
+  <rect x="374" y="544" width="324" height="32" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="mono" x="536" y="564" text-anchor="middle" fill="#1e3a8a">openspec validate --all --strict --json</text>
+  <text class="body" x="376" y="600">一站覆盖四类目标：</text>
+  <text class="body" x="376" y="622">· openspec/config.yaml 与 lifecycle: 严格解析</text>
+  <text class="body" x="376" y="644">· 全部活跃 changes/ 与主干 specs/</text>
+  <text class="muted" x="376" y="662">（--strict 将所有 WARNING 升格为失败）</text>
+
+  <line x1="712" y1="588" x2="744" y2="588" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <!-- CI Stage 3: Archived Audit -->
+  <rect x="746" y="506" width="298" height="164" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="card-h" x="762" y="530" fill="#14532d">Stage 3 · 历史归档审计报告</text>
+  <rect x="762" y="544" width="266" height="46" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="mono" x="772" y="563" fill="#14532d">openspec validate --archived</text>
+  <text class="mono" x="772" y="581" fill="#14532d">  --report findings --json</text>
+  <text class="body" x="762" y="616">· 巡检历史归档中未勾选 tasks 与不可读任务</text>
+  <text class="body" x="762" y="640">· 输出结构化 findings 供 PR 注释</text>
+  <text class="muted" x="762" y="660">  或质量看板持续追踪</text>
+
+  <line x1="1044" y1="588" x2="1076" y2="588" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+  <!-- CI Stage 4: Gate Decision -->
+  <rect x="1078" y="506" width="230" height="164" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+  <text class="card-h" x="1094" y="530" fill="#0f172a">Stage 4 · 合并门控判定</text>
+  <rect x="1094" y="546" width="198" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+  <text class="mono-h" x="1193" y="569" text-anchor="middle" fill="#14532d">Exit 0 → 放行合并</text>
+  <rect x="1094" y="592" width="198" height="36" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text class="mono-h" x="1193" y="615" text-anchor="middle" fill="#991b1b">Exit 1 → 阻断 PR</text>
+  <text class="muted" x="1094" y="654">JSON 报告可解析回帖至 PR</text>
+
+  <!-- CI Environment Strip -->
+  <rect x="52" y="688" width="1256" height="58" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text class="mono-h" x="70" y="712" fill="#1e40af">推荐 CI 环境变量：CI=true   OPENSPEC_NO_UPDATE_CHECK=1</text>
+  <text class="body" x="70" y="734" fill="#334155">关闭交互提示与版本更新网络探测，确保无头流水线日志纯净、纯 JSON 输出可稳定被 jq / GitHub Actions 解析。</text>
+</svg>

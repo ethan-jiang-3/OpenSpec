@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="820" viewBox="0 0 1380 820" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 项目规则与约束落点决策树（7 类精准落槽）</title>
+  <desc id="desc">展示 OpenSpec 2.3.0 中项目规则与约束的 6 阶顺序判定决策树与 7 类落点：Q1 不可绕过硬底线落入 tests/lint/CI 与宿主 Hooks；Q2 系统对外行为合同落入 openspec/specs/&lt;capability&gt;/spec.md；Q3 仅作导航或发现索引落入 specs/README.md 或 AGENTS.md；Q4 单次迭代临时改动落入 openspec/changes/&lt;name&gt;/；Q5 需改动 artifact 种类、模板或依赖 DAG 落入 openspec/schemas/&lt;name&gt;/schema.yaml；Q6 长期项目约定与检查点动作落入 openspec/config.yaml 四路分流（context、rules.&lt;artifact&gt;、operations.{apply,archive}.guidance、lifecycle:）；底部兜底栏说明 6 阶均不满足时重新审视必要性，且复合约束应按层拆解。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .gate-h { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .slot-h { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 12.6px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 600 11.6px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .edge-yes { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #15803d; }
+    .edge-no { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+  </style>
+  <defs>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-rose" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1378" height="818" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="690" y="36" text-anchor="middle">项目规则与约束落点决策树（6 阶顺序判定 · 7 类落槽）</text>
+  <text class="sub" x="690" y="60" text-anchor="middle">从硬底线到软约定逐阶筛选，让每条规则落在最匹配的事实层，避免错位堆砌或第二事实源</text>
+
+  <!-- Start Pill -->
+  <rect x="32" y="76" width="430" height="36" rx="18" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text class="slot-h" x="247" y="99" text-anchor="middle" fill="#4c1d95">起点：一条项目规则 / 约束，该落到哪里？</text>
+  <line x1="247" y1="112" x2="247" y2="128" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  <!-- ==================== GATE 1 -> SLOT 1 (HARD) ==================== -->
+  <rect x="32" y="130" width="430" height="70" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="44" y="142" width="36" height="22" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text class="badge-t" x="62" y="157" text-anchor="middle" fill="#991b1b">Q1</text>
+  <text class="gate-h" x="90" y="158">不可绕过的硬底线？（构建 / 单测 / Lint / 安全扫描）</text>
+  <text class="muted" x="46" y="185">违反即必须阻断合并或拦截危险操作，绝不允许模型自由裁量</text>
+
+  <line x1="462" y1="165" x2="524" y2="165" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arr-rose)"/>
+  <text class="edge-yes" x="493" y="157" text-anchor="middle" fill="#dc2626">是</text>
+
+  <rect x="526" y="130" width="822" height="70" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <rect x="526" y="130" width="10" height="70" rx="4" fill="#dc2626"/>
+  <text class="mono-h" x="550" y="155" fill="#991b1b">Slot 1 · tests / lint / CI 流水线 &amp; 宿主原生 Hooks</text>
+  <rect x="1226" y="140" width="106" height="22" rx="11" fill="#dc2626"/>
+  <text class="badge-t" x="1279" y="155" text-anchor="middle" fill="#ffffff">Hard · 硬拦截</text>
+  <text class="body" x="550" y="184" fill="#7f1d1d">由编译/单测/CI 退出码或 Claude Code PreToolUse 等宿主钩子确定性阻断，严禁仅靠 Prompt 兜底。</text>
+
+  <line x1="247" y1="200" x2="247" y2="216" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-no" x="262" y="212">否</text>
+
+  <!-- ==================== GATE 2 -> SLOT 2 (SPECS) ==================== -->
+  <rect x="32" y="218" width="430" height="70" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="44" y="230" width="36" height="22" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+  <text class="badge-t" x="62" y="245" text-anchor="middle" fill="#166534">Q2</text>
+  <text class="gate-h" x="90" y="246">描述「系统对外现在会什么」的行为合同？</text>
+  <text class="muted" x="46" y="273">可验证的业务能力、requirement 与 WHEN / THEN scenario</text>
+
+  <line x1="462" y1="253" x2="524" y2="253" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text class="edge-yes" x="493" y="245" text-anchor="middle">是</text>
+
+  <rect x="526" y="218" width="822" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="526" y="218" width="10" height="70" rx="4" fill="#16a34a"/>
+  <text class="mono-h" x="550" y="243" fill="#14532d">Slot 2 · openspec/specs/&lt;capability&gt;/spec.md</text>
+  <rect x="1226" y="228" width="106" height="22" rx="11" fill="#16a34a"/>
+  <text class="badge-t" x="1279" y="243" text-anchor="middle" fill="#ffffff">长期行为基线</text>
+  <text class="body" x="550" y="272" fill="#166534">以目录路径锚定 capability 身份，通过 change 归档持续演进，成为团队与 Agent 的权威事实基线。</text>
+
+  <line x1="247" y1="288" x2="247" y2="304" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-no" x="262" y="300">否</text>
+
+  <!-- ==================== GATE 3 -> SLOT 3 (CATALOG / AGENTS) ==================== -->
+  <rect x="32" y="306" width="430" height="70" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <rect x="44" y="318" width="36" height="22" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+  <text class="badge-t" x="62" y="333" text-anchor="middle" fill="#334155">Q3</text>
+  <text class="gate-h" x="90" y="334">仅帮人 / Agent 导航或发现合同，不含事实本身？</text>
+  <text class="muted" x="46" y="361">只提供目录索引、阅读地图或仓库协作入口指引</text>
+
+  <line x1="462" y1="341" x2="524" y2="341" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <text class="edge-yes" x="493" y="333" text-anchor="middle" fill="#334155">是</text>
+
+  <rect x="526" y="306" width="822" height="70" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <rect x="526" y="306" width="10" height="70" rx="4" fill="#475569"/>
+  <text class="mono-h" x="550" y="331" fill="#0f172a">Slot 3 · openspec/specs/README.md (catalog) / AGENTS.md</text>
+  <rect x="1226" y="316" width="106" height="22" rx="11" fill="#475569"/>
+  <text class="badge-t" x="1279" y="331" text-anchor="middle" fill="#ffffff">发现与导航层</text>
+  <text class="body" x="550" y="360" fill="#334155">只指路不复制 spec 细节，帮助人类与 Agent 快速定位目标 capability，杜绝维护两份脱节文档。</text>
+
+  <line x1="247" y1="376" x2="247" y2="392" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-no" x="262" y="388">否</text>
+
+  <!-- ==================== GATE 4 -> SLOT 4 (CHANGES) ==================== -->
+  <rect x="32" y="394" width="430" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="44" y="406" width="36" height="22" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+  <text class="badge-t" x="62" y="421" text-anchor="middle" fill="#1e40af">Q4</text>
+  <text class="gate-h" x="90" y="422">只属于某一次迭代的临时改动？</text>
+  <text class="muted" x="46" y="449">本次需求动机、delta spec、架构权衡与施工任务清单</text>
+
+  <line x1="462" y1="429" x2="524" y2="429" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text class="edge-yes" x="493" y="421" text-anchor="middle" fill="#1d4ed8">是</text>
+
+  <rect x="526" y="394" width="822" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="526" y="394" width="10" height="70" rx="4" fill="#2563eb"/>
+  <text class="mono-h" x="550" y="419" fill="#1e40af">Slot 4 · openspec/changes/&lt;name&gt;/</text>
+  <rect x="1226" y="404" width="106" height="22" rx="11" fill="#2563eb"/>
+  <text class="badge-t" x="1279" y="419" text-anchor="middle" fill="#ffffff">单次迭代隔离</text>
+  <text class="body" x="550" y="448" fill="#1e3a8a">承载 proposal / delta spec / design / tasks；只服务当前 change，完成后同步主 spec 并归档封存。</text>
+
+  <line x1="247" y1="464" x2="247" y2="480" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-no" x="262" y="476">否</text>
+
+  <!-- ==================== GATE 5 -> SLOT 5 (SCHEMA) ==================== -->
+  <rect x="32" y="482" width="430" height="70" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="44" y="494" width="36" height="22" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text class="badge-t" x="62" y="509" text-anchor="middle" fill="#5b21b6">Q5</text>
+  <text class="gate-h" x="90" y="510">需要改变 artifact 种类、模板或依赖拓扑 DAG？</text>
+  <text class="muted" x="46" y="537">增删工作流阶段、重排 requires 前置或定制非软件领域流</text>
+
+  <line x1="462" y1="517" x2="524" y2="517" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <text class="edge-yes" x="493" y="509" text-anchor="middle" fill="#6d28d9">是</text>
+
+  <rect x="526" y="482" width="822" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="526" y="482" width="10" height="70" rx="4" fill="#7c3aed"/>
+  <text class="mono-h" x="550" y="507" fill="#4c1d95">Slot 5 · openspec/schemas/&lt;name&gt;/schema.yaml</text>
+  <rect x="1226" y="492" width="106" height="22" rx="11" fill="#7c3aed"/>
+  <text class="badge-t" x="1279" y="507" text-anchor="middle" fill="#ffffff">DAG 拓扑定制</text>
+  <text class="body" x="550" y="536" fill="#5b21b6">定义 artifact 清单、模板骨架、requires 与 apply.requires 前置门控（按需四级递进升级，不过度定制）。</text>
+
+  <line x1="247" y1="552" x2="247" y2="568" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-no" x="262" y="564">否</text>
+
+  <!-- ==================== GATE 6 -> SLOT 6 (CONFIG.YAML 4-WAY) ==================== -->
+  <rect x="32" y="570" width="430" height="92" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="44" y="582" width="36" height="22" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text class="badge-t" x="62" y="597" text-anchor="middle" fill="#92400e">Q6</text>
+  <text class="gate-h" x="90" y="598">长期项目约定、AI 协作提示或检查点动作？</text>
+  <text class="muted" x="46" y="625">技术栈背景、各 artifact 写作规范、阶段级轻量建议、</text>
+  <text class="muted" x="46" y="645">或 create / apply / archive 检查点触发提醒</text>
+
+  <line x1="462" y1="616" x2="524" y2="616" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <text class="edge-yes" x="493" y="608" text-anchor="middle" fill="#b45309">是</text>
+
+  <!-- Slot 6 Amber Panel with 4 sub-cards -->
+  <rect x="526" y="570" width="822" height="142" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="526" y="570" width="822" height="32" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="mono-h" x="544" y="591" fill="#92400e">Slot 6 · openspec/config.yaml 四路精准分流（长期约定 · Soft 软引导）</text>
+
+  <!-- Sub-card 1: context -->
+  <rect x="540" y="612" width="180" height="88" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text class="mono" x="552" y="633" fill="#92400e">context</text>
+  <text class="body" x="552" y="655">全量项目事实背景</text>
+  <text class="muted" x="552" y="674">注入所有指令流</text>
+  <text class="muted" x="552" y="691">共享 50KB 预算</text>
+
+  <!-- Sub-card 2: rules.<artifact> -->
+  <rect x="730" y="612" width="186" height="88" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text class="mono" x="742" y="633" fill="#92400e">rules.&lt;artifact&gt;</text>
+  <text class="body" x="742" y="655">artifact 写法规范</text>
+  <text class="muted" x="742" y="674">按 ID 精准注入</text>
+  <text class="muted" x="742" y="691">sync 另读 specs</text>
+
+  <!-- Sub-card 3: operations -->
+  <rect x="926" y="612" width="218" height="88" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text class="mono" x="938" y="633" fill="#92400e">operations.{apply,archive}</text>
+  <text class="body" x="938" y="655">.guidance 轻量建议</text>
+  <text class="muted" x="938" y="674">仅注入 apply / archive</text>
+  <text class="muted" x="938" y="691">不注入 create</text>
+
+  <!-- Sub-card 4: lifecycle -->
+  <rect x="1154" y="612" width="180" height="88" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text class="mono" x="1166" y="633" fill="#991b1b">lifecycle:</text>
+  <text class="body" x="1166" y="655">检查点动作编排</text>
+  <text class="muted" x="1166" y="674">suggest / auto 模式</text>
+  <text class="muted" x="1166" y="691">配置 fail-closed</text>
+
+  <!-- Down arrow from Gate 6 (No) to Bottom Fallback Bar -->
+  <line x1="247" y1="662" x2="247" y2="728" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="edge-no" x="262" y="702">否（均不满足）</text>
+
+  <!-- ==================== SLOT 7: BOTTOM FALLBACK & DECOMPOSITION BAR ==================== -->
+  <rect x="32" y="730" width="1316" height="72" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <rect x="32" y="730" width="10" height="72" rx="4" fill="#475569"/>
+  <text class="slot-h" x="56" y="756" fill="#0f172a">Slot 7 · 兜底审视与复合约束分层拆解</text>
+  <text class="body" x="56" y="780" fill="#334155">· 若 6 阶均不满足 → 重新审视该约束是否真的必要，克制删减无用规条；复合约束（如「回归测试」）可分层拆解：策略约定进 config.yaml · 硬门禁进 Tests / CI · 单次验证项进 tasks.md。</text>
+</svg>
