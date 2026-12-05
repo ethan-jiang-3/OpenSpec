@@ -49,7 +49,7 @@ OpenSpec Awareness 段里还有 spec 侧和 capture 侧的命令：
 | 清点 capability | `openspec list --specs`（可带 `--json`） | 判断讨论是否触及既有 capability |
 | 两步读 spec | 先 `openspec show "<spec-id>" --type spec --json --no-scenarios` 看概要，做覆盖决策前再 `openspec show "<spec-id>" --type spec` 读含 scenarios 全文 | 涉及某既有能力时 |
 | 项目上下文 | 读 `<root.path>/openspec/config.yaml`（或 `config.yml`）的 `context` 与 `rules` | 需要遵守项目约定或写对应 artifact 时 |
-| 落地捕获 | `openspec new change "<name>"` → `openspec status --change "<name>" --json` → `openspec instructions <artifact-id> --change "<name>" --json` | 用户确认或主动要求捕获成 change 时 |
+| 落地捕获 | `openspec instructions create --json` → `openspec new change "<name>"` → `openspec status --change "<name>" --json` → `openspec instructions <artifact-id> --change "<name>" --json` | 用户确认或主动要求捕获成 change 时（v2.3.0 起含 Create lifecycle 检查点，但绝不在 explore 中实施业务代码） |
 
 ## 时序图
 
@@ -101,7 +101,7 @@ template 里硬编码了四种典型入口的示例对话（`## Handling Differe
 | 实施卡住 | "/openspec-explore add-auth-system" | 读 artifacts → 追踪复杂度 → 建议方向 |
 | 方案比较 | "Should we use Postgres or SQLite?" | 追问上下文 → 建对比表 → 给推荐 |
 
-> **v1.8.0**：捕捉成**新 change** 时必须先 `openspec new change "<name>"` scaffold（保住 `.openspec.yaml` metadata），再按 `status`/`instructions` 建 artifact；capture 后不需用户再跑额外命令。详见 `../internal-spec-driven/01-explore-探索模式.md` 第五节。
+> **v1.8.0 / v2.3.0**：捕捉成**新 change** 时先调 `openspec instructions create --json`（v2.3.0 Create lifecycle 检查点，且明确禁止在 explore 中实施业务代码），再 `openspec new change "<name>"` scaffold（保住 `.openspec.yaml` metadata），随后按 `status`/`instructions` 建 artifact；capture 后不需用户再跑额外命令。详见 `../internal-spec-driven/01-explore-探索模式.md` 第五节。
 
 ## 捕获表是默认 schema 的
 

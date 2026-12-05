@@ -1,6 +1,6 @@
 # 90 · 附录：给机器看的 Agent 协议
 
-> 这一篇不是给第一次上手的人看的，而是给集成开发者与想研究“OpenSpec 怎样把结构化上下文喂给宿主 agent”的人看的（适用 openspec 2.1.1，字段契约对齐 `docs/agent-contract.md` 与 `src/` 实现）。
+> 这一篇不是给第一次上手的人看的，而是给集成开发者与想研究“OpenSpec 怎样把结构化上下文喂给宿主 agent”的人看的（适用 openspec 2.3.0，字段契约对齐 `docs/agent-contract.md` 与 `src/` 实现）。
 
 ---
 
@@ -296,7 +296,8 @@ sequenceDiagram
 - `contextFiles`：仅给出各已存在规划产物的**绝对路径数组**，不内联全文，避免撑爆上下文窗口。
 - `tasks[]` 与 `progress`：从 `schema.apply.tracks` 匹配到的任务文件中解析出的待办项，每项携带绝对 `sourcePath`、1-based 起始行号 `line` 以及完整多行 `description`（含续行内容，`#2228`）。无描述文字的空 `- [ ]` 仍计入 `progress`，但不会进入 `tasks[]`。
 - `context` vs `operationGuidance`：`context` 是必须遵循的项目事实与工程约束；`operationGuidance` 来自 `config.yaml` 的 `operations.apply.guidance`，属于与内置流程兼容时采纳的补充指引。
-- **配套的 `openspec instructions archive --change <name> --json`**：只读返回 `{ "changeName", "context"?, "operationGuidance"?, "root" }`（读取 `operations.archive.guidance`），本身不合并 spec 也不移动目录；真正执行非交互归档使用 `openspec archive <name> --yes --json`。
+- **动态生命周期检查点（v2.3.0，`lifecycle` / `lifecycleError`）**：`openspec instructions create --json`（创建前，无 `--change`/`--schema` 时命中）、`openspec instructions apply --json` 与 `openspec instructions archive --json` 会按需附带 `lifecycle: { before?, completed?, handling }` 或 `lifecycleError: { message, issues, fix }`。CLI 自身从不执行这些动作，只负责按配置投递给宿主技能；只读排查端点为 `openspec lifecycle actions [--at <hook>] --json`。
+- **配套的 `openspec instructions archive --change <name> --json`**：只读返回 `{ "changeName", "context"?, "operationGuidance"?, "lifecycle"?, "lifecycleError"?, "root" }`（读取 `operations.archive.guidance` 与 `change.archive.*`），本身不合并 spec 也不移动目录；真正执行非交互归档使用 `openspec archive <name> --yes --json`（注：v2.3.0 起 CLI 的确定性 spec merge 处于维护模式，AI agent 请优先走 `archive` 技能）。
 
 ---
 
@@ -328,7 +329,7 @@ sequenceDiagram
 ```
 
 **字段说明**：
-- `items[]`：每个被校验的 `change` 或 `spec` 一条记录，`issues[]` 含 `level`（`ERROR` | `WARNING` | `INFO`）、`path`、`message` 及可选 `line` / `column`。普通模式下仅 `ERROR` 使 `valid: false`；`--strict` 模式下 `WARNING` 同样判为失败。任一条目 `valid: false` 时退出码为 `1`。
+- `items[]`：每个被校验的 `change`、`spec`（或 `--all` 下的 `config` 生命周期配置校验项 `id: "lifecycle"`）一条记录，`issues[]` 含 `level`（`ERROR` | `WARNING` | `INFO`）、`path`、`message` 及可选 `line` / `column`。普通模式下仅 `ERROR` 使 `valid: false`；`--strict` 模式下 `WARNING` 同样判为失败。任一条目 `valid: false` 时退出码为 `1`。
 - `version`：固定为 `"1.0"`（目前唯一携带顶层 `version` 字段的命令表面）；若批量巡检传入 `--report findings --json`，则只返回有问题的 `itemFindings` 并以 `report: { kind: "validation-findings", version: "1.0", scope, returnedItems, totalItems }` 标识。
 - **前置 `config.yaml` 门禁**：若 `openspec/config.yaml`（或 `.yml`）不可读或 YAML 语法损坏，`validate --json` 在扫描条目前直接输出 `{ "status": [{ "severity": "error", "code": "unreadable_config" | "unparseable_config", ... }] }` 并以退出码 `1` 终止。
 
@@ -341,15 +342,15 @@ sequenceDiagram
 ```json
 {
   "schemaVersion": 1,
-  "version": "2.1.1",
+  "version": "2.3.0",
   "install": {
-    "location": "/opt/homebrew/Cellar/openspec/2.1.1/libexec/lib/node_modules/@fission-ai/openspec",
+    "location": "/opt/homebrew/Cellar/openspec/2.3.0/libexec/lib/node_modules/@fission-ai/openspec",
     "packageManager": "homebrew",
     "scope": "global"
   },
   "update": {
     "status": "current",
-    "latest": "2.1.1",
+    "latest": "2.3.0",
     "command": null,
     "canSelfUpgrade": false
   }
@@ -364,15 +365,15 @@ sequenceDiagram
 
 ---
 
-## v2.1.1 的技能投递与安装层架构
+## v2.3.0 的技能投递与安装层架构
 
 理解机器协议时，还要把 **workflow**、**skill** 与**安装层实现**区分清楚：
 
-| 概念 | 在 v2.1.1 中的真实形态 |
+| 概念 | 在 v2.3.0 中的真实形态 |
 |---|---|
-| **workflow** | 逻辑动作 ID（`core` 默认 6 个：`propose`、`explore`、`apply`、`update`、`sync`、`archive`；`custom` 另含 `new`、`continue`、`ff`、`verify`、`bulk-archive`、`onboard`） |
-| **skill** | **唯一的宿主投递形态**（`openspec-<workflow>/SKILL.md`）。1.x 的 `/opsx:*` 命令文件与 `delivery` 配置已在 v2.0.0 彻底移除 |
-| **安装引擎（`skills@1.8.1`）** | 运行时依赖 `skills` 包负责跨工具落盘；v2.1.1（`#2283`）直接从本地已安装的 npm 包内置模板写入临时源目录后离线安装，不依赖网络与 Git |
+| **workflow** | 逻辑动作 ID（`core` 默认 6 个：`propose`、`explore`、`apply`、`update`、`sync`、`archive`；`custom` 另含 `new`、`continue`、`ff`、`verify`、`bulk-archive`、`onboard`）；另随任意非空 profile 自动安装 `/openspec` 路由技能（`router`，共 13 个技能） |
+| **skill** | **唯一的宿主投递形态**（`openspec-<workflow>/SKILL.md` 及带 `references/` 的 `openspec/SKILL.md`）。1.x 的 `/opsx:*` 命令文件与 `delivery` 配置已在 v2.0.0 彻底移除 |
+| **安装引擎（`skills@1.9.0`）** | 运行时依赖 `skills` 包负责跨工具落盘；v2.1.1（`#2283`）起直接从本地已安装的 npm 包内置模板写入临时源目录后离线安装，不依赖网络与 Git |
 
 当前 `src/core/config.ts` 的 `AI_TOOLS` 共暴露 **87 个工具目标**，按读取技能的目录机制分为两类：
 

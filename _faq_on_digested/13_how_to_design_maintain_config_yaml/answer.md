@@ -27,6 +27,7 @@
 | `context` 进入 artifact instructions，也进入 Apply/Archive；operation guidance 进入对应 operation | Apply/Archive 的稳定项目步骤可写入 `operations.apply/archive.guidance`；结构 gate 仍归 schema，单次事实仍归 artifacts/tasks。 |
 | Explore 读取 context/rules；Sync 没有 config operation guidance；Archive 读取 archive operation inputs | 不存在 `operations.explore` / `operations.sync`；更复杂专属行为仍归 workflow skill、`AGENTS.md`、playbook 或 checker。 |
 | `schema` 在 new change 时会被写入 change 的 `.openspec.yaml` | 修改项目默认值不会迁移已在进行的 change。 |
+| `lifecycle`（v2.3.0）由独立严格解析器读取并按检查点随 `instructions {create,apply,archive}` 投递 | 用于挂载工作流钩子动作（`suggest`/`auto`），**CLI 不执行**；写法错误不影响普通命令，由 `openspec validate --all` 与 `openspec lifecycle actions` 检查。 |
 | `store` 是 root 选择机制，不是 guidance 字段 | 先确认命令最终选中了哪个 root，再判断正在编辑的 config 是否会被读取。 |
 
 因此，排查顺序也应固定为：**生效 root -> 生效 schema -> 目标消费者 -> rendered instructions -> artifacts / deterministic check**。跳过其中任一步，通常只会继续向 `context` 增加无效正文。
@@ -40,6 +41,7 @@
 一个 artifact 的长期写作约束        -> config.rules.<artifact>
 Apply 的稳定项目步骤                -> config.operations.apply.guidance
 Archive 的稳定项目步骤              -> config.operations.archive.guidance
+在 create/apply/archive 检查点触发的定制检查或后置动作 -> config.lifecycle.{actions,triggers}
 一个 change 的范围、分类、决定      -> proposal / specs / design / tasks
 新的 artifact、依赖、apply 行为      -> schema.yaml / workflow skill
 必须强制且可验证的不变量            -> checker / test / CI

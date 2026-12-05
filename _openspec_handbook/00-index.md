@@ -10,14 +10,14 @@
 
 | 项 | 值 |
 |----|----|
-| **手册版本** | **v1.16** |
-| **对齐 OpenSpec** | 2.1.1 |
-| **本版日期** | 2026-11 |
+| **手册版本** | **v1.17** |
+| **对齐 OpenSpec** | 2.3.0 |
+| **本版日期** | 2026-12 |
 
 **两个版本维度（别混）**：
 
-- **手册版本**（v1.16）：本手册自身的版次。理解加深、内容大修时升版。
-- **对齐 OpenSpec**（2.1.1）：本手册当前对应的 OpenSpec 上游版本。
+- **手册版本**（v1.17）：本手册自身的版次。理解加深、内容大修时升版。
+- **对齐 OpenSpec**（2.3.0）：本手册当前对应的 OpenSpec 上游版本。
 
 **freshness 约定**：
 
@@ -46,6 +46,7 @@
 | v1.14 | 2026-10 | 1.15.0 | 对齐 v1.15.0：standalone 单文件安装（8 平台、无需 Node.js）与 `openspec install` 切换；`openspec update --dry-run/--json`（预演与真实更新共用同一条写入路径）；verify 的 REMOVED 基线改为精确规范化名称；`new change` 进度行显示实际 schema；`feedback` 对齐 bug 表单；`--json` 命令不加载 `ora`；99 新增 Q27f（不装 Node.js 能用吗）。依据见 [`0013`](../_digested/_change_log/0013-v1.14.3-to-v1.15.0.md)。 |
 | v1.15 | 2026-11 | 1.17.0 | 对齐 v1.16.0/1.16.1/1.17.0：npm 门槛抬到 **Node 22.12.0**（Node 20 EOL；standalone 不受影响）与 release 改 `.tar.gz`/`.zip` 归档；`update` 能从 0.12 起**任意版本一次升级**、不再需要 `--force`（靠历史产物指纹库，只删没人编辑过的旧文件，永不跨链接）；切 skills-only 不再删用户编辑过的命令文件；**命令文件已标记弃用**（2.0 移除，本版仍生成，`/opsx:*` 仍可用）；`validate` 三条收紧（scenario 缺 WHEN/THEN＝WARNING、未识别 `## ... Requirements` 段＝ERROR 且 archive 拒绝、坏 `config.yaml`＝退出 1）；解析器认闭合 `#` run 与行内三反引号；`version --check` 显式调用不再受遥测/CI 影响、只提示真能装的版本；zsh 补全写 `$ZDOTDIR/.zshrc`；store 提示按 origin 仓库名点名。依据见 [`0014`](../_digested/_change_log/0014-v1.15.0-to-v1.17.0.md)。 |
 | v1.16 | 2026-11 | 2.1.1 | 对齐 v2.0.0/2.1.0/2.1.1：**OpenSpec 2.0 只装 skills，命令文件（`/opsx:*`）已移除，统一用 `/openspec-*` / `$openspec-*` 技能**；项目内 skills 收成 `.agents/skills/` 单份真身 + 各工具链接（无法建链接时退化为拷贝），`delivery` 退役，Amazon Q Developer 退役（不支持 skills，转向 Kiro，`init --tools amazon-q` 报错指路）；命令生成能力删除，旧命令适配器仅保留用于识别与清理历史文件路径；安装层改由运行时依赖 `skills@1.8.1` 驱动，支持 87 个工具；**2.1 新增 `global`（新项目 `init` 默认，写 `~/.agents/skills/` 及工具全局目录）与 `project`（`--scope project` 或 `openspec/config.yaml` 中 `skillsScope: project`）两种作用域**及 `known-projects` 本机项目清单；**2.1.1 九项修复**：① `#2267` `archive` 新建主 spec 时在 `## Purpose` 后补空行；② `#2277` `openspec-archive-change` 在写任何主 spec 前先找好既有归档目录；③ `#2264` `version --check` 与 `update` 区分 Homebrew（`brew upgrade openspec`）与 Nix，不再误推 `npm install -g`；④ `#2274` `openspec-continue-change` 在规划完成后重新提示进入 apply；⑤ `#2273` `validate --strict` 不再因 delta spec 顶部 YAML frontmatter 失败；⑥ `#2283` `init`/`update` 直接从已安装 npm 包离线装 skills（无需 Git/联网）；⑦ `#2266` capability 退役不再误拒以 `<` 开头并接正文的折行文本；⑧ `#2269` `update` 能发现并刷新 `npx skills add` 装入项目的 skills；⑨ `#2265` MODIFIED requirement 正文超过 500 字符且比主 spec 基线更长时发 WARNING。npm 的 Node 门槛抬到 **`>=22.20.0`**；Windows 检出已提交链接需 `core.symlinks` 与开发者模式。依据见 [`0015`](../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)。 |
+| v1.17 | 2026-12 | 2.3.0 | 对齐 v2.2.0/v2.3.0：**v2.2.0 新增统一入口路由技能 `/openspec`**（含 `references/answers.md` 与 `references/where-things-stand.md`，非空 profile 自动附带，技能总数增至 13 个，保留各独立 skill 的 Tab 补全快捷方式）；**v2.3.0 新增 Lifecycle Actions（`lifecycle:`）**——支持在 `openspec/config.yaml`（或 Store 配置）中定义 `actions` 与 `triggers`（`suggest`/`auto`），新增只读命令 `openspec lifecycle actions [--at <hook>]` 与 `openspec instructions create`，并将 `change.{create,apply,archive}.{before,completed}` 检查点接入 `new`/`propose`/`explore`/`ff`/`onboard`/`apply`/`archive`/`bulk-archive`（`verify` 显式忽略），`validate --all` 同步校验 `lifecycle:`；project-local `openspec update` 严格隔离不再修改全局 skills（`#2332`）；缺失 skill 时不再用 CLI 步骤替代（`#2328`）；`openspec archive --help` 声明 CLI 确定性 spec merge 处于维护模式（`#2326`）；`skills` 依赖升级至 `1.9.0`。依据见 [`0016`](../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)。 |
 
 ---
 
@@ -90,7 +91,7 @@ OpenSpec = 整套机制
 
 - `openspec` 是终端 CLI，比如 `openspec init`、`openspec status --change <name> --json`、`openspec archive <name>`。
 - `/openspec-*` 是 Claude Code、Cursor、Zed 等宿主里**调用技能的写法**（如 `/openspec-propose`、`/openspec-apply-change`）；Codex 使用 `$openspec-*`，部分工具（如 GSD、Rovo Dev CLI）或日常对话也可直接用自然语言唤起。1.x 时代的 `/opsx:propose`、`/opsx:apply` 命令文件已在 OpenSpec 2.0 移除。
-- OpenSpec 2.x 统一采用 **skills-only** 架构（底层由 `skills@1.8.1` 安装器驱动，共支持 87 个编码工具）：新项目跑 `openspec init` 默认采用 `global` 作用域（写入 `~/.agents/skills/` 及各工具全局技能目录，机器级一次安装、跨项目共享）；若传 `--scope project`（或在 `openspec/config.yaml` 记录 `skillsScope: project`），则**全部 87 个工具**共用仓库内的 `.agents/skills/` 作为唯一真身，其中 33 个 universal 工具（含 `codex`、`cursor`、`gemini`、`github-copilot`、`cline`、`opencode`、`antigravity`、`zed`、`warp`、`amp`、`gsd`、`dsh`、`veai` 等）直接读取 `.agents/skills/`，其余 54 个工具（如 `claude`、`command-code`、`kiro`、`devin` 等）在各自工具目录建立指向真身的链接（无法建链接时退化为拷贝）。`command-code` 不再生成 `/opsx-*` 命令文件；DeepSeek Harness（`dsh`）同样映射到 universal `.agents/skills/`，从不写 `.dsh/skills/`。
+- OpenSpec 2.x 统一采用 **skills-only** 架构（底层由 `skills@1.9.0` 安装器驱动，共支持 87 个编码工具）：新项目跑 `openspec init` 默认采用 `global` 作用域（写入 `~/.agents/skills/` 及各工具全局技能目录，机器级一次安装、跨项目共享）；若传 `--scope project`（或在 `openspec/config.yaml` 记录 `skillsScope: project`），则**全部 87 个工具**共用仓库内的 `.agents/skills/` 作为唯一真身，其中 33 个 universal 工具（含 `codex`、`cursor`、`gemini`、`github-copilot`、`cline`、`opencode`、`antigravity`、`zed`、`warp`、`amp`、`gsd`、`dsh`、`veai` 等）直接读取 `.agents/skills/`，其余 54 个工具（如 `claude`、`command-code`、`kiro`、`devin` 等）在各自工具目录建立指向真身的链接（无法建链接时退化为拷贝）。`command-code` 不再生成 `/opsx-*` 命令文件；DeepSeek Harness（`dsh`）同样映射到 universal `.agents/skills/`，从不写 `.dsh/skills/`。
 - `opsx` 只是 1.x 时代部分工具命令文件的命名空间前缀，不是另一套独立系统。
 - 不要把 `/openspec-propose` 硬翻译成 `openspec propose`。CLI 里没有与之完全对应的单一命令；技能内部是由 agent 按需串联多步 `openspec ...` 调用并落盘 artifacts。
 
@@ -238,7 +239,13 @@ graph LR
 
 这里的 `openspec-*` 都是 **skill**（技能），属于 OpenSpec 工作流，不是终端 CLI 命令。在 agent 工具里按工具支持的拼法调用：Claude Code、Cursor、Zed 等用 `/openspec-<name>`，Codex 用 `$openspec-<name>`；也可以直接用自然语言描述任务，由 agent 按技能描述自己选。
 
-> **1.x 迁移注记**：1.x 的 `/opsx:*` 命令文件形态已在 v2.0.0 移除；下表列出当前全部 12 个技能名（core 6 个 + custom 扩展 6 个）。
+> **1.x 迁移注记**：1.x 的 `/opsx:*` 命令文件形态已在 v2.0.0 移除；下表列出当前全部 13 个技能（12 个工作流技能：core 6 个 + custom 6 个；另加 1 个随任意非空 profile 自动安装的 `/openspec` 统一入口路由技能）。
+
+### 统一入口（任意非空 profile 自动附带，v2.2.0+）
+
+| 技能 | 作用 | 典型场景 |
+|---|---|---|
+| `openspec` | 统一路由入口（附 `references/` 速查）：回答项目现状或用法问题、将请求路由到对应工作流技能、或按顺序串联多步工作流 | 不记得具体技能名、问“现在进度到哪了”、或一次下达“实现并归档” |
 
 ### 日常最常用（core profile，默认 6 个技能）
 
@@ -276,8 +283,9 @@ graph LR
 | `openspec show <capability> --type spec --json --requirements` | 查看某个 capability 的 requirement 标题（另有 `--no-scenarios`、`-r <id>`）；确实要改时再读取完整 block/scenarios |
 | `openspec validate [item] [--all\|--changes\|--specs\|--archived] [--strict] [--report <full\|findings>] [--type <change\|spec>] [--store <id>] [--json]` | 验证 artifacts 与 specs 结构、格式和最低门槛（`SHALL`/`MUST` 与 `WHEN`/`THEN` 缺失在普通模式为 WARNING、`--strict` 才失败；未识别 `## ... Requirements` 段、MODIFIED scenario 丢失及不可读/坏 YAML `config.yaml` 直接 ERROR 失败；`--archived` 检查已归档未勾完的 tasks；批量 scope 在项目外非零退出）。不验证需求合理性或设计质量 |
 | `openspec status [--change <id>\|--all] [--schema <name>] [--store <id>] [--json]` | 查看单个或全部活跃 change 的进展（artifact 完成状态、进度计数与 `Next:` 提示） |
-| `openspec instructions [artifact\|apply\|archive] --change <name> [--schema <name>] [--store <id>] [--json]` | 输出指定 artifact 或 `apply` / `archive` 操作的生成与执行指令（支持 agent 可消费的 `--json` 格式） |
-| `openspec archive [name] [-y] [--skip-specs] [--no-validate] [--store <id>] [--json]` | 归档已完成 change 并更新主 `specs/` |
+| `openspec instructions [artifact\|create\|apply\|archive] [--change <name>] [--schema <name>] [--store <id>] [--json]` | 输出指定 artifact 或 `create` / `apply` / `archive` 操作的生成与执行指令（含按需附加的 `lifecycle` 动作，支持 `--json`） |
+| `openspec lifecycle actions [--at <hook>] [--store <id>] [--json]` | 只读列出 `openspec/config.yaml` 中配置的生命周期动作并校验 `lifecycle:` 块（CLI 不执行任何动作） |
+| `openspec archive [name] [-y] [--skip-specs] [--no-validate] [--store <id>] [--json]` | 归档已完成 change 并更新主 `specs/`（注：CLI 确定性 spec merge 处于维护模式，AI agent 请优先走 `/openspec-archive-change`） |
 | `openspec config <profile\|path\|list\|get\|set\|unset\|reset --all\|edit> [--scope global]` | 查看与修改全局配置（`profile [preset]` 切换 `core`/`custom` 工作流技能集；`list [--json]`、`get`、`set`、`unset`、`reset --all [-y]`、`edit` 管理配置项） |
 | `openspec update [path] [--force] [--dry-run [--json]]` | 刷新已安装的工作流 skills 并按内容指纹清理未改动的历史旧文件；`--dry-run`（可配 `--json`）预演计划不落盘 |
 | `openspec install [version]` | 安装/切换 standalone 单文件可执行程序（无需 Node.js）；不自动删除旧包管理器副本 |
@@ -303,7 +311,7 @@ graph LR
 | 项 | 当前行为 |
 |---|---|
 | `--scope <global\|project>` 与 `OPENSPEC_SKILLS_SCOPE` | 新项目 `openspec init` 默认 `global`（装入 `~/.agents/skills/` 及各工具全局目录，本机所有项目共享）；传 `--scope project`（或设 `OPENSPEC_SKILLS_SCOPE=project`，或在已有项目技能的仓库运行 `openspec update` 选保留并把 `skillsScope: project` 写入 `openspec/config.yaml`）则留在仓库内。`eve` 与 `promptscript` 仅支持 `project` 作用域 |
-| 87 个支持工具（`skills@1.8.1`） | 底层使用 `skills@1.8.1` 从已安装 npm 包直接离线安装 skills（无需联网或 Git clone），不再生成任何 `/opsx:*` 命令文件；完整 `--tools` ID 列表见 `openspec init --help` |
+| 87 个支持工具（`skills@1.9.0`） | 底层使用 `skills@1.9.0` 从已安装 npm 包直接离线安装 skills（无需联网或 Git clone），不再生成任何 `/opsx:*` 命令文件；完整 `--tools` ID 列表见 `openspec init --help` |
 | `.agents/skills/` 单份真身（33 直读 + 54 链接） | 项目作用域下全部 87 个工具共用 `.agents/skills/openspec-*/SKILL.md` 一份真身：**33 个 universal 工具**（含 `codex`、`cursor`、`gemini`、`github-copilot`、`cline`、`opencode`、`antigravity`、`zed`、`warp`、`amp`、`gsd`、`dsh`、`veai`、`agents` 等）直接读取 `.agents/skills/`（`dsh` 不写 `.dsh/skills/`）；**54 个独立目录工具**（如 `claude`、`command-code`、`kiro`、`devin`、`continue`、`qwen`、`trae` 等）在各自 `skills/` 目录建立指向真身的相对链接（Windows 项目安装或无法建链接时退化为拷贝；Windows 检出已提交链接需 `git config --global core.symlinks true` 并开启开发者模式） |
 | `.agents/skills/.openspec-target` | 项目作用域的多工具清单（每行 `<tool>` 或 `<tool> own-files`），供 `openspec update` 识别已启用工具与受管链接；删掉某工具自有的链接目录再跑 `update` 会自动移除该工具；`npx skills add` 装入项目的 OpenSpec 技能也可通过 `skills-lock.json` 被识别刷新 |
 | `--tools agents`（通用兜底目标） | 交互选择器显示为 `"Other / Universal (shared .agents skills)"`（搜 `universal`/`other`/`generic`/`vendor-neutral` 可命中），只管理 `openspec-*` 目录与 `.openspec-target`，绝不生成或改写根 `AGENTS.md` |

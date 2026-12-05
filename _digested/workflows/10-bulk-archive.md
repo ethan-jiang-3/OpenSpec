@@ -28,7 +28,7 @@ bulk-archive 是 archive 的批量版。它的核心复杂度不在单个 merge 
 1. openspec list --json                                      # 获取全部 active changes
 2. [用户多选 changes（严禁自动选择）]
    → 从当前根挑一个已选 change 跑一次 `openspec instructions archive --change "<selected-change>" --json`
-     （按根只读一次 context / archive guidance；失败也不阻塞整批）
+     （按根只读一次 context / archive guidance / lifecycle，适用于批内全部 change；失败也不阻塞整批）
 3. 批量预检（写任何主 spec 前完成）：
    - openspec list --json（一次）读取全部选中 change 的 schema-aware totalTasks/completedTasks（失败/遗漏/计数非法即停止整批）
    - for each selected change:
@@ -41,10 +41,12 @@ bulk-archive 是 archive 的批量版。它的核心复杂度不在单个 merge 
 5. [对每个冲突：读 delta specs + 搜代码实现证据 → 按 delta 粒度划分 `includedDeltas` 与 `excludedDeltas`]
 6. [展示汇总表 + 单次批量确认]
    → 在第一次写主 spec 或移动前，对每个含 `includedDeltas` 的已确认 change 各拉一次 `openspec instructions specs --change "<name>" --json`（任一失败则整批原子中止）
-7. [按决定的顺序逐个已确认 change 执行]：
+7. [若存在 lifecycleError 则阻断整批；否则按决定的顺序逐个已确认 change 执行]：
+   - 如有 `lifecycle.before`，在 8a sync 或 8c mv 前按 change 执行一次（若暂停则恢复后须重检归档目标）
    a. 仅将 `includedDeltas` 路径子集传给 `openspec-sync-specs` inline 同步（未装该技能则按 `SYNC_FALLBACK_SAFEGUARDS` 内联合并 + `validate --specs`），显式忽略 `excludedDeltas`
    b. 仅对 `includedDeltas` 做结构与内容复核
    c. `mv` 前再次检查目标未占用 → `mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"` → **检查未发生嵌套移动**（`<archive>/<target-name>/<change-dir>` 出现则移回并记 Failed）
+   - 成功移动后如有 `lifecycle.completed`，按 change 执行一次（无论是否执行了 sync）
 ```
 
 ## 时序图

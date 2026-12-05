@@ -22,6 +22,8 @@
 >
 > **v1.15.0**：新增 `install [version]`（standalone 安装/切换）；`update` 新增 `--dry-run`/`--json`；`version` 的 `scope` 可报 `standalone`；`new change` 的进度行显示实际解析出的 schema。standalone 状态下 `--check` 给出的升级命令是 `openspec install`。
 
+> **v2.3.0**：新增 `openspec lifecycle actions [--at <hook>]` 与 `openspec instructions create`；`instructions {create,apply,archive}` 按需附带 `lifecycle` / `lifecycleError`；`validate --all` 新增 `type: 'config'`（`lifecycle`）检查；`update` 在项目保留自有技能时不再改动全局 skills。
+
 | 命令 | 主要受众 | 输入来源 | 直接输出 | 间接影响 | 是否改状态 |
 | --- | --- | --- | --- | --- | --- |
 | `init` | 人类 + 工具集成 | 项目路径、global config（`profile`/`workflows`/`skillsScope`）、已检测工具目录、可选 `--tools` / `--scope <global\|project>` / `--profile` / `--language` / `--force` / `--no-animation` / `--copilot-cloud` / `--no-copilot-cloud` | `openspec/` 基础设施、全局 `~/.agents/skills/`（新项目默认）或项目 `.agents/skills/` + 工具链接的 `SKILL.md`（v2.0+ 不再生成 commands）、可选 Copilot cloud 文件、`<globalDataDir>/projects.json` 记录与安装报告 | 决定外部工具能否使用 OpenSpec 技能；`--copilot-cloud` 要求 `project` 作用域；已有 config 不被 `--language` 覆盖 | 是 |
@@ -38,8 +40,10 @@
 | `new change` | 人类 + OPSX | change 名称、schema、项目根目录 | 新建 change 目录与元数据 | 开启一个新的 workflow 实例 | 是 |
 | `status` | 人类 + agent workflow | schema、artifact graph、已存在输出文件、`skip_specs` metadata、store/declaring project | artifact 状态图（可含 `skipped`）与 `actionContext`（`allowedEditRoots` 含 store 声明项目） | 决定下一步应推进哪个 artifact；store-only apply 的 edit scope | 否 |
 | `instructions <artifact>` | OPSX + 高级用户 | change context、template、rules、dependencies | artifact instruction 包 | 影响 artifact 文档生成质量与顺序 | 否 |
-| `instructions apply` | agent workflow + 高级用户 | apply config、context files、tasks、project context、operation guidance | apply instruction 包（任务项含 `sourcePath` + 1-based `line`） | 决定是否进入代码实施阶段；apply workflow 按定位勾选任务 | 否 |
-| `instructions archive` | agent workflow + 高级用户 | change、project context、`operations.archive.guidance` | archive operation input | 为 archive skill 提供只读指引 | 否 |
+| `instructions apply` | agent workflow + 高级用户 | apply config、context files、tasks、project context、operation guidance、lifecycle | apply instruction 包（任务项含 `sourcePath` + 1-based `line`，可选 `lifecycle`/`lifecycleError`） | 决定是否进入代码实施阶段；apply workflow 按定位勾选任务并处理 Apply 检查点 | 否 |
+| `instructions archive` | agent workflow + 高级用户 | change、project context、`operations.archive.guidance`、lifecycle | archive operation input（可选 `lifecycle`/`lifecycleError`） | 为 archive skill 提供只读指引与 Archive 检查点 | 否 |
+| `instructions create` | agent workflow + 高级用户 | resolved root、project `context`、`lifecycle:` | `{ context?, lifecycle?, lifecycleError?, root }` | 为 create/propose/explore/ff/onboard 提供项目检查与 Create 检查点 | 否 |
+| `lifecycle actions` | 人类 + 编排器 | resolved root、`openspec/config.yaml` 的 `lifecycle:`、`--at <hook>` | 按 hook 列出的动作列表（加 `--at` 时含 `instructions`）或校验错误 | 调试与只读检查声明式生命周期动作；CLI 不执行动作 | 否 |
 | `templates` | 高级用户/工具 | schema 解析路径、artifact templates | 模板路径与来源 | 帮助调试模板覆盖与解析 | 否 |
 | `schemas` | 高级用户/工具 | project/user/package schemas（canonical root；可 `--store`） | schema 列表与来源 | 帮助发现可用 workflow 模型 | 否 |
 | `store setup` | 人类 + 机器 | 可选 `[id]`、`--path <path>`、可选 `--remote <url>`、`--init-git`/`--no-init-git`、`--json` | 本地 store 目录（`openspec/` + `.openspec-store/store.yaml`，含可选 `remote` 元数据，默认首次 Git 提交）并写入 `<globalDataDir>/stores/registry.yaml` | 在本地新建并注册 store（**绝不执行 `git clone`**） | 是 |
@@ -60,8 +64,10 @@
 | `new change` | 名称、schema、项目目录 | 新 change 实例 | 让后续状态与说明命令有上下文可挂载 |
 | `status` | graph、completed outputs | readiness / blockedness | 选择下一步 artifact |
 | `instructions <artifact>` | template、rules、deps、output path | 单个 artifact 的执行包 | 生成 proposal/spec/design/tasks |
-| `instructions apply` | apply config、tasks、context files、operation inputs | apply 工作单 | 决定能否编码与如何编码 |
-| `instructions archive` | change、project context、archive guidance | archive operation input | 归档前读取当前指引，不执行归档 |
+| `instructions create` | resolved root、`context`、`lifecycle:` | `context` 与 Create 检查点动作 | 在创建 change 目录前后交付生命周期动作 |
+| `instructions apply` | apply config、tasks、context files、operation inputs、lifecycle | apply 工作单 | 决定能否编码、如何编码及 Apply 检查点 |
+| `instructions archive` | change、project context、archive guidance、lifecycle | archive operation input | 归档前读取当前指引与 Archive 检查点，不执行归档 |
+| `lifecycle actions` | `openspec/config.yaml` 的 `lifecycle:`、`--at` | 只读动作列表 / 校验错误 | 供人与编排器查看已配置的生命周期动作 |
 | `templates` | schema 目录 | 模板定位信息 | 调试与理解 workflow 定义 |
 | `schemas` | schema 搜索路径 | 可用 schema 列表 | 发现和选择工作流模型 |
 
@@ -70,9 +76,11 @@
 最像本地 API 的是：
 
 - `status --json`
+- `instructions create --json`
 - `instructions <artifact> --json`
 - `instructions apply --json`
 - `instructions archive --json`
+- `lifecycle actions --json`
 - `schemas --json`
 - `templates --json`
 - `list --json`

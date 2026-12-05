@@ -109,7 +109,7 @@ verify 模板已按 status/apply 契约重写：任务完成度不再由 agent �
 
 ## apply 的 state/instruction 只是 context，不是 verdict
 
-模板明确：`instructions apply` 的 `state` 与 `instruction` 是**上下文输入**，不是验证结论。verify 是 advisory 的——验证过程中不得实施任务或归档 change；`Not verified` 描述的是本报告的边界，不是新的归档前置条件（archive 保留自己的检查与用户确认行为）。
+模板明确：`instructions apply` 的 `state` 与 `instruction` 是**上下文输入**，不是验证结论，且 **v2.3.0 起显式要求忽略响应中的 `lifecycle` 与 `lifecycleError`**（Verify 不执行 Apply 的生命周期动作）。verify 是 advisory 的——验证过程中不得实施任务或归档 change；`Not verified` 描述的是本报告的边界，不是新的归档前置条件（archive 保留自己的检查与用户确认行为）。
 
 ## 工件按输出路径发现，不认死的 artifact id
 

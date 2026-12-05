@@ -30,10 +30,13 @@ new 是**最轻量的规划 workflow**：只创建 change scaffold（目录 + `.
 
 ```text
 1. [可选] openspec schemas --json          # 仅当用户问"有哪些 workflow"
-2. openspec new change "<name>"            # 创建容器（可能带 --schema）
-3. openspec status --change "<name>" --json # 读 DAG
-4. openspec instructions <first-artifact> --change "<name>"  # 展示第一个 template
-5. STOP  ← 关键：到此为止
+2. openspec instructions create --json     # v2.3.0：项目检查 + Create lifecycle（before/completed；旧 CLI 回退 list --json）
+   → 有 lifecycleError 报错停止；有 lifecycle.before 先按 handling 执行
+3. openspec new change "<name>"            # 创建容器（可能带 --schema）
+   → 成功后、写任何 artifact 前执行 lifecycle.completed
+4. openspec status --change "<name>" --json # 读 DAG
+5. openspec instructions <first-artifact> --change "<name>"  # 展示第一个 template
+6. STOP  ← 关键：到此为止
 ```
 
 ## 时序图

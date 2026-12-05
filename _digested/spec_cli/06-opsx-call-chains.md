@@ -144,7 +144,7 @@ OPSX 不是在“直接理解整个项目”，而是在不断调用 `openspec` 
 务必把两条归档路径严格区分开：
 
 - **`openspec-archive-change`（agent 技能）**：靠 CLI 只读查询（`instructions archive` / `status` / `list` / `instructions specs`）+ agent 智能合并主 specs + shell `mkdir -p` / `mv` 完成，不调 `openspec archive`。
-- **`openspec archive <name>`（确定性 CLI 命令，`src/core/archive.ts`）**：面向人类终端、CI/脚本，以及 **`openspec-onboard` Phase 10**（12 个工作流模板中唯一调用 `openspec archive "<name>" --yes` 的地方），由 CLI 自己在进程内完成 parser 级 requirement-block 合并、结构校验、失败快照回滚与目录移动。
+- **`openspec archive <name>`（确定性 CLI 命令，`src/core/archive.ts`）**：面向人类终端、CI/脚本，由 CLI 自己在进程内完成 parser 级 requirement-block 合并、结构校验、失败快照回滚与目录移动。v2.3.0 起其帮助信息明确声明：AI agent 应走 `archive` 技能，CLI 的确定性合并处于维护模式（`openspec-onboard` Phase 10 亦已从直接调用该 CLI 改为委托给 `openspec-archive-change` 技能）。
 
 ## 七、`openspec-verify-change`
 

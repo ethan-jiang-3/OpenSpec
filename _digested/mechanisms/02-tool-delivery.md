@@ -82,14 +82,14 @@ SkillTemplate
   - 全新项目跑 `openspec init` **默认采用 `global` 作用域**（解析优先级：`--tools none` → `project`；`--scope <global|project>`；项目已有自身技能 → `project`；`OPENSPEC_SKILLS_SCOPE` 环境变量；全局 `config.json` 的 `skillsScope`；传了 `--copilot-cloud` 或选中了**仅有的 2 个不支持全局技能的工具 `eve`、`promptscript`** → `project`；否则默认 `'global'`）。
   - `global` 作用域写入 `~/.agents/skills/` 及需独立全局目录的工具目录，由 `<globalDataDir>/global-skills.lock` 跨进程串行化，通过 `recordGlobalSkills()` 把 Git tree hash 记入 `$XDG_STATE_HOME/skills/.skill-lock.json`（未设时为 `~/.agents/.skill-lock.json`），并将项目路径记入 `<globalDataDir>/projects.json`（`known-projects.ts`）。
   - `project` 作用域写入 `.agents/skills/` 与链接，在 `.agents/skills/.openspec-target` 记录工具列表；当用户在 `openspec update` 中选择将技能留在项目内时，`project-skills-scope.ts` 会在 `openspec/config.yaml` 写入 `skillsScope: project`。
-  - **离线安装（v2.1.1 `#2283`）**：`installReleaseSkills()`（`src/core/skill-installer.ts:78-120`）把当前 CLI 内置的 `expectedSkillContents(version)` 先写进本地临时目录 `os.tmpdir()/openspec-skills-*`，再将绝对路径交给 `skills` 包的 `installSkills()`——**完全离线，不需要本机装 `git` 也不访问 GitHub 网络**，且安装的技能文本永远与当前运行的 CLI 版本严格一致。
+  - **离线安装与多文件技能（v2.1.1 `#2283` / v2.2.0 `#2287`）**：`installReleaseSkills()`（`src/core/skill-installer.ts`）把当前 CLI 内置的 `expectedSkillFiles(version)`（含 `SKILL.md` 及 `openspec` router 的 `references/*.md`）先写进本地临时目录 `os.tmpdir()/openspec-skills-*`，再将绝对路径交给 `skills` 包的 `installSkills()`——**完全离线，不需要本机装 `git` 也不访问 GitHub 网络**，且安装的技能文本永远与当前运行的 CLI 版本严格一致。`skill-generation.ts` 的 `generateSkillFiles()` 会对 `references/` 计算 SHA-256 前 12 位写入 `SKILL.md` frontmatter 的 `metadata.references`，确保仅改动 reference 文件时版本状态检测也能识别过期；`skillFolderHash()` 则按 Git tree SHA-1 计算整个技能目录哈希。
 
 **技能内容有两个分发口子**（v2.x，二者内容必须一致）：
 
 | 口子 | 载体 | 谁消费 | 一致性保障 |
 |---|---|---|---|
-| 运行时模板 | `src/core/templates/workflows/*.ts` → `expectedSkillContents()` | `openspec init` / `openspec update` 写进全局或项目 | 单元测试覆盖 |
-| 静态分发 | 仓库里提交的 `skills/<name>/SKILL.md` | `npx skills add Fission-AI/OpenSpec`、skills.sh 这类从 GitHub 直读 `SKILL.md` 的安装器 | `test/core/templates/skillssh-parity.test.ts` 重新生成并与磁盘比对 |
+| 运行时模板 | `src/core/templates/workflows/*.ts` → `expectedSkillFiles()` | `openspec init` / `openspec update` 写进全局或项目 | 单元测试覆盖 |
+| 静态分发 | 仓库里提交的 `skills/<name>/`（含 `openspec/references/`） | `npx skills add Fission-AI/OpenSpec`、skills.sh 这类从 GitHub 直读技能目录的安装器 | `test/core/templates/skillssh-parity.test.ts` 重新生成并与磁盘比对 |
 
 静态分发由 `scripts/generate-skillssh.mjs` 生成（`pnpm build && pnpm generate:skills`），**不要在 `skills/` 下手工改**——parity 测试会挡住。两者内容不同源但必须同步：改了模板要重跑生成脚本。
 
@@ -202,7 +202,7 @@ v1.14.0 曾一次性新增 10 个 `--tools` 目标，注册在 `src/core/config.
 
 1. 检查全局 skills 与当前目录：**当本机已安装全局 skills 时，`openspec update` 可在没有 `openspec/` 的任意目录运行**（刷新全局 skills）；仅当未装全局 skills 且目录无 `openspec/` 时报错。
 2. 在有项目级 skills 且未声明 `skillsScope: project` 的交互运行中，询问保留在项目内（写入 `openspec/config.yaml` 的 `skillsScope: project`）还是迁移到全局。
-3. 读取全局 `profile` / `workflows`，刷新全局 skills（持 `global-skills.lock`）和/或同步项目 `.agents/skills/` 与各工具链接。
+3. 读取全局 `profile` / `workflows`（via `withRouter()`：只要至少选了 1 个 workflow 就自动附带 `openspec` router；空 profile 连 router 也不装），执行作用域隔离同步（v2.3.0 `#2332`）：若项目已有自有技能、声明 `skillsScope: project` 或存在待迁移的旧工具目录（`keepsOwnSkills`），则**只刷新项目 `.agents/skills/` 与链接，绝不改动全局 skills**（若同时发现 `universal` 全局技能过期，只提示到项目外再跑 `openspec update`）；否则才刷新全局 skills（持 `global-skills.lock`）。
 4. 移除取消选择的托管 skills，并按内容指纹清理未编辑的 1.x command 文件（`reconcileCommandFiles`）、旧发布版遗留文件（`findStaleReleasedFiles`）和退役工具目录（`cleanUpRetiredTools`）。
 
 所以 `update` 会清理 OpenSpec 写过的未修改历史投递文件，但绝不删除用户业务文件或用户编辑过的命令/技能文件。

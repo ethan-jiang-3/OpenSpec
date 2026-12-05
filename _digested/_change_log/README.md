@@ -6,23 +6,23 @@
 
 | 项 | 值 |
 |---|---|
-| **本地源码基线** | `v2.1.1`（`0c737dc1`，2026-11-19 发布） |
-| **上游是否有更新** | 已核对：`git ls-remote --tags upstream` 里 `v2.1.1` = `0c737dc1`，与本地 tag 同一对象；无更新的发行 tag |
-| **源码同步提交** | `1fb874fb`（`chore: sync upstream v2.1.1`） |
-| **本区间审计记录** | [`0015`](./0015-v1.17.0-to-v2.1.1.md)（v1.17.0 → v2.1.1，23 提交） |
-| **当前进行中的计划** | [`_plan-14`](./_plan-14-v2.1.1-doc-complete-sync.md) — 三套资料对齐 2.1.1 |
-| **计划的上游** | [`_plan-13`](./_plan-13-v2.1.1-full-sync.md)（源码同步，Phase B–D 已移交 plan-14） |
-| **资料回填进度** | plan-13 与 plan-14 全部完成：首轮落点（`9e4b0dc5`、`91314d4a`、`0e80f66b`）+ 全库逐行源码精校（`a316b45c`）+ `_digested/` 全子目录新增 18 张 `figures/*.svg` 图文混排 |
-| **机器级升级** | 14/14 个项目已从 CLI 1.15.0 升到 2.1.1，记录见 [`_runbook-machine-upgrade.md`](./_runbook-machine-upgrade.md)（含 `upgrade-all.sh` 非交互与指纹保护加固）；只剩「人工复核」 |
-| **下一步** | 人工复核三套资料与 runbook 的 2.1.1 口径；之后钉下一个上游 tag 再开 `_plan-15` |
+| **本地源码基线** | `v2.3.0`（`1cd87c4e`，2026-12-02 发布） |
+| **上游是否有更新** | 已核对：`git fetch upstream --tags` 最新发行 tag 为 `v2.3.0`（`1cd87c4e`）；`upstream/main` 另多 1 个未发版 docs 提交（`7413e414`），按约定不纳入 |
+| **源码同步提交** | `61894a1e`（`chore: sync upstream v2.3.0`） |
+| **本区间审计记录** | [`0016`](./0016-v2.1.1-to-v2.3.0.md)（v2.1.1 → v2.3.0，23 提交，含 v2.2.0 与 v2.3.0） |
+| **当前进行中的计划** | [`_plan-15`](./_plan-15-v2.3.0-full-sync.md) — 源码同步与三套资料对齐 2.3.0（仅剩交人复核） |
+| **计划的上游** | `0c737dc1`（`v2.1.1`）→ `1cd87c4e`（`v2.3.0`） |
+| **资料回填进度** | plan-15 Phase A–D 全部完成：新增 `0016`、更新 `_digested/`（SSOT/system/spec_cli/mechanisms/workflows/_coverage）、`_faq_on_digested/`（12/13/16）与 `_openspec_handbook/`（v1.17）；`_plan-01`–`_plan-09` 已统一两位数序号命名 |
+| **机器级升级** | 本机 14 个消费项目此前已升至 2.1.1（见 [`_runbook-machine-upgrade.md`](./_runbook-machine-upgrade.md)）；如需把本机 CLI 与各项目顺带升至 2.3.0（获取 `/openspec` 路由与 Lifecycle 检查点技能），可按需重跑 `npm install -g @fission-ai/openspec@latest` 与 `openspec update` |
+| **下一步** | 人工复核三套资料与 `v2.3.0` 口径；之后钉下一个上游 tag 再开 `_plan-16` |
 
 **恢复动作**（按顺序，别跳）：
 
 ```bash
 git -C /Users/bowhead/OpenSpec status -sb          # 确认工作区干净、在 ethan
 git -C /Users/bowhead/OpenSpec fetch upstream --tags  # 复核有没有更新的发行 tag
-node bin/openspec.js --version                      # 应为 2.1.1
-# 然后翻开 _plan-14，从第一个未勾选的 Phase 继续
+node bin/openspec.js --version                      # 应为 2.3.0
+# 然后翻开 _plan-15，核对 E6 交人复核
 ```
 
 **三条不能违反的约定**：基线只写在 `_digested/README.md`；`v1.x 起` 是历史、不改；handbook 受《内容宪章》约束。
@@ -94,21 +94,23 @@ _change_log/
 ├── 0013-v1.14.3-to-v1.15.0.md  # 完全同步 v1.15.0（免 Node.js 的 standalone 二进制、update --dry-run/--json、feedback 对齐 bug 表单、new change 显示实际 schema、verify REMOVED 精确名）
 ├── 0014-v1.15.0-to-v1.17.0.md  # 完全同步 v1.17.0（历史产物指纹库与旧文件清扫、命令文件弃用预告、validate 三条收紧、version --check 语义、Node 22.12 门槛、安装改归档）
 ├── 0015-v1.17.0-to-v2.1.1.md  # 完全同步 v2.1.1（2.0 大版本：只装 skills 与单份共享副本、命令文件移除、delivery 退役、Amazon Q 退役；2.1 全局 skills；安装层外包给 skills 包；2.1.1 九组修复）
-├── _plan-1-remaining-digested.md  # 计划 1/3：_digested/ → v1.5.0 更新
-├── _plan-2-faq-on-digested.md     # 计划 2/3：_faq_on_digested/ → v1.5.0 更新
-├── _plan-3-openspec-handbook.md   # 计划 3/3：_openspec_handbook/ → v1.5.0 更新
-├── _v1.7.0-impact-audit.md        # v1.7.0 影响面审计
+├── 0016-v2.1.1-to-v2.3.0.md  # 完全同步 v2.3.0（2.2 `/openspec` 路由技能与多文件 references；2.3 Lifecycle Actions 基础设施与检查点、project-local update 隔离、停止用 CLI 替代缺失技能、CLI merge 维护模式声明）
+├── _plan-01-remaining-digested.md  # 计划 1/3：_digested/ → v1.5.0 更新
+├── _plan-02-faq-on-digested.md     # 计划 2/3：_faq_on_digested/ → v1.5.0 更新
+├── _plan-03-openspec-handbook.md   # 计划 3/3：_openspec_handbook/ → v1.5.0 更新
+├── _v1.7.0-impact-audit.md         # v1.7.0 影响面审计
 
-├── _plan-4-v1.7.0-current-docs.md # v1.7.0 当前资料同步计划（覆盖三个资料目录）
-├── _plan-6-v1.8.0-sync-audit.md   # v1.8.0 同步审计清单（工作文件，非最终产物）
-├── _plan-7-v1.9.0-sync-audit.md   # v1.9.0 当前资料同步审计
-├── _plan-8-v1.10.0-full-sync.md   # v1.10.0 源码与三套资料的可恢复完全同步计划
-├── _plan-9-v1.14.0-full-sync.md   # v1.14.0 源码与三套资料的可恢复完全同步计划
+├── _plan-04-v1.7.0-current-docs.md # v1.7.0 当前资料同步计划（覆盖三个资料目录）
+├── _plan-06-v1.8.0-sync-audit.md   # v1.8.0 同步审计清单（工作文件，非最终产物）
+├── _plan-07-v1.9.0-sync-audit.md   # v1.9.0 当前资料同步审计
+├── _plan-08-v1.10.0-full-sync.md   # v1.10.0 源码与三套资料的可恢复完全同步计划
+├── _plan-09-v1.14.0-full-sync.md   # v1.14.0 源码与三套资料的可恢复完全同步计划
 ├── _plan-10-v1.14.x-full-sync.md  # v1.14.3 源码与三套资料的可恢复完全同步计划
 ├── _plan-11-v1.15.0-full-sync.md  # v1.15.0 源码与三套资料的可恢复完全同步计划
 ├── _plan-12-v1.17.0-full-sync.md  # v1.17.0 源码与三套资料的可恢复完全同步计划（第一步；2.x 另立 _plan-13）
 ├── _plan-13-v2.1.1-full-sync.md   # v2.1.1 源码与三套资料的可恢复完全同步计划（含 2.0 大版本）
 ├── _plan-14-v2.1.1-doc-complete-sync.md  # 三套资料对齐 2.1.1 的逐文件计划（口径基准 + 55 个重灾清单 + 可跑验收）
+├── _plan-15-v2.3.0-full-sync.md          # v2.3.0 源码与三套资料的可恢复完全同步计划（含 v2.2.0 / v2.3.0）
 └── ...
 ```
 

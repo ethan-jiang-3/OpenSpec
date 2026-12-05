@@ -90,7 +90,7 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 
 ### 为什么项目还要再动一次
 
-投递到仓库或用户级目录的 `SKILL.md`（以及 1.x 曾生成的命令文件）是 CLI **用自己当前版本的模板生成**的。0.x/1.x 生成的 `SKILL.md` 在 frontmatter 里带 `generatedBy: "<version>"`；当前实现里 `expectedSkillContents()` 调用 `stripVolatileFrontmatter()`（`src/core/skill-installer.ts:16`、`src/core/shared/skill-generation.ts:75`）**剥掉了 `generatedBy:` 行**，安装出的 `SKILL.md` 与仓库内发布的文本逐字节一致。旧 CLI 留下的文件只描述旧工具、旧 workflow、旧语义——例如 v1.9.0 的 Command Code / `validate --archived`，或 v1.8.0 的 `--tools agents`（`.agents/skills/`）、GitHub Copilot cloud 文件、`.openspec-target` 清单，旧 CLI 根本不知道。所以「升级全局 CLI」≠「项目和本机技能自动跟上」。
+投递到仓库或用户级目录的 `SKILL.md`（以及 1.x 曾生成的命令文件）是 CLI **用自己当前版本的模板生成**的。0.x/1.x 生成的 `SKILL.md` 在 frontmatter 里带 `generatedBy: "<version>"`；当前实现里 `expectedSkillFiles()` 调用 `stripVolatileFrontmatter()`（`src/core/skill-installer.ts`、`src/core/shared/skill-generation.ts`）**剥掉了 `generatedBy:` 行**（若技能含 `references/` 子文件如 `openspec` router，还会把内容哈希写入 `metadata.references`），安装出的技能目录与仓库内发布的文本逐字节一致。旧 CLI 留下的文件只描述旧工具、旧 workflow、旧语义——例如 v2.2.0 的 `/openspec` router、v2.3.0 的 Lifecycle Actions 检查点指令，或 v2.0/v2.1 的共享 `.agents/skills/`、全局作用域，旧 CLI 根本不知道。所以「升级全局 CLI」≠「项目和本机技能自动跟上」。
 
 ### `openspec update` 做了什么（`src/core/update.ts` 的 `UpdateCommand`）
 
@@ -101,13 +101,13 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
    - 若项目内和本机都没有技能、且 `OPENSPEC_SKILLS_SCOPE !== 'project'`，询问 `"Set up OpenSpec skills for your coding tools on this machine?"`，确认后同样委派 `InitCommand({ scope: 'global' })`。
 4. **迁移 legacy 工具目录与一次性 profile 迁移**：`migrateLegacyToolDirs`（如 `.kimi` → `.kimi-code`）+ `migrateIfNeededShared`（如 1.8.0 把 **Codex 的 `.codex` skill 树迁到共享 `.agents/skills/`**，保留用户定制文件；并按已装工作流做一次性全局 `config.json` profile 迁移）。
 5. **清理已退役工具**（`cleanUpRetiredTools`，`src/core/retired-tools.ts`）：对 `RETIRED_TOOLS` 中的 **Amazon Q Developer（`amazon-q` / `.amazonq`）** 移除早期版本生成的未改动文件，用户改过的文件保留并列出，提示改用 Kiro。
-6. **检测哪些工具过期或正文漂移**：`getToolVersionStatus()`（`src/core/shared/tool-detection.ts:297`）对 0.x/1.x 技能读 `extractGeneratedByVersion()`，对无 `generatedBy:` 的共享技能比对归一化文本与 `expectedSkillContents(currentVersion)`（1.x 纯命令安装永远视为过期）；同时 `findToolsWithDriftedSkills()`（`src/core/update.ts:898`）逐文件比对 `SKILL.md` 正文与当前模板，揪出版本号没变但正文被外部篡改的技能。全部一致且无遗留清理项时输出「All tools are up to date」。
+6. **检测哪些工具过期或正文漂移**：`getToolVersionStatus()` 对 0.x/1.x 技能读 `extractGeneratedByVersion()`，对无 `generatedBy:` 的共享技能比对归一化文本与 `expectedSkillFiles(currentVersion)`（含 `SKILL.md` 及 `metadata.references` 哈希；1.x 纯命令安装永远视为过期）；同时 `findToolsWithDriftedSkills()`（`src/core/update.ts`）逐文件比对 `SKILL.md` 正文与当前模板，揪出版本号没变但正文被外部篡改的技能。全部一致且无遗留清理项时输出「All tools are up to date」。
 7. **只装 skills（`delivery` 已退役）**：1.x 曾按全局 `delivery`（`skills` / `commands` / `both`）分流；**v2.0.0 起 `delivery` 退役**（#2223，`config set delivery` 仅作兼容空操作保留），一律通过 `skills` 包从本地 npm 包离线安装 skills（#2283），**命令文件已移除、不再生成**。
 8. **单份共享根 + 链接/拷贝**：**1.x** 靠 `.openspec-target` 做多工具写者仲裁；**2.x** 里 `.agents/skills/` 是项目内唯一真身（#2269 起也识别并刷新 `npx skills add` 装入项目的技能），其他工具目录放相对链接（无法建链接或 Windows `--scope project` 下用拷贝），`.agents/skills/.openspec-target` 改为记录该项目已配置工具 ID 的清单。调用形式一律走技能名：Claude Code 等用 `/openspec-<name>`，Zed 用 `/openspec-*` 或 `@openspec-*`，Codex 用 `$openspec-*`。
 9. **按内容指纹清理 legacy 与 1.x 命令文件**（v1.17.0 + v2.0.0 #2223）：只有内容匹配已发布版本指纹（`isReleasedGeneratedContent`）的无主旧文件与 1.x 命令文件才会被自动删除；用户改过的保留并列出；路径上任何一段是 symlink 就完全不碰（即使加 `--force`）。
 10. **清扫旧版本残留路径**（`released-output-sweep.ts`）：清掉当前版本不再写入路径上未改动的历史产物并回收空父目录，使 `update` 能从 **0.12 以来任意版本一次跑完**。（1.17.0 短暂存在过的命令弃用提示已在 2.0 删除。）
 11. **Copilot cloud 文件**：`openspec update` 从不弹窗询问它——只刷新「`openspec/config.yaml` 已 `githubCopilot.cloudAgent: true`」或「旧项目已存在 managed cloud 文件」的 Copilot 项目；用户改过的文件永不覆盖/删除；显式 opt-out 只删 managed 文件。
-12. **刷新本机全局技能**（`refreshGlobalSkills`，`src/core/update.ts:297`）：只要本机已装有全局技能（`this.hasGlobalSkills`），无论本次是否在项目内运行、甚至项目内更新报错后，都会把 `~/.agents/skills/`、各工具全局技能目录及 `.skill-lock.json` 刷新到当前 CLI 版本与生效 profile。
+12. **作用域隔离刷新（v2.3.0 `#2332`）**：项目内跑 `openspec update` 时，若该项目通过自有技能、`skillsScope: project` 或待迁移的旧工具目录保留本地技能（`keepsOwnSkills`），`update` **只更新项目内技能，绝不改动本机全局技能**（若同时发现全局 `universal` 技能过期，只提示到项目外再跑 `openspec update`）；只有在不保留项目级技能且本机已装全局技能时，才会把 `~/.agents/skills/`、各工具全局技能目录及 `.skill-lock.json` 刷新到当前 CLI 版本与生效 profile（即使在没有 `openspec/` 的目录运行也合法）。
 
 ### 先预演：`openspec update --dry-run`
 

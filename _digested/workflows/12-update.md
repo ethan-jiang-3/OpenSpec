@@ -99,7 +99,7 @@ sequenceDiagram
         else change 已实施（tasks 已勾）
             MD-->>User: "代码可能不再匹配修订后的计划，<br/>列出需要回访重新核对的实施任务"
         else 全部产物完成且代码已落地
-            MD-->>User: "建议用 openspec archive \"<name>\" 归档"
+            MD-->>User: "Review the completed work, then ask to archive this change."
         end
     end
 ```
@@ -174,7 +174,7 @@ update workflow，就是这个循环中**"修 gap"**步骤的官方 workflow。�
 | Guardrails（6 条，glob 新文件例外在 L82 与 L126 两处一致） | L123-L129 |
 | `getOpsxUpdateCommandTemplate()`（1.x 历史命令模板，**2.0 起不再生成**） | L136-L231 |
 
-> **交接常量设计**：1.x 的 `optionalWorkflow()` 已随 `optional-workflow.ts` 在 v2.0.0 删除；`update-change.ts:11-37` 将所有后续衔接统一写成了不依赖特定 optional skill 是否安装的通用指引与 CLI 命令（如 `openspec instructions "<artifact-id>" --change "<name>" --json`、`openspec archive "<name>"`、`openspec new change "<new-change-name>"`）。
+> **交接常量设计**：1.x 的 `optionalWorkflow()` 已随 `optional-workflow.ts` 在 v2.0.0 删除；`update-change.ts:11-37` 将所有后续衔接统一写成了不依赖特定 optional skill 是否安装的通用指引（如 `openspec instructions "<artifact-id>" --change "<name>" --json`、`openspec new change "<new-change-name>"`，以及 v2.3.0 `#2326` 恢复的 `Review the completed work, then ask to archive this change.`）。
 
 ## 历史行为演进
 

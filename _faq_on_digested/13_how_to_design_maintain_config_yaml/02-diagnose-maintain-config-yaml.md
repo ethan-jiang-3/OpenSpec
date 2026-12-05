@@ -60,7 +60,8 @@ next_read:
 | 改了 `config.schema`，活跃 change 仍选择旧名称 | change metadata `.openspec.yaml` 中记录的 schema 名称优先 | 新 change 使用新默认值；既有 change 要显式改名迁移并验证，不要期待隐式切换。注意 metadata 不保存 schema 内容；修改同名 schema 定义仍可能影响既有 change。 |
 | `openspec schema init --default` 后默认 schema 没变 | 此前命令写入的 `defaultSchema` 没有被 project config 消费者读取；升级后项目里可能仍残留该字段 | 升级后重跑命令（会写有效 `schema` 并删除 `defaultSchema`），或以新 change 的 `.openspec.yaml` 验证。 |
 | `store:` 指向外部 store，但本地 guidance 仍被使用 | 本地 planning shape 让 local root 胜出 | 移除歧义：使用 config-only pointer，或把 guidance 放到真正选中的 local/store root。 |
-| 新增 `guidance:`、`apply_rules:`、`operations.explore:` 等字段后没有效果 | 未支持的顶层 key/operation 被静默忽略（`ProjectConfig` 仅识别 `schema`、`context`、`rules`、`operations`、`references`、`store`、`githubCopilot`、`skillsScope` 共 8 个顶层字段，`operations` 仅支持 `apply`/`archive`） | 使用 `operations.apply/archive.guidance` 或现有 placement，或先实现可验证的 OpenSpec feature。 |
+| 新增 `guidance:`、`apply_rules:`、`operations.explore:` 等字段后没有效果 | 未支持的顶层 key/operation 被静默忽略（`readProjectConfig` 识别 `schema`、`context`、`rules`、`operations`、`references`、`store`、`githubCopilot`、`skillsScope` 共 8 个顶层字段，`operations` 仅支持 `apply`/`archive`；另 v2.3.0 新增顶层 `lifecycle` 块由 `src/core/lifecycle.ts` 独立严格解析） | 使用 `operations.apply/archive.guidance`、`lifecycle.{actions,triggers}` 或现有 placement，或先实现可验证的 OpenSpec feature。 |
+| `lifecycle:` 配置了却没触发，或被静默忽略 | 指针仓库内写了 `lifecycle:`（应写在 Store 的 `config.yaml`），或存在未知键 / 非 kebab-case id / 无效 hook 名 | 运行 `openspec lifecycle actions` 或 `openspec validate --all` 查看严格报错；`lifecycle:` 错误不会阻塞普通命令。 |
 
 ## schema 与多 schema 的维护规则
 

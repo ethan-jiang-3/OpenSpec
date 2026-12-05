@@ -409,9 +409,9 @@ openspec feedback "archive 报了一个看不懂的错" --body "在 archive add-
 ```text
 ---
 Submitted via OpenSpec CLI
-- Version: 2.1.1
+- Version: 2.3.0
 - Platform: darwin
-- Timestamp: 2026-11-21T...
+- Timestamp: 2026-12-05T...
 ```
 
 为什么要用它而不是手动开 issue？**结构化反馈附带版本和环境信息**，维护者不用来回追问"你用的哪个版本"——这对开源工具的迭代速度很重要。而且不用离开终端，不会打断工作流。

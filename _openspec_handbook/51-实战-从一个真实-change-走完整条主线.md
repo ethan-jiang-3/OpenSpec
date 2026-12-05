@@ -1,6 +1,6 @@
 # 51 · 实战：从一个真实 change 走完整条主线
 
-> 前面的几篇已经把概念一层层拆开了。这一篇不再单独讲概念，而是用一个完整的 BuildFlow 案例，把 `explore → propose → apply → archive` 整条主线真正走一遍（适用 openspec 2.1.1；下文以 Claude Code 的 `/openspec-*` 作为技能触发示例）。
+> 前面的几篇已经把概念一层层拆开了。这一篇不再单独讲概念，而是用一个完整的 BuildFlow 案例，把 `explore → propose → apply → archive` 整条主线真正走一遍（适用 openspec 2.3.0；下文以 Claude Code 的 `/openspec-*` 作为技能触发示例）。
 
 ---
 

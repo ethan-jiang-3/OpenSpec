@@ -28,9 +28,10 @@ ff:       新建 change（跳过 context 预检，倾向做合理假设保持节
 
 ```text
 1. [理解请求 + 澄清实质性歧义]
-2. openspec context --json [--store "<id>"]  # 解析权威 root.path，再读 <root.path>/openspec/config.yaml (≤51,200B)
+2. openspec instructions create --json [--store "<id>"]  # v2.3.0：项目检查 + context + Create lifecycle（旧 CLI 回退 context --json）
+   → 有 lifecycleError 报错停止；有 lifecycle.before 先按 handling 执行
 3. [可选] openspec schemas --json            # 仅当用户询问有哪些工作流时，在 root.path 下运行
-4. openspec new change "<name>" [--schema "<schema-name>"]  # 创建新容器
+4. openspec new change "<name>" [--schema "<schema-name>"]  # 创建新容器；成功后写 artifact 前先执行 lifecycle.completed
 5. openspec status --change "<name>" --json  # 读 DAG（含 applyRequires 与 artifacts[].requires）
 6. loop:
    a. openspec instructions <artifact> --change "<name>" --json  # 取操作包（或检查是否可条件跳过）

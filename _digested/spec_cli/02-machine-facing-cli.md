@@ -117,9 +117,17 @@ OpenSpec 里的 OPSX 工作流并不是“纯 prompt 魔法”，而是反复调
 
 **v1.13.0 新增警告字段**：change 无任何 spec delta 时（tasks 存在但 specs 缺失），text 与 `--json` 都会警告，并指明两条出路——写 specs 或声明 `skip_specs: true`。机器消费者应把该 warning 视为「ready 不可信」信号。
 
+### `openspec instructions create --json`
+
+v2.3.0 新增：为创建新 change 编译项目上下文与 Create 阶段的 lifecycle actions（当且仅当未传 `--change` 与 `--schema` 时命中该分支，不与自定义 schema 中名为 `create` 的 artifact 冲突）。返回 `{ context?, lifecycle?, lifecycleError?, root }`，`explore`、`propose`、`new`、`ff` 与 `onboard` 均用它作创建前检查与 `change.create.{before,completed}` 动作来源。
+
 ### `openspec instructions archive --change <name> --json`
 
-作用：为 archive workflow 提供只读 operation input，包括已解析的 project `context` 和 `operations.archive.guidance`。它不执行 archive；人类/脚本的确定性合并与移动由 CLI `openspec archive` 完成，而宿主 `openspec-archive-change` 技能本身不调用 `openspec archive`，而是由 agent inline 合并主 specs 后用 `mkdir -p` + `mv` 移动目录。
+作用：为 archive workflow 提供只读 operation input，包括已解析的 project `context`、`operations.archive.guidance` 以及 v2.3.0 起附加的 `lifecycle`（`change.archive.{before,completed}`）或 `lifecycleError`。它不执行 archive；人类/脚本的确定性合并与移动由 CLI `openspec archive` 完成，而宿主 `openspec-archive-change` 技能本身不调用 `openspec archive`，而是由 agent inline 合并主 specs 后用 `mkdir -p` + `mv` 移动目录。
+
+### `openspec lifecycle actions [--at <hook>] --json`
+
+v2.3.0 新增只读端点：读取并严格校验 `openspec/config.yaml`（或已选 Store）中的 `lifecycle:` 块，按触发顺序返回所有 hook 或指定 `--at <hook>` 的动作列表（传入 `--at <hook>` 时包含完整 `instructions`）。CLI 自身**不执行**任何 action；若配置非法则以退出码 1 返回结构化错误（`invalid_lifecycle_config` / `invalid_lifecycle_hook`）。
 
 ### `openspec schemas --json`
 
@@ -273,11 +281,13 @@ v1.4.0 的 workspace guardrail（`actionContext.mode = "workspace-planning"` 阻
 - `show --json --diff`：MODIFIED delta 增补 `diff` 与 `warning` 字段（v1.11.0，见 `04`）。
 - artifact 模板以顶层标题开头（v1.13.1）：`show --json` 与 `change list --json`（已弃用别名，形状见上面 `list --json` 小节的对照）对以模板裸标题 `# Proposal` 开头的 proposal 仍按 change id 命名，不受影响。
 
-## v1.14.0 机器面增量
+## v1.14.0–v2.3.0 机器面增量
 
-- `version [--json] [--check]` 新端点：契约见上文；`--check` 才查 registry。
+- `version [--json] [--check]` 新端点：契约见上文；`--check` 才查 registry（v2.1.1 起识别 `homebrew` 与 `nix`）。
 - `list --json`：`--archived`/`--all` 启用归档浏览，条目带 `archived: true/false`；`--specs` 模式下两 flag 报错。
 - `show --json` / `spec --json`：requirement 与 scenario 新增 `name` 字段（`normalizeRequirementName`：去 `Requirement:` 前缀与收尾 `#` run）——就是 archive 匹配 MODIFIED/REMOVED/RENAMED 用的名字；requirement 契约 `{ name, text, scenarios: [{ name, rawText }] }`。
 - `status --json`：`actionContext.allowedEditRoots` 把声明 store 的当前路径项目列入（见 `status` 一节）。
 - `instructions apply --json`：任务项带 `sourcePath` + 1-based `line`（`LocatedTask`）。
 - `.openspec.yaml` 未知键：`status`/`validate`/archive 告警；`validate --strict` 下失败。
+- `instructions {create,apply,archive} --json`（v2.3.0）：按需附加 `lifecycle`（`{ before?, completed?, handling }`）或 `lifecycleError`（`{ message, issues, fix }`）；其中 `instructions create` 为 v2.3.0 新增分支（无 `--change`/`--schema` 时生效）。
+- `lifecycle actions [--at <hook>] --json`（v2.3.0）：只读列出配置好的生命周期动作或严格校验错误；`validate --all --json` 新增 `type: 'config'`（`id: 'lifecycle'`）检查项。

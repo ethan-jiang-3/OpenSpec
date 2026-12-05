@@ -31,19 +31,21 @@ CLI 列中的完整 mutation 边界是：全量预构建 → 全量 rebuilt vali
 
 ```text
 1. 显式名称 → 对话推断 → 唯一 active change 自动选中；仅歧义时 `openspec list --json` 让用户选
-2. openspec instructions archive --change "<name>" --json  # 读取可选的 context + operationGuidance（失败不阻断）
+2. openspec instructions archive --change "<name>" --json  # 读取可选的 context + operationGuidance + lifecycle（失败不阻断）
 3. openspec status --change "<name>" --json        # 检查 artifact 完成度；done / skipped 都满足
 4. openspec list --json                            # 任务完成度：同名条目的 totalTasks/completedTasks（查找失败/非法即停）
 5. [Step 4 写前预检 + sync 评估与执行]
-   a. 先推导 <target-name>，预检 <planningHome.changesDir>/archive/<target-name> 是否已存在（#2277）
+   a. 若有 lifecycleError，在写主 spec 或移动前报错停止（v2.3.0）
+   b. 先推导 <target-name>，预检 <planningHome.changesDir>/archive/<target-name> 是否已存在（#2277）
       → 若已存在，在写任何主 spec 前立即停止！
-   b. 对比 artifactPaths.specs.existingOutputPaths 与 <planningHome.root>/openspec/specs/
-   c. 用户可选 Cancel / Archive without syncing / Sync now / Sync anyway
-   d. 若选 sync：再次检查归档目标未占用 → 拉一次 `openspec instructions specs --change "<name>" --json` 规则快照
-      → 已装 `openspec-sync-specs` 技能则 inline 调用，未装则由 agent 自身按 `SYNC_FALLBACK_SAFEGUARDS` 内联合并并跑 `openspec validate --specs`（#1977）
+   c. 对比 artifactPaths.specs.existingOutputPaths 与 <planningHome.root>/openspec/specs/
+   d. 用户可选 Cancel / Archive without syncing / Sync now / Sync anyway
+   e. 再次检查归档目标未占用 → 若选 sync，拉一次 `openspec instructions specs --change "<name>" --json` 规则快照 → 处理 `lifecycle.before`（若暂停则恢复后须重检归档目标）
+      → 若选 sync：已装 `openspec-sync-specs` 技能则 inline 调用，未装则由 agent 自身按 `SYNC_FALLBACK_SAFEGUARDS` 内联合并并跑 `openspec validate --specs`（#1977）
       → 报 stop/blocking 即停；通过后做主 spec 结构验证 + 全 capability 内容复核
 6. mkdir -p "<planningHome.changesDir>/archive"    # 创建 archive 目录
 7. 再次检查 `<target-name>` 未占用 → mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"
+8. 若有 lifecycle.completed，在目录移入 archive 后按 handling 执行一次（无论是否执行了 sync）
 ```
 
 注意：archive template **不调用** `openspec archive` CLI 命令。它自己完成预检、sync 协调与 `mv`。

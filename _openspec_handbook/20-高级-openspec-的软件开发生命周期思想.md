@@ -440,6 +440,10 @@ OpenSpec 不是万能方案，它偏向的是"让增量开发可解释、可沉�
 | "OpenSpec 只适合大项目" | 个人项目也能用，profile 机制支持不同复杂度 | 从个人到企业都适用 |
 | "explore 只是动手前探一下" | change 出来后可反复 explore 打磨 proposal；change 本身就是 explore 的围栏 | 它是贯穿始终的打磨手段 |
 
+### 延伸：在固定生命周期节点挂接自定义动作（Lifecycle Actions）
+
+如果团队需要在 `create`、`apply` 或 `archive` 的**前（`before`）/ 后（`completed`）**自动插入额外检查或收尾指令（例如创建后自动同步工单状态、实施前强制做安全核查、归档后提醒更新发布日志），可以在 `openspec/config.yaml` 中配置 `lifecycle:`（`actions` + `triggers`，支持 `suggest` 先询问或 `auto` 直接执行）。OpenSpec 依然坚持“CLI 只解析投递、agent 负责执行”的边界：命令行本身不会替你跑任何脚本，而是通过 `openspec instructions {create,apply,archive}` 把命中的动作动态投递给工作流技能在检查点处执行。详见 [23 高级·`config.yaml` 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)。
+
 ---
 
 ## 压缩结论

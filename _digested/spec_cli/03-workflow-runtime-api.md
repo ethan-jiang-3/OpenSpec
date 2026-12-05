@@ -252,6 +252,7 @@ JSON 是 `{ ...instructions, root }`（`instructions.ts:759`），`instructions`
 - `unavailableTrackingFiles` —— 配了却读不出来的 tracking 文件
 - `warnings` / `references`
 - `context` / `operationGuidance` —— 来自 config 的 operation 层输入
+- `lifecycle` / `lifecycleError` —— v2.3.0 起附加的 `change.apply.{before,completed}` 动作或配置校验错误（仅首次进入时消费，任务循环中的重读忽略）
 
 ### 典型状态
 
@@ -314,9 +315,10 @@ JSON 是 `{ ...instructions, root }`（`instructions.ts:759`），`instructions`
 
 `instructions apply` 不是“去执行 apply”，而是“编译 apply 的前置条件与实施上下文”。
 
-## 5. `openspec instructions archive`
+## 5. `openspec instructions archive` 与 `openspec instructions create`
 
-v1.7.0 新增的 archive instruction endpoint 也遵循“编译而非执行”的边界：它读取当前 change、解析项目 `context` 和 `operations.archive.guidance`，把 archive workflow 应读的 operation input 交给宿主。它不调用 `archive()`、不写 main specs、也不移动 change。执行动作分别由 CLI `openspec archive <name>`（确定性合并与移动）或宿主 `openspec-archive-change` 技能（agent inline 智能合并主 specs + shell `mv` 移动目录，不调用 `openspec archive`）完成。
+- `openspec instructions archive`（v1.7.0 新增）遵循“编译而非执行”的边界：它读取当前 change、解析项目 `context`、`operations.archive.guidance` 以及 v2.3.0 起的 `lifecycle`（`change.archive.{before,completed}`）/ `lifecycleError`，交给宿主。它不调用 `archive()`、不写 main specs、也不移动 change。执行动作分别由 CLI `openspec archive <name>`（确定性合并与移动，当前处于维护模式）或宿主 `openspec-archive-change` 技能（agent inline 智能合并主 specs + shell `mv` 移动目录，不调用 `openspec archive`）完成。
+- `openspec instructions create`（v2.3.0 新增）：不针对具体 change，只在未传 `--change` 与 `--schema` 时命中（避免与自定义 schema 中的 `create` artifact 冲突）。返回 `{ context?, lifecycle?, lifecycleError?, root }`，供 `new` / `propose` / `explore` / `ff` / `onboard` 在创建目录前检查项目与加载 `change.create.{before,completed}` 动作。
 
 ## 6. `openspec templates`
 
@@ -379,7 +381,8 @@ OpenSpec workflow 不是硬编码的单一流程，而是由 schema 定义驱动
 - `new change` 创建实例。
 - `status` 读取实例状态。
 - `instructions <artifact>` 编译单步说明。
-- `instructions apply` / `instructions archive` 分别编译实施与归档的 operation input。
+- `instructions create` / `instructions apply` / `instructions archive` 分别编译创建、实施与归档的上下文及生命周期动作。
+- `lifecycle actions` 只读查询配置好的生命周期钩子与动作。
 - `templates` 暴露模板解析结果。
 - `schemas` 暴露可用流程定义。
 

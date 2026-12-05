@@ -8,7 +8,7 @@
 
 ## 一、Roadmap：上游在做什么
 
-### 1.1 已交付（历史至 v1.6，其后逐版补入，最新至 v2.1.1）
+### 1.1 已交付（历史至 v1.6，其后逐版补入，最新至 v2.3.0）
 
 | 版本 | 关键交付 | 对应我们的研究 |
 |------|----------|---------------|
@@ -37,6 +37,8 @@
 | v2.0.0 | **大版本：只装 skills**（major）：`/openspec-*` command 文件不再生成；skills 收成 `.agents/skills/` 单份真身，各工具用自己的 `skills/` 目录指链接（建不了链接退化拷贝）；`delivery` 退役；Amazon Q Developer 退役（读不了 skills，转 Kiro）；命令生成能力删除但 34 个适配器保留、只做旧文件路径解析；Windows 需 `core.symlinks` 与开发者模式。另有补丁：cmd.exe 不再改写 PowerShell 配置、多行 task 不再被截断 | v2.0.0 依据（见 [`0015`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)） |
 | v2.1.0 | 全局 skills + Node 门槛（minor）：**Node 门槛抬到 `>=22.20.0`**（`#2241`）；技能默认按本机全局作用域安装（`skillsScope: global` 默认，`project` 记在 `openspec/config.yaml`）；安装改走 `skills` 包（`getSupportedAgents`，总计 **87 个 `AI_TOOLS`** = 49 个精选目标 + `skills@1.8.1` 的 38 个目标），新增 `known-projects` 本机项目清单（永不使命令失败） | v2.1.0 依据（见 [`0015`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)） |
 | v2.1.1 | 补丁：新建主 spec 在 `## Purpose` 后补空行（`#2267`）；`openspec-archive-change` 写主 spec 前先预检归档目标目录（`#2277`）；`retire_capabilities` 放行 `<` 开头的续行普通文本（`#2266`）；validate 豁免 delta 顶部 YAML frontmatter（`#2273`）、MODIFIED >500 字符且比主 spec 基线更长时告警（`#2265`）；`version` 识别 Homebrew/Nix 安装而不再误报 npm 升级命令（`#2264`）；**直接从本地 npm 包安装 skills（不再 git clone，离线可用，`#2283`）**并能刷新 `npx skills add` 装进去的技能 | v2.1.1 依据（见 [`0015`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)） |
+| v2.2.0 | 新增 `/openspec` 统一入口路由技能（`router.ts`，含 `references/answers.md` 与 `references/where-things-stand.md`，保留各独立 skill 的 Tab 补全快捷方式，非空 profile 自动附带，技能总数增至 13 个）；Windows 安装重试锁定 exe（`#2302`） | v2.2.0 依据（见 [`0016`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)） |
+| v2.3.0 | **Lifecycle Actions**（`#2305`–`#2307` / `#2333`）：在 `openspec/config.yaml` 新增 `lifecycle:`（`actions` + `triggers`，`suggest`/`auto` 模式），新增只读命令 `openspec lifecycle actions` 与 `openspec instructions create`，并将 `change.{create,apply,archive}.{before,completed}` 接入各技能检查点（`verify` 显式忽略）；project-local `update` 不再改动全局 skills（`#2332`）；缺失 skill 时停止用 CLI 步骤替代（`#2328`）；`openspec archive --help` 声明 CLI merge 处于维护模式（`#2326`） | v2.3.0 依据（见 [`0016`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)） |
 
 ### 1.2 近期待交付（从 Discussion #111 和维护者确认）
 
@@ -44,7 +46,7 @@
 - **Interactive change walkthrough** — 渐进式 review，类似 PR review 的步骤体验。
 - **Roadmapping 功能** — 多 change 规划、优先级排序、依赖追踪。
 - **TUI dashboard** — 探索 `opentui` 做终端可视化。
-- **多工具原生集成转向统一 Skills 生态** — 早期路线图曾设想为所有工具维护自定义 slash command；v2.0.0–v2.1.1 已演进为 **skills-only**（退役 command 文件与 `delivery` 配置，通过 `skills@1.8.1` 覆盖 **87 个 `AI_TOOLS`**，下一步聚焦第 5 步 router skill + 更瘦的 skills）。
+- **多工具原生集成转向统一 Skills 生态** — 早期路线图曾设想为所有工具维护自定义 slash command；v2.0.0–v2.3.0 已演进为 **skills-only**（退役 command 文件与 `delivery` 配置，通过 `skills@1.9.0` 覆盖 **87 个 `AI_TOOLS`**，并在 v2.2.0 交付 `/openspec` router skill）。
 
 ### 1.2b OpenSpec 2.0 的五步分批计划（issue #2022）
 
@@ -55,7 +57,7 @@
 | 1–2 | **1.17.0** | `update` 能从 0.12 起任意版本一次升级；没人编辑过的旧文件删掉、编辑过的保留；`update` 预告 command 文件在 2.0 消失 | **已交付**（#2213） |
 | 3 | **2.0** | 每个 skill 只留一份真身放 `.agents/skills/`，只读自己目录的工具用软链指回来；不再生成 command 文件；Amazon Q Developer 退役（AWS 已转向 Kiro） | **已交付**（#2223，2.0.0） |
 | 4 | **2.1** | 可选的**每机全局** skill 安装，对齐 `npx skills` | **已交付**（#2241，2.1.0；2.1.1 改为从 npm 包装而不 clone） |
-| 5 | 2.x | router skill + references，然后是更瘦的 skill | 未交付：第 4 步之后，每次改动前先量 |
+| 5 | **2.2.0** + 2.x | router skill + references，然后是更瘦的 skill | **router + references 已交付**（#2287，2.2.0）；后续瘦身继续按量度推进 |
 
 **为什么是这个顺序**：2.0 要删掉 command 文件，而 1.x 项目里堆着两个版本布局的残留（同一套 workflow 一份 skill 一份 command）。如果用户带着这些残留直接进 2.0，要么丢文件要么看到重复。所以 1.17.0 必须先让 `update` 具备「证明这个文件没人改过」的能力——这就是那个 4000 行指纹库的由来。**它不是内务，是迁移的前置条件。**
 

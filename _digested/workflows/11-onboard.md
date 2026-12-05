@@ -11,7 +11,7 @@
 
 ## 一句话
 
-onboard 是**引导式端到端实操教学模板**，不是普通业务命令。它遵循 **EXPLAIN → DO → SHOW → PAUSE** 教学节律，在用户真实代码库里挑选一个小任务，完整走完「探索 → 建 change → 写四件套产物 → 直接实施任务 → `openspec archive --yes` 归档 → 复盘」全周期。
+onboard 是**引导式端到端实操教学模板**，不是普通业务命令。它遵循 **EXPLAIN → DO → SHOW → PAUSE** 教学节律，在用户真实代码库里挑选一个小任务，完整走完「探索 → 建 change（含 Create lifecycle 检查点）→ 写四件套产物 → 委托 `/opsx:apply` 实施 → 委托 `/opsx:archive` 归档 → 复盘」全周期。v2.3.0（#2328）起不再在 Apply/Archive 缺失时用手工或 CLI 步骤替代，缺失时引导用户用 `openspec config profile` + `openspec update` 安装。
 
 ## 结构：Preflight + 11 个阶段（Phases 1–11）
 
@@ -23,13 +23,13 @@ onboard 是**引导式端到端实操教学模板**，不是普通业务命令�
 | **Phase 1** | Welcome | 展示 6 步路线图与预计耗时（~15–20 分钟） |
 | **Phase 2** | Task Selection | 扫描真实代码库 6 类改进信号 + 最近 10 条 `git log --oneline`，给出 3–4 个小任务建议，含软性 Scope Guardrail |
 | **Phase 3** | Explore Demo | 花 1–2 分钟读相关文件、按需画 ASCII 图，演示探索姿态 → **PAUSE** 等用户确认 |
-| **Phase 4** | Create the Change | 运行 `openspec new change "<derived-name>"`，展示 `status --json` 的 `changeRoot` 目录结构 |
+| **Phase 4** | Create the Change | 先调 `openspec instructions create --json` 检查项目与 `lifecycle.before` → 运行 `openspec new change "<name>"` → 处理 `lifecycle.completed`，展示 `status --json` 的 `changeRoot` 目录结构（若续做已有 change 则跳过建目录） |
 | **Phase 5** | Proposal | 先在对话中起草 `# Proposal`（含 `<capability-path>`）→ **PAUSE** 等批准 → 调 `openspec instructions proposal --change "<name>" --json` 写到 `resolvedOutputPath` |
 | **Phase 6** | Specs | 调 `openspec instructions specs --change "<name>" --json` 解析具体路径，起草 `# Spec Delta`（WHEN/THEN/AND）并落盘 |
 | **Phase 7** | Design | 起草精简的 `# Design`，调 `openspec instructions design --change "<name>" --json` 写到 `resolvedOutputPath` |
 | **Phase 8** | Tasks | 生成 `# Tasks`（每项自带 `— verify:`，末组为 `## 2. Integration Verification`）→ **PAUSE 1** 确认拆解 → 调 `openspec instructions tasks --change "<name>" --json` 落盘 → 询问 `"Tasks are saved. Ready to implement?"` **PAUSE 2** |
-| **Phase 9** | Apply (Implementation) | **不调用 `openspec instructions apply`**，直接逐条播报任务、修改业务代码、自然引用 specs/design，并在 `tasks.md` 勾选 `- [ ]` → `- [x]` |
-| **Phase 10** | Archive | 直接调用确定性 CLI **`openspec archive "<name>" --yes`** 完成 spec 合并与归档移动（解释工具调用无法回答交互提示，故传 `--yes`） |
+| **Phase 9** | Apply (Implementation) | **委托已安装的 `/opsx:apply` 工作流**实施任务并播报决策；若未安装该技能，提示通过 `openspec config profile` + `openspec update` 启用并暂停教程（不再手工替代） |
+| **Phase 10** | Archive | **委托已安装的 `/opsx:archive` 工作流**合并 specs 并归档；若未安装该技能，提示通过 `openspec config profile` + `openspec update` 启用并停下（v2.3.0 #2328 起不再直接调用 `openspec archive --yes`） |
 | **Phase 11** | Recap & Next Steps | 回顾 8 个里程碑，**动态列出当前会话实际可用的 OpenSpec 工作流**（不再硬编码旧命令表），邀请开启下一个真实变更 |
 
 ## CLI 命令调用序列
@@ -43,7 +43,8 @@ Phase 2 (Task Selection):
   git log --oneline -10
 
 Phase 4 (Create the Change):
-  openspec new change "<derived-name>"
+  openspec instructions create --json                     # Create 项目检查与 lifecycle.before/completed
+  openspec new change "<name>"
   openspec status --change "<name>" --json                # 获取 changeRoot / planningHome
 
 Phases 5–8 (Proposal / Specs / Design / Tasks):
@@ -53,13 +54,13 @@ Phases 5–8 (Proposal / Specs / Design / Tasks):
   openspec instructions tasks    --change "<name>" --json
 
 Phase 9 (Apply):
-  [直接按 tasks.md 实施代码并勾选 - [x]，不调 openspec instructions apply]
+  [委托 /opsx:apply 技能；未安装则停下提示 openspec config profile + openspec update]
 
 Phase 10 (Archive):
-  openspec archive "<name>" --yes                         # 直接调 CLI 归档（不走手动 mv，也不调 verify）
+  [委托 /opsx:archive 技能；未安装则停下提示 openspec config profile + openspec update]
 ```
 
-> **与其他工作流的分工差异**：普通日常开发中，实施走 `openspec-apply-change`（消费 `openspec instructions apply --json`），归档可走 `openspec-archive-change`（agent 驱动 sync + `mv`）或 CLI `openspec archive`。而在 `onboard` 教学流程里，Phase 4–8 刚刚亲手写完四份产物，因此 Phase 9 直接逐项改代码勾选，Phase 10 直接跑 `openspec archive "<name>" --yes` 一步完成验证、主 spec 合并与归档。
+> **v2.3.0 口径收敛（#2328 / #2333）**：早期 `onboard` 在 Phase 9/10 会绕过技能直接手写代码或调用 `openspec archive "<name>" --yes`；v2.3.0 起这两步统一委托给 `/opsx:apply` 与 `/opsx:archive` 技能，缺失时绝不用 CLI 步骤替代，同时 Phase 4 接入了完整的 Create lifecycle 检查点。
 
 ## Phase 2：6 类代码库扫描信号与范围软护栏
 
@@ -111,13 +112,13 @@ Phase 8 生成 `# Tasks` 时遵守两条教学与质量契约（`onboard.ts:398-
 | Phase 1: Welcome | L64-L84 |
 | Phase 2: Task Selection（6 类扫描信号 + Scope Guardrail） | L88-L160 |
 | Phase 3: Explore Demo | L163-L190 |
-| Phase 4: Create the Change（`openspec new change`） | L194-L224 |
+| Phase 4: Create the Change（`instructions create` + `openspec new change` + Create 检查点） | `create-checkpoint.ts` + `onboard.ts` |
 | Phase 5: Proposal（起草 → PAUSE → `instructions proposal` 落盘） | L228-L292 |
 | Phase 6: Specs（`instructions specs` + `# Spec Delta`） | L296-L340 |
 | Phase 7: Design（`instructions design` + `# Design`） | L344-L387 |
 | Phase 8: Tasks（双 PAUSE + `instructions tasks`） | L390-L432 |
-| Phase 9: Apply（直接改代码并勾 `tasks.md`） | L435-L465 |
-| Phase 10: Archive（`openspec archive "<name>" --yes`） | L469-L490 |
+| Phase 9: Apply（委托 `/opsx:apply` 技能） | `onboard.ts` |
+| Phase 10: Archive（委托 `/opsx:archive` 技能） | `onboard.ts` |
 | Phase 11: Recap & Next Steps（动态列出可用技能） | L494-L523 |
 | Graceful Exit Handling & Guardrails | L527-L568 |
 | `getOpsxOnboardCommandTemplate()`（1.x 历史命令模板，2.0 起不再生成） | L571-L579 |

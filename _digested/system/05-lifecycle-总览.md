@@ -43,6 +43,8 @@ update
 | 校验/收尾/引导 | `verify`、`archive`、`bulk-archive`、`onboard` | 验证、归档、批量归档或引导式端到端流程 |
 | 修订 | `update` | 修订已有 planning artifacts，保持一致性，不改代码 |
 
+| **router**（非 workflow） | `openspec`（v2.2.0 新增） | 统一入口路由（`src/core/templates/workflows/router.ts`），只要 profile 非空就随行安装 |
+
 ## 快速路径和拆分路径
 
 ```text
@@ -100,6 +102,16 @@ openspec store register <path> --id <id>      # 只写全局 registry，不碰�
 - durable repo-local change 仍应从 owning repo 创建。
 - workset 是个人本地保存的多仓库打开视图，不共享。
 
+## Lifecycle Actions（v2.3.0）
+
+从 v2.3.0 起，项目可以在 `openspec/config.yaml`（或 Store 仓库的 `openspec/config.yaml`）的 `lifecycle:` 块中声明自定义 agent 指令（`actions`）与触发规则（`triggers`），挂接到 6 个内置检查点（`change.create.{before,completed}`、`change.apply.{before,completed}`、`change.archive.{before,completed}`）或 `custom.<segment>(.<segment>)*` 自定义 hook。
+
+关键边界：
+
+- **OpenSpec 只解析投递，不执行任何 action**：`openspec instructions {create,apply,archive} --json` 按需把当前操作命中的 `before` / `completed` 动作列表及 `handling` 规约（`suggest` 先询问用户、`auto` 直接按指令执行）随指令返回；真正执行动作的是调用方 coding agent。
+- **与普通配置严格隔离**：`parseConfigYaml()` 在解析 `schema` / `context` / `rules` 前先摘除顶层 `lifecycle:`，确保 `lifecycle:` 的语法/校验错误不会阻塞普通命令；`openspec validate --all` 会单独将其作为 `type: 'config'` 检查项纳入校验，也可通过只读命令 `openspec lifecycle actions [--at <hook>]` 排查。
+- **Store 边界**：当项目指向 Store 时，`lifecycle:` 必须写在 Store 自己的 `openspec/config.yaml` 中，写在指针仓库内会被直接拒绝，防止配置被静默忽略。
+
 ## 从这里跳到专题细节
 
 | 想继续看 | 去哪里 |
@@ -118,6 +130,8 @@ openspec store register <path> --id <id>      # 只写全局 registry，不碰�
 | new/status/instructions CLI | `src/commands/workflow/` |
 | apply gate 状态 | `src/core/change-status-policy.ts`、`src/commands/workflow/instructions.ts` |
 | sync 模板 | `src/core/templates/workflows/sync-specs.ts` |
+| lifecycle actions | `src/core/lifecycle.ts`、`src/commands/lifecycle.ts`、`src/core/templates/workflows/create-checkpoint.ts` |
+| router 入口 | `src/core/templates/workflows/router.ts`、`src/core/profiles.ts`（`ROUTER_WORKFLOW` / `withRouter`） |
 | archive CLI | `src/core/archive.ts` |
 | store CLI | `src/commands/store.ts`、`src/commands/context.ts` |
 | workset CLI | `src/commands/workset.ts` |

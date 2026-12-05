@@ -1,6 +1,6 @@
 # 50 · 实战：Claude Code 里的 OpenSpec 到底怎么落地
 
-> 这一篇解决的不是抽象概念，而是把 OpenSpec 放进 Claude Code 后，你的本机目录、项目目录与调用链路到底长什么样（适用 openspec 2.1.1）。
+> 这一篇解决的不是抽象概念，而是把 OpenSpec 放进 Claude Code 后，你的本机目录、项目目录与调用链路到底长什么样（适用 openspec 2.3.0）。
 
 ---
 
@@ -51,9 +51,9 @@ openspec/
 
 ---
 
-## 第二层：Claude Code 入口层（2.1.1 的两种技能作用域）
+## 第二层：Claude Code 入口层（2.x 的两种技能作用域）
 
-在 OpenSpec 2.1.1 中，工作流入口只有 **skill** 一种形态。默认 `core` profile 包含 6 个技能：
+在 OpenSpec 2.x 中，工作流入口只有 **skill** 一种形态。默认 `core` profile 包含 6 个核心工作流技能（并自动附带 `/openspec` 统一入口路由技能，共 7 个技能）：
 
 - `openspec-propose`
 - `openspec-explore`
@@ -224,6 +224,7 @@ openspec update             # 正式刷新技能并清理旧版遗留产物
 3. **按指纹清理旧 1.x 命令文件，保护手改内容**：从 1.x 升级到 2.x 时，`openspec update` 会用内置历史版本指纹库比对 `.claude/commands/opsx/*.md` 等旧命令文件——**未被改过的原厂文件自动删除；你手工编辑过的命令文件一律保留并打印清单**，方便你把自定义规则迁入 `openspec/config.yaml` 后再手动删除。
 4. **整目录刷新内置 `openspec-*` 技能**：与旧命令文件不同，`.agents/skills/openspec-*/` 属于受管内置技能目录，`update` 会将其整体刷新为当前 CLI 版本的 `SKILL.md`。不要直接手改内置 `SKILL.md`——项目定制请写进 `openspec/config.yaml` 的 `context` / `rules`，或自建不同名的技能目录（如 `.agents/skills/team-review/`）。
 5. **按需提示重启宿主**：只有本次实际写入了需要重载窗口的 IDE 工具（如 Cursor、Cline、Kiro）时，CLI 才会提示重启 IDE；Claude Code CLI 如未看到技能列表更新，重开当前会话即可。模型切换、API Endpoint 等均属 Claude Code 自身环境配置，不影响 OpenSpec 状态与 artifacts，切勿把密钥写进 `openspec/config.yaml`。
+6. **项目级更新不误改全局技能（v2.3.0 `#2332`）**：若项目已配置项目级 skills（或 `openspec/config.yaml` 中有 `skillsScope: project`），在项目内跑 `openspec update` 只会刷新本项目，绝不会连带修改本机全局 skills；若全局技能也已过期，只提醒到项目目录外另跑 `openspec update`。
 
 ---
 

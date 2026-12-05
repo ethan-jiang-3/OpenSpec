@@ -1,6 +1,6 @@
 # 源码覆盖矩阵
 
-> 当前仓库 `src/**/*.ts` 共 **227** 个源文件，已全量纳入下表追踪。
+> 当前仓库 `src/**/*.ts` 共 **231** 个源文件（v2.1.1 为 227 个，v2.3.0 新增 4 个），已全量纳入下表追踪。
 
 ## 机制级覆盖
 
@@ -119,7 +119,7 @@ v2.0 换的是**接口形态**：命令文件层整体移除，安装层外包�
 
 | 新源码 | 职责 | 主要测试 |
 |--------|------|----------|
-| `src/core/skill-installer.ts` | 技能安装层。**运行时依赖包 `skills`**（`installSkills` / `removeSkills` / `getSupportedAgents`），不再自建各工具目录规则；`expectedSkillContents` 生成期望内容；v2.1.1 起从 **npm 包**安装（不 clone） | `test/core/skills-2-0-hardening.test.ts`、`test/core/project-skills-vercel.test.ts`、`test/cli-e2e/upgrade-from-releases.test.ts` |
+| `src/core/skill-installer.ts` | 技能安装层。**运行时依赖包 `skills`**（`installSkills` / `removeSkills` / `getSupportedAgents`），不再自建各工具目录规则；`expectedSkillFiles` 生成含 `SKILL.md` 与 `references/` 的期望文件映射（`skillFolderHash` 计算 Git tree SHA-1）；v2.1.1 起从 **npm 包**安装（不 clone） | `test/core/skills-2-0-hardening.test.ts`、`test/core/project-skills-vercel.test.ts`、`test/cli-e2e/upgrade-from-releases.test.ts`、`test/core/router-skill.test.ts` |
 | `src/core/global-skills.ts` | 技能作用域 `SkillScope = 'global' \| 'project'`；`supportsGlobalSkills` 经 `installerAgent(toolId).globalSkillsDir` 判定；`isHomeFolder` 防把家目录当项目 | `test/core/global-skills.test.ts` |
 | `src/core/known-projects.ts` | 本机用过 OpenSpec 的项目清单（全局数据目录下的纯文件）。**永不使命令失败**：读不了/写不了都当空处理 | `test/core/known-projects.test.ts` |
 | `src/core/shared/shared-skill-install.ts` | 共享目录 `.agents/skills/` 的安装与比对 | `test/core/skills-2-0-hardening.test.ts` |
@@ -147,3 +147,12 @@ v2.0 换的是**接口形态**：命令文件层整体移除，安装层外包�
 新增的 64 条集中在三个簇：**skills 安装/链接**（`installSharedSkills`、`createSkillLink`、`classifySkillLinkSpot`、`expectedSkillContents`…）、**作用域与全局**（`SkillScope`、`SKILL_SCOPES`、`installGlobalSkills`、`readGlobalSkills`、`supportsGlobalSkills`、`isHomeFolder`…）、**工具清单与退役**（`RETIRED_TOOLS`、`cleanUpRetiredTools`、`readSkillToolList`、`formatSkillToolList`、`SKILL_LINKED_TOOL_IDS`、`KNOWN_PROJECTS_FILE_NAME`…）。
 
 一句话：**「生成什么」的判定被删掉，「装到哪、怎么链、怎么清」成为新的 API 主干。**
+
+## v2.2.0–v2.3.0 新增模块（+4 个源文件）
+
+| 新源码 | 职责 | 对应 digest | 主要测试 |
+|---|---|---|---|
+| `src/core/templates/workflows/router.ts` | v2.2.0：`/openspec` 统一入口路由技能（`ROUTER_WORKFLOW`），含 `references/answers.md` 与 `references/where-things-stand.md` | `../workflows/00-overview.md`、`../mechanisms/02-tool-delivery.md` | `test/core/router-skill.test.ts` |
+| `src/core/lifecycle.ts` | v2.3.0：Lifecycle Actions 核心——`openspec/config.yaml` 中 `lifecycle:` 的严格 fail-closed 校验（`readLifecycleConfig` / `readLifecycleConfigForRoot`）及按 `create`/`apply`/`archive` 解析投递（`loadOperationLifecycle`） | `../system/05-lifecycle-总览.md`、`../spec_cli/03-workflow-runtime-api.md` | `test/core/lifecycle.test.ts` |
+| `src/commands/lifecycle.ts` | v2.3.0：`openspec lifecycle actions [--at <hook>] [--json] [--store <id>]` 只读查询命令实现 | `../spec_cli/02-machine-facing-cli.md`、`../spec_cli/07-command-io-matrix.md` | `test/commands/lifecycle.test.ts` |
+| `src/core/templates/workflows/create-checkpoint.ts` | v2.3.0：Create 检查点共享片段（`CREATE_PROJECT_CHECK`、`CREATE_BEFORE_CHECKPOINT`、`CREATE_COMPLETED_CHECKPOINT`），供 `new`/`propose`/`explore`/`ff`/`onboard` 复用 | `../workflows/00-overview.md`、`../workflows/03-new.md` | `test/core/templates/create-archive-lifecycle-checkpoints.test.ts` |

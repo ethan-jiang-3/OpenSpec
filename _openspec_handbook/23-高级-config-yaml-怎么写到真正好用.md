@@ -3,7 +3,7 @@
 > 到了这一步，问题已经不是"全局约束该放哪"，而是更现实的一层：
 > **就算我知道它们该放进 `config.yaml`，那我到底该怎么写，才不会写成一堆正确但无用的话？**
 
-> **配置路由。** `context` 进入 artifact instructions，也进入 Apply/Archive；`rules.<artifact>` 只进入同名 artifact；Apply/Archive 专属的短稳定步骤写到 `operations.apply/archive.guidance`。`init --language` 只是创建新 config 时写入语言 context 的快捷入口。
+> **配置路由。** `context` 进入 artifact instructions，也进入 Apply/Archive；`rules.<artifact>` 只进入同名 artifact；Apply/Archive 专属的短稳定步骤写到 `operations.apply/archive.guidance`；需要在创建/实施/归档前后触发的定制检查或动作写到 `lifecycle.{actions,triggers}`。`init --language` 只是创建新 config 时写入语言 context 的快捷入口。
 
 本章是手册内唯一维护**可复制 YAML、字段消费者和验证命令**的配置写法页；[22](22-高级-项目级全局约束到底放哪.md) 只负责先判断一条信息该不该进入项目层。
 
@@ -807,18 +807,22 @@ rules:
 
 如果这三问都答不上来，说明这份配置还太空。
 
-### 第 6 步：用真实 instructions 验证“写到了正确阶段”
+### 第 6 步：用真实 instructions 与 lifecycle actions 验证“写到了正确阶段”
 
 配置不是看到 YAML 能解析就算成功。选一个代表性 active change，运行：
 
 ```bash
+openspec instructions create --json
 openspec instructions proposal --change <change> --json
 openspec instructions apply --change <change> --json
 openspec instructions archive --change <change> --json
+openspec lifecycle actions
 openspec status --change <change> --json
 ```
 
-你应该看到：artifact instructions 只有自己的 `rules`；Apply/Archive 分别只有 `context` 和对应 operation guidance；`status` 显示的 schema 与你认为的 schema 一致。若不一致，先查生效 root、`.yaml` 是否覆盖 `.yml`、以及 active change 的 `.openspec.yaml`，不要把更多文字继续塞进 config。
+你应该看到：artifact instructions 只有自己的 `rules`；Create/Apply/Archive 分别拿到 `context`、对应 operation guidance 以及命中的 `lifecycle` 动作；`status` 显示的 schema 与你认为的 schema 一致。若不一致，先查生效 root、`.yaml` 是否覆盖 `.yml`、以及 active change 的 `.openspec.yaml`，不要把更多文字继续塞进 config。
+
+> **用 `lifecycle:` 在工作流检查点挂接动作（v2.3.0+）**：与静态注入文本的 `operations.*.guidance` 不同，`lifecycle:` 可以绑定到 6 个内置检查点（`change.create.before` / `change.create.completed`、`change.apply.before` / `change.apply.completed`、`change.archive.before` / `change.archive.completed`）或 `custom.<name>` 自定义 hook，并通过 `mode: suggest`（先征求用户同意）或 `mode: auto`（直接按指令执行）控制节奏。`lifecycle:` 采用独立严格解析：写错字段不会阻塞普通命令，但会在 `openspec validate --all` 与 `openspec lifecycle actions` 中报错；使用 Store 时，`lifecycle:` 必须写在 Store 自己的 `openspec/config.yaml` 中。
 
 最后把真正不可妥协的规则交给 test/checker/CI。“prompt 已出现”只证明 agent 看得到，不证明系统一定守住。
 

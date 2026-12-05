@@ -1,6 +1,6 @@
 # OpenSpec 自身 Specs 覆盖矩阵
 
-> 当前仓库 `openspec/specs/*/spec.md` 共 **44** 个有效 capability spec（另 `billing`、`identity` 两个空目录无 `spec.md`），已全量纳入下表追踪。
+> 当前仓库 `openspec/specs/*/spec.md` 共 **47** 个有效 capability spec（v2.1.1 为 44 个，v2.3.0 新增 3 个；另 `billing`、`identity` 两个空目录无 `spec.md`），已全量纳入下表追踪。
 
 ## 已有强覆盖
 
@@ -30,7 +30,7 @@
 | `cli-list`、`cli-show`、`cli-view`、`cli-validate` | `../mechanisms/03-spec-model.md`、`../spec_cli/01-human-facing-cli.md` |
 | `cli-change`、`cli-spec` | `../spec_cli/04-command-deep-dive.md`、`../mechanisms/03-spec-model.md` |
 | `legacy-cleanup` | `../mechanisms/02-tool-delivery.md` |
-| `opsx-apply-skill`、`opsx-archive-skill`、`opsx-bulk-archive-skill`、`opsx-verify-skill`、`opsx-onboard-skill`、`opsx-update-skill` | `../mechanisms/04-workflow-templates.md`、`../workflows/` |
+| `opsx-apply-skill`、`opsx-archive-skill`、`opsx-bulk-archive-skill`、`opsx-new-skill`、`opsx-propose-skill`、`opsx-verify-skill`、`opsx-onboard-skill`、`opsx-update-skill`、`lifecycle-actions` | `../mechanisms/04-workflow-templates.md`、`../workflows/`、`../system/05-lifecycle-总览.md` |
 
 ## 待后续评估（stores 设计文档）
 
@@ -89,3 +89,15 @@
 | `e6539de0`（#2277，v2.1.1） | `opsx-archive-skill`、`opsx-bulk-archive-skill` | **写任何主 spec 之前**先检查 `<changesDir>/archive/<target-name>` 是否已存在，冲突时立即停止 |
 
 > **治理提醒**：v2.0.0 移除命令文件生成（#2223）与 v2.1.0/v2.1.1 接入 `skills` 包及全局作用域（#2241/#2283）并未同步重写 `openspec/specs/command-generation/spec.md`、`oh-my-pi-tool/spec.md` 等主 spec；核对投递层行为时，一律以真实 TypeScript 源码与 `../mechanisms/02-tool-delivery.md` 为准。
+
+## v2.2.0–v2.3.0 新增/变更的 specs
+
+`git diff v2.1.1..v2.3.0 -- openspec/specs/` 共涉及 **9** 个 spec（新增 3 个 capability 目录，修订 6 个既有 spec）：
+
+| spec | 变化 | 说明 |
+|---|---|---|
+| `lifecycle-actions` | **v2.3.0 新增**（211 行） | `openspec/config.yaml` 中 `lifecycle:` 配置、校验、`openspec lifecycle actions` CLI 及 `instructions {create,apply,archive}` 动态投递契约 |
+| `opsx-new-skill`、`opsx-propose-skill` | **v2.3.0 新增**（+56 / +62 行） | 补入 Create 阶段的 `instructions create` 项目检查与 `before`/`completed` 检查点规范 |
+| `opsx-apply-skill`、`opsx-verify-skill` | 修订（+50 / +11 行） | `apply` 接入 `change.apply.{before,completed}` 检查点；`verify` 显式忽略 `lifecycle` 与 `lifecycleError` |
+| `opsx-archive-skill`、`opsx-bulk-archive-skill` | 修订（+33 / +20 行） | 接入 `change.archive.{before,completed}` 检查点及暂停后重检归档目标规则 |
+| `opsx-onboard-skill`、`opsx-update-skill` | 修订（+8 / +2 行） | `onboard` 改由 `/opsx:apply` / `/opsx:archive` 技能执行并停止用 CLI 步骤替代（#2328）；`update` 恢复 `Ask to archive` 提示（#2326） |

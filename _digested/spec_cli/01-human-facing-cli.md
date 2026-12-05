@@ -95,6 +95,7 @@
 - v1.17.0 起，命令文件被标记弃用，`update` 在“某个已配置工具仍会得到命令文件”时打印提示（历史形态；该提示函数在 2.0 已删除）。
 - v2.0.0 起（#2223），**命令文件不再生成**，`delivery` 配置项退役——skills / commands / both 三态不再存在，一律装 skills。`update` 按指纹清理早期版本生成的 command 文件：没人改过的删掉，改过的保留并列出。skills 只有一份真身，在 `.agents/skills/`；其他工具用自己的 `skills/` 目录放指向它的链接，建不了链接时退化为拷贝。
 - v2.1.0 起（#2241），技能作用域分 `global`（新项目 `init` 默认，写入 `~/.agents/skills/`）与 `project`（`update` 保留在项目内时写入 `openspec/config.yaml` 的 `skillsScope: project`，团队不再被重复询问；全局 `config.json` 也可设默认 `skillsScope`）；非交互环境（CI、agent 调用）不弹问题，就地刷新。v2.1.1 起（#2283），`init` / `update` 把当前 npm 包内置的技能文本写进本地临时目录 `os.tmpdir()/openspec-skills-*` 再安装——完全离线、不依赖 `git` 或 GitHub 网络，版本永远与当前 CLI 一致。
+- v2.3.0 起（#2332），若项目通过已有项目级 skills、`skillsScope: project` 或待迁移的旧工具目录保留自己的技能（`keepsOwnSkills`），`openspec update` **只刷新项目内技能，绝不改动全局 skills**；若同时发现 `universal` 全局技能已过期，只提示到项目外再跑 `openspec update` 更新全局技能。
 
 ### `openspec install [version]`
 
@@ -273,6 +274,7 @@ v1.12.0 新增 `--report findings`（bulk scope 下只输出 findings 列表）�
 - v1.16.0 起（#2079），`Scenario:` 没有 WHEN/GIVEN 触发步、或没有 THEN 结果步时报告 **WARNING**。**级别很重要**：普通 `validate` 与 `archive` 的行为不变，只有 `--strict` 失败。该检查对 delta 与主 spec 走同一批 `#### ` 块，所以“什么都不断言”的场景在哪个位置都会被报出来；只写 AND 行或纯散文仍然算场景，但会被标警告。
 - v1.16.1 起（#2207），requirement 落在 `## DEPRECATED Requirements`、`## Add Requirements` 这类“读起来像 delta 操作、但不是 ADDED/MODIFIED/REMOVED/RENAMED 四个合法段”的标题下时报告 **ERROR**：`validate` 报错，`archive` 拒绝。以前是“警告 + 静默丢掉那条 requirement”——这是本版收紧里唯一改级别的一处。`## Notes`、`## Behavior` 这类散文段下的孤立 requirement **仍是 WARNING**，区别在于标题是否读起来像 delta 操作。
 - v1.16.0 起（#2127），`openspec/config.yaml` 读不了或 YAML 解析失败时 `validate` **退出 1**，而不是“通过但所有规则被忽略”。**只有 `validate` 硬失败**，其他命令仍只警告继续——CI 需要一个地方拦住坏 config。JSON 输出的 code 是 `unreadable_config` / `unparseable_config`。
+- v2.3.0 起（#2305），`openspec validate --all` 还会校验 `openspec/config.yaml` 中的 `lifecycle:` 块（结果记作 `type: 'config'`，`id: 'lifecycle'`）；而 `--specs`、`--changes` 与单项 `validate <name>` 不校验 `lifecycle:`，避免生命周期配置笔误阻塞日常规范校验。单独排查可用只读命令 `openspec lifecycle actions [--at <hook>]`。
 - 解析器同步收紧（同版本）：v1.16.1 起（#2205）接受 CommonMark 闭合 `#` run，`## Purpose ##` 与 `## Purpose` 等价、`### Requirement: Foo ###` 的名字是 `Foo`（只有 `#` 前是空格/制表符才剥，所以 `C#` 保留 `#`）；v1.16.0 起（#2133）`###Requirement:`（**没有空格**）也按 archive 的读法进入主 spec 结构检查；v1.16.0 起（#2131）行内三反引号（```` ```npm test``` ````）不再被当成代码围栏开头——以前这一行会把**之后所有 requirement 都藏起来**。
 
 容易误解：
@@ -321,6 +323,7 @@ v1.12.0 新增 `--report findings`（bulk scope 下只输出 findings 列表）�
 - 它不是简单的“标记完成”。
 - 它真正做的是把 change 里的 delta specs 吸收到正式 specs。
 - v1.16.1 起（#2207），delta spec 把 requirement 放在未识别的 `## ... Requirements` 段下时 archive **直接拒绝**，而不是“警告后把那一条悄悄丢掉”。理由很直接：archive 是唯一把 delta 合并进主 specs 的动作，静默丢弃等于让 change 声称做了它没做的事。散文段（`## Notes` 等）下的孤立 requirement 不在此列，仍是警告。
+- v2.3.0 起（#2326），`openspec archive --help` 明确提示：配合 AI agent 工作时请优先使用 `archive` 技能；CLI 自带的确定性 spec merge 处于**维护模式（maintenance mode）**（见 #2033），不再新增合并特性，既有 CLI 工作流继续保持兼容支持。
 
 ## 6. 配置 OpenSpec 的工作方式
 

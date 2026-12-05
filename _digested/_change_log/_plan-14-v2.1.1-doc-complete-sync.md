@@ -232,7 +232,7 @@ grep -rhoE '`(src|test|scripts)/[^`]+:[0-9]+`' _digested _faq_on_digested _opens
 | 情形 | 处理 |
 |---|---|
 | 历史溯源（`v1.17.0 起 …`） | **不改**。这是不可变事实 |
-| `_change_log/` 下 `0001`–`0014` 与 `_plan-1`–`_plan-12` | **一律不改**（历史归档记录；仅维护本轮 `0015`、`_plan-13`、`_plan-14`、`README.md` 与 `_runbook*`） |
+| `_change_log/` 下 `0001`–`0014` 与 `_plan-01`–`_plan-12` | **一律不改**（历史归档记录；仅维护本轮 `0015`、`_plan-13`、`_plan-14`、`README.md` 与 `_runbook*`） |
 | `_faq/18_...` 的 SVG/图表 | 若图内文字含 `/opsx:`，优先改图注而非重画 SVG |
 | 概念页（`specs_truth/`、`schema/` 多数） | 2.x 未改 spec 语义，预期零改动；仍需过扫描 |
 | 宪章约束的措辞 | handbook 改动若触发风格问题，以宪章为准 |

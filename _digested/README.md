@@ -2,7 +2,7 @@
 
 这个目录是对 OpenSpec 源码的**消化分析**：从 TypeScript 源码出发，理解机制、架构和设计意图。它不是用户指南——想学怎么用 OpenSpec 去 `_openspec_handbook/`。
 
-> **当前源码基线**：本文档集以 OpenSpec `v2.1.1`（upstream/release tag `v2.1.1` = `0c737dc1`）为准。版本演进和旧行为只记录在 [`_change_log/`](./_change_log/README.md)；正文中的机制结论描述当前 release。
+> **当前源码基线**：本文档集以 OpenSpec `v2.3.0`（upstream/release tag `v2.3.0` = `1cd87c4e`）为准。版本演进和旧行为只记录在 [`_change_log/`](./_change_log/README.md)；正文中的机制结论描述当前 release。
 
 ### 版本约定
 
@@ -39,7 +39,7 @@
 | `schema/` | schema 系统专题 | schema 概念、内置 schema 详解、自定义实战 |
 | `spec-driven-capability/` | capability 规划与治理 | 把系统组织成可独立演化的行为合同切片，并解释 nested path、catalog 与长期演进 |
 | `internal-spec-driven/` | 核心命令源码剖析 | spec-driven 下 explore/propose/apply/archive 的精确机制 |
-| `workflows/` | 12 个工作流模板逐篇剖析 | `src/core/templates/workflows/` 下全部 12 个 agent 操作手册模板的逐篇拆解 |
+| `workflows/` | 工作流模板逐篇剖析 | `src/core/templates/workflows/` 下全部 12 个工作流模板及 `/openspec` router 技能的拆解 |
 | `mechanisms/` | 补充机制库 | store、tool delivery、spec model、workflow templates、CLI infra 等工程追问 |
 | `specs_truth/` | 主 specs 源真相治理 | specs 怎么被 delta 构造、为什么会和代码失真、七种修法与问题→方法决策矩阵 |
 | `_coverage/` | 覆盖矩阵 | 维护用索引，按源码、OpenSpec 自身 specs、测试目录追踪 digest 覆盖状态 |
@@ -53,7 +53,7 @@
 - **想自定义工作流** → `schema/`，从 `00-map.md` 开始
 - **想规划 capability、采用 nested path 或治理增长中的 specs** → `spec-driven-capability/`，从 `00-map.md` 开始
 - **想彻底搞懂每条命令** → `internal-spec-driven/`，从 `00-四条命令的共有机制.md` 开始
-- **想逐篇读透 12 个工作流模板** → `workflows/`，从 `00-overview.md` 开始
+- **想逐篇读透工作流模板** → `workflows/`，从 `00-overview.md` 开始
 - **读完主干后还有工程追问** → `mechanisms/`，从 `00-map.md` 开始
 - **想搞清楚 specs 为什么和代码对不上、怎么修** → `specs_truth/`，从 `00-map.md` 开始
 - **想检查源码覆盖缺口** → `_coverage/`。这是维护索引，不是新人阅读入口

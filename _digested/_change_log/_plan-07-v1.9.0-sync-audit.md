@@ -1,7 +1,7 @@
 # Plan 7：v1.9.0 同步审计清单（工作文件）
 
 > 对照 `0006-v1.8.0-to-v1.9.0.md` 与源码逐文件核对。范围：`_digested/` + `_faq_on_digested/` + `_openspec_handbook/`。
-> #1523 task-numbering 已在 0005 / `_plan-6` 覆盖，不重复当新功能。
+> #1523 task-numbering 已在 0005 / `_plan-06` 覆盖，不重复当新功能。
 
 ## 状态图例
 - [x] 已修复

@@ -19,7 +19,7 @@ workflow template
 
 ## 当前 profile workflows
 
-下面这些 workflow id 来自 `src/core/profiles.ts` 的 `ALL_WORKFLOWS`，会被 `profile` 机制选择并投递成标准 skill（1.x 曾同时经 `delivery` 投递成 command，v2.0.0 起已移除）。
+下面这些 workflow id 来自 `src/core/profiles.ts` 的 `ALL_WORKFLOWS`（共 12 个），会被 `profile` 机制选择并投递成标准 skill（1.x 曾同时经 `delivery` 投递成 command，v2.0.0 起已移除）。v2.2.0 起另新增不属于 `ALL_WORKFLOWS` 的统一入口技能 **`router`**（`ROUTER_WORKFLOW = 'router'`，技能名 `openspec`，见 `router.ts`），只要 `profile` 非空就通过 `withRouter()` 自动随行安装（`SKILL_WORKFLOWS` 共 13 个）。
 
 | workflow | 模板文件 | 角色 |
 |----------|----------|------|
@@ -86,7 +86,7 @@ workflow template
 5. 如用户选择同步：先再次检查归档目标目录未冲突，调一次 `openspec instructions specs --change "<name>" --json` 获取 `specs` 规则快照，随后 inline 执行 `openspec-sync-specs` 技能或由 agent 自行做智能 delta 合并（若因未安装 sync 技能而 inline 自合并，须遵守其退役护栏并在合并后跑 `openspec validate --specs`，`#1977`），再逐个 capability 复核主 spec 结构与同步完整性。
 6. 最终在再次确认目标目录不存在后，用 shell `mkdir -p "<planningHome.changesDir>/archive"` + `mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"` 完成移动。
 
-务必区分两条归档路径：`openspec archive <name>`（`src/core/archive.ts`）是人类/脚本直接运行的确定性 CLI 命令（12 个工作流模板里只有 `onboard.ts` Phase 10 会运行 `openspec archive "<name>" --yes`）；`archive-change.ts` 正文提到 `openspec archive` 仅用于说明日期前缀与空 capability 规则同 CLI 对齐。真正做程序化 requirement-block 解析、分析空 capability 的 orphan/Notes、列 blocking lines 的是 `src/core/archive.ts`（详见 `../internal-spec-driven/04-archive-归档合并.md`）。
+务必区分两条归档路径：`openspec archive <name>`（`src/core/archive.ts`）是人类/脚本直接运行的确定性 CLI 命令（v2.3.0 `#2326` 起 `--help` 明确声明其合并逻辑处于维护模式，AI agent 应走 `archive` 技能；原本唯一调用该 CLI 的 `onboard.ts` Phase 10 亦已在 `#2328` 改为委托 `/opsx:archive` 技能）；`archive-change.ts` 正文提到 `openspec archive` 仅用于说明日期前缀与空 capability 规则同 CLI 对齐。真正做程序化 requirement-block 解析、分析空 capability 的 orphan/Notes、列 blocking lines 的是 `src/core/archive.ts`（详见 `../internal-spec-driven/04-archive-归档合并.md`）。
 
 `bulk-archive` 面向多个 completed changes。它的风险不在单个 merge 算法，而在选择和确认：哪些 changes 完成、哪些跳过、是否逐个验证、失败时如何报告 partial results。
 
@@ -113,6 +113,7 @@ workflow template
 | workflow 模板（含 `update-change.ts`） | `src/core/templates/workflows/` |
 | skill template facade（及旧 command 模板兼容导出） | `src/core/templates/skill-templates.ts` |
 | template 类型 | `src/core/templates/types.ts` |
+| router 入口与 Create 检查点 | `src/core/templates/workflows/router.ts`、`src/core/templates/workflows/create-checkpoint.ts` |
 | template 到 skill content（及旧 command 比对） | `src/core/shared/skill-generation.ts` |
 | workflow profile | `src/core/profiles.ts` |
 | runtime API | `src/commands/workflow/` |

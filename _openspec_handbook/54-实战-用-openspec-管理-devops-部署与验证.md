@@ -1,6 +1,6 @@
 # 54 · 实战：用 OpenSpec 管理 DevOps 部署与验证
 
-> 这一篇讲的是：实现已经写出来以后，怎么把部署、验证、回滚也纳入 OpenSpec 的 change 闭环（适用 openspec 2.1.1）。OpenSpec 不是 CI/CD 系统，但它很适合把部署这件事讲清楚、做有序、验有据；持续性的团队发布检查可写进 `config.yaml` 的 `operations.apply/archive.guidance`，单次发布的上线验证则落进每条 checkbox 的内联 verification。
+> 这一篇讲的是：实现已经写出来以后，怎么把部署、验证、回滚也纳入 OpenSpec 的 change 闭环（适用 openspec 2.3.0）。OpenSpec 不是 CI/CD 系统，但它很适合把部署这件事讲清楚、做有序、验有据；持续性的团队发布检查可写进 `config.yaml` 的 `operations.apply/archive.guidance` 或 `lifecycle:` 检查点动作，单次发布的上线验证则落进每条 checkbox 的内联 verification。
 
 ---
 

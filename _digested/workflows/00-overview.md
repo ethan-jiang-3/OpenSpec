@@ -32,14 +32,14 @@ CLI 负责保存和解释状态（确定性的），template 负责告诉 agent 
 | `verify-change.ts` | `verify` | 验证 | 从完整性、正确性、一致性三维核验实现与 change artifacts 是否对齐 |
 | `archive-change.ts` | `archive` | 收尾 | agent 层收尾：写前预检归档目标 + sync 评估/内联合并 + 移动 change 到 archive |
 | `bulk-archive-change.ts` | `bulk-archive` | 收尾 | 批量归档多个 changes，基于代码库证据消解跨 change 的 spec 冲突 |
-| `onboard.ts` | `onboard` | 引导 | 11 阶段教学式端到端实操引导（从扫描真实小任务到 `openspec archive --yes`） |
+| `onboard.ts` | `onboard` | 引导 | 11 阶段教学式端到端实操引导（Phase 9/10 委托给 `/openspec-apply-change` 与 `/openspec-archive-change`） |
 | `update-change.ts` | `update` | 修订 | 双向修订已有 planning artifacts，保持产物间自洽。**绝不改代码。** |
 
-`feedback.ts`、`store-selection.ts` 和 `project-root.ts` 也在 workflows 目录下，但不在 profile selection 里，属于共享辅助片段/模块。
+`router.ts`、`feedback.ts`、`store-selection.ts`、`project-root.ts` 与 `create-checkpoint.ts` 也在 workflows 目录下，但不在 profile selection 里：`router.ts`（v2.2.0）提供 `/openspec` 统一入口路由技能（只要 profile 非空就随行安装），其余属于共享辅助片段/模块。
 
 ## 用户可见的调用方式
 
-每个 workflow 现在只有一种投递形态：**skill**（agent 可自动选，也可按名调用）。1.x 时代还并列投递 slash command（`/opsx:*`），**v2.0.0 起命令文件已移除**，下表第二列仅作历史对照。部分 workflow 还有独立的 CLI 命令：
+每个 workflow 现在只有一种投递形态：**skill**（agent 可自动选，也可按名调用）。除 12 个可选 workflows 外，v2.2.0 起还随任意非空 profile 自动安装一个入口路由技能 **`openspec`**（`/openspec`、`router.ts`，含 `references/answers.md` 与 `references/where-things-stand.md`，保留所有独立 workflow 技能的 Tab 补全快捷方式）。1.x 时代还并列投递 slash command（`/opsx:*`），**v2.0.0 起命令文件已移除**，下表第二列仅作历史对照。部分 workflow 还有独立的 CLI 命令：
 
 | workflow | （1.x）command adapter 示例 | skill 名 | 独立 CLI？ | profile |
 |---|---|---|---|---|
@@ -103,7 +103,15 @@ CLI 负责保存和解释状态（确定性的），template 负责告诉 agent 
 
 ### 引导类（1 个）
 
-**onboard** — 面向初次上手用户的 11 阶段教学向导：在真实代码库里挑选一个小任务，边讲解边走完 explore → new → proposal → specs → design → tasks → 实施 → `openspec archive --yes` 全周期。
+**onboard** — 面向初次上手用户的 11 阶段教学向导：在真实代码库里挑选一个小任务，边讲解边走完 explore → new → proposal → specs → design → tasks → 委托 `/opsx:apply` 实施 → 委托 `/opsx:archive` 归档全周期（v2.3.0 `#2328` 起不再内嵌 CLI 替代步骤）。
+
+## Lifecycle Actions 检查点（v2.3.0）
+
+v2.3.0 起，`openspec/config.yaml` 中配置的 `lifecycle:` 动作通过 `openspec instructions {create,apply,archive} --json` 动态投递给各对应技能：
+
+- **Create 检查点**（`new` / `propose` / `explore` / `ff` / `onboard`）：先跑 `openspec instructions create --json`；`lifecycleError` 阻断；`openspec new change` 前执行 `before`，创建成功后、写任何 planning artifact 前执行 `completed`。
+- **Apply 检查点**（`apply` / `verify`）：`apply` 只消费首次 `instructions apply` 的 `lifecycle`（任务循环重读忽略）；`before` 在编辑代码前执行，`completed` 仅在非 paused 完成 / `all_done` 后执行；`verify` 显式忽略 Apply 的 `lifecycle` 与 `lifecycleError`。
+- **Archive 检查点**（`archive` / `bulk-archive`）：从 `instructions archive` 读取；`lifecycleError` 在写主 spec 或移动前阻断；`before` 在 sync/移动前按 change 执行，`completed` 在目录移入 `archive/` 后执行。
 
 ## 每个 template 的统一结构
 

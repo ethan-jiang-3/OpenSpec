@@ -33,7 +33,7 @@
 - 技能 `openspec-propose`（Claude Code 里敲 `/openspec-propose`，Codex 里敲 `$openspec-propose`）是宿主侧工作流说明，agent 触发后会按步骤自动调用多条 `openspec` CLI 命令。
 - 终端 CLI 里**没有** `openspec propose` 这个子命令。
 - 它背后的真实底层调用链是：`openspec new change <name>` → `openspec status --change <name> --json` → 逐个运行 `openspec instructions <artifact> --change <name> --json` 并由模型落盘写文件。
-- **状态注记（v2.1.1）**：1.x 时代的 **`/opsx:*` 命令文件已在 v2.0.0 移除**，不再生成；同一份工作流的 **skill**（如 `openspec-propose`）完整保留下来，现在统一通过 `/openspec-propose`（Claude Code 等）、`$openspec-propose`（Codex）或自然语言触发。机器协议详见 [90 附录·给机器看的 Agent 协议](90-附录-给机器看的-agent-协议.md)，升级背景见 [Q27h](#q27h-提示说command-files-are-deprecated-and-go-away-in-openspec-20我的-cli-要没了)。
+- **状态注记（v2.3.0）**：1.x 时代的 **`/opsx:*` 命令文件已在 v2.0.0 移除**，不再生成；同一份工作流的 **skill**（如 `openspec-propose`）完整保留下来，现在统一通过 `/openspec-propose`（Claude Code 等）、`$openspec-propose`（Codex）或统一入口 `/openspec` / 自然语言触发。机器协议详见 [90 附录·给机器看的 Agent 协议](90-附录-给机器看的-agent-协议.md)，升级背景见 [Q27h](#q27h-提示说command-files-are-deprecated-and-go-away-in-openspec-20我的-cli-要没了)。
 
 ### Q6: 我必须按 propose → apply → archive 的死顺序走吗？
 **A**: 不必死板锁阶段。这是推荐主干，但你在 `apply` 写代码时发现原设计不成立，随时可以回头用 `/openspec-update-change` 或手改修正 `proposal.md` / `design.md` / `specs/` / `tasks.md`——这就是 **"Actions, not phases"**。同时，当实现任务所需范围超出当前 spec 承诺时，apply 工作流要求停下来摊开新增范围，而不是私自缩水或硬塞。节奏与边界详见 [11 中级·定位节奏与边界](11-中级-定位节奏与边界.md)。
@@ -169,8 +169,8 @@
 
 ## 工具集成与升级
 
-### Q26: OpenSpec 支持哪些 AI 工具？在 2.1.1 里怎么分类？
-**A**: OpenSpec 2.0+ 已全面切为 **skills-only 架构**（不再为任何工具生成 1.x 的斜杠命令文件），底层接入 `skills@1.8.1`，共支持 **87 个工具目标**，分为两类：
+### Q26: OpenSpec 支持哪些 AI 工具？在 2.3.0 里怎么分类？
+**A**: OpenSpec 2.0+ 已全面切为 **skills-only 架构**（不再为任何工具生成 1.x 的斜杠命令文件），底层接入 `skills@1.9.0`，共支持 **87 个工具目标**，分为两类：
 
 - **33 个通用目录工具（universal）**：直接读取 `.agents/skills/openspec-*/SKILL.md`，无需单独工具目录——包括 Codex（`$openspec-*`）、Zed Agent、OpenCode、Cursor、GitHub Copilot、Antigravity、Amp、GSD、DeepSeek Harness（`dsh`）、Warp、Veai，以及给未列名工具兜底的 `agents`（选择器中显示为 `Other / Universal (shared .agents skills)`）。
 - **54 个链接目录工具（skill-linked）**：读取各自专属技能目录（如 Claude Code `.claude/skills/`、Kiro `.kiro/skills/`、Cline `.cline/skills/`、Grok Build `.grok/skills/`、Command Code `.commandcode/skills/`、Code Studio `.codestudio/skills/` 等），由 OpenSpec 自动创建指向 `.agents/skills/` 真身的相对符号链接（Windows 项目安装或无法建链接时退化为拷贝）。
@@ -180,7 +180,7 @@
 **A**:
 1. **新项目默认全局安装（`global` 作用域）**：在项目根目录运行 `openspec init`（或 `openspec init --tools claude,cursor`）。项目内只生成 `openspec/`，技能在本机 `~/.agents/skills/`（及各工具全局目录链接）只装一份，本机所有项目共享。
 2. **随仓库共享安装（`--scope project`）**：若团队使用只读仓库文件的云端托管 Copilot coding agent 或希望锁死仓库级技能版本，运行 `openspec init --scope project --tools claude`；交互式 `openspec update` 选择保留在项目内时会在 `openspec/config.yaml` 记入 `skillsScope: project`（Windows 队友需开启 `git config --global core.symlinks true` 与系统开发者模式）。
-3. **离线安装与日常更新**：v2.1.1（`#2283`）起 `init` / `update` 直接从本地 npm 包内置模板离线安装技能，无需联网或 Git；此前用 `npx skills add` 装进项目的官方技能也会被 `openspec update` 自动识别刷新（`#2269`）。升级 CLI 后跑 `openspec update`（可先 `--dry-run`）即可。详见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md) 与 [55](55-实战-多人协作与Git工作流.md)。
+3. **离线安装与日常更新**：v2.1.1（`#2283`）起 `init` / `update` 直接从本地 npm 包内置模板离线安装技能，无需联网或 Git；此前用 `npx skills add` 装进项目的官方技能也会被 `openspec update` 自动识别刷新（`#2269`）。v2.3.0（`#2332`）起，在已保留项目级技能的仓库里跑 `openspec update` 只刷新该项目，不会连带改动全局技能。升级 CLI 后跑 `openspec update`（可先 `--dry-run`）即可。详见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md) 与 [55](55-实战-多人协作与Git工作流.md)。
 
 ### Q27a: 为什么很多工具都指向 `.agents/skills/`？`.openspec-target` 是干什么的？
 **A**: 1.x 时代只有 Codex、Zed 等少数工具共用 `.agents/skills/` 并靠 `.openspec-target` 单行仲裁谁来写；**从 2.0 起，`.agents/skills/` 成了所有工具的唯一技能真身目录**——33 个通用工具直接读它，其余 54 个工具（如 Claude Code）从自己的 `skills/` 目录建相对链接指向它。在 `--scope project` 项目级安装下，`.agents/skills/.openspec-target` 升级为**当前项目已配置的工具清单**（每行一个工具 ID，带自有链接的标 `claude own-files`），供 `openspec update` 识别需要维护哪些工具链接，且 OpenSpec 绝不会创建或篡改项目根 `AGENTS.md`。详见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
@@ -231,6 +231,11 @@
 | **v2.1.1 `#2273`（误报修复）**：delta spec 文件顶部的 YAML frontmatter（`---` 包裹且首项为 `key: value`） | **豁免（无警告）** | 不再被当成“归档不会带走的顶部散文”，带 frontmatter 的 delta spec 可正常通过 **`validate --strict`** |
 
 治理闸门全貌见 [26 高级·治理边界与漂移维护](26-高级-治理边界与漂移维护.md)，具体修法见 [52 实战·如何正确修改 Artifacts](52-实战-如何正确修改-artifacts.md)。
+
+### Q27j: `/openspec` 路由技能和 `lifecycle:` 钩子是做什么用的？
+**A**:
+- **`/openspec`（v2.2.0 新增，13 个内置技能之一）**：只要你的 profile 至少启用 1 个工作流，就会自动安装统一入口技能 `openspec`（附 `references/answers.md` 与 `references/where-things-stand.md`）。当你不确定该用哪个工作流、想问“现在进行到哪一步”，或者一次提出多步需求（如“实现然后归档”）时，可以直接用 `/openspec` 或自然语言，它会替你查询状态并路由到对应技能（同时仍保留各独立技能的 Tab 补全快捷方式）。
+- **`lifecycle:`（v2.3.0 新增）**：如果你想在创建、实施或归档的前后自动插入团队检查或后置指令，可以在 `openspec/config.yaml` 中配置 `lifecycle.actions` 与 `lifecycle.triggers`（支持 `suggest` 先询问或 `auto` 直接执行，内置 `change.{create,apply,archive}.{before,completed}` 与 `custom.*` 钩子）。OpenSpec CLI **只解析并随 `openspec instructions` 投递**，不代为执行；排查配置可运行只读命令 `openspec lifecycle actions` 或 `openspec validate --all`。详见 [23](23-高级-config-yaml-怎么写到真正好用.md)。
 
 ### Q28: 为什么除了 `openspec/`，还会有 `.agents/skills/` 或 `.claude/skills/`？
 **A**:

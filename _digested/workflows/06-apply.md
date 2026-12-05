@@ -18,9 +18,10 @@ apply 是**唯一真正修改业务代码的 workflow**。它消费 `openspec in
 ```text
 1. [可选] openspec list --json              # 选择 change
 2. openspec status --change "<name>" --json  # 确认 schema 和 scope
-3. openspec instructions apply --change "<name>" --json  # 获取 apply runtime 包
-4. [agent 读 contextFiles + 逐项实施 task + 在任务的 sourcePath:line 勾选 checkbox + 重查进度]
-5. [可选，按需] openspec instructions apply --change "<name>" --json  # 刷新进度
+3. openspec instructions apply --change "<name>" --json  # 获取 apply runtime 包（含可选 lifecycle/lifecycleError）
+   → ready 且编辑前：lifecycleError 阻断；lifecycle.before 按 handling 执行一次
+4. [agent 读 contextFiles + 逐项实施 task + 在任务的 sourcePath:line 勾选 checkbox + 重查进度（循环重读忽略 lifecycle）]
+5. [全部完成（all_done 或无任务追踪完成）后：执行一次 lifecycle.completed；中途 paused 不执行]
 ```
 
 ## 时序图
@@ -92,9 +93,9 @@ template 规定 agent 必须先检查 state，不是所有情况都能直接开�
 
 | state | 含义 | agent 行为 |
 |---|---|---|
-| `blocked` | 缺 required artifact、缺 tracking file、或无有效 checkbox | 暂停实施：若 `missingArtifacts` 非空，展示缺失产物与 CLI `instruction` 字段给出的恢复步骤（即 **`openspec instructions <artifact> --change <name>`**，绝不推荐默认 core 不安装的 `openspec-continue-change`）；否则按 CLI 指令基于既有规划产物创建或修复追踪文件 |
-| `ready` | 一切就绪，有 pending tasks（或 schema 未配置追踪文件） | 读 contextFiles → 开始 task loop |
-| `all_done` | 全部 checkbox 已勾 | 报「跟踪任务已完成」，建议**在归档前按需复核或 verify 改动**（`Review the completed work, then ask to archive this change.`） |
+| `blocked` | 缺 required artifact、缺 tracking file、或无有效 checkbox | 暂停实施：跳过 lifecycle actions；若 `missingArtifacts` 非空，展示缺失产物与 CLI `instruction` 字段给出的恢复步骤（即 **`openspec instructions <artifact> --change <name>`**，绝不推荐默认 core 不安装的 `openspec-continue-change`）；否则按 CLI 指令基于既有规划产物创建或修复追踪文件 |
+| `ready` | 一切就绪，有 pending tasks（或 schema 未配置追踪文件） | 编辑前若 `lifecycleError` 报停，若 `lifecycle.before` 按 `handling` 执行一次；读 contextFiles → 开始 task loop（循环内重读忽略 lifecycle）；全部完成且未暂停时执行 `lifecycle.completed` |
+| `all_done` | 全部 checkbox 已勾 | 报「跟踪任务已完成」，建议**在归档前按需复核或 verify 改动**（`Review the completed work, then ask to archive this change.`）。跳过 `lifecycle.before`；若 `lifecycle.completed` 存在则先读完 `contextFiles` 再执行一次（有 `lifecycleError` 则报告结束） |
 
 ## 任务源定位与多行折行合并：sourcePath + line
 
