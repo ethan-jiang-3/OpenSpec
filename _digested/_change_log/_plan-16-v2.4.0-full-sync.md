@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **计划状态**：Phase 0 与 Phase A 已完成，**停在人工复核点**，Phase B–E 未开始
+- **计划状态**：Phase 0–E 全部完成，**仅剩 E6 交人复核**
 - **本地分支**：`ethan`（源码同步提交 `4a0c7f0d`，已推送基线 `fb3d3326`）
 - **旧基线**：OpenSpec `v2.3.0`，tag/commit `1cd87c4e`
 - **目标基线**：OpenSpec `v2.4.0`，tag/commit `ba2f20bb`（2026-12-11 22:29 UTC 发布）
@@ -113,11 +113,11 @@
 
 ### Phase E：验收与收尾
 
-- [ ] E1 构建与版本核验：`pnpm build` 通过；`node bin/openspec.js --version` = `2.4.0`
-- [ ] E2 三套资料与 `package.json` 版本一致性核对（`2.4.0`）
-- [ ] E3 更新 `_change_log/README.md`（当前工作状态表 + 目录索引新增 `0017` 与 `_plan-16`）
-- [ ] E4 评估 `_runbook-machine-upgrade.md`：本机消费项目在 `2.1.1`，若要用 presets 是**必须**先升级（老 CLI 静默忽略 `presets:`），需明确提示
-- [ ] E5 资料提交（不推送 `upstream`），并复核 `git diff --diff-filter=MD v2.4.0 HEAD` 为空
+- [x] E1 构建与版本核验：`pnpm build` 通过；`node bin/openspec.js --version` = `2.4.0`
+- [x] E2 三套资料与 `package.json` 版本一致性核对（`2.4.0`）
+- [x] E3 更新 `_change_log/README.md`（当前工作状态表 + 目录索引新增 `0017` 与 `_plan-16`）
+- [x] E4 评估 `_runbook-machine-upgrade.md`：本机消费项目在 `2.1.1`，若要用 presets 是**必须**先升级（老 CLI 静默忽略 `presets:`），需明确提示
+- [x] E5 资料提交（不推送 `upstream`），并复核 `git diff --diff-filter=MD v2.4.0 HEAD` 为空
 - [ ] E6 交人复核
 
 ## 阻塞与决策
@@ -167,3 +167,8 @@
   - `00-index`：手册版本 v2.0→**v2.1**、对齐 2.3.0→**2.4.0**，版本维护小节同步，CLI 表补 `store bind/unbind` 与 `preset add/update/extract`、`profile [name]` 改名，术语速览补 preset 行，变更记录追加 v2.1 行。
   - `README` 升版；`21`/`23` 补 `presets` 字段归属；`99-FAQ` 多仓段补 Q40–Q42（preset vs store、并行 agent、老版本门控），原升级区 Q40–Q42 顺延为 Q43–Q45。
   - 校验：手册相对链接 **0 断链**，无残留 2.3.0 版本声明。
+- **2026-12-13 Phase E 完成（收尾）**：
+  - `_digested/README.md` 基线提升到 `v2.4.0`（`ba2f20bb`）——这是 Phase B 起刻意押后的动作，等三套资料对齐后才改，避免文档声称已对齐而实际没有。
+  - `_change_log/README.md` 状态表结清：资料回填进度转 ✅、"已知术语冲突"标记已处理、下一步改为交人复核。
+  - 验收：`node bin/openspec.js --version` 与 `package.json` 均为 `2.4.0`；`git diff --diff-filter=MD v2.4.0 HEAD` **为空**；非资料路径漂移 **为空**；三套资料相对链接 **0 断链**。
+  - E4 结论：本机 14 个消费项目仍在 2.1.1，本轮不动。**但若要使用 presets，必须先升级**（老 CLI 静默忽略 `presets:`）——这一条已写进 runbook 与 99-FAQ。

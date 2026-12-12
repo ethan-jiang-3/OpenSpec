@@ -10,12 +10,12 @@
 | **上游是否有更新** | 已核对（2026-12-12）：`git fetch upstream --tags` 最新发行 tag 为 `v2.4.0`（`ba2f20bb`）；`upstream/main` 另多 1 个发版基建提交（`05124771`，只动 `pnpm-workspace.yaml` 与一个测试），按约定不纳入 |
 | **源码同步提交** | `4a0c7f0d`（`chore: sync upstream v2.4.0`） |
 | **本区间审计记录** | [`0017`](./0017-v2.3.0-to-v2.4.0.md)（v2.3.0 → v2.4.0，7 提交） |
-| **当前进行中的计划** | [`_plan-16`](./_plan-16-v2.4.0-full-sync.md) — Phase 0 与 Phase A 完成，**停在人工复核**，Phase B–E 未开始 |
+| **当前进行中的计划** | [`_plan-16`](./_plan-16-v2.4.0-full-sync.md) — Phase 0–E 全部完成，**仅剩 E6 交人复核** |
 | **计划的上游** | `1cd87c4e`（`v2.3.0`）→ `ba2f20bb`（`v2.4.0`） |
-| **资料回填进度** | ⚠️ **三套资料目前仍对齐 `v2.3.0`**（`_digested/README.md` 基线未动，Phase E 才改）。plan-15 已结案：`0016` + `_digested/`/`_faq_on_digested/`/`_openspec_handbook/`（v1.17）全部完成。plan-16 的 Phase B–D 待复核后开工 |
-| **已知术语冲突** | v2.4.0 给 "preset" 赋予了新含义（可共享的配置集），并把 `openspec config profile [preset]` 参数改名为 `[name]`。三套资料里旧的 "preset" 用法必须在 Phase B–D 中清理 |
+| **资料回填进度** | ✅ **三套资料已对齐 `v2.4.0`**（Phase B–E 完成）。`_digested/` 基线已提升；新增 `multi-repo/` 八篇作为多仓唯一主线；`_faq_on_digested/` 回填 6 处；`_openspec_handbook/` 升至 **v2.1 / 2.4.0**（24 章扩写为多仓主章） |
+| **已知术语冲突** | ✅ 已处理。v2.4.0 给 "preset" 赋予新含义（可共享的配置集），上游同时把 `openspec config profile [preset]` 参数改名为 `[name]`。三套资料里的旧用法已全部改为 `[name]`，并在 `spec_cli/08`、`handbook/24`、`handbook/99` 解释了二者的区别 |
 | **机器级升级** | 本机 14 个消费项目仍在 2.1.1（见 [`_runbook-machine-upgrade.md`](./_runbook-machine-upgrade.md)）。**若要用 presets 则必须先升级**：老版本 CLI 会静默忽略 `presets:`，不报错。按需重跑 `npm install -g @fission-ai/openspec@latest` 与 `openspec update` |
-| **下一步** | 人工复核 `0017` 与 `_plan-16` 的判定与影响矩阵；确认后从 `_plan-16` 的 Phase B 继续回填三套资料 |
+| **下一步** | **交人复核** plan-16 Phase B–E 的产出（重点：`multi-repo/01` 的四条前提切法、`03`/`04` 的操作建议是否与实战一致）；之后钉下一个上游 tag 再开 `_plan-17` |
 
 **恢复动作**（按顺序，别跳）：
 
@@ -134,7 +134,7 @@ _change_log/
 ├── _plan-13-v2.1.1-full-sync.md   # v2.1.1 源码与三套资料的可恢复完全同步计划（含 2.0 大版本）
 ├── _plan-14-v2.1.1-doc-complete-sync.md  # 三套资料对齐 2.1.1 的逐文件计划（口径基准 + 55 个重灾清单 + 可跑验收）
 ├── _plan-15-v2.3.0-full-sync.md          # v2.3.0 源码与三套资料的可恢复完全同步计划（含 v2.2.0 / v2.3.0）
-├── _plan-16-v2.4.0-full-sync.md          # v2.4.0 源码与三套资料的可恢复完全同步计划（Phase 0/A 已完成，停在人工复核）
+├── _plan-16-v2.4.0-full-sync.md          # v2.4.0 源码与三套资料的可恢复完全同步计划（Phase 0–E 已完成，仅剩交人复核）
 ├── _runbook/sync-upstream.sh             # 把「同步上游主线 + 保留独有内容」固化成一条命令（含三轮验收与行为面报告）
 ├── _runbook/upgrade-all.sh               # 本机消费项目的批量升级（含 CLI、技能收敛与残留清理）
 └── ...
