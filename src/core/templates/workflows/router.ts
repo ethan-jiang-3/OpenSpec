@@ -6,6 +6,7 @@
  * its `references/` files.
  */
 import type { SkillTemplate } from '../types.js';
+import { ROUTER_PROJECT_ROOT_GUARD } from './project-root.js';
 
 export const ROUTER_SKILL_NAME = 'openspec';
 
@@ -30,7 +31,7 @@ Use this when the user asks how OpenSpec works or how to set it up. Check an ans
 - \`openspec/specs/<capability>/spec.md\`: how the system behaves today, as requirements with scenarios.
 - \`openspec/changes/<name>/\`: one planned change. Usually \`proposal.md\`, \`specs/\` (the spec updates), \`design.md\` (optional), and \`tasks.md\`.
 - \`openspec/changes/archive/\`: finished changes.
-- \`openspec/config.yaml\`: the project's schema, \`context\` lines every agent reads, and per-artifact \`rules\`.
+- \`openspec/config.yaml\`: the project's schema, \`context\` lines every agent reads, per-artifact \`rules\`, and linked presets.
 
 ## Checking things
 
@@ -47,6 +48,7 @@ Use this when the user asks how OpenSpec works or how to set it up. Check an ans
 - Refresh the skills after upgrading OpenSpec: \`openspec update\`.
 - Teach agents something about this project: add a short line under \`context\` in \`openspec/config.yaml\`. Edit the file only after the user approves the wording.
 - See or change the artifact workflow: \`openspec schemas\` lists the schemas, \`openspec templates\` shows where each artifact's template comes from.
+- Use the same setup in several projects: share it as a preset.
 
 ### Set up checks and actions
 
@@ -80,6 +82,8 @@ You are the starting point for anything OpenSpec in this project. Work out what 
 - \`openspec/changes/<name>/\` holds one planned change: its proposal, spec updates, design and tasks.
 - A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to \`openspec/changes/archive/\`.
 
+${ROUTER_PROJECT_ROOT_GUARD}
+
 **When the user is unsure**
 
 If they ask where things stand or what to do next, read \`references/where-things-stand.md\` and follow it.
@@ -110,11 +114,7 @@ When the user asks for work, find the row that matches, then use that skill and 
 
 **Several steps at once**
 
-For requests with several steps, such as "implement this change, then archive it", run them in order, one skill at a time. Follow each skill's instructions and finish it before starting the next. Stop if a skill needs user input or is unavailable, and explain what remains. If you know a later skill is unavailable, mention it before starting.
-
-**If this project does not use OpenSpec**
-
-If you picked this skill yourself and \`openspec list --json\` reports \`"root": null\`, set OpenSpec aside and answer the request normally. If the user asked for OpenSpec, offer to set it up with \`openspec init\`.`,
+For requests with several steps, such as "implement this change, then archive it", run them in order, one skill at a time. Follow each skill's instructions and finish it before starting the next. Stop if a skill needs user input or is unavailable, and explain what remains. If you know a later skill is unavailable, mention it before starting.`,
     references: {
       'answers.md': ANSWERS,
       'where-things-stand.md': WHERE_THINGS_STAND,
