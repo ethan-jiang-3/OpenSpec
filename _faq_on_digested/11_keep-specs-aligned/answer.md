@@ -183,7 +183,7 @@ apply 只改代码，**specs 只在 archive 时才更新**。不 archive，spec 
 | [`../../_digested/specs_truth/04-问题到方法-决策矩阵与排错.md`](../../_digested/specs_truth/04-问题到方法-决策矩阵与排错.md) | `archive ... not found` 怎么排错 |
 | [`../../_digested/specs_truth/06-源码锚点与缺口.md`](../../_digested/specs_truth/06-源码锚点与缺口.md)（validate 命令参考） | `validate` 是 CLI 命令（非 slash）、结构 linter、抓不出漂移；archive 自校验使单独 validate 冗余 |
 | [`../../_digested/specs_truth/06-源码锚点与缺口.md`](../../_digested/specs_truth/06-源码锚点与缺口.md)（delta 文本边界） | `unappliedContent` 三处边界、WARNING 口径（v1.14.2）及顶部 frontmatter 豁免（v2.1.1 `#2273`） |
-| [`../../_openspec_handbook/26-高级-治理边界与漂移维护.md`](../../_openspec_handbook/26-高级-治理边界与漂移维护.md#写进-delta-的散文不会进主-spec) | 用户向的归属判断表 |
+| [`../../_openspec_handbook/26-高级-治理边界与漂移维护.md`](../../_openspec_handbook/26-高级-治理边界与漂移维护.md) | 用户向的归属判断表 |
 | [`../../_openspec_handbook/26-高级-治理边界与漂移维护.md`](../../_openspec_handbook/26-高级-治理边界与漂移维护.md) | capability=specs 相对 path=身份、capability 无独立 rename；specs 漂移与维护（用户向） |
 | `src/core/specs-apply.ts:269-275` | `buildUpdatedSpec`：MODIFIED 整块替换、按标题精确匹配、丢弃内容与顶部 frontmatter 提示 |
 | `src/core/validation/validator.ts:274-281` | `validateChangeDeltaSpecs` 只做结构校验与主 spec 合并预检/scenario-loss 检查，从不读业务源码（误区 1 的根） |
