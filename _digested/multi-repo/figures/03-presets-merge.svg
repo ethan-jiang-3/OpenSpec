@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="680" viewBox="0 0 1160 680" role="img" aria-labelledby="title desc">
+  <title id="title">preset 与项目配置如何合并成一个 change 实际读到的设置</title>
+  <desc id="desc">左侧 preset collection 里的 strict-tdd.yaml，通过 config.yaml 的 presets 链接进来；右侧展示合并后的结果：schema 由 preset 覆盖，context 与 rules 拼接且 preset 在前，operations 只合并 guidance，lifecycle 的 actions 合并而 triggers 拼接，同名 action 直接报错。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .box-label { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .code { font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1e293b; }
+    .code-key { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b91c1c; }
+    .body { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #334155; }
+    .muted { font: 400 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .head { font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #334155; }
+  </style>
+  <defs>
+    <marker id="p" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1158" height="678" rx="14"/>
+  <text class="h1" x="48" y="50">preset 不是"替换"，是「preset 在前、项目在后」的合并</text>
+  <text class="sub" x="48" y="76">所以排查"为什么 agent 读到了这条规则"时，要先确认这个 change 用的是哪个 preset</text>
+
+  <!-- 左：collection -->
+  <rect x="48" y="112" width="300" height="320" rx="10" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+  <text class="box-label" x="66" y="138">preset collection（只读副本）</text>
+  <text class="code" x="66" y="164">openspec-presets/</text>
+  <text class="code" x="82" y="184">└── presets/</text>
+  <text class="code" x="98" y="204">└── strict-tdd.yaml</text>
+
+  <rect x="66" y="220" width="264" height="196" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <text class="code" x="80" y="242">schema: tdd</text>
+  <text class="code" x="80" y="266">context: |</text>
+  <text class="muted" x="94" y="284">对外文案三语齐全</text>
+  <text class="code" x="80" y="308">rules:</text>
+  <text class="muted" x="94" y="326">proposal: [写清 out of scope]</text>
+  <text class="code" x="80" y="350">lifecycle:</text>
+  <text class="muted" x="94" y="368">security-review → apply.before</text>
+  <text class="muted" x="80" y="396">只允许这 5 个键；其它键 = 错误</text>
+
+  <!-- 箭头 -->
+  <line x1="352" y1="272" x2="404" y2="272" stroke="#d97706" stroke-width="2" marker-end="url(#p)"/>
+  <text class="muted" x="352" y="258">link</text>
+
+  <!-- 中：config.yaml -->
+  <rect x="410" y="112" width="300" height="320" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text class="box-label" x="428" y="138">项目的 config.yaml</text>
+  <text class="code" x="428" y="164">web-app/openspec/config.yaml</text>
+  <text class="code" x="428" y="196" fill="#b91c1c">presets:</text>
+  <text class="code" x="444" y="216">- repo: https://github.com/acme/…</text>
+  <text class="code" x="444" y="234">  sha: 3f9c2e1a7b5d…</text>
+  <text class="code" x="444" y="252">  use: [strict-tdd]</text>
+
+  <text class="code" x="428" y="286">context: |</text>
+  <text class="muted" x="444" y="304">这个项目特有的部署事实</text>
+  <text class="code" x="428" y="330">rules:</text>
+  <text class="muted" x="444" y="348">tasks: [每任务 ≤ 2 小时]</text>
+
+  <text class="muted" x="428" y="386">preset 是<tspan font-weight="600">严格读取</tspan>：结构/sha/use</text>
+  <text class="muted" x="428" y="404">任一不合法即报错，不像其它字段那样</text>
+  <text class="muted" x="428" y="422">「警告并丢弃」</text>
+
+  <!-- 箭头 -->
+  <line x1="714" y1="272" x2="766" y2="272" stroke="#d97706" stroke-width="2" marker-end="url(#p)"/>
+  <text class="muted" x="714" y="258">合并</text>
+
+  <!-- 右：合并结果 -->
+  <rect x="772" y="112" width="340" height="324" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="box-label" x="790" y="138">这个 change 实际读到的东西</text>
+
+  <text class="code" x="790" y="168">schema</text>
+  <text class="body" x="880" y="168">preset 覆盖项目</text>
+
+  <line x1="790" y1="180" x2="1094" y2="180" stroke="#d1fae5" stroke-width="1.2"/>
+
+  <text class="code" x="790" y="204">context</text>
+  <text class="body" x="880" y="204">拼接，preset 在前</text>
+
+  <line x1="790" y1="216" x2="1094" y2="216" stroke="#d1fae5" stroke-width="1.2"/>
+
+  <text class="code" x="790" y="240">rules</text>
+  <text class="body" x="880" y="240">按 artifact 合并成数组</text>
+
+  <line x1="790" y1="252" x2="1094" y2="252" stroke="#d1fae5" stroke-width="1.2"/>
+
+  <text class="code" x="790" y="276">operations</text>
+  <text class="body" x="880" y="276">只合并 guidance</text>
+
+  <line x1="790" y1="288" x2="1094" y2="288" stroke="#d1fae5" stroke-width="1.2"/>
+
+  <text class="code" x="790" y="312">lifecycle</text>
+  <text class="body" x="880" y="312">actions 合并 / triggers 拼接</text>
+
+  <rect x="790" y="330" width="304" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text class="body" x="802" y="352" fill="#991b1b">同名 action = 硬冲突，内容相同也算</text>
+
+  <text class="muted" x="790" y="394">没有 preset 的 change 完全不受影响：link 不改已有 change，</text>
+  <text class="muted" x="790" y="414">只有 preset update 前移 collection 才会带着它们一起走</text>
+
+  <!-- 底部三条 -->
+  <rect x="48" y="462" width="1064" height="150" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text class="head" x="70" y="492">三个和预设有关的"为什么"</text>
+  <text class="body" x="70" y="520">① 为什么 change 只存 preset 名、不存 schema 名——collection 前移会换掉 preset 的 schema，同时存两个字段就会打架。</text>
+  <text class="body" x="70" y="546">② 为什么 preset 用完整 sha 而不是分支——今天能跑的构建，三个月后必须还是同一套规则；前移是显式动作。</text>
+  <text class="body" x="70" y="572">③ 为什么同名 lifecycle action 直接报错——同名意味着同一语义，"内容碰巧一样"是巧合，不是保证。</text>
+  <text class="muted" x="70" y="598">再一次那条规律：可写的（store / checkout）交给用户，只读的（preset collection）交给工具自动下载。</text>
+
+  <text class="muted" x="48" y="650">详版见 03 · presets：把配置搬出项目；源码在 src/core/presets/{links,preset,settings,download}.ts</text>
+</svg>

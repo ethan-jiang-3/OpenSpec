@@ -313,15 +313,16 @@ graph LR
 | [90-附录-给机器看的-agent-协议.md](90-附录-给机器看的-agent-协议.md) | 看机器执行机制 | 想研究底层 protocol 的人 |
 | [99-FAQ-常见问题.md](99-FAQ-常见问题.md) | 新手常见问题速查（按主题分类） | 遇到具体疑问时翻一翻 |
 
-### 架构 SVG 图解索引（`figures/`，共 13 张）
+### 架构 SVG 图解索引（`figures/`，共 14 张）
 
 | 图解文件 | 宿主章节 | 覆盖主题 |
 |---------|---------|---------|
 | [`01-workflow-and-router.svg`](figures/01-workflow-and-router.svg) | [01 初级](01-初级-先把-openspec-用起来.md) | 新手工作流与 `/openspec` 路由全景 |
 | [`10-three-layer-model.svg`](figures/10-three-layer-model.svg) | [10 中级](10-中级-把核心概念真正串起来.md) | 三层事实模型与归档汇流全景 |
 | [`22-constraint-placement-decision-tree.svg`](figures/22-constraint-placement-decision-tree.svg) | [22 高级](22-高级-项目级全局约束到底放哪.md) | 项目级约束归位决策树（7 槽位） |
-| [`23-config-injection-map.svg`](figures/23-config-injection-map.svg) | [23 高级](23-高级-config-yaml-怎么写到真正好用.md) | `config.yaml` 9 顶层字段与 5 消费者路由 |
+| [`23-config-injection-map.svg`](figures/23-config-injection-map.svg) | [23 高级](23-高级-config-yaml-怎么写到真正好用.md) | `config.yaml` 9 顶层字段与 5 消费者路由（v2.3.0 口径，图内含 v2.4.0 presets 注记） |
 | [`24-store-two-patterns.svg`](figures/24-store-two-patterns.svg) | [24 高级](24-高级-多仓协作.md) | Store 双模式协同与诊断边界 |
+| [`24-three-setups.svg`](figures/24-three-setups.svg) | [24 高级](24-高级-多仓协作.md) | 三种项目形态（repo-local / store-only / store-optional）的判断依据 |
 | [`25-schema-escalation-and-resolution.svg`](figures/25-schema-escalation-and-resolution.svg) | [25 高级](25-高级-自定义-schema-创建自己的工作流.md) | 自定义 Schema 四级递进与三层解析优先级 |
 | [`26-hard-vs-soft-governance.svg`](figures/26-hard-vs-soft-governance.svg) | [26 高级](26-高级-治理边界与漂移维护.md) | 硬能力与软能力治理边界全景 |
 | [`50-claude-code-delivery.svg`](figures/50-claude-code-delivery.svg) | [50 实战](50-实战-claude-code-里的-openspec-到底怎么落地.md) | Claude Code 投递拓扑与双钩子分层 |

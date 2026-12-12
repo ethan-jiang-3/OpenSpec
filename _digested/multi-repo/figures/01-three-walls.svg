@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" role="img" aria-labelledby="title desc">
+  <title id="title">单仓模型的四条前提如何在多仓下断裂，以及三个机制各自补偿哪一条</title>
+  <desc id="desc">三条横向通路：P1 一码一规划断裂于跨仓 feature，由 store 补偿；P3 一项目一配置断裂于多项目复用，由 presets 补偿；P4 一份检出一写入者断裂于并行 agent，由 dedicated checkout 补偿。P2 规划跟着代码分支走在引入 store 时连带丢失，是 dedicated checkout 补的另一半。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .premise { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .body { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .body-muted { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .scene { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #334155; }
+    .mech { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .tag { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="798" rx="14"/>
+
+  <text class="h1" x="48" y="52">单仓的四条前提，和多仓的三次补偿</text>
+  <text class="sub" x="48" y="78">每一堵墙都不是"多加几个仓库"，而是某条隐含前提断了；机制就是那条前提的外科手术</text>
+
+  <!-- 表头 -->
+  <text class="tag" x="66" y="118" fill="#475569">前提（单仓里自动成立）</text>
+  <text class="tag" x="500" y="118" fill="#475569">怎么断的</text>
+  <text class="tag" x="836" y="118" fill="#475569">补偿机制</text>
+
+  <!-- 墙一 -->
+  <rect x="48" y="132" width="380" height="150" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text class="premise" x="70" y="168" fill="#3730a3">P1 · 一份代码 = 一份规划</text>
+  <text class="body" x="70" y="196">一个仓库对应一个 openspec/，</text>
+  <text class="body" x="70" y="218">specs、changes 和代码一起提交</text>
+  <text class="body-muted" x="70" y="252">单仓里是自动成立的，没人需要说出来</text>
+
+  <line x1="440" y1="207" x2="486" y2="207" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <text class="scene" x="452" y="188">跨仓</text>
+  <text class="scene" x="452" y="236">feature</text>
+
+  <rect x="498" y="132" width="300" height="150" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="body" x="518" y="168">一个"满减"要改前端 + 后端，</text>
+  <text class="body" x="518" y="190">各写一份 change 就立刻漂移：</text>
+  <text class="body-muted" x="518" y="220">两份 proposal 说法不一致</text>
+  <text class="body-muted" x="518" y="242">archive 后两份 spec 互相矛盾</text>
+  <text class="body-muted" x="518" y="264">review 被切成两个</text>
+
+  <line x1="808" y1="207" x2="854" y2="207" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="866" y="132" width="326" height="150" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="mech" x="888" y="168" fill="#166534">store</text>
+  <text class="body" x="888" y="196">把 openspec/ 搬进一个独立仓库，</text>
+  <text class="body" x="888" y="218">代码仓只留一行 store: &lt;id&gt;</text>
+  <text class="body-muted" x="888" y="252">移动的是「规划文件的位置」</text>
+
+  <!-- 墙二 -->
+  <rect x="48" y="304" width="380" height="150" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text class="premise" x="70" y="340" fill="#3730a3">P3 · 一个项目 = 一套配置</text>
+  <text class="body" x="70" y="368">config.yaml 里的 schema、context、</text>
+  <text class="body" x="70" y="390">rules 只服务这一个仓库</text>
+  <text class="body-muted" x="70" y="424">想复用只能复制文件</text>
+
+  <line x1="440" y1="379" x2="486" y2="379" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <text class="scene" x="452" y="360">十二个</text>
+  <text class="scene" x="452" y="408">项目</text>
+
+  <rect x="498" y="304" width="300" height="150" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="body" x="518" y="340">六个项目加了安全检查，两个把</text>
+  <text class="body" x="518" y="362">"2 小时"改成"半天"，一个换了</text>
+  <text class="body" x="518" y="384">schema——</text>
+  <text class="body-muted" x="518" y="414">没有任何机制告诉你它们不一样了</text>
+  <text class="body-muted" x="518" y="436">也没有办法"同时升级 12 个项目"</text>
+
+  <line x1="808" y1="379" x2="854" y2="379" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="866" y="304" width="326" height="150" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text class="mech" x="888" y="340" fill="#92400e">presets</text>
+  <text class="body" x="888" y="368">把 schema + context + rules +</text>
+  <text class="body" x="888" y="390">operations + lifecycle 打包成 YAML</text>
+  <text class="body-muted" x="888" y="424">移动的是「配置从哪来」</text>
+
+  <!-- 墙三 -->
+  <rect x="48" y="476" width="380" height="150" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text class="premise" x="70" y="512" fill="#3730a3">P4 · 一份检出 = 一个写入者</text>
+  <text class="body" x="70" y="540">同一个物理目录，同一时刻只有</text>
+  <text class="body" x="70" y="562">一个 agent 在写</text>
+  <text class="body-muted" x="70" y="596">引入 store 后这条被悄悄放宽了</text>
+
+  <line x1="440" y1="551" x2="486" y2="551" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <text class="scene" x="452" y="532">并行</text>
+  <text class="scene" x="452" y="580">agent</text>
+
+  <rect x="498" y="476" width="300" height="150" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="body" x="518" y="512">两个 worktree 各在自己的分支上，</text>
+  <text class="body" x="518" y="534">却写同一个 store checkout：</text>
+  <text class="body-muted" x="518" y="566">未提交改动互相污染</text>
+  <text class="body-muted" x="518" y="588">store 只能停在一个分支</text>
+  <text class="body-muted" x="518" y="610">同时 archive 就是同一棵树两次 merge</text>
+
+  <line x1="808" y1="551" x2="854" y2="551" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="866" y="476" width="326" height="150" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text class="mech" x="888" y="512" fill="#5b21b6">dedicated checkout</text>
+  <text class="body" x="888" y="540">checkout: dedicated + 目录级绑定，</text>
+  <text class="body" x="888" y="562">每个目录用自己的那份副本</text>
+  <text class="body-muted" x="888" y="596">移动的是「你用的是哪一份」</text>
+
+  <!-- 脚注 -->
+  <rect x="48" y="656" width="1144" height="112" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text class="premise" x="70" y="690" fill="#334155">P2 呢？——它在第一堵墙里就被连带弄丢了</text>
+  <text class="body" x="70" y="716">"规划跟着代码分支走"依赖 P1：既然规划在同一仓库，切分支就一起切。把规划搬进 store 后，store 只有一个工作树，</text>
+  <text class="body" x="70" y="738">只能停在一个分支上——这是 dedicated checkout 要补的另一半，也是"为什么 store 用起来总觉得少点什么"的答案。</text>
+
+  <text class="body-muted" x="48" y="790">详版见 01 · 单仓模型的边界；机制篇见 02 / 03 / 04；源码级优先级见 05</text>
+</svg>

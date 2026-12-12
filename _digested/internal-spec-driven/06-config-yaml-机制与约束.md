@@ -74,7 +74,7 @@ const ProjectConfigSchema = z.object({
 | `skillsScope` | 否 | `'project' \| 'global'` | 项目 OpenSpec skills 的存放作用域（项目内 `.agents/skills/` 或本机 `~/.agents/skills/`） | 无 |
 | `presets` | 否 | `Array<{repo, sha, use} \| {path, use}>` | **v2.4.0**。link 哪些 preset collection。走**独立严格读取**（`readPresetLinks()`），任一结构/URL/sha/`use`/路径不合法即报错，不像其它字段那样「警告并丢弃」——因为一条坏链会让团队的 rules 从所有 change 上消失 | 无 |
 
-当前项目级 `openspec/config.yaml` 的已消费顶层字段共有**九个**：`schema`、`context`、`rules`、`operations`、`store`、`references`、`githubCopilot`、`skillsScope` 与 **`presets`**（v2.4.0 新增）。其中 `rules` 只属于 artifact prompt 注入层；`context` 同时进入 artifact 与 operation input；`operations` 只为 Apply/Archive 提供 advisory guidance；`schema` 属于 workflow schema 选择层；`store` / `references` 处理 root 与跨 store 上下文；`githubCopilot` 控制云端 agent 文件生成；`skillsScope` 记录技能安装作用域；`presets` 则决定这个项目 link 了哪些外部配置包——**用了某个 preset 的 change，读到的 `context`/`rules`/`operations`/`lifecycle` 是 preset + 项目合并后的结果**，不再等于本文件里写的东西。
+当前项目级 `openspec/config.yaml` 的顶层键共有**十个**；本表覆盖其中九个（`schema`、`context`、`rules`、`operations`、`store`、`references`、`githubCopilot`、`skillsScope` 与 v2.4.0 新增的 **`presets`**）。第十个是 `lifecycle`——它与 `presets` 一样走**独立的严格读取器**，语义见 [`../system/05-lifecycle-总览.md`](../system/05-lifecycle-总览.md)。其中 `rules` 只属于 artifact prompt 注入层；`context` 同时进入 artifact 与 operation input；`operations` 只为 Apply/Archive 提供 advisory guidance；`schema` 属于 workflow schema 选择层；`store` / `references` 处理 root 与跨 store 上下文；`githubCopilot` 控制云端 agent 文件生成；`skillsScope` 记录技能安装作用域；`presets` 则决定这个项目 link 了哪些外部配置包——**用了某个 preset 的 change，读到的 `context`/`rules`/`operations`/`lifecycle` 是 preset + 项目合并后的结果**，不再等于本文件里写的东西。
 
 ![openspec/config.yaml 各字段在各阶段的精确消费路由图](figures/06-config-routing.svg)
 

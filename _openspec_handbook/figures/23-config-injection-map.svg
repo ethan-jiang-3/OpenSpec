@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="830" viewBox="0 0 1380 830" role="img" aria-labelledby="title desc">
-  <title id="title">openspec/config.yaml 9 个顶层字段与 5 类指令消费端映射图（v2.3.0）</title>
-  <desc id="desc">展示 OpenSpec v2.3.0 中 openspec/config.yaml 的全部 9 个顶层字段（工作流与提示：schema、context、rules、operations、lifecycle；跨仓引用：references、store；集成与作用域：skillsScope、githubCopilot）如何精确注入到 instructions create、instructions &lt;artifact&gt;、instructions apply、instructions archive 与 verify 5 个消费端，同时标明 50KB 共享预算与非指令消费端职责。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="878" viewBox="0 0 1380 878" role="img" aria-labelledby="title desc">
+  <title id="title">openspec/config.yaml 9 个顶层字段与 5 类指令消费端映射图（v2.3.0 口径；v2.4.0 起为 10 个字段）</title>
+  <desc id="desc">展示 OpenSpec v2.3.0 中 openspec/config.yaml 的 9 个顶层字段（工作流与提示：schema、context、rules、operations、lifecycle；跨仓引用：references、store；集成与作用域：skillsScope、githubCopilot）如何精确注入到 instructions create、instructions &lt;artifact&gt;、instructions apply、instructions archive 与 verify 5 个消费端，同时标明 50KB 共享预算与非指令消费端职责。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
@@ -179,6 +179,8 @@
   <text class="body" x="648" y="736">保持纯只读核验语义：即使 lifecycle 配置报错或含动作，verify 也不触发钩子、不被阻断。</text>
 
   <!-- Footer -->
-  <rect class="footer-box" x="32" y="774" width="1316" height="38" rx="10"/>
-  <text class="body" x="690" y="798" text-anchor="middle" fill="#334155">设计要点：其余字段按字段容错解析，仅 lifecycle 独立 fail-closed；context 超 50KB 整段丢弃，references 索引超 50KB 按规则截断。</text>
+  <rect x="32" y="774" width="1316" height="36" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text class="body" x="690" y="797" text-anchor="middle" fill="#92400e">v2.4.0 补充：presets 不新增消费端——它改变 context / rules / operations / lifecycle 的<b>来源</b>（preset + 项目合并），详见 24 章多仓协作</text>
+  <rect class="footer-box" x="32" y="820" width="1316" height="38" rx="10"/>
+  <text class="body" x="690" y="844" text-anchor="middle" fill="#334155">设计要点：其余字段按字段容错解析，仅 lifecycle 独立 fail-closed；context 超 50KB 整段丢弃，references 索引超 50KB 按规则截断。</text>
 </svg>

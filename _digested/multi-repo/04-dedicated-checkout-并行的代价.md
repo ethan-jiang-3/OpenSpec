@@ -32,6 +32,8 @@ web-app/ (worktree feat/billing)  ─┘
 
 根因是 `01` 里的 **P4：一份检出，一个写入者**。原来一条配置（`store: team-plans`）只能映射到**一份** checkout，一对一是写死的。
 
+![shared 与 dedicated 两种归属，以及绑定文件的作用](figures/04-dedicated-binding.svg)
+
 ## 概念：checkout 与绑定
 
 先把两个词分开：

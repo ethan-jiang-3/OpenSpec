@@ -289,6 +289,36 @@ for d in */; do [ -d "$d/openspec" ] && [ -n "$(git -C "$d" status --porcelain 2
 openspec version --json
 ```
 
+## 八bis、如果哪天要用 presets：先升级，再 link
+
+这份 runbook 的产物停在 **2.1.1**。v2.4.0 之后多了一条**硬门控**，只在你想用 presets 时才触发，但触发时很致命：
+
+> **link 一个 preset 之前，项目里每个人和它的 CI 都必须先升级到 2.4.0 及以上。**
+
+| 老 CLI 会遇到 | 它怎么做 |
+|---|---|
+| `config.yaml` 里的 `presets:` | **静默忽略**，没有任何警告 |
+| change 只有 `preset`、没有 `schema` | `status` 与 instructions 报 "Invalid metadata" 停下；`list` 仍能列出 |
+| 同上跑 `archive` / 不带 `--strict` 的 `validate` | 只警告"未识别的键"，然后**不带 preset 把活干完** |
+
+最后一行才是危险点：它会用**错的配置**完成任务，还不报错。
+
+**判断方法**：`openspec --version` 低于 2.4.0 就先升。CI 里同样要钉版本，否则本地能过、CI 上静默降级。
+
+**升级动作**（与本 runbook 第二~四节相同，只是目标版本变了）：
+
+```bash
+npm install -g @fission-ai/openspec@latest
+openspec --version                      # 期望 2.4.x
+# 然后逐个项目
+openspec update --dry-run --json | jq .asks   # v2.4.0 起：true 表示真跑会弹问题
+openspec update
+```
+
+顺带一条 v2.4.0 的新用法：`update --dry-run --json` 多了 `asks` 字段。批量升 14 个项目时，只有 `asks: true` 的项目需要开交互终端，其余可以直接非交互跑完。
+
+> 本 runbook 列出的 14 个项目**本轮未升级**（截至 2026-12-13 仍在 2.1.1）。要用 presets 时再按上一节动手。
+
 ## 九、一句话策略
 
 > **先升 CLI（一次），再 `./upgrade-all.sh --apply --clean --commit` 一把推完。脚本会逐项目备份、清理、校验、独立提交；坏了用 `--restore` 回滚。**

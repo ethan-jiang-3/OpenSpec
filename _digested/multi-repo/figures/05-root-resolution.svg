@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="820" viewBox="0 0 1260 820" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 根解析的完整顺序：带 --store 的三段与不带时的四步</title>
+  <desc id="desc">左侧：带 --store 时依次尝试外层 store checkout、项目声明的 dedicated 绑定、机器注册表。右侧：不带 --store 时依次看最近的合格 openspec/（规划本体优先，config-only 指针其次）、机器级 defaultStore、已注册 store 候选提示、隐式当前目录或报错。底部列出 root JSON 的五个 source 取值。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .col { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .step { font: 600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .body { font: 400 12.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #334155; }
+    .muted { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .src { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="d" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1258" height="818" rx="14"/>
+  <text class="h1" x="48" y="50">根解析：所有多仓复杂度都收敛在这一处</text>
+  <text class="sub" x="48" y="76">每条命令第一步都在问「root 在哪」；下面两条通路互斥，命中即返回</text>
+
+  <!-- A -->
+  <text class="col" x="60" y="118" fill="#3730a3">A · 带 --store &lt;id&gt;</text>
+  <text class="muted" x="60" y="140">命令行已经点名了 store，只需决定用它的哪一份 checkout</text>
+
+  <rect x="60" y="156" width="560" height="92" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text class="step" x="80" y="184">A1 · 外层 store checkout</text>
+  <text class="body" x="80" y="208">从 cwd 往上找第一个含 .openspec-store/store.yaml 的目录；</text>
+  <text class="body" x="80" y="230">id 匹配且健康就用它。不匹配则<tspan font-weight="600">静默</tspan>继续，不报错。</text>
+  <rect x="470" y="166" width="130" height="24" rx="12" fill="#fff" stroke="#6366f1" stroke-width="1.2"/>
+  <text class="badge" x="486" y="183" fill="#3730a3">source: store</text>
+
+  <line x1="340" y1="252" x2="340" y2="276" stroke="#64748b" stroke-width="2" marker-end="url(#d)"/>
+
+  <rect x="60" y="282" width="560" height="92" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text class="step" x="80" y="310">A2 · 项目声明的 dedicated 绑定</text>
+  <text class="body" x="80" y="334">三个条件同时成立才走这里：不是 planning shape、store 值等于 &lt;id&gt;、</text>
+  <text class="body" x="80" y="356">且 <tspan font-family="ui-monospace, monospace">checkout: dedicated</tspan>。共享模式<tspan font-weight="600">不参与</tspan>这一步。</text>
+  <rect x="470" y="292" width="130" height="24" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="badge" x="486" y="309" fill="#5b21b6">source: declared</text>
+
+  <line x1="340" y1="378" x2="340" y2="402" stroke="#64748b" stroke-width="2" marker-end="url(#d)"/>
+
+  <rect x="60" y="408" width="560" height="76" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="step" x="80" y="436">A3 · 机器注册表</text>
+  <text class="body" x="80" y="460">以上都没命中，才用该 id 注册的那份 checkout。</text>
+  <rect x="470" y="418" width="130" height="24" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text class="badge" x="486" y="435" fill="#475569">source: store</text>
+
+  <text class="muted" x="60" y="508">v2.4.0 之前只有 A3：从 store 目录内部跑 --store 会用注册的那份。现在优先用你脚下的这份。</text>
+
+  <!-- B -->
+  <text class="col" x="700" y="118" fill="#166534">B · 不带 --store</text>
+  <text class="muted" x="700" y="140">先找本地事实，再用机器级兜底，最后才报错</text>
+
+  <rect x="700" y="156" width="510" height="118" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="step" x="720" y="184">B1 · 最近的合格 openspec/</text>
+  <text class="body" x="720" y="208">有 specs/ 或 changes/ → 本地 root 胜出</text>
+  <text class="muted" x="720" y="226">（此时 config 里的 store: 只警告并忽略）</text>
+  <text class="body" x="720" y="248">只有 config.yaml + store: → 解析到声明的 store</text>
+  <text class="muted" x="720" y="266">「合格」= 有规划目录，或存在配置文件</text>
+  <rect x="1092" y="166" width="102" height="22" rx="11" fill="#fff" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="badge" x="1108" y="182" fill="#166534">nearest</text>
+  <rect x="1092" y="194" width="102" height="22" rx="11" fill="#fff" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="badge" x="1104" y="210" fill="#166534">declared</text>
+
+  <line x1="955" y1="274" x2="955" y2="296" stroke="#64748b" stroke-width="2" marker-end="url(#d)"/>
+
+  <rect x="700" y="302" width="510" height="64" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="step" x="720" y="328">B2 · 机器级 defaultStore</text>
+  <text class="body" x="720" y="350">仅当前一步没命中时兜底；不是"所有项目的规划都改到这里"。</text>
+  <rect x="1064" y="312" width="130" height="24" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text class="badge" x="1072" y="329" fill="#475569">global_default</text>
+
+  <line x1="955" y1="366" x2="955" y2="388" stroke="#64748b" stroke-width="2" marker-end="url(#d)"/>
+
+  <rect x="700" y="394" width="510" height="76" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+  <text class="step" x="720" y="420">B3 · 候选提示（只建议，绝不自动选）</text>
+  <text class="body" x="720" y="442">注册表非空却没命中 → no_root_with_registered_stores；</text>
+  <text class="body" x="720" y="462">origin 仓库名恰好匹配某 store 时，错误里点名它并给两种选中写法。</text>
+
+  <line x1="955" y1="470" x2="955" y2="492" stroke="#64748b" stroke-width="2" marker-end="url(#d)"/>
+
+  <rect x="700" y="498" width="510" height="82" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="step" x="720" y="524">B4 · 隐式当前目录，或直接报错</text>
+  <text class="body" x="720" y="546">允许隐式的命令把 cwd 当根（source: implicit）；</text>
+  <text class="body" x="720" y="568">doctor / context / instructions create / 批量 validate 报 no_openspec_root。</text>
+
+  <!-- 底部 legend -->
+  <rect x="60" y="600" width="1150" height="150" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text class="step" x="82" y="630">root JSON 的 source 只有五个取值，正好对应上面的来源</text>
+
+  <rect x="82" y="648" width="150" height="28" rx="6" fill="#eef2ff" stroke="#6366f1" stroke-width="1.2"/>
+  <text class="src" x="100" y="667" fill="#3730a3">store</text>
+  <text class="body" x="244" y="667">命中外层 checkout</text>
+
+  <rect x="82" y="686" width="150" height="28" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="src" x="100" y="705" fill="#5b21b6">declared</text>
+  <text class="body" x="244" y="705">项目的 store: 解析成功（含 dedicated）</text>
+
+  <rect x="82" y="724" width="150" height="28" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text class="src" x="100" y="743" fill="#475569">global_default</text>
+  <text class="body" x="244" y="743">落到机器级 defaultStore 兜底</text>
+
+  <rect x="560" y="648" width="150" height="28" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="src" x="578" y="667" fill="#166534">nearest</text>
+  <text class="body" x="722" y="667">直接用最近的 openspec/</text>
+
+  <rect x="560" y="686" width="150" height="28" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text class="src" x="578" y="705" fill="#64748b">implicit</text>
+  <text class="body" x="722" y="705">没有根，把 cwd 当根</text>
+
+
+
+  <text class="muted" x="60" y="790">源码入口：src/core/root-selection.ts（优先级写在文件头 :3-16，错误码清单在 :18-26）；详版见 05 · 硬核：根解析与失败语义</text>
+</svg>

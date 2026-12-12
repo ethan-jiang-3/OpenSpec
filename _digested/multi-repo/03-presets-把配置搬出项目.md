@@ -158,6 +158,8 @@ schema 的目录   → 实际读模板、建 DAG、解析 apply 指令用的
 
 `instruction-loader`、`instructions`、`task-progress`、`nested-change`、`validator`、`change-metadata` 全部改成用目录；`task-progress` 的缓存键也从 schema 名改成了目录。**没有 preset 的 change 走原来的查找，结果一模一样**——这是这次改动能落地的关键。
 
+![preset 与项目配置的合并结果](figures/03-presets-merge.svg)
+
 ## 现实：设置是怎么合并的
 
 用了 preset 的 change，拿到的是 **preset 的设置 + 项目自己的设置**。逐字段规则：

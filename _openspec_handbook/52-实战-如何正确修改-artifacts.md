@@ -4,7 +4,7 @@
 
 **OpenSpec 的所有 artifacts 都是受结构化规则保护的普通文本文件：只要守住各文件的语法骨架并在改后跑通 `openspec validate`，手改、`/openspec-update-change` 联动修订与删档重建可以随时切换。**
 
-> **阅读前提**：下文默认使用 `core` profile（含 `/openspec` 路由与 `/openspec-update-change` 等 7 个技能；只读查询用 `openspec config list` 或 `openspec config get profile`，切换与技能安装见 [01 初级篇](01-初级-先把-openspec-用起来.md) 与 [50 Claude Code 实战篇](50-实战-claude-code-里的-openspec-到底怎么落地.md)）。升级 CLI 后请先运行 `openspec update`（可先 `--dry-run` 预演；项目级仓库更新不会误改本机全局技能；升级后首次校验报新错见 [99 FAQ](99-FAQ-常见问题.md#q42-升级后-openspec-validate-突然报错了是回归吗)）。改 spec 前务必先核准 capability path，完整治理边界见 [26 高级篇](26-高级-治理边界与漂移维护.md)。
+> **阅读前提**：下文默认使用 `core` profile（含 `/openspec` 路由与 `/openspec-update-change` 等 7 个技能；只读查询用 `openspec config list` 或 `openspec config get profile`，切换与技能安装见 [01 初级篇](01-初级-先把-openspec-用起来.md) 与 [50 Claude Code 实战篇](50-实战-claude-code-里的-openspec-到底怎么落地.md)）。升级 CLI 后请先运行 `openspec update`（可先 `--dry-run` 预演；项目级仓库更新不会误改本机全局技能；升级后首次校验报新错见 [99 FAQ](99-FAQ-常见问题.md#q45-升级后-openspec-validate-突然报错了是回归吗)）。改 spec 前务必先核准 capability path，完整治理边界见 [26 高级篇](26-高级-治理边界与漂移维护.md)。
 
 ---
 

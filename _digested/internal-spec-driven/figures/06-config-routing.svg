@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="0 0 1280 860" role="img" aria-labelledby="title desc">
-  <title id="title">openspec/config.yaml 八大字段在各阶段的精确消费路由图</title>
-  <desc id="desc">完整映射 openspec/config.yaml（及 .yml）八大顶层字段（schema、context、rules、operations、references、store、skillsScope、githubCopilot.cloudAgent）在各命令阶段的精确消费者与隔离边界，并标注 validate 硬阻断与常规命令容错双轨策略。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="922" viewBox="0 0 1280 922" role="img" aria-labelledby="title desc">
+  <title id="title">openspec/config.yaml 九大字段在各阶段的精确消费路由图</title>
+  <desc id="desc">完整映射 openspec/config.yaml（及 .yml）九大顶层字段（schema、context、rules、operations、references、store、skillsScope、githubCopilot.cloudAgent、presets）在各命令阶段的精确消费者与隔离边界，并标注 validate 硬阻断与常规命令容错双轨策略。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -30,10 +30,10 @@
     </marker>
   </defs>
 
-  <rect class="bg" x="1" y="1" width="1278" height="858" rx="16"/>
+  <rect class="bg" x="1" y="1" width="1278" height="920" rx="16"/>
 
   <!-- Header -->
-  <text class="title" x="640" y="38" text-anchor="middle">openspec/config.yaml 八大字段在各阶段的精确消费路由图</text>
+  <text class="title" x="640" y="38" text-anchor="middle">openspec/config.yaml 九大字段在各阶段的精确消费路由图</text>
   <text class="subtitle" x="640" y="64" text-anchor="middle">精确标注「哪个字段进哪个阶段、哪个字段严禁越界」—— 彻底厘清 rules 与 operations 的消费边界</text>
 
   <!-- ==================== SECTION A: MATRIX (FIELDS 1-5) ==================== -->
@@ -192,7 +192,7 @@
 
   <!-- ==================== SECTION B: INFRA FIELDS (FIELDS 6-8) ==================== -->
   <rect class="panel" x="24" y="558" width="1232" height="220" rx="14"/>
-  <text class="sec-h" x="40" y="584">B · 规划根寻址与工具交付配置（字段 6–8：不进入 AI 提示词，直接驱动 CLI 基础设施）</text>
+  <text class="sec-h" x="40" y="584">B · 规划根寻址与工具交付配置（字段 6–9：不进入 AI 提示词，直接驱动 CLI 基础设施）</text>
 
   <!-- Row 6: store -->
   <rect class="c-orange" x="40" y="598" width="336" height="48" rx="8"/>
@@ -215,8 +215,15 @@
   <rect class="c-soft" x="416" y="714" width="824" height="48" rx="8"/>
   <text class="flow-t" x="434" y="743" fill="#1e293b">openspec init / openspec update → 控制是否生成并托管 .github/ 下的 GitHub Copilot 云端文件</text>
 
+  <!-- Row 9: presets（v2.4.0） -->
+  <rect class="c-amber" x="40" y="772" width="336" height="48" rx="8"/>
+  <text class="flow-h" x="56" y="801" fill="#92400e">9. presets  （Array，v2.4.0）</text>
+  <path class="arrow" d="M 376,796 L 414,796"/>
+  <rect class="c-soft" x="416" y="772" width="824" height="48" rx="8"/>
+  <text class="flow-t" x="434" y="801" fill="#1e293b">预装 collection → 该 change 的 context/rules/operations/lifecycle = preset + 项目合并；坏链即停</text>
+
   <!-- ==================== BOTTOM BAR: FAIL-CLOSED VS FAIL-OPEN ==================== -->
-  <rect class="c-red" x="24" y="790" width="1232" height="54" rx="10"/>
-  <text class="cell-h" x="640" y="812" text-anchor="middle" fill="#991b1b">解析与校验双轨门禁：openspec validate 对坏 YAML / 不可读 config.yaml 直接报 ERROR 并 exit 1（#2127）；根解析对坏 store: 硬阻断</text>
-  <text class="cell-t" x="640" y="834" text-anchor="middle" fill="#7f1d1d">其余命令走 readProjectConfig() 单字段容错告警（单字段超 50KB 或类型错仅忽略该字段；未知顶层键静默忽略、不报错也不生效）</text>
+  <rect class="c-red" x="24" y="850" width="1232" height="54" rx="10"/>
+  <text class="cell-h" x="640" y="872" text-anchor="middle" fill="#991b1b">解析与校验双轨门禁：openspec validate 对坏 YAML / 不可读 config.yaml 直接报 ERROR 并 exit 1（#2127）；根解析对坏 store: 硬阻断</text>
+  <text class="cell-t" x="640" y="894" text-anchor="middle" fill="#7f1d1d">其余命令走 readProjectConfig() 单字段容错告警（单字段超 50KB 或类型错仅忽略该字段；未知顶层键静默忽略、不报错也不生效）</text>
 </svg>

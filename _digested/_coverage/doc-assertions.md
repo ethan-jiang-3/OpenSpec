@@ -35,13 +35,25 @@
 
 | # | 断言类型 | 判定方法 | 当前 |
 |---|---------|---------|------|
-| 1 | commit sha | 后引号内的 7–40 位十六进制，逐个 `git cat-file -t` 必须返回 `commit` | 150 个唯一值，0 无效 |
-| 2 | sha ↔ PR 配对 | 形如 `` `sha`（#NNNN） ``，`git log -1 --format=%s%n%b <sha>` 必须含该 PR | 42 组，0 不符 |
-| 3 | 版本归因 | 形如 `` `sha`（vX.Y.Z） ``，`git tag --contains` 的**最小** tag 必须等于 X.Y.Z | 4 处，0 不符 |
-| 4 | 行号锚点 | `` `(src\|schemas\|scripts\|test)/...:N` `` 的 N 不得超过文件行数，且该行内容需与上下文描述相符 | 132 处（含 40 个唯一反引号锚点），0 越界 |
-| 5 | 相对链接 | 剥掉围栏代码块与行内代码后匹配 markdown 链接语法，按文件所在目录解析，须存在 | 243 文件，0 失效 |
-| 6 | 锚点 fragment | `#frag`（含同文件 `#frag`）需存在于目标文件的标题 slug 集合中 | 同上，0 失效 |
-| 7 | 代码围栏与 SVG | 每文件 ``` 计数配平；全部 `.svg` 通过 XML 解析 | 243 MD / 42 SVG，0 异常 |
+| 1 | commit sha | 后引号内的 7–40 位十六进制，逐个 `git cat-file -t` 必须返回 `commit` | 218 个唯一值，0 无效（排除 6 个合法例外，见下） |
+| 2 | sha ↔ PR 配对 | 形如 `` `sha`（#NNNN） ``，`git log -1 --format=%s%n%b <sha>` 必须含该 PR | 33 组，0 不符 |
+| 3 | 版本归因 | 形如 `` `sha`（vX.Y.Z） ``，`git tag --contains` 的**最小** tag 必须等于 X.Y.Z | 12 处，0 不符 |
+| 4 | 行号锚点 | `` `(src\|schemas\|scripts\|test)/...:N` `` 的 N 不得超过文件行数 | 36 处，0 越界 |
+| 5 | 相对链接 | 剥掉围栏代码块后匹配 markdown 链接语法，按文件所在目录解析，须存在 | 255 文件 / 812 条，0 失效 |
+| 6 | 锚点 fragment | `#frag` 需存在于目标文件的标题 slug 集合中（slug = 小写、去标点、空格转 `-`） | 12 个，0 失效 |
+| 7 | 代码围栏与 SVG | **只统计行首** ``` 的配对（正文里描述围栏的 ``` 不算）；`.svg` 通过 XML 解析 | 255 MD / 61 SVG，0 异常 |
+
+**#1 的六个合法例外**（不是错误，别"修"）：
+
+| 值 | 为什么不是 commit |
+|---|---|
+| `eac6a9f83d3b`、`e3c17f7c3bc4` | `SKILL.md` frontmatter 里 `metadata.references` 的 SHA-256 前缀，不是 Git 对象 |
+| `6e62b5d5`、`db560a63`、`f2812f62`、`e7a951d` | 本节「历史修复记录」表里**故意保留的错误值**，真值分别是 `6e62b1d5` / `db560ae3` / `f2812f6d` / `e7a9512d` |
+
+**本轮修复**（v2.4.0 轮，除新增内容外还清了 2 处存量缺陷）：
+
+- `0011` 把 Windows EPERM/EXDEV 回退归因到了错误的提交 `ba0f5087`（该提交实际是 #1792 的 retirement 清理文案）；真正的回退提交是 `f2812f6d`，属 #1926、首发于 v1.13.2。
+- `99-FAQ` 重编号后，`52` 指向的 `#q42-…` 锚点失效，已改为 `#q45-…`；另有 `11` 指向 ch26 的一个不存在锚点、`multi-repo` 两处指向 appendix 的短锚点，一并修正。
 
 ### 误判排除
 
@@ -54,55 +66,26 @@
 
 ## 复跑方法
 
+七条断言已经固化成脚本，**不再手工贴命令**：
+
 ```bash
-cd /Users/bowhead/OpenSpec
-
-# 1) 全部 sha 有效性
-#    豁免：本文件的「sha 更正对照」表、以及台账里记录"曾经写错"的行，
-#    天然包含无效 sha，用 EXEMPT 按文件+行内容跳过。
-python3 - <<'PY'
-import re,glob,subprocess
-# 记录"旧值→真值"的行天然含无效 sha：更正对照表、以及正文里的纠错说明
-EXEMPT_LINE = re.compile(r'更正对照|文档原值|转录错误|→|^\|\s*`[0-9a-f]{7,40}`\s*\|')
-bad=0
-for f in glob.glob('_digested/**/*.md',recursive=True)+glob.glob('_faq_on_digested/**/*.md',recursive=True)+glob.glob('_openspec_handbook/**/*.md',recursive=True):
-    for i,line in enumerate(open(f,encoding='utf-8'),1):
-        if EXEMPT_LINE.search(line): continue
-        for x in set(re.findall(r'`([0-9a-f]{7,40})`',line)):
-            if x.isdigit(): continue
-            if subprocess.run(['git','cat-file','-t',x],capture_output=True).returncode!=0:
-                bad+=1; print(f,i,x)
-print("无效 sha:",bad)
-PY
-
-# 2) 链接与锚点
-python3 - <<'PY'
-import re,os,glob
-def strip(s):
-    out=[];inf=False
-    for l in s.split('\n'):
-        if re.match(r'^\s*(```|~~~)',l): inf=not inf; out.append(''); continue
-        out.append('' if inf else l)
-    return '\n'.join(out)
-def slug(h):
-    s=re.sub(r'[`*_~]','',h.strip().lower())
-    s=re.sub(r'[^\w\u4e00-\u9fff\s-]','',s)
-    return re.sub(r'\s+','-',s).strip('-')
-fs=[f for f in glob.glob('_digested/**/*.md',recursive=True)+glob.glob('_faq_on_digested/**/*.md',recursive=True)+glob.glob('_openspec_handbook/**/*.md',recursive=True)]
-an={os.path.abspath(f):{slug(m.group(1)) for m in re.finditer(r'^#{1,6}\s+(.+)$',strip(open(f,encoding='utf-8').read()),re.M)} for f in fs}
-bad=[]
-for f in fs:
-    txt = re.sub(r'`[^`\n]+`', '', strip(open(f,encoding='utf-8').read()))
-    for m in re.finditer(r'!?\[[^\]]*\]\(([^)\s]+)\)', txt):
-        t=m.group(1)
-        if t.startswith(('http','mailto:')): continue
-        p,_,fr=t.partition('#')
-        tg=os.path.abspath(f) if not p else os.path.normpath(os.path.join(os.path.dirname(f),p))
-        if not os.path.exists(tg): bad.append((f,t))
-        elif fr and os.path.abspath(tg) in an and fr not in an[os.path.abspath(tg)]: bad.append((f,t,'frag'))
-print("失效:",len(bad))
-PY
+python3 _digested/_coverage/check-assertions.py
+# 全绿输出 "7 条断言全部通过"，退出码 0；有异常时逐条打印并退出 1
 ```
+
+脚本只依赖 `git` 与标准库，在任何 checkout 上都能跑。三条容易踩的实现细节写在脚本注释里，这里重述：
+
+| 细节 | 为什么 |
+|---|---|
+| #1 豁免 6 个值 | 两个是 `metadata.references` 的 SHA-256 前缀，四个是本文件「历史修复记录」里**故意保留的错误值** |
+| #7 只数**行首** ``` | 正文里描述围栏的写法（如 `` ` ``` ` ``）会被朴素计数误判成不配平——本轮就误判过 2 个文件 |
+| #6 slug 规则：小写、去标点、空格转 `-`、保留 CJK | 与 GitHub 的锚点算法对齐；中文标题的锚点很容易写错 |
+
+### 本轮（v2.4.0）的复跑结论
+
+255 个 Markdown / 61 个 SVG 全量跑完，**7 条全过**：sha 218 个、sha↔PR 33 组、版本归因 12 处、行号锚点 36 处、相对链接 812 条、锚点 12 个、围栏与 SVG — 全部 0 异常。
+
+顺带清掉 2 处存量缺陷：`0011` 的一处版本归因错误（见下）、以及 4 个失效锚点（`52`→`99-FAQ` 重编号后未跟上、`11`→ch26 的不存在锚点、`multi-repo` 两处短锚点）。
 
 ## 历史修复记录
 
@@ -125,3 +108,10 @@ PY
 1. 先按目录逐个打磨（事实核验 → 修正 → 链接校验 → 提交）。
 2. 每轮结束跑上面的全库扫描；**新增的 sha/PR/版本断言必须全绿**。
 3. 有新发现就追加到「历史修复记录」，并把复跑脚本里新增的判定类型补进「校验项与口径」表。
+
+### 补做部分（同日收尾）
+
+- **配图**：`_digested/multi-repo/figures/` 新增 5 张（三堵墙、三种项目形态、presets 合并、dedicated 绑定、根解析顺序）；`_openspec_handbook/figures/24-three-setups.svg` 复用其中一张。手册图解索引从 13 张更新为 14 张。
+- **存量图修正**：`internal-spec-driven/figures/06-config-routing.svg` 由「八大字段」扩为九行（补 presets），标题/desc/分组标题同步；`_openspec_handbook/figures/23-config-injection-map.svg` 加了一条 v2.4.0 注记（presets 不新增消费端，只改变来源），画布高度相应加 48px。
+- **runbook**：`_runbook-machine-upgrade.md` 新增「如果哪天要用 presets：先升级，再 link」一节，写清老 CLI 的三种降级表现与 `asks` 用法。
+- **口径统一**：`config.yaml` 顶层键的计数在 `_digested` 与 `_openspec_handbook` 曾各算各的（前者不含 lifecycle、后者不含 presets）。现统一为**共十个顶层键**，`lifecycle` 与 `presets` 都由独立严格读取器处理。

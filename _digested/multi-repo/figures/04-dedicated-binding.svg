@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="760" viewBox="0 0 1240 760" role="img" aria-labelledby="title desc">
+  <title id="title">shared 与 dedicated 两种 store checkout 归属，以及绑定文件的作用</title>
+  <desc id="desc">上半：默认 shared 模式下，两个 worktree 都写同一份注册的 store checkout。下半：dedicated 模式下，每个 worktree 通过自己的绑定文件指向各自的 checkout。右侧给出绑定文件的字段，底部给出三种失败码与 recovery 归属。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .sect { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .box-label { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .body { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #334155; }
+    .muted { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1e293b; }
+    .badge { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="w" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#94a3b8"/>
+    </marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="v" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="758" rx="14"/>
+  <text class="h1" x="48" y="50">同一份 store，两种归属：shared 与 dedicated</text>
+  <text class="sub" x="48" y="76">差别只有一句：checkout 是机器共用的一份，还是"这个目录自己的那一份"</text>
+
+  <!-- shared -->
+  <text class="sect" x="56" y="116" fill="#475569">shared（默认，等价于 store: team-plans）</text>
+
+  <rect x="60" y="132" width="220" height="52" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text class="box-label" x="78" y="154">worktree A</text>
+  <text class="muted" x="78" y="172">feat/auth</text>
+
+  <rect x="60" y="196" width="220" height="52" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text class="box-label" x="78" y="218">worktree B</text>
+  <text class="muted" x="78" y="236">feat/billing</text>
+
+  <path d="M284 158 L 470 158 L 470 196" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#w)"/>
+  <path d="M284 222 L 470 222 L 470 210" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#w)"/>
+
+  <rect x="480" y="158" width="320" height="80" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="box-label" x="500" y="184">team-plans（注册的那一份）</text>
+  <text class="body" x="500" y="206">所有 worktree 写同一份文件与同一个分支</text>
+  <text class="muted" x="500" y="226">未提交改动互相污染 · 同时 archive 会打架</text>
+
+  <!-- dedicated -->
+  <text class="sect" x="56" y="308" fill="#5b21b6">dedicated（checkout: dedicated）</text>
+
+  <rect x="60" y="324" width="200" height="50" rx="9" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text class="box-label" x="76" y="345">worktree A</text>
+  <text class="muted" x="76" y="363">目录 A</text>
+
+  <rect x="300" y="324" width="210" height="50" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text class="code" x="314" y="344">.local/store-checkout.yaml</text>
+  <text class="muted" x="314" y="362">绑定 A → checkout A</text>
+
+  <rect x="550" y="324" width="300" height="50" rx="9" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="box-label" x="566" y="345">team-plans-auth</text>
+  <text class="muted" x="566" y="363">A 独占，可用自己的分支</text>
+
+  <line x1="262" y1="349" x2="296" y2="349" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#v)"/>
+  <line x1="512" y1="349" x2="546" y2="349" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#v)"/>
+
+  <rect x="60" y="398" width="200" height="50" rx="9" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text class="box-label" x="76" y="419">worktree B</text>
+  <text class="muted" x="76" y="437">目录 B</text>
+
+  <rect x="300" y="398" width="210" height="50" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text class="code" x="314" y="418">.local/store-checkout.yaml</text>
+  <text class="muted" x="314" y="436">绑定 B → checkout B</text>
+
+  <rect x="550" y="398" width="300" height="50" rx="9" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="box-label" x="566" y="419">team-plans-billing</text>
+  <text class="muted" x="566" y="437">B 独占，分支不必与 A 相同</text>
+
+  <line x1="262" y1="423" x2="296" y2="423" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#v)"/>
+  <line x1="512" y1="423" x2="546" y2="423" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#v)"/>
+
+  <text class="body" x="60" y="480">绑定由 <tspan font-family="ui-monospace, monospace">openspec store bind &lt;path&gt;</tspan> 写入；它<tspan font-weight="600">只记录</tspan>，不 clone、不建分支、不移动目录。</text>
+  <text class="body" x="60" y="502">OpenSpec 从不替你创建 checkout——那是你和你的 agent 的决定。</text>
+
+  <!-- 绑定文件 inset -->
+  <rect x="880" y="300" width="312" height="204" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="box-label" x="900" y="326">绑定文件（不进版本控制）</text>
+  <text class="code" x="900" y="352">openspec/.local/</text>
+  <text class="code" x="916" y="372">├── .gitignore      # 内容为 *</text>
+  <text class="code" x="916" y="392">└── store-checkout.yaml</text>
+  <text class="code" x="900" y="420">  version: 1</text>
+  <text class="code" x="900" y="440">  store: team-plans</text>
+  <text class="code" x="900" y="460">  path: …/team-plans-auth</text>
+  <text class="code" x="900" y="480">  project: …/web-app-auth</text>
+  <text class="muted" x="900" y="500">project 用于发现"目录被复制过"</text>
+
+  <!-- 失败与责任 -->
+  <rect x="60" y="540" width="1120" height="150" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text class="sect" x="82" y="570" fill="#334155">三种失败，两种责任：<tspan font-weight="400" font-size="13">“缺”可以自动补，“坏”不能自动补</tspan></text>
+
+  <rect x="82" y="584" width="344" height="52" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="code" x="96" y="606" fill="#166534">store_checkout_unbound</text>
+  <text class="badge" x="96" y="625" fill="#166534">agent</text>
+  <text class="muted" x="150" y="625">还没绑定 → 可自行新建并 bind</text>
+
+  <rect x="446" y="584" width="344" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text class="code" x="460" y="606" fill="#991b1b">store_checkout_binding_invalid</text>
+  <text class="badge" x="460" y="625" fill="#991b1b">user</text>
+  <text class="muted" x="504" y="625">绑定坏了 → 停手，旧副本可能有未提交内容</text>
+
+  <rect x="810" y="584" width="370" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text class="code" x="824" y="606" fill="#991b1b">store_checkout_project_mismatch</text>
+  <text class="badge" x="824" y="625" fill="#991b1b">user</text>
+  <text class="muted" x="868" y="625">在别人的 checkout 里跑 → 问人</text>
+
+  <text class="muted" x="82" y="668">dedicated 项目永不回退到共享 checkout：没绑定就直接报错，因为"以为在用自己那份、实际写了别人的"比报错危险得多。</text>
+
+  <text class="muted" x="60" y="730">详版见 04 · dedicated checkout：并行的代价；源码在 src/core/root-selection.ts:383-446 与 src/core/store/{binding,bind}.ts</text>
+</svg>

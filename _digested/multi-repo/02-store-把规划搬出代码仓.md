@@ -26,6 +26,8 @@ team-plans/                     ← 这个仓库就是一个 store
 
 引入 store 之后，项目形态从一种变成三种。上游文档用的名字值得直接沿用，因为它们精准：
 
+![三种项目形态：repo-local、store-only、store-optional](figures/02-three-setups.svg)
+
 ### 1. repo-local（默认，也是单仓）
 
 ```text

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 的三种项目形态：repo-local、store-only、store-optional</title>
+  <desc id="desc">左：repo-local，openspec/ 与代码同仓，默认形态。中：store-only，代码仓只保留 config.yaml 里的 store: 指针，规划全部在独立 store 仓库。右：store-optional，代码仓有自己的 specs/changes，同时可按需以 --store 够到共享 store。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .panel { fill: #fff; stroke: #cbd5e1; stroke-width: 1.4; }
+    .ptitle { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .code { font: 400 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1e293b; }
+    .code-muted { font: 400 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; }
+    .hint { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .badge { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .key { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #b91c1c; }
+  </style>
+  <defs>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1198" height="598" rx="14"/>
+  <text class="h1" x="48" y="52">三种项目形态：先认形态，再谈配置</text>
+  <text class="sub" x="48" y="78">判断标准只有一条：openspec/ 里有没有 specs/ 或 changes/。有就是规划本体，没有就是指针</text>
+
+  <!-- 1 repo-local -->
+  <rect class="panel" x="48" y="108" width="344" height="400" rx="12"/>
+  <text class="ptitle" x="70" y="140" fill="#166534">① repo-local（默认）</text>
+  <text class="hint" x="70" y="164">规划就在本仓，和代码一起提交</text>
+  <text class="code" x="70" y="200">web-app/</text>
+  <text class="code" x="88" y="224">├── src/</text>
+  <text class="code" x="88" y="248">└── openspec/</text>
+  <text class="code" x="112" y="272">├── config.yaml</text>
+  <text class="code" x="112" y="296">├── specs/</text>
+  <text class="code" x="112" y="320">└── changes/</text>
+  <rect x="70" y="352" width="132" height="26" rx="13" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="badge" x="86" y="370" fill="#166534">openspec init 的结果</text>
+  <text class="hint" x="70" y="412">绝大多数项目停在这里。</text>
+  <text class="hint" x="70" y="434">没有 store，也没有 preset，</text>
+  <text class="hint" x="70" y="456">所有多仓配置都可以不看。</text>
+
+  <!-- 2 store-only -->
+  <rect class="panel" x="416" y="108" width="344" height="400" rx="12"/>
+  <text class="ptitle" x="438" y="140" fill="#3730a3">② store-only</text>
+  <text class="hint" x="438" y="164">规划全在独立 store，代码仓只留指针</text>
+  <text class="code" x="438" y="200">team-plans/</text>
+  <text class="code" x="456" y="224">└── openspec/</text>
+  <text class="code" x="480" y="248">├── specs/</text>
+  <text class="code" x="480" y="272">└── changes/</text>
+  <line x1="500" y1="288" x2="500" y2="330" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#b)"/>
+  <text class="code" x="438" y="356">web-app/</text>
+  <text class="code" x="456" y="380">└── openspec/</text>
+  <text class="code" x="480" y="404">└── config.yaml</text>
+  <text class="key" x="480" y="428">    store: team-plans</text>
+  <text class="hint" x="438" y="462">只有 config.yaml 的 openspec/</text>
+  <text class="hint" x="438" y="484">叫「指针仓」——它不是规划本体</text>
+
+  <!-- 3 store-optional -->
+  <rect class="panel" x="784" y="108" width="368" height="400" rx="12"/>
+  <text class="ptitle" x="806" y="140" fill="#92400e">③ store-optional</text>
+  <text class="hint" x="806" y="164">自己的留在本仓，共享的按需够到</text>
+  <text class="code" x="806" y="200">team-plans/</text>
+  <text class="code" x="824" y="224">└── openspec/</text>
+  <text class="code" x="848" y="248">└── specs/   ← 共享</text>
+  <line x1="880" y1="262" x2="880" y2="306" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#b)"/>
+  <text class="code" x="806" y="334">web-app/</text>
+  <text class="code" x="824" y="358">└── openspec/</text>
+  <text class="code" x="848" y="382">├── config.yaml</text>
+  <text class="code" x="848" y="406">├── specs/   ← 自己的</text>
+  <text class="code" x="848" y="430">└── changes/</text>
+  <text class="hint" x="806" y="464">有本地 specs/changes → root 是本仓；</text>
+  <text class="hint" x="806" y="486">只有传 --store 才够到 store</text>
+
+  <!-- 底部规律 -->
+  <rect x="48" y="524" width="1104" height="52" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text class="hint" x="70" y="556">同一套 root 解析逻辑，在这三种配置下给出三种结果——所以「为什么我的命令跑到别的仓库去了」总能从形态推出答案。</text>
+
+  <text class="hint" x="48" y="592">详版见 02 · store：把规划搬出代码仓</text>
+</svg>
