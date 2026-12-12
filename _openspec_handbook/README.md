@@ -1,6 +1,6 @@
 # OpenSpec 学习手册
 
-> **手册版本 v2.0** · 对齐 OpenSpec 2.3.0 · 2026-12。版本规则与变更记录见 [`00-index.md`](00-index.md#版本维护与变更记录)。
+> **手册版本 v2.1** · 对齐 OpenSpec 2.4.0 · 2026-12。版本规则与变更记录见 [`00-index.md`](00-index.md#版本维护与变更记录)。
 >
 > 各篇定位、结构、风格的硬约束见 [00-index《内容宪章》](00-index.md#内容宪章写作规范)——写新篇前先读。
 
@@ -24,7 +24,7 @@
 | 21 | `21-高级-config-schema-与项目边界.md` | 配置和结构边界 |
 | 22 | `22-高级-项目级全局约束到底放哪.md` | 约束层级判断 |
 | 23 | `23-高级-config-yaml-怎么写到真正好用.md` | config 实战写法 |
-| 24 | `24-高级-store-跨仓库协同.md` | 可选的跨仓库 OpenSpec 引用 |
+| 24 | `24-高级-多仓协作.md` | 多仓协作：store / presets / dedicated checkout |
 | 25 | `25-高级-自定义-schema-创建自己的工作流.md` | 自定义 schema |
 | 26 | `26-高级-治理边界与漂移维护.md` | 机器强制什么 + 上下文注入 + capability 身份与漂移维护 |
 | 50 | `50-实战-claude-code-里的-openspec-到底怎么落地.md` | Claude Code 落地 |

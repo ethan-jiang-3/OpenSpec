@@ -60,7 +60,7 @@ v2.x 之后这个前提开始分叉：
 | `system/03-planning-home-与-store-模型.md` | **已迁出**，只剩跳转表（保留编号与旧链接兼容） |
 | `mechanisms/01-store-模型与仓库协同.md` | **已迁出**，同上 |
 | `spec_cli/` | 不变。本系列只讨论 root 解析与多仓配置，不重复命令矩阵 |
-| `_openspec_handbook/24-高级-store-跨仓库协同.md` | 手册侧的用户视角，Phase D 再对齐；机制口径以本系列为准 |
+| `_openspec_handbook/24-高级-多仓协作.md` | 手册侧的用户视角，Phase D 再对齐；机制口径以本系列为准 |
 
 对象字段、store CLI、workset、历史边界修复这些**查表内容**集中在 [`appendix`](./appendix-对象与命令速查.md)——正文里不再重复。
 

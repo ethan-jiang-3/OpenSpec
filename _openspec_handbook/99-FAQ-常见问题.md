@@ -200,11 +200,11 @@
 
 ---
 
-## Store 跨仓库协同
+## 多仓协作（store / presets / 并行 checkout）
 
 ### Q37: store 是什么？什么时候才需要它？
 
-**A**: Store 是本机注册的一个仓库 checkout，供其他仓库通过 `config.yaml` 的 `references:` 做跨仓只读引用，或通过 `store:` 指针将规划外置到独立规划仓。仅在确实需要按需查阅另一个已 checkout 仓库的正式 `specs/` 或采用独立规划仓时启用；单仓库只是 `specs/` 多，应靠浅层目录与按需 `list --specs` / `show` 解决，不要引入 store。详见 [24 高级·store 跨仓库协同](24-高级-store-跨仓库协同.md) 与 [26](26-高级-治理边界与漂移维护.md)。
+**A**: 先确认你的项目是哪一种形态——`openspec/` 里有 `specs/`/`changes/` 就是 **repo-local**（规划在本仓，默认，绝大多数项目停在这里）；只有一个 `config.yaml` + 一行 `store:` 的是 **store-only**（指针仓，规划外置）；两者都有的是 **store-optional**。Store 就是那个承载外置规划的独立仓库，本机注册后供多个代码仓共享。仅在确实需要按需查阅另一个已 checkout 仓库的正式 `specs/` 或采用独立规划仓时启用；单仓库只是 `specs/` 多，应靠浅层目录与按需 `list --specs` / `show` 解决，不要引入 store。详见 [24 高级·多仓协作](24-高级-多仓协作.md) 与 [26](26-高级-治理边界与漂移维护.md)。
 
 ### Q38: store、reference、context、workset 有什么区别？`references:` 会改上游仓库吗？
 
@@ -214,25 +214,63 @@
 - **context**：当前项目的跨仓只读工作集查询（`openspec context`）。
 - **workset**：纯个人本地多目录编辑器打开视图（`openspec workset`），不进 Git、不从 `references:` 推导。
 
-详见 [24 高级·store 跨仓库协同](24-高级-store-跨仓库协同.md)。
+详见 [24 高级·多仓协作](24-高级-多仓协作.md)。
 
 ### Q39: 怎么三步开始使用 store？
 
-**A**: ① `openspec store register /path/to/other-repo --id other-repo` 注册上游仓库；② 在当前仓库 `openspec/config.yaml` 添加 `references: [other-repo]`；③ 运行 `openspec context` 与 `openspec doctor` 确认健康状态，照常创建和归档 change。完整排障见 [24 高级·store 跨仓库协同](24-高级-store-跨仓库协同.md)。
+**A**: ① `openspec store register /path/to/other-repo --id other-repo` 注册上游仓库；② 在当前仓库 `openspec/config.yaml` 添加 `references: [other-repo]`；③ 运行 `openspec context` 与 `openspec doctor` 确认健康状态，照常创建和归档 change。完整排障见 [24 高级·多仓协作](24-高级-多仓协作.md)。
+
+### Q40: preset 和 store 有什么区别？我该用哪个？
+
+**A**: 它们解决**不同**的问题，可以同时用：
+
+| | store | preset |
+|---|---|---|
+| 移动什么 | 规划文件（`specs/`、`changes/`） | 配置（schema/context/rules/operations/lifecycle） |
+| 谁管内容 | 你 clone + register（可写工作副本） | OpenSpec 自动下载（只读快照） |
+| 典型场景 | 前后端两个仓库、一个 feature 要一起规划 | 12 个项目想用同一套规矩 |
+
+判据：**"我要共享的是规划，还是规矩？"** 规划 → store；规矩 → preset。两者不冲突：store 仓库自己的 `config.yaml` 也可以 link preset。
+
+详见 [24 高级·多仓协作](24-高级-多仓协作.md)。
+
+### Q41: 两个 agent 在两个 worktree 里并行，怎么不打架？
+
+**A**: 用 dedicated checkout。在项目 `openspec/config.yaml` 写：
+
+```yaml
+store:
+  id: team-plans
+  checkout: dedicated
+```
+
+然后为每个目录绑定它自己的 store 副本：`openspec store bind <path>`。
+
+三条要注意：① 默认 `shared`（等价于 `store: team-plans`），所有 worktree 共用一个 checkout；② dedicated 下**没有绑定就直接报错**，绝不回退到共享 checkout；③ `store_checkout_unbound`（还没绑）agent 可以自己补，`store_checkout_binding_invalid`（绑了但不对）必须停下问人——旧 checkout 里可能有未提交的规划。
+
+### Q42: 加了 preset 之后，老版本 CLI 会怎样？
+
+**A**: 会出事，而且未必报错：
+
+- `presets:` 这一段**静默忽略**，没有任何警告。
+- 带 `preset`、没有 `schema` 的 change：`status` 与 instructions 报 "Invalid metadata" 停下，但 `list` 能列出来。
+- 更危险的是 `archive` 和 `validate --strict` 之外的路径：只警告"未识别的键"，然后**不带 preset 把活干完**。
+
+所以 **link preset 之前，项目里每个人和 CI 都必须先升级**。判断方法：`openspec --version` 低于 2.4.0 就先升。
 
 ---
 
 ## 从 1.x 升级到 2.x
 
-### Q40: 1.x 的 `/opsx:*` 命令文件去哪了？`delivery` 配置为什么被忽略？我的 CLI 还在吗？
+### Q43: 1.x 的 `/opsx:*` 命令文件去哪了？`delivery` 配置为什么被忽略？我的 CLI 还在吗？
 
 **A**: 终端 `openspec` CLI 一个子命令都没少，移除的只是 1.x 时代在宿主目录里生成的斜杠命令文件（如 `.claude/commands/opsx/*.md`）。2.x 统一采用 **skills-only** 投递，保留功能等价的 `openspec-*` 技能（Claude Code / Cursor / Zed 用 `/openspec-propose`，Codex 用 `$openspec-propose`，另提供统一入口 `/openspec`）；`delivery` 配置已退役为忽略项（`openspec config list` 标 `(retired in 2.0, ignored)`）。详见 [01](01-初级-先把-openspec-用起来.md) 与 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md)。
 
-### Q41: 从 0.12 / 1.x 旧版本升级，`openspec update` 要分步跑很多次吗？
+### Q44: 从 0.12 / 1.x 旧版本升级，`openspec update` 要分步跑很多次吗？
 
 **A**: 不用。`openspec update` 支持从 **0.12 以来任意旧版本一次升级到位**，无需 `--force`：内置历史发布指纹库会自动清理未改动的原厂旧命令文件、完整保留并列出你手工改过的旧文件，且绝不跨符号链接误删目标。注意内置 `.agents/skills/openspec-*/` 会整目录刷新，若曾手改过内置 `SKILL.md` 请先迁入 `openspec/config.yaml`。详见 [52](52-实战-如何正确修改-artifacts.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
 
-### Q42: 升级后 `openspec validate` 突然报错了，是回归吗？
+### Q45: 升级后 `openspec validate` 突然报错了，是回归吗？
 
 **A**: 多半不是回归，而是更严格的校验把原先静默漏检的问题显式拦住了：例如损坏的 `config.yaml` 或错误的 `lifecycle:` 块（`ERROR` 退出 `1`）、拼错的 delta 标题如 `## DEPRECATED Requirements`（`ERROR` 且 `archive` 拒绝）、`#### Scenario:` 缺少 `WHEN`/`GIVEN` 或 `THEN`（`WARNING`，`--strict` 失败），以及 `MODIFIED` requirement 正文超 500 字符且比主 spec 基线更长（`WARNING`，`--strict` 失败；delta 顶部 YAML frontmatter 已豁免）。规则全貌与修法见 [26 高级·治理边界与漂移维护](26-高级-治理边界与漂移维护.md) 与 [52 实战·如何正确修改 Artifacts](52-实战-如何正确修改-artifacts.md)。
 

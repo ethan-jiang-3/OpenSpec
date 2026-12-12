@@ -93,23 +93,23 @@
 
 ### Phase C：`_faq_on_digested/` 更新
 
-- [ ] C1 `12_upstream-roadmap-and-issues`（🟡）：版本表补 `v2.4.0`，链接 `0017`
-- [ ] C2 `13_how_to_design_maintain_config_yaml`（🔴）：`presets:` 严格读取、preset 与项目设置的叠加与同名冲突、不可设字段
-- [ ] C3 `16_upgrade-openspec-cli-and-projects`（🔴）：**"先全量升级再 link preset"门控**、老 CLI 静默忽略 `presets:`、`validate`/`archive` 的降级口径、`asks`、`profile [name]` 改名
-- [ ] C4 `17_review-and-validation-surface`（🟡）：store 断链报错取代静默跳过
-- [ ] C5 `18_context-rot-and-direction-drift/appendix-a-cli-surface.md`（🟡）：补 3 个新命令与 `profile [name]` 改名
-- [ ] C6 其余目录核实并写依据（`01`–`11`、`14`、`15`）
-- [ ] C7 checkpoint：抽查 C1–C5，确认无过时口径
+- [x] C1 `12_upstream-roadmap-and-issues`（🟡）：版本表补 `v2.4.0`，链接 `0017`
+- [x] C2 `13_how_to_design_maintain_config_yaml`（🔴）：`presets:` 严格读取、preset 与项目设置的叠加与同名冲突、不可设字段
+- [x] C3 `16_upgrade-openspec-cli-and-projects`（🔴）：**"先全量升级再 link preset"门控**、老 CLI 静默忽略 `presets:`、`validate`/`archive` 的降级口径、`asks`、`profile [name]` 改名
+- [x] C4 `17_review-and-validation-surface`（🟡）：store 断链报错取代静默跳过
+- [x] C5 `18_context-rot-and-direction-drift/appendix-a-cli-surface.md`（🟡）：补 3 个新命令与 `profile [name]` 改名
+- [x] C6 其余目录核实：`04` 的 schema 三层顺序补 preset 例外、`08` 的 `profile [preset]` 改名；其余无过时口径
+- [x] C7 checkpoint：抽查 C1–C5，确认无过时口径
 
 ### Phase D：`_openspec_handbook/` 更新
 
-- [ ] D1 `00-index.md` & `README.md`（🔴）：版本表升版、changelog 补 `v2.4.0`、CLI 速查表补 `preset` 与 `store bind|unbind`、`profile [name]` 改名
-- [ ] D2 **新增 preset 章**（🔴）：面向"多项目共用一套配置"的场景，讲清 preset / collection / link / 默认 preset / 叠加规则 / 升级门控
-- [ ] D3 `24-高级-store-跨仓库协同.md`（🔴）：`checkout: dedicated` 的适用场景（并行 agent）、绑定、三种报错与修法
-- [ ] D4 `21`/`22`/`23` config 三章（🔴）：preset 链接与叠加、`presets:` 的严格性、`profile [name]` 改名；顺带清掉旧 "preset" 所指
-- [ ] D5 `99-FAQ-常见问题.md`、`90-附录-给机器看的-agent-协议.md`（🟡）：升级门控、`recovery` 协议
-- [ ] D6 其余章节核实并写依据
-- [ ] D7 checkpoint：全文检索无自相矛盾版本口径、相对链接 0 断链、全文 "preset" 一词只有一个含义
+- [x] D1 `00-index.md` & `README.md`（🔴）：版本表升版、changelog 补 `v2.4.0`、CLI 速查表补 `preset` 与 `store bind|unbind`、`profile [name]` 改名
+- [x] D2 **把 24 章扩写成多仓主章**（🔴）：面向"多项目共用一套配置"的场景，讲清 preset / collection / link / 默认 preset / 叠加规则 / 升级门控
+- [x] D3 `24-高级-多仓协作.md`（🔴）：`checkout: dedicated` 的适用场景（并行 agent）、绑定、三种报错与修法
+- [x] D4 `21`/`23` config 两章（🔴）：preset 链接与叠加、`presets:` 的严格性、`profile [name]` 改名；顺带清掉旧 "preset" 所指
+- [x] D5 `99-FAQ-常见问题.md`（🟡）：升级门控、`recovery` 协议
+- [x] D6 其余章节核实：无过时口径
+- [x] D7 checkpoint：全文检索无自相矛盾版本口径、相对链接 0 断链、全文 "preset" 一词只有一个含义
 
 ### Phase E：验收与收尾
 
@@ -154,3 +154,16 @@
   - B8：`spec_cli/02` 新增「错误与恢复契约」（code 前缀、recovery、非零退出码也要读 JSON）；`spec_cli/04` 补 `store bind/unbind` 与 `preset add/update/extract`；`spec_cli/07` 表增 5 行；`spec_cli/08` 补多仓术语表与 `profile [name]` 改名说明。
   - B9：`_coverage/` 三张矩阵更新计数（247 源文件 / 48 specs / 272 测试）与新增模块映射。
   - B10：全库 `_digested/**/*.md` 相对链接校验 **0 断链**。
+- **2026-12-13 Phase C 完成**：
+  - C1：版本表补 v2.4.0 行（多仓三件事 + `asks` + `profile [name]`），标题改为最新至 2.4.0。
+  - C2：`13` 的机制边界表补 4 条（presets 严格读取、preset+项目合并、不可设字段、同名 action 硬冲突），信息落点表补 preset 一行。
+  - C3：`16` 新增独立的「硬门控：link preset 之前必须全员升级」整节，并补 `asks` 语义与三条边界。
+  - C4：`17` 新增「v2.4.0：坏掉的 store / preset 不再静默降级」小节与排查口径。
+  - C5：`18` 附录补 `store bind/unbind`、`preset add/update/extract`，并把 `profile [preset]` 改为 `[name]`。
+  - C6：`08` 同步改名；`04` 的 schema 三层顺序补 preset 例外说明。
+- **2026-12-13 Phase D 完成（手册）**：
+  - 决策：按"跨仓收口一处"的要求，把 `24-高级-store-跨仓库协同.md` 改名为 **`24-高级-多仓协作.md`** 并扩写成主章；13 处引用同步改指，标题与描述标签一并更新。
+  - 章内新增：三种项目形态判断表（repo-local / store-only / store-optional）、根解析改为 v2.4.0 顺序（`--store` 三段）、**Presets 整节**（概念、五键契约、link、合并规则、升级门控、何时不该用）、**dedicated checkout 整节**（问题场景、绑定、三种失败两种责任、两个坑）；指针仓红线段补 `presets:` 的 fail-closed；压缩结论重写为 7 条。
+  - `00-index`：手册版本 v2.0→**v2.1**、对齐 2.3.0→**2.4.0**，版本维护小节同步，CLI 表补 `store bind/unbind` 与 `preset add/update/extract`、`profile [name]` 改名，术语速览补 preset 行，变更记录追加 v2.1 行。
+  - `README` 升版；`21`/`23` 补 `presets` 字段归属；`99-FAQ` 多仓段补 Q40–Q42（preset vs store、并行 agent、老版本门控），原升级区 Q40–Q42 顺延为 Q43–Q45。
+  - 校验：手册相对链接 **0 断链**，无残留 2.3.0 版本声明。

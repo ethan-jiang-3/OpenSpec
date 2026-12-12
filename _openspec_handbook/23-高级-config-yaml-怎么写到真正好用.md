@@ -82,8 +82,9 @@ CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.y
 | `rules` | `Record<artifactId, string[]>` | 否 | 按 artifact ID 精确分流，仅注入同名 artifact 的生成指令（文本模式包裹在 `<rules>` 中）；所有可用 schema 都不认识的 key 会告警 |
 | `operations` | `{ apply?: { guidance?: string[] }, archive?: { guidance?: string[] } }` | 否 | 仅支持 `apply` 与 `archive`，各自的 `guidance` 分别注入 `instructions apply` 与 `instructions archive`（`instructions create` 没有 `operationGuidance`） |
 | `lifecycle` | `{ actions?: Record<kebabId, { title?, description?, instructions }>, triggers?: Array<{ on, action, mode }> }` | 否 | 由独立严格解析器读取，按检查点注入 `instructions create` / `apply` / `archive`（`/openspec-verify-change` 显式忽略），由 `openspec lifecycle actions` 与 `openspec validate --all` 严格校验；pointer-only 仓库禁止本地声明 |
-| `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions` 组装引用索引（详见 [24](24-高级-store-跨仓库协同.md)） |
-| `store` | `string` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store；本地已有规划目录时忽略并告警（详见 [24](24-高级-store-跨仓库协同.md)） |
+| `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions` 组装引用索引（详见 [24](24-高级-多仓协作.md)） |
+| `store` | `string` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store；本地已有规划目录时忽略并告警（详见 [24](24-高级-多仓协作.md)） |
+| `presets` | `Array<{ repo, sha, use } \| { path, use }>` | 否 | 声明 link 哪些 preset collection（v2.4.0）。**严格读取**：结构/URL/sha/路径任一不合法即报错，不像其它字段那样「警告并丢弃」。值无法来自 preset 自身（preset 不能 link preset）。详见 [24](24-高级-多仓协作.md) |
 | `githubCopilot` | `{ cloudAgent?: boolean }` | 否 | 记录是否生成 GitHub Copilot 云端 coding-agent 工作流与 agent 文件（需配合仓库内 `project` 技能作用域） |
 | `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 存放作用域（例如写入 `skillsScope: project`，使 `openspec update` 不再重复询问迁移） |
 

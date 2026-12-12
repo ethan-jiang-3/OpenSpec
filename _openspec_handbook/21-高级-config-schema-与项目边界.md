@@ -66,7 +66,8 @@ OpenSpec 共识别 **9 个顶层字段**，按边界分为三组：
 | 分组 | 顶层字段 | 职责边界 |
 |------|----------|----------|
 | **工作流与提示注入**（日常手写） | `schema`、`context`、`rules`、`operations`、`lifecycle` | 默认 schema 选择、全局项目背景（50 KB 上限）、按 artifact ID 分流的结构化规则、Apply/Archive 轻量静态提示，以及绑定到 `create`/`apply`/`archive` 前后或 `custom.*` 的命名检查点动作 |
-| **跨仓库 store 关联**（多仓可选） | `references`、`store` | `references` 声明只读引用的上游 store；`store` 仅在无本地 `specs/`/`changes/` 的 config-only 目录下作为规划 root 指针（详见 [24](24-高级-store-跨仓库协同.md)） |
+| **跨仓库 store 关联**（多仓可选） | `references`、`store` | `references` 声明只读引用的上游 store；`store` 仅在无本地 `specs/`/`changes/` 的 config-only 目录下作为规划 root 指针（详见 [24](24-高级-多仓协作.md)） |
+| **跨项目配置复用**（v2.4.0，多仓可选） | `presets` | 声明 link 哪些 preset（schema/context/rules/operations/lifecycle 的可版本化打包）；严格读取，写错即报错。详见 [24](24-高级-多仓协作.md) |
 | **工具与技能投递偏好**（多由 CLI 维护） | `skillsScope`、`githubCopilot` | `skillsScope`（`project` / `global`）记录技能存放作用域；`githubCopilot.cloudAgent` 记录是否生成 GitHub Copilot 云端 coding-agent 文件 |
 
 其中 `lifecycle:` 刻意采用**独立严格解析（fail-closed）**边界：弹性配置解析器会先把顶层 `lifecycle:` 剥离出去，由专门的严格解析器单独校验。因此 `lifecycle:` 写错键名或出现重复键时，不会拖垮 `list`、`status`、`instructions <artifact>` 等普通命令；同时在 `openspec lifecycle actions`、`openspec validate --all` 与 `openspec instructions create|apply|archive`（返回 `lifecycleError`）中绝不静默放行。另外，仅声明 `store: <id>` 的 pointer-only 仓库**禁止在本地声明 `lifecycle:`**——Store 自己的 `openspec/config.yaml` 是唯一权威，不做 repo + store 合并，本地声明会被直接判错。
@@ -253,7 +254,7 @@ CLI 会将 `./specs/`、`specs/` 以及 Windows 路径分隔符归一后再判�
 - `openspec/config.yaml` 的 `references:` 声明跨仓只读引用（或 config-only 指针目录用 `store:` 指向外部规划 root）
 - `openspec context` 查看当前 working set（默认纯查询，只有显式传入 `--code-workspace` 才写 workspace 文件）
 
-store 不改变 change 生命周期：一个 change 既可落在本地仓库，也可直接落在已注册的独立 Store 中，并按其 `.openspec.yaml` 与所在规划 root 的 `config.yaml` 解析 schema。它不是单仓库 specs 变多后的默认解法——单仓库规模治理请先看 [26](26-高级-治理边界与漂移维护.md)，跨仓库协同详解见 [24](24-高级-store-跨仓库协同.md)。
+store 不改变 change 生命周期：一个 change 既可落在本地仓库，也可直接落在已注册的独立 Store 中，并按其 `.openspec.yaml` 与所在规划 root 的 `config.yaml` 解析 schema。它不是单仓库 specs 变多后的默认解法——单仓库规模治理请先看 [26](26-高级-治理边界与漂移维护.md)，跨仓库协同详解见 [24](24-高级-多仓协作.md)。
 
 ---
 

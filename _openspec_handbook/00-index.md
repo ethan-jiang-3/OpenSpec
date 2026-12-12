@@ -6,8 +6,8 @@
 
 | 项 | 值 |
 |----|----|
-| **手册版本** | **v2.0** |
-| **对齐 OpenSpec** | 2.3.0 |
+| **手册版本** | **v2.1** |
+| **对齐 OpenSpec** | 2.4.0 |
 | **本版日期** | 2026-12 |
 
 ---
@@ -193,7 +193,8 @@ graph LR
 | **profile** | 选择安装哪些工作流技能 | `core`（6 个工作流 + 自动附带 `/openspec` 路由 = 7 个技能）vs `custom`（从 12 个工作流中自选，非空时自动附带 `/openspec`，最多 13 个技能） |
 | **openspec（路由技能）** | 随任意非空 profile 自动安装的统一入口 skill（`/openspec` / `$openspec`），负责问答、看现状与按序路由到具体工作流技能 | 不记得具体技能名或一次提多步需求时调用；缺失技能时停下并引导 `config profile` + `update` |
 | **lifecycle（生命周期动作）** | 在 `openspec/config.yaml` 中挂在 `change.{create,apply,archive}.{before,completed}` 或 `custom.*` 钩子上的团队指令，由 CLI 随 `instructions` 投递给宿主 agent 按 `suggest` / `auto` 执行 | `openspec lifecycle actions` 查看、`openspec validate --all` 校验（CLI 从不代为执行） |
-| **store** | 全局注册的仓库 checkout；通过 `references:` 声明跨仓库依赖 | `openspec store register` → `config.yaml` 加 `references:` → `openspec context` 查看 |
+| **store** | 一个仓库，整个仓库就是 `openspec/`；多个代码仓可共享它。`store:` 决定规划放哪，`references:` 只做只读发现 | `openspec store register` → `config.yaml` 加 `references:` 或 `store:`（详见 [24](24-高级-多仓协作.md)） |
+| **preset** | 可跨项目复用的配置包（schema/context/rules/operations/lifecycle） | `openspec preset add` → change 写 `preset: <name>`（详见 [24](24-高级-多仓协作.md)） |
 | **brownfield** | 已有代码库，在上面继续改 | 接手一个跑了 3 年的系统 |
 | **greenfield** | 从零开始的新项目 | 白纸一张，全新设计 |
 
@@ -248,12 +249,17 @@ graph LR
 | `openspec instructions [artifact\|create\|apply\|archive] [--change <name>] [--schema <name>] [--store <id>] [--json]` | 输出指定 artifact 或 `create` / `apply` / `archive` 操作的生成与执行指令（含按需附加的 `lifecycle` 动作，支持 `--json`） |
 | `openspec lifecycle actions [--at <hook>] [--store <id>] [--json]` | 只读列出 `openspec/config.yaml` 中配置的生命周期动作并校验 `lifecycle:` 块（CLI 不执行任何动作） |
 | `openspec archive [name] [-y] [--skip-specs] [--no-validate] [--store <id>] [--json]` | 归档已完成 change 并更新主 `specs/`（注：CLI 确定性 spec merge 处于维护模式，AI agent 请优先走 `/openspec-archive-change`） |
-| `openspec config <profile\|path\|list\|get\|set\|unset\|reset --all\|edit> [--scope global]` | 查看与修改全局配置（`profile [preset]` 切换 `core`/`custom` 工作流技能集；`list [--json]`、`get`、`set <key> <value> [--string] [--allow-unknown]`、`unset`、`reset --all [-y]`、`edit` 管理配置项） |
+| `openspec config <profile\|path\|list\|get\|set\|unset\|reset --all\|edit> [--scope global]` | 查看与修改全局配置（`profile [name]` 切换 `core`/`custom` 工作流技能集，v2.4.0 起参数由 `[preset]` 改名；`list [--json]`、`get`、`set <key> <value> [--string] [--allow-unknown]`、`unset`、`reset --all [-y]`、`edit` 管理配置项） |
 | `openspec update [path] [--force] [--dry-run [--json]]` | 刷新已安装的工作流 skills 并按内容指纹清理未改动的历史旧文件；`--dry-run`（可配 `--json`）预演计划不落盘 |
 | `openspec install [version]` | 安装/切换 standalone 单文件可执行程序（无需 Node.js）；不自动删除旧包管理器副本 |
 | `openspec store register [path] [--id <id>] [--yes] [--json]` | 注册已有本地仓库 checkout 为本机 store |
 | `openspec store setup [id] [--path <path>] [--init-git\|--no-init-git] [--remote <url>] [--json]` | 从零创建并注册本机 store（不同于 `register` 只指向已有目录；`--remote` 仅写入 `.openspec-store/store.yaml`） |
 | `openspec store list [--json]` | 列出本机已注册的 store（别名 `ls`） |
+| `openspec store bind <path> [--json]` | 把一份 store checkout 绑定到当前项目目录（仅 `checkout: dedicated` 项目；不 clone、不建分支） |
+| `openspec store unbind [--json]` | 解除绑定；绝不删除 checkout |
+| `openspec preset add <preset...> <repo-or-path>` | 把 collection 里的 preset link 进项目（repo 形态钉 commit、会先下载） |
+| `openspec preset update [<repo>]` | 把 collection 前移到最新 commit 并打印 diff |
+| `openspec preset extract <preset> <path>` | 把本项目配置搬成一个 preset 并 link 它（逐步可回滚） |
 | `openspec store unregister <id> [--json]` | 取消注册（只删注册表项，保留本地文件） |
 | `openspec store remove <id> [--yes] [--json]` | 取消注册并删除本地文件夹（含嵌套已注册 store 时拒绝） |
 | `openspec store doctor [id] [--json]` | 从注册表视角检查已注册 store 的元数据、目录与 Git 状态 |
@@ -295,7 +301,7 @@ graph LR
 | [21-高级-config-schema-与项目边界.md](21-高级-config-schema-与项目边界.md) | 看清配置和结构边界 | 想定制或深入理解的人 |
 | [22-高级-项目级全局约束到底放哪.md](22-高级-项目级全局约束到底放哪.md) | 判断目录/TDD/style/regression 等全局约束该落在哪层 | 想把项目级原则和 capability spec 彻底分开的人 |
 | [23-高级-config-yaml-怎么写到真正好用.md](23-高级-config-yaml-怎么写到真正好用.md) | 讲 `config.yaml` 怎样从空配置写成强配置 | 想把项目级配置写出真实约束力的人 |
-| [24-高级-store-跨仓库协同.md](24-高级-store-跨仓库协同.md) | 可选的跨仓库 OpenSpec 引用与按需读取 | 当前 change 需查看已 checkout 的其他仓库 specs 的人 |
+| [24-高级-多仓协作.md](24-高级-多仓协作.md) | 多仓协作主线：三种项目形态、store 外置规划、presets 复用配置、dedicated checkout 并行 | 规划要跨多个代码仓，或想跨项目复用同一套配置的人 |
 | [25-高级-自定义-schema-创建自己的工作流.md](25-高级-自定义-schema-创建自己的工作流.md) | 自定义 schema——从 fork 到完全自定义 DAG | config.yaml 不够用、想创建自己工作流的人 |
 | [26-高级-治理边界与漂移维护.md](26-高级-治理边界与漂移维护.md) | **治理边界**（机器强制什么、只是建议什么）+ agent 上下文注入与预算 + capability 身份与 path identity + 归档五道闸门 + specs/方向漂移维护 | 想搞懂「它到底管不管」、specs 怎么切、为什么会漂、怎么守的人 |
 | [50-实战-claude-code-里的-openspec-到底怎么落地.md](50-实战-claude-code-里的-openspec-到底怎么落地.md) | 看 Claude Code 落地 | 想把 OpenSpec 放进 Claude Code 工作流的人 |
@@ -315,7 +321,7 @@ graph LR
 | [`10-three-layer-model.svg`](figures/10-three-layer-model.svg) | [10 中级](10-中级-把核心概念真正串起来.md) | 三层事实模型与归档汇流全景 |
 | [`22-constraint-placement-decision-tree.svg`](figures/22-constraint-placement-decision-tree.svg) | [22 高级](22-高级-项目级全局约束到底放哪.md) | 项目级约束归位决策树（7 槽位） |
 | [`23-config-injection-map.svg`](figures/23-config-injection-map.svg) | [23 高级](23-高级-config-yaml-怎么写到真正好用.md) | `config.yaml` 9 顶层字段与 5 消费者路由 |
-| [`24-store-two-patterns.svg`](figures/24-store-two-patterns.svg) | [24 高级](24-高级-store-跨仓库协同.md) | Store 双模式协同与诊断边界 |
+| [`24-store-two-patterns.svg`](figures/24-store-two-patterns.svg) | [24 高级](24-高级-多仓协作.md) | Store 双模式协同与诊断边界 |
 | [`25-schema-escalation-and-resolution.svg`](figures/25-schema-escalation-and-resolution.svg) | [25 高级](25-高级-自定义-schema-创建自己的工作流.md) | 自定义 Schema 四级递进与三层解析优先级 |
 | [`26-hard-vs-soft-governance.svg`](figures/26-hard-vs-soft-governance.svg) | [26 高级](26-高级-治理边界与漂移维护.md) | 硬能力与软能力治理边界全景 |
 | [`50-claude-code-delivery.svg`](figures/50-claude-code-delivery.svg) | [50 实战](50-实战-claude-code-里的-openspec-到底怎么落地.md) | Claude Code 投递拓扑与双钩子分层 |
@@ -417,8 +423,8 @@ graph LR
 
 **两个版本维度（别混）**：
 
-- **手册版本**（`v2.0`）：本手册自身的版次。理解加深、内容大修时升版。
-- **对齐 OpenSpec**（`2.3.0`）：本手册当前对应的 OpenSpec 上游版本。
+- **手册版本**（`v2.1`）：本手册自身的版次。理解加深、内容大修时升版。
+- **对齐 OpenSpec**（`2.4.0`）：本手册当前对应的 OpenSpec 上游版本。
 
 **freshness 约定**：
 
@@ -448,3 +454,4 @@ graph LR
 | v1.17 | 2026-12 | 2.3.0 | 对齐 v2.2.0/v2.3.0：**v2.2.0 新增统一入口路由技能 `/openspec`**（含 `references/answers.md` 与 `references/where-things-stand.md`，非空 profile 自动附带，技能总数增至 13 个，保留各独立 skill 的 Tab 补全快捷方式）；**v2.3.0 新增 Lifecycle Actions（`lifecycle:`）**——支持在 `openspec/config.yaml`（或 Store 配置）中定义 `actions` 与 `triggers`（`suggest`/`auto`），新增只读命令 `openspec lifecycle actions [--at <hook>]` 与 `openspec instructions create`，并将 `change.{create,apply,archive}.{before,completed}` 检查点接入 `new`/`propose`/`explore`/`ff`/`onboard`/`apply`/`archive`/`bulk-archive`（`verify` 显式忽略），`validate --all` 同步校验 `lifecycle:`；project-local `openspec update` 严格隔离不再修改全局 skills（`#2332`）；缺失 skill 时不再用 CLI 步骤替代（`#2328`）；`openspec archive --help` 声明 CLI 确定性 spec merge 处于维护模式（`#2326`）；`skills` 依赖升级至 `1.9.0`。依据见 [`0016`](../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)。 |
 | v1.18 | 2026-12 | 2.3.0 | **全手册 v2.3.0 深度同步、事实勘误与架构图体系升级**：① 在 `_openspec_handbook/figures/` 新增 8 张手绘架构 SVG（覆盖工作流路由、三层模型、`config.yaml` 注入、Store 双模式、硬/软治理边界、Claude Code 投递拓扑、Lifecycle 与 CI 流水线、机器协议运行时闭环），并写入《内容宪章》明确 SVG 与 Mermaid 分工；② 逐篇完成 v2.3.0 全量勘误：`90` 修正 `operationGuidance` 为 `string[]`、`cline` 归回 33 个 universal 工具、`Eve` 归属与 `delivery` 退役语义，补齐 `instructions create` / `lifecycle actions` JSON 载荷、`/openspec` `#2328` 缺失技能契约与退出码契约；③ `99`/`00`/`README` 统一 7/13 技能口径、9 字段 `config.yaml`、`/openspec-archive-change` 与 CLI 维护模式双轨、`validate`/`context`/`config` 参数与 `profile`/`lifecycle`/`openspec` 术语定义。 |
 | v2.0 | 2026-12 | 2.3.0 | **Handbook v2.0 里程碑重构**：① 确立 `21/22/23/52/53/55` 单一事实源边界，消除跨章重复并修复 `01`/`51`/`90` 的主干逻辑与机器时序连贯性；② 全书正文统一为 OpenSpec 2.3.0 现在时态叙述，彻底剥离正文中的历史 PR 编号与零散版本补丁标记，历史变更收归本节统一归档；③ `99-FAQ` 清除 `Q11a`/`Q20a–b`/`Q27a–j` 补丁编号并重新顺排，隔离「从 1.x 升级到 2.x」专区；④ `figures/` 补全为 **13 张架构与决策 SVG 图解**并建立全书图解索引，`00-index` 与 `README` 同步升级并 1 对 1 对齐 8 条阅读路径。 |
+| v2.1 | 2026-12 | 2.4.0 | **多仓成为独立主线，并吸收 v2.4.0 的两个新机制**：① 24 章由「Store 跨仓库协同」扩写改名为 **「多仓协作（Store / Presets / 并行 checkout）」**，新增「三种项目形态」判断表（repo-local / store-only / store-optional，判据是 `openspec/` 里有没有 `specs/` 或 `changes/`）、根解析改为 v2.4.0 顺序（`--store` 走「外层 checkout → 绑定 → 注册表」）、新增 **presets** 与 **dedicated checkout** 两整节；② 手册侧与 `_digested/multi-repo/` 明确分工（手册讲怎么选怎么配，机制深度在 `_digested`）；③ `00`/`README` 升版并补 `store bind/unbind`、`preset add/update/extract` 命令、`profile [name]` 改名；④ `21/23` 补 presets 归属，`99` 补多仓问答。依据见 [`0017`](../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)。 |
