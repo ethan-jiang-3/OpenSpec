@@ -1,0 +1,136 @@
+# Plan 16：OpenSpec v2.4.0 完全同步计划
+
+> 本文件是可中断、可恢复的执行账本。同步期间发现一项、完成一项、验证一项，就在对应 checkbox 和进度日志中登记；不能只改正文而不更新本计划。
+>
+> **本计划的范围只有 `v2.3.0` → `v2.4.0`**。`v2.4.0` 之后 `upstream/main` 上的提交（`05124771` `fix: restore v-prefixed Changesets release tags`，只动 `pnpm-workspace.yaml` 与一个测试）不纳入本计划与 0017 的记录范围。
+
+## 当前状态
+
+- **计划状态**：Phase 0 与 Phase A 已完成，**停在人工复核点**，Phase B–E 未开始
+- **本地分支**：`ethan`（源码同步提交 `4a0c7f0d`，已推送基线 `fb3d3326`）
+- **旧基线**：OpenSpec `v2.3.0`，tag/commit `1cd87c4e`
+- **目标基线**：OpenSpec `v2.4.0`，tag/commit `ba2f20bb`（2026-12-11 22:29 UTC 发布）
+- **upstream 区间**：`1cd87c4e..ba2f20bb`
+- **提交数量**：7（含 1 个 Version Packages：`ba2f20bb`=2.4.0）
+- **源码规模**：141 files changed，13956 insertions(+)，541 deletions(-)
+- **范围纪律**：只认 `v2.4.0` 这个 tag，tag 之外的提交一律不纳入本计划
+- **合入方式**：`git merge --squash v2.4.0`，无 merge commit、无 upstream 血缘
+
+## 状态图例
+
+- `[ ]` 未开始
+- `[-]` 进行中；同一阶段最多保留一个 `[-]`
+- `[x]` 已完成并满足该项完成标准
+- `[~]` 已核实无需修改；必须在条目后写明依据
+- `[!]` 有阻塞；必须在「阻塞与决策」中记录现象、证据和恢复入口
+
+## 中断恢复协议
+
+1. 将正在执行的唯一条目标记为 `[-]`，不要把未验收工作标成 `[x]`。
+2. 在「进度日志」记录最后完成的文件、尚未完成的文件、已运行的验证及结果。
+3. 恢复时先复核：`git diff --diff-filter=MD v2.4.0 HEAD`（Phase 0 完成后）必须为空；若不为空，先查清是谁改了上游路径，再继续。
+4. 若发现计划漏项，先追加 checklist，再继续编辑。
+5. **Phase 0 完成并提交 `chore: sync upstream v2.4.0` 后，Phase A–D 严禁再动 `src/`、`test/`、`scripts/`、`bin/`、`package.json`**；只改三套资料与本计划。
+6. 环境注意：本机 pnpm 的 store 与 `node_modules/.modules.yaml` 记录不一致，直接 `pnpm install --frozen-lockfile` 会因无 TTY 拒绝清空 `node_modules`。用 `CI=true pnpm install --frozen-lockfile --store-dir /Users/bowhead/OpenSpec/.pnpm-store/v10`（本地已填充，18s 完成）。
+
+---
+
+## 一、同步原则（继承 0013–0016）
+
+1. **只新增 squash**：`git fetch upstream --tags` + `git merge --squash v2.4.0`，不新增真正的 `merge` 或 `rebase`。
+2. **三步验收（合并暂存区提交前必跑）**：
+   ```bash
+   git diff --name-only --diff-filter=U                                        # 1) 冲突必须为 0（冲突一律取上游）
+   git diff --diff-filter=MD --name-only v2.4.0                                # 2) 自动合并漂移必须为空（否则 git checkout v2.4.0 -- <path>）
+   git -c core.quotepath=false diff --name-only v2.4.0 HEAD \
+     | grep -vE '^(_digested|_faq_on_digested|_openspec_handbook)/|^CONTEXT\.md$'  # 3) 必须为空
+   ```
+   > 第 3 步必须关 `core.quotepath`：中文路径默认会被 git 加引号转义，直接用 grep 会静默漏判（本轮已踩过）。
+3. **本版核心新增概念（已对照源码定稿）**：
+   - **Presets（2.4.0）**：`config.yaml` 新增 `presets:` 严格读取；preset 是与 `config.yaml` 同格式的 YAML（必设 `schema`，可设 `context`/`rules`/`operations`/`lifecycle`，不可设 `store`/`references`/`githubCopilot`）；preset collection 是带 `presets/` 与 `schemas/` 的 git 仓库或本地目录；change 用 `.openspec.yaml` 的 `preset:` 取代 `schema:`；新增 `openspec preset add|update|extract`；schema 解析从"按名字"改为"按 change 的 schema 目录"，先查该 preset collection 再查内置。
+   - **Dedicated store checkouts（2.4.0）**：`store:` 新增 map 形式 `{ id, checkout: shared|dedicated }`；绑定文件 `openspec/.local/store-checkout.yaml`；新增 `openspec store bind|unbind`；三种错误码 `store_checkout_unbound`（`recovery: agent`）/ `store_checkout_binding_invalid` / `store_checkout_project_mismatch`（后两者 `recovery: user`）；`--store` 优先级改为 外层 checkout → 绑定 → 注册表。
+   - **Project check 收归 router + `recovery` 协议（2.4.0）**：`src/core/templates/workflows/project-root.ts` 的 `buildProjectRootGuard()` 同时生成 12 个 workflow skill 与 router 的 project check 文本；router 从"末尾简短说明"升级为完整入口判定；store 断链不再静默跳过（#2365）。
+   - **`update --dry-run --json` 增加 `asks`（2.4.0）**：`--force` 恒 `false`，不含 CLI 升级提示。
+   - **命名让位**：`openspec config profile [preset]` 参数改名 `[name]`，错误文案同步改。**本仓库三套资料里的旧 "preset" 用法必须跟着改。**
+
+---
+
+## 二、执行阶段
+
+### Phase 0：源码同步与门禁验证
+
+- [x] 0.1 确认本地工作区干净且上游路径无改动：`git status -sb` 干净、`git diff --stat v2.3.0 HEAD -- src scripts test bin build.js package.json` 为空；先推送 plan-15 的 3 个提交（`6e1a2d9d..fb3d3326`）
+- [x] 0.2 执行 `git merge --squash v2.4.0`；27 处冲突（`.github/workflows/ci.yml`、`CHANGELOG.md`、`docs-lab/*`、`openspec/specs/cli-init/spec.md`、`package.json`、`skills/*`、`src/*`、`test/*`）全部 `git checkout v2.4.0 -- <path>` 取上游版本
+- [x] 0.3 跑通「三步验收」：冲突 0、`--diff-filter=MD` 为空、非资料路径差异为空（无 M、无 D）
+- [x] 0.4 执行门禁：`CI=true pnpm install --frozen-lockfile --store-dir .pnpm-store/v10`（依赖零变更，lockfile 未动）、`pnpm build` 通过、`pnpm test` 全绿（272 文件，271 passed / 1 skipped；7174 tests passed / 19 skipped）、`node bin/openspec.js --version` = `2.4.0`
+- [x] 0.5 单独提交源码同步：`git commit -m "chore: sync upstream v2.4.0"`（`4a0c7f0d`，未推送 `upstream`）
+
+### Phase A：upstream 行为审计 → `_change_log/0017-v2.3.0-to-v2.4.0.md`
+
+- [x] A1 产出 `0017-v2.3.0-to-v2.4.0.md`：覆盖 `v2.4.0` 全部 7 个提交，附三套资料影响矩阵
+- [x] A2 源码精校（对照真实源码与仓库内 design/spec 核实结构、签名、状态与边界）：
+  - `openspec/changes/add-presets/{proposal,design}.md` 与 `src/core/presets/*`：preset 文件契约、link 严格读取、下载布局、schema 按目录定位、`extract` 回滚
+  - `openspec/changes/archive/2026-12-10-add-dedicated-store-checkouts/{proposal,design}.md`、`src/core/store/{bind,binding}.ts`、`src/core/root-selection.ts`：配置 map 形式、绑定文件、三种错误码与 `recovery` 归属、`--store` 优先级
+  - `src/core/templates/workflows/project-root.ts`、`skills/openspec/SKILL.md`、`skills/openspec-*/SKILL.md`：guard 生成方式与 router 判定顺序
+  - `src/core/update-plan.ts`、`src/core/update.ts`：`asks` 语义与 `shouldPrompt()` 收敛
+  - `src/cli/commands/config.ts`、`src/commands/config.ts`：`profile [preset]` → `[name]` 改名
+- [x] A3 checkpoint：`0017` 完成，影响矩阵给出每套资料的分级（🔴 必改 / 🟡 核实 / 🟢 无影响），并标注"preset 术语撞车"为 Phase B–D 的强制处理项
+
+### Phase B：`_digested/` 更新
+
+- [ ] B1 `README.md`：SSOT 基线行 → `v2.4.0`（`ba2f20bb`）；子目录表补 presets 专题入口
+- [ ] B2 **新增 presets 机制专题**（🔴，本轮最大缺口）：`src/core/presets/` 12 模块当前零覆盖。至少覆盖 preset 文件契约与不可设字段、collection 布局、link 与钉住、下载布局与原子落地、schema 按目录定位、`extract` 的回滚协议、Git 安全基线
+- [ ] B3 `system/03-planning-home-与-store-模型.md`、`mechanisms/01-store-模型与仓库协同.md`（🔴）：`checkout: dedicated`、绑定文件格式、三种错误码与 `recovery`、`--store` 优先级变更
+- [ ] B4 `system/04-agent-contract-与工具投递.md`、`mechanisms/02-tool-delivery.md`（🔴）：project check 收归 router、`buildProjectRootGuard()` 一处生成、`recovery` 契约、store 断链报错
+- [ ] B5 `system/05-lifecycle-总览.md`（🔴）：lifecycle 可来自 preset、同名 action 冲突即 fail-closed
+- [ ] B6 `schema/`（`04`/`05`/`06`，🟡）：schema 解析新增"按 change 的 preset collection 优先"一层；核实四层注入表述是否仍成立
+- [ ] B7 `workflows/00`–`12`（🟡）：各技能的 project check 段落改写；`12-update.md` 补 `asks`
+- [ ] B8 `spec_cli/`（`02`/`04`/`07`/`08`，🔴）：三个新命令、`root.binding`、`asks`、`profile [name]` 改名
+- [ ] B9 `_coverage/`（🟡）：`src-coverage.md`（247 文件 +16）、`specs-coverage.md`（48 specs +1）、`tests-coverage.md`（272 测试）、`doc-assertions.md` 补本轮可机械验证断言
+- [ ] B10 checkpoint：机械全库校验 `无效 sha: 0`、`失效链接: 0`
+
+### Phase C：`_faq_on_digested/` 更新
+
+- [ ] C1 `12_upstream-roadmap-and-issues`（🟡）：版本表补 `v2.4.0`，链接 `0017`
+- [ ] C2 `13_how_to_design_maintain_config_yaml`（🔴）：`presets:` 严格读取、preset 与项目设置的叠加与同名冲突、不可设字段
+- [ ] C3 `16_upgrade-openspec-cli-and-projects`（🔴）：**"先全量升级再 link preset"门控**、老 CLI 静默忽略 `presets:`、`validate`/`archive` 的降级口径、`asks`、`profile [name]` 改名
+- [ ] C4 `17_review-and-validation-surface`（🟡）：store 断链报错取代静默跳过
+- [ ] C5 `18_context-rot-and-direction-drift/appendix-a-cli-surface.md`（🟡）：补 3 个新命令与 `profile [name]` 改名
+- [ ] C6 其余目录核实并写依据（`01`–`11`、`14`、`15`）
+- [ ] C7 checkpoint：抽查 C1–C5，确认无过时口径
+
+### Phase D：`_openspec_handbook/` 更新
+
+- [ ] D1 `00-index.md` & `README.md`（🔴）：版本表升版、changelog 补 `v2.4.0`、CLI 速查表补 `preset` 与 `store bind|unbind`、`profile [name]` 改名
+- [ ] D2 **新增 preset 章**（🔴）：面向"多项目共用一套配置"的场景，讲清 preset / collection / link / 默认 preset / 叠加规则 / 升级门控
+- [ ] D3 `24-高级-store-跨仓库协同.md`（🔴）：`checkout: dedicated` 的适用场景（并行 agent）、绑定、三种报错与修法
+- [ ] D4 `21`/`22`/`23` config 三章（🔴）：preset 链接与叠加、`presets:` 的严格性、`profile [name]` 改名；顺带清掉旧 "preset" 所指
+- [ ] D5 `99-FAQ-常见问题.md`、`90-附录-给机器看的-agent-协议.md`（🟡）：升级门控、`recovery` 协议
+- [ ] D6 其余章节核实并写依据
+- [ ] D7 checkpoint：全文检索无自相矛盾版本口径、相对链接 0 断链、全文 "preset" 一词只有一个含义
+
+### Phase E：验收与收尾
+
+- [ ] E1 构建与版本核验：`pnpm build` 通过；`node bin/openspec.js --version` = `2.4.0`
+- [ ] E2 三套资料与 `package.json` 版本一致性核对（`2.4.0`）
+- [ ] E3 更新 `_change_log/README.md`（当前工作状态表 + 目录索引新增 `0017` 与 `_plan-16`）
+- [ ] E4 评估 `_runbook-machine-upgrade.md`：本机消费项目在 `2.1.1`，若要用 presets 是**必须**先升级（老 CLI 静默忽略 `presets:`），需明确提示
+- [ ] E5 资料提交（不推送 `upstream`），并复核 `git diff --diff-filter=MD v2.4.0 HEAD` 为空
+- [ ] E6 交人复核
+
+## 阻塞与决策
+
+| 时间 | 现象 | 证据 | 恢复入口 |
+|------|------|------|----------|
+| 2026-12-12 | `pnpm install --frozen-lockfile` 因无 TTY 拒绝清空 `node_modules`（`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`） | `node_modules/.modules.yaml` 记录 `storeDir: ~/Library/pnpm/store/v10`，该路径已不存在；仓库内 `.pnpm-store/v10` 有 207M 完整副本 | 用 `CI=true pnpm install --frozen-lockfile --store-dir /Users/bowhead/OpenSpec/.pnpm-store/v10`；依赖零变更，属环境问题非同步问题 |
+| 2026-12-12 | `git diff --stat` 的路径带 `...` 截断，`git diff --name-only` 对中文路径加引号转义，导致按 `^_digested/` 过滤静默失效 | 首轮门禁 3 误判"仍有差异"，实际全部是资料目录 | 一律加 `-c core.quotepath=false`，并用 `--name-only` 而非 `--stat` |
+
+## 进度日志
+
+- **2026-12-12 计划创建**：执行 `git fetch upstream --tags` 确认上游已发布 `v2.4.0`（`ba2f20bb`，2026-12-11 22:29 UTC），并发现 0016 记为"不纳入"的 `7413e414` 已被收进该 tag。本地 `ethan` 工作区干净、上游路径相对 `v2.3.0` 零差异，具备直接执行 Phase 0 的条件。按用户选择，先推送 plan-15 的 3 个提交，再只做 Phase 0 + 记录后停下复核。
+- **2026-12-12 Phase 0 与 Phase A 完成**：
+  - 推送 `6e1a2d9d..fb3d3326` 到 `origin/ethan`。
+  - `git merge --squash v2.4.0`，27 处冲突全部取上游版本；三步验收清零；提交 `4a0c7f0d`（`chore: sync upstream v2.4.0`）。
+  - 门禁：`install --frozen-lockfile`（走 `.pnpm-store/v10`）、`pnpm build`、`pnpm test`（272 文件 / 7174 passed / 19 skipped）全绿；CLI 版本 `2.4.0`。
+  - Phase A：产出 `0017-v2.3.0-to-v2.4.0.md`。
+  - **停在人工复核点**：三套资料尚未回填，`_digested/README.md` 基线仍为 `v2.3.0`（Phase E 才改，避免资料在未回填时声称已对齐）。
