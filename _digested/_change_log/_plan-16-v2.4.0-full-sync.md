@@ -180,3 +180,11 @@
   - `mechanisms/05-cli-infra`：completion registry 增补 v2.4.0 的 5 个新子命令与改名，并给出判断依据。
   - `_coverage/doc-assertions`：新增 v2.4.0 增量段，写清三条可机械核验的断言（指针仓红线两处、`--store` 三段顺序、`recovery` 恰为 3 处）并标明 #1–#4 计数仍是 v2.1.1 基线、**不算本轮结论**。
   - 教训：B/D 阶段"其余篇目核实"只做了按关键词扫，没按"v2.4.0 改动的行为面"反查每个专题，导致 config 字段数与源码地图漏了两轮。下轮开 plan 时应把"行为面 → 专题映射"作为独立 checklist。
+- **2026-12-13 全量收尾（用户要求"全做完"）**：补齐此前挂着的三项，并顺手统一一处口径分歧。
+  - **断言全库复跑**：把 7 条断言写成可执行脚本 `_coverage/check-assertions.py`（只依赖 git 与标准库），全量跑 255 MD / 61 SVG → **全绿**：sha 218 个、sha↔PR 33 组、版本归因 12 处、行号锚点 36 处、相对链接 812 条、锚点 12 个、围栏与 SVG 0 异常。台账表已刷新为实测值，并写清三条容易误判的规则（#1 的 6 个合法例外、#7 只数行首围栏、#6 的 slug 算法）。
+  - **顺带清掉 2 处存量缺陷**：`0011` 把 Windows EPERM/EXDEV 回退错记成 `ba0f5087`（真值 `f2812f6d`，#1926，v1.13.2）；`99-FAQ` 重编号后 `52` 指向的 `#q42-…` 锚点失效（已改 `#q45-…`），另有 3 处陈旧锚点一并修。
+  - **配图**：新增 `multi-repo/figures/` 5 张 SVG（01 三堵墙、02 三种形态、03 presets 合并、04 dedicated 绑定、05 根解析顺序），全部嵌入对应篇目；手册 24 章复用一张（`24-three-setups.svg`），图解索引 13→14。每张都用 `rsvg-convert` 渲染后目视校对，修掉了 3 处文字溢出与 1 处错误的 `source` 标注。
+  - **存量图修正**：`internal-spec-driven/06` 的路由图从八行扩到九行并改标题；`handbook/23` 的注入图加 v2.4.0 注记条。
+  - **口径统一**：config.yaml 顶层键计数此前两处各算各的（`_digested` 不含 lifecycle、handbook 不含 presets），现统一为**十个顶层键**，并注明 `lifecycle` 与 `presets` 都由独立严格读取器处理。
+  - **runbook**：`_runbook-machine-upgrade.md` 补「如果哪天要用 presets：先升级，再 link」一节。
+  - 至此 plan-16 除 E6 交人复核外全部完成。
