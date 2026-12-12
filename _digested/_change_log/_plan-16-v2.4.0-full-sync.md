@@ -32,6 +32,7 @@
 4. 若发现计划漏项，先追加 checklist，再继续编辑。
 5. **Phase 0 完成并提交 `chore: sync upstream v2.4.0` 后，Phase A–D 严禁再动 `src/`、`test/`、`scripts/`、`bin/`、`package.json`**；只改三套资料与本计划。
 6. 环境注意：本机 pnpm 的 store 与 `node_modules/.modules.yaml` 记录不一致，直接 `pnpm install --frozen-lockfile` 会因无 TTY 拒绝清空 `node_modules`。用 `CI=true pnpm install --frozen-lockfile --store-dir /Users/bowhead/OpenSpec/.pnpm-store/v10`（本地已填充，18s 完成）。
+7. **下次同步起，Phase 0 直接用 [`_runbook/sync-upstream.sh`](./_runbook/sync-upstream.sh)**：一条命令完成 squash 覆盖、三轮验收与行为面报告。本轮的手工步骤保留在下面的 0.1–0.5 作为对照与出问题时的退路。
 
 ---
 
@@ -78,7 +79,7 @@
 
 ### Phase B：`_digested/` 更新
 
-- [ ] B1 `README.md`：SSOT 基线行 → `v2.4.0`（`ba2f20bb`）；子目录表补 presets 专题入口
+- [ ] B1 `README.md`：子目录表补 presets 专题入口。**SSOT 基线行留到 Phase D 收尾再改** —— 资料正文还没回填时写 `v2.4.0` 会让文档声称已对齐而实际没有（plan-15 是在 B1 就改，本轮改为后置）。
 - [ ] B2 **新增 presets 机制专题**（🔴，本轮最大缺口）：`src/core/presets/` 12 模块当前零覆盖。至少覆盖 preset 文件契约与不可设字段、collection 布局、link 与钉住、下载布局与原子落地、schema 按目录定位、`extract` 的回滚协议、Git 安全基线
 - [ ] B3 `system/03-planning-home-与-store-模型.md`、`mechanisms/01-store-模型与仓库协同.md`（🔴）：`checkout: dedicated`、绑定文件格式、三种错误码与 `recovery`、`--store` 优先级变更
 - [ ] B4 `system/04-agent-contract-与工具投递.md`、`mechanisms/02-tool-delivery.md`（🔴）：project check 收归 router、`buildProjectRootGuard()` 一处生成、`recovery` 契约、store 断链报错

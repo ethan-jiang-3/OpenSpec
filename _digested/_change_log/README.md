@@ -41,7 +41,22 @@ node bin/openspec.js --version                        # 应为 2.4.0
 
 因为上游从不碰这些路径，同步就只是“把目标 tag 的文件树盖上去”。squash 正好做到：代码树与 tag 一致，但不新增 upstream 血缘。再走真正的 merge 会新增 merge commit、以后每次都要处理；rebase 会改写本地提交的 hash（数量随资料提交增长）。**都不做。**
 
-每次同步：
+### 一条命令：`_runbook/sync-upstream.sh`
+
+步骤 1（同步上游主线）与步骤 2（保留我们的内容）已经固化成一个脚本。因为上游从不碰我们那 4 个路径，**步骤 2 天然是空操作**——squash 只覆盖上游存在的路径，我们的文件原地不动。
+
+```bash
+./_digested/_change_log/_runbook/sync-upstream.sh v2.5.0                # 计划：只报告会改什么
+./_digested/_change_log/_runbook/sync-upstream.sh v2.5.0 --apply        # 执行 + 三轮验收
+./_digested/_change_log/_runbook/sync-upstream.sh v2.5.0 --apply --gate --commit
+./_digested/_change_log/_runbook/sync-upstream.sh v2.4.0 --check        # 只验证不变量
+```
+
+脚本会：自动探测当前基线 tag → 拒绝上游侵入我们命名空间的情况 → squash 覆盖 → 冲突一律取目标 tag 版本 → 清掉上游已删的文件 → 跑三轮验收 → 打印**行为面报告**（按目录分组的上游改动 + 子系统级提示），这份报告就是步骤 3 的输入。
+
+演练校验（`--any-branch` 在临时 worktree 里跑 `v2.3.0 → v2.4.0`）产出与真实同步**逐字节相同**：141 files, +13956/−541。
+
+### 手工执行（脚本不可用时）
 
 1. **定目标**：明确指定 tag（例如 `v1.15.0`）；不跟 `upstream/main` 漂移，tag 后 main 的提交不自动纳入。
 2. `git fetch upstream --tags`
@@ -54,7 +69,7 @@ node bin/openspec.js --version                        # 应为 2.4.0
    必须为空。`git log <tag>..HEAD -- src …` 不能当判据：历史 merge 和 squash 提交都不在 tag 的祖先链上，这个 log 永远不空。
 4. `git merge --squash <tag>`
 5. 共享文件冲突一律取上游版本；本地需要的忽略项写 `.git/info/exclude`，不要改受版本控制的文件。
-6. `pnpm install --frozen-lockfile && pnpm build && pnpm test`
+6. `CI=true pnpm install --frozen-lockfile --store-dir .pnpm-store/v10 && pnpm build && pnpm test`
 7. 源码同步一个 commit：`chore: sync upstream <tag>`；资料回填与记录另计；不推送 upstream。
 
 验收：
@@ -66,6 +81,12 @@ git diff --stat <tag> HEAD                  # 只应列出 _* 与 CONTEXT.md
 ```
 
 > 需要讨论的只剩“这次钉到哪个 tag，然后 squash 盖上去”；历史 merge 不再重开。
+
+### 两个会静默骗过你的坑（已踩过）
+
+- **中文路径转义**：`git diff --name-only` 默认给非 ASCII 路径加引号转义，`grep '^_digested/'` 会**静默漏判**。一律加 `-c core.quotepath=false`，或用 `--stat` 之外的精确方式。`--stat` 还会用 `...` 截断长路径。
+- **pnpm store 不一致**：本机 `node_modules/.modules.yaml` 记录的 store 可能已不存在，直接 `pnpm install` 会因无 TTY 拒绝清空 `node_modules`（`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`）。指定仓内已填充的 store：`CI=true pnpm install --frozen-lockfile --store-dir .pnpm-store/v10`。
+- **中文标点紧跟变量名**：bash 在 UTF-8 locale 下会把 `$TAG，` 当成变量名 `TAG，` 并报 unbound variable。写脚本时一律写成 `${TAG}，`。
 
 这个目录记录每次从 upstream (Fission-AI/OpenSpec) 同步到本地的变更摘要。每条记录包含：
 
@@ -114,6 +135,8 @@ _change_log/
 ├── _plan-14-v2.1.1-doc-complete-sync.md  # 三套资料对齐 2.1.1 的逐文件计划（口径基准 + 55 个重灾清单 + 可跑验收）
 ├── _plan-15-v2.3.0-full-sync.md          # v2.3.0 源码与三套资料的可恢复完全同步计划（含 v2.2.0 / v2.3.0）
 ├── _plan-16-v2.4.0-full-sync.md          # v2.4.0 源码与三套资料的可恢复完全同步计划（Phase 0/A 已完成，停在人工复核）
+├── _runbook/sync-upstream.sh             # 把「同步上游主线 + 保留独有内容」固化成一条命令（含三轮验收与行为面报告）
+├── _runbook/upgrade-all.sh               # 本机消费项目的批量升级（含 CLI、技能收敛与残留清理）
 └── ...
 ```
 
