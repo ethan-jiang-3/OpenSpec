@@ -1,5 +1,9 @@
 # Store 模型与仓库协同
 
+> **定位：机制点速查。** 多仓的叙事主线已移到 [`../multi-repo/`](../multi-repo/00-map.md)——那里从单仓模型的四条前提讲起，按"问题 → 设计取舍 → 机制 → 失败语义"推进。本篇只保留 registry / reference / working set 的机制点。
+>
+> ⚠️ 本篇部分内容仍停在 v2.3.0 口径（`--store` 优先级、dedicated checkout、`v1.13.x store 行为修正` 之外的新错误码）。以 `multi-repo/05` 为准。
+
 ## 它解决的不是"多仓库合并"
 
 Store 模型不创建协调视图，不管理 linked repos。它就是两件事：

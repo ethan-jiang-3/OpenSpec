@@ -79,9 +79,10 @@
 
 ### Phase B：`_digested/` 更新
 
-- [ ] B1 `README.md`：子目录表补 presets 专题入口。**SSOT 基线行留到 Phase D 收尾再改** —— 资料正文还没回填时写 `v2.4.0` 会让文档声称已对齐而实际没有（plan-15 是在 B1 就改，本轮改为后置）。
-- [ ] B2 **新增 presets 机制专题**（🔴，本轮最大缺口）：`src/core/presets/` 12 模块当前零覆盖。至少覆盖 preset 文件契约与不可设字段、collection 布局、link 与钉住、下载布局与原子落地、schema 按目录定位、`extract` 的回滚协议、Git 安全基线
-- [ ] B3 `system/03-planning-home-与-store-模型.md`、`mechanisms/01-store-模型与仓库协同.md`（🔴）：`checkout: dedicated`、绑定文件格式、三种错误码与 `recovery`、`--store` 优先级变更
+- [x] B1 `README.md`：子目录表与阅读路径加入 `multi-repo/`。**SSOT 基线行留到 Phase D 收尾再改** —— 资料正文还没回填时写 `v2.4.0` 会让文档声称已对齐而实际没有（plan-15 是在 B1 就改，本轮改为后置）。
+- [x] B2 **新增 `multi-repo/` 叙事主线**（🔴，本轮最大结构改动）：`00-map` / `01-单仓模型的边界` / `02-store` / `03-presets` / `04-dedicated-checkout` / `05-硬核-根解析`。按用户要求做成"概念 → 概念背后 → 思路 → 真实现状 → 硬核源码"的渐进结构，从单仓模型四条前提（P1 一码一规划 / P2 规划跟分支 / P3 一项目一配置 / P4 一份检出一写入者）起讲，每堵墙都给出朴素修法为何失败的因果链
+- [x] B2b 事实基线：两个只读子代理分别啃完 `src/core/root-selection.ts` + `src/core/store/*` 与 `src/core/presets/*`（12 模块），产出带行号的事实清单后再动笔；`store remove` 不检查绑定、`--store` 中间层只认 dedicated 两处强断言已手工复核
+- [~] B3 `system/03-planning-home-与-store-模型.md`、`mechanisms/01-store-模型与仓库协同.md`：已加"定位降级为速查 + 过期口径以 `multi-repo/05` 为准"的注记；正文逐段回填未做，留到 B 阶段收尾一并处理（避免两处同时改造成口径分叉）
 - [ ] B4 `system/04-agent-contract-与工具投递.md`、`mechanisms/02-tool-delivery.md`（🔴）：project check 收归 router、`buildProjectRootGuard()` 一处生成、`recovery` 契约、store 断链报错
 - [ ] B5 `system/05-lifecycle-总览.md`（🔴）：lifecycle 可来自 preset、同名 action 冲突即 fail-closed
 - [ ] B6 `schema/`（`04`/`05`/`06`，🟡）：schema 解析新增"按 change 的 preset collection 优先"一层；核实四层注入表述是否仍成立
@@ -135,3 +136,8 @@
   - 门禁：`install --frozen-lockfile`（走 `.pnpm-store/v10`）、`pnpm build`、`pnpm test`（272 文件 / 7174 passed / 19 skipped）全绿；CLI 版本 `2.4.0`。
   - Phase A：产出 `0017-v2.3.0-to-v2.4.0.md`。
   - **停在人工复核点**：三套资料尚未回填，`_digested/README.md` 基线仍为 `v2.3.0`（Phase E 才改，避免资料在未回填时声称已对齐）。
+- **2026-12-12 Phase B 主体（多仓叙事）完成**：
+  - 按用户指示，本轮重点不是逐篇平推，而是把**多仓**这条历史上没讲清的主线立起来。新增 `_digested/multi-repo/` 六篇（约 900 行），结构为"单仓四条前提 → 三次断裂 → 三个机制各自补偿 → 源码级根解析"。
+  - 先派两个只读子代理分别啃 `root-selection.ts`/`store/*` 与 `presets/*`（12 模块），拿到带行号的事实清单后才动笔；`store remove` 无绑定检查、`--store` 第二层只认 dedicated 两处强断言已手工复核。
+  - `system/03` 与 `mechanisms/01` 加"降级为速查、过期口径以 `multi-repo/05` 为准"的注记，正文回填留待 Phase B 收尾统一处理。
+  - 全部内部链接已机械校验可达。下一步：B4–B9（agent 投递、lifecycle、schema、workflows、spec_cli、coverage），然后进 Phase C。

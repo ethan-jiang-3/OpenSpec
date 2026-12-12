@@ -1,5 +1,9 @@
 # PlanningHome 与 store 模型
 
+> **定位：对象字段速查。** 多仓的叙事主线（为什么会疼、三个机制各补哪条前提、根解析源码级语义）已移到 [`../multi-repo/`](../multi-repo/00-map.md)。本篇只保留"每个对象长什么样"。
+>
+> ⚠️ 本篇部分内容仍停在 v2.3.0 口径（`--store` 优先级、dedicated checkout 与绑定、`recovery` 协议）。这些以 `multi-repo/05` 为准，待 Phase B 回填时统一。
+
 ## PlanningHome
 
 `PlanningHomeKind` 只有一种：
