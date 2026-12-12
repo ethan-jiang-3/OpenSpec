@@ -1,13 +1,15 @@
 # OpenSpec 自身 Specs 覆盖矩阵
 
-> 当前仓库 `openspec/specs/*/spec.md` 共 **47** 个有效 capability spec（v2.1.1 为 44 个，v2.3.0 新增 3 个；另 `billing`、`identity` 两个空目录无 `spec.md`），已全量纳入下表追踪。
+> 当前仓库 `openspec/specs/*/spec.md` 共 **48** 个有效 capability spec（v2.3.0 为 47 个，v2.4.0 新增 `store-checkout-binding`；另 `billing`、`identity` 两个空目录无 `spec.md`），已全量纳入下表追踪。
+> v2.4.0 另有未归档 change `openspec/changes/add-presets/`（10 个 spec delta）与已归档 `2026-12-10-add-dedicated-store-checkouts/`，尚未合入主 specs。
 
 ## 已有强覆盖
 
 | spec | 覆盖位置 |
 |------|----------|
+| `store-checkout-binding`（v2.4.0 新增） | `../multi-repo/04-dedicated-checkout-并行的代价.md`、`../multi-repo/05-硬核-根解析与失败语义.md` |
 | `artifact-graph` | `../schema/`、`../internal-spec-driven/05-schema-driven-控制面.md` |
-| `change-creation` | `../multi-repo/appendix-对象与命令速查.md`、`../mechanisms/04-workflow-templates.md` |
+| `change-creation` | `../multi-repo/02-store-把规划搬出代码仓.md`、`../multi-repo/05-硬核-根解析与失败语义.md`、`../mechanisms/04-workflow-templates.md` |
 | `cli-artifact-workflow`、`graceful-status-empty` | `../spec_cli/03-workflow-runtime-api.md`、`../internal-spec-driven/` |
 | `cli-archive-instructions` | `../spec_cli/03-workflow-runtime-api.md`、`../spec_cli/02-machine-facing-cli.md` |
 | `schema-resolution` | `../schema/04-schema-解析优先级.md` |

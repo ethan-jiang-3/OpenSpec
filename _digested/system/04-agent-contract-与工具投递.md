@@ -54,6 +54,56 @@ Codex 从来没有 command surface：它接收 `.agents/skills/openspec-*/SKILL.
 
 custom profile 还有 dependency expansion：只要选择 `archive` 或 `bulk-archive` 而列表中没有 `sync`，resolver 会把 `sync` 插在第一个依赖者前；已有 `sync` 不重复、不重排，返回的 profile 仍是 custom，不降级为 core。
 
+## 根检查与 recovery 契约（v2.4.0 重构）
+
+技能是**每台机器装一次、在任何仓库里都会被 agent 看到**的。所以每个 workflow skill 开头都有一段"这个项目到底用不用 OpenSpec"的检查。v2.4.0 把这段从"每个技能各写一遍"改成了"一处生成、全部共用"。
+
+### 一个模板，两种语气
+
+`src/core/templates/workflows/project-root.ts` 的 `buildProjectRootGuard()` 生成两段文本：
+
+| 常量 | 给谁 | 语气差异 |
+|---|---|---|
+| `PROJECT_ROOT_GUARD` | 12 个 workflow skill | "在第一次写之前确认根"，`stopAction` = *Stop before writing* |
+| `ROUTER_PROJECT_ROOT_GUARD` | `openspec` router | "在回答项目相关问题、判断是否适用、选工作流之前确认"，`stopAction` = *Stop*；但通用帮助/安装/排障**不检查** |
+
+改动前后：router 净增 21 行（从"末尾一段简短说明"升级为完整入口判定），12 个 workflow skill 各 +4/−4（内容等量替换为统一文本）。
+
+### 判定顺序（五步）
+
+```text
+1. 错误里有 recovery: agent？ → 照它的 fix 做，告知用户实际做了什么，然后重试失败的命令
+                                （修复失败或需要你没有的权限 → 停下报告）
+   recovery: user？            → 停下，把 message 和 fix 原样给用户
+   （没有这个字段 ≠ 可以自行行动）
+
+2. root 是对象？ → 继续
+
+3. "root": null？ → 先看 status 里的错误，别急着当成"没 init"
+                     （openspec new change 这类命令本身会顺手创建根）
+
+4. "root": null 且 status 错误以 Declared in / Invalid store declaration in 开头、
+   且点名本项目的 openspec/config.yaml（或 .yml）？
+   → 项目用了 OpenSpec，但声明的 store 解析不了：停下，展示 message + fix
+
+5. 否则按"这个技能是怎么被唤起的"分两支：
+   自动选中 → 收起 OpenSpec、正常回答，不提示装东西、不主动提 OpenSpec
+   显式要求 → 停下并问：init / --store <id> / 不用 OpenSpec
+```
+
+第 1 步之所以排在最前，是这条设计的关键：**技能只学一条规则，不学每个错误码。** 这样将来新增一个可恢复错误，改的是 CLI 的 `recovery` 赋值，而不是 13 个技能文件。
+
+第 4 步是 v2.4.0 修掉的一个真实坑（#2365）：在此之前，一个声明了**无法解析的 store** 的项目，会被 router 当成"这个项目没用过 OpenSpec"直接跳过——用户看到的是 agent 什么都没做，而不是一条错误。
+
+### 还有一条硬约束
+
+两个分支都**禁止把创建根当成副作用**：用户没要求就不跑 `openspec init`、不手写 `openspec/` 文件、不让任何命令顺手创建它。
+
+因为 `openspec new change` 在没有根时会退化成"在当前目录隐式建根"。技能装在本机、在任意仓库里都可能被触发，这条不加就会在别人的仓库里凭空长出一个 `openspec/`。
+
+### 检查用什么
+
+统一是 `openspec list --json`（有 store 时带 `--store <id>`），并且**即使命令退出码非零也要读 JSON**——"没有根"这个答案本身就是通过非零退出码 + `root: null` 表达的，不是 CLI 坏了。
 
 ## skills 与 commands 的区别（command 已退场）
 
@@ -107,6 +157,8 @@ tool-agnostic CommandContent
 
 | agent 想知道 | 应调用 |
 |--------------|--------|
+| **这个项目到底用不用 OpenSpec** | **`openspec list --json`，读 `root`（非零退出码也要读）** |
+| **这个错误我能不能自己修** | 看错误里的 `recovery` 字段；缺失时按技能原有分支处理 |
 | 当前有哪些 change | `openspec list --json` |
 | 某个 change 到哪一步 | `openspec status --change "<name>" --json` |
 | 该写某个 artifact 时需要什么 | `openspec instructions <artifact> --change "<name>" --json` |
@@ -127,6 +179,8 @@ tool-agnostic CommandContent
 | 主题 | 入口 |
 |------|------|
 | profile | `src/core/profiles.ts` |
+| **技能共用的根检查文本** | `src/core/templates/workflows/project-root.ts`（`buildProjectRootGuard()`、`PROJECT_ROOT_GUARD`、`ROUTER_PROJECT_ROOT_GUARD`） |
+| **`recovery` 的产生处** | `src/core/root-selection.ts` 的三个 dedicated 错误（详见 `../multi-repo/04`） |
 | global config | `src/core/global-config.ts`、`src/core/config-schema.ts` |
 | init | `InitCommand` in `src/core/init.ts` |
 | update | `UpdateCommand` in `src/core/update.ts` |

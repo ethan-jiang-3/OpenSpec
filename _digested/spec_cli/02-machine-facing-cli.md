@@ -15,6 +15,41 @@ OpenSpec 里的 OPSX 工作流并不是“纯 prompt 魔法”，而是反复调
 - 结果不是最终业务内容，而是工作流决策材料。
 - 其输出会直接影响 AI 下一步怎么做。
 
+## 错误与恢复契约
+
+机器消费 JSON 时，最容易被忽略的是**失败形状**。OpenSpec 的失败 payload 通常带：
+
+```ts
+{
+  severity: 'error',
+  code: 'store_checkout_unbound',   // 稳定标识，按前缀分组
+  message: '…',                     // 给人看的一句话
+  target?: 'store.checkout',        // 出错的位置
+  fix?: '…',                        // 可直接执行的修复指引
+  recovery?: 'agent' | 'user'       // v2.4.0 新增
+}
+```
+
+三条规则：
+
+1. **`recovery` 缺失 ≠ 可以自行行动。** 它只表示"这个问题没有预设的责任方"，调用方按原有分支处理。目前只有 dedicated checkout 的三个错误设了它。
+2. **`recovery: agent` 表示可以自己修**：照 `fix` 做、告知用户实际做了什么、重试失败的命令；修不动或需要没有的权限就停下报告。`recovery: user` 表示**必须停下**，把 `message` + `fix` 原样交给用户。
+3. **非零退出码也要读 JSON。** "这里没有根"本身就是通过 `exit != 0` + `root: null` 表达的，不是 CLI 坏了。
+
+`code` 的稳定前缀（便于调用方分流，不必逐个匹配）：
+
+| 前缀 | 含义 |
+|---|---|
+| `store_*` | store 注册/身份/绑定/checkout 相关的状态问题 |
+| `preset_*` | preset 链接、下载、文件契约、lifecycle 冲突 |
+| `invalid_store_pointer` | `config.yaml` 的 `store:` 写坏了 |
+| `no_openspec_root` / `no_root_with_registered_stores` | 找不到根；后者会列出本机已注册的 store |
+| `unknown_store` / `no_registered_stores` | 指定的 store 不存在 |
+
+> 错误消息会被加前缀来标明来源：项目声明导致的加 `Declared in <file>: `，机器级默认导致的加 `Global defaultStore '<id>': `。看到这两个前缀，就知道问题不在 `--store` 而在配置。
+
+---
+
 ## 机器最依赖的命令
 
 ### `openspec list --json`

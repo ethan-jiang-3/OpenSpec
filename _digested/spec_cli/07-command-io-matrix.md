@@ -16,6 +16,7 @@
 
 > **v1.13.1**：`status` 的 text 输出结尾新增 `Next: <command>` 行（仅 text，JSON 不变；`new change` 自 v1.5.0 即有同款收尾）。
 >
+> **v2.4.0**：新增 `store bind`/`unbind`、`preset add/update/extract`；`update --dry-run --json` 增加 `asks`；`config profile` 的参数由 `[preset]` 改名 `[name]`；根 JSON 在 dedicated 场景多 `binding` 字段。
 > **v1.14.0**：新增 `version [--json] [--check]`；`list` 支持 `--archived/--all`；`view` 加 workflow status 行与 "Archived Changes" 分区；`show --json` 的 requirement/scenario 带 `name`；`status --json` 的 `actionContext.allowedEditRoots` 纳入 store 声明项目；`instructions apply --json` 的任务项带 `sourcePath`/`line`。
 >
 > **v1.14.1**：`view` **移除**了 v1.14.0 加的 "Archived Changes" 分区——归档多时它把活动工作挤出屏幕，现在只看当前工作；`list --archived/--all` 仍然照看归档。
@@ -52,6 +53,11 @@
 | `store unregister` | 人类 + 机器 | `<id>`、可选 `--json` | 从 `registry.yaml` 删除条目（保留本地文件） | 注销不再需要的 store 注册 | 是 |
 | `store remove` | 人类 + 机器 | `<id>`、`--yes`、可选 `--json` | 从 `registry.yaml` 注销并删除本地 store 文件夹（拒绝删含嵌套已注册 store 的目录） | 彻底移除本机 store 注册与目录 | 是 |
 | `store doctor` | 人类 + 机器 | 可选 `[id]`、可选 `--json` | 本地 store 注册表、目录与 `.openspec-store/store.yaml` 健康诊断 | 排查单个或全部本地注册 store 的状态问题 | 否 |
+| `store bind` | 人类 + agent | `<path>`、可选 `--json` | `openspec/.local/store-checkout.yaml`（+ 自我忽略的 `.gitignore`） | 把某份 store checkout 绑定到**当前项目目录**（仅 `checkout: dedicated` 项目） | 是 |
+| `store unbind` | 人类 + agent | `--json` | 删除上述绑定文件 | 解开目录与 checkout 的绑定；**绝不删除 checkout** | 是 |
+| `preset add` | 人类 + agent | `<preset...> <repo-or-path>` | `openspec/config.yaml` 的 `presets:`（全部检查通过后才写） | 把 collection 里的 preset link 进项目；repo 形态会先下载该 commit | 是 |
+| `preset update` | 人类 + agent | 可选 `[repo]` | `config.yaml` 里对应 link 的 `sha` | 把 collection 前移到最新 commit 并打印 diff；`path` 形态不动 | 是 |
+| `preset extract` | 人类 + agent | `<preset> <path>` | collection 里的 preset 文件 + schema 副本、`config.yaml`、相关 `.openspec.yaml` | 把本项目配置搬成一个 preset 并 link 它（逐步可回滚） | 是 |
 | `context` | 人类 + 机器 | root + `references` | working set（human / `--json` / `--code-workspace`） | 查看当前上下文引用的仓库 spec 索引 | 否（`--code-workspace` 写视图文件） |
 | `workset create` / `list` / `remove` | 人类 + 机器 | `name`、`--member`（可重复）、`--tool <id>`、`--yes`（remove）、`--json` | `<globalDataDir>/worksets/worksets.yaml` 的增删查（绝不触碰 member 目录） | 保存、查看与删除个人本地多仓库视图定义 | 是（create/remove）/ 否（list） |
 | `workset open` | 人类 + editor | `<name>`、可选 `--tool <id>`（**拒绝 `--json`**，报 `workset_open_json_unsupported`） | 重新生成 `<globalDataDir>/worksets/<name>.code-workspace` 并拉起 opener（`code`/`cursor` 默认启用；`claude`/`codex` 需 `OPENSPEC_ENABLE_CLI_AGENT_OPENERS=1`） | 一键在编辑器或会话中恢复多仓库工作视图 | 是（重生成 `.code-workspace`） |

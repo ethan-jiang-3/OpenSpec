@@ -111,6 +111,10 @@ openspec store register <path> --id <id>      # 只写全局 registry，不碰�
 - **OpenSpec 只解析投递，不执行任何 action**：`openspec instructions {create,apply,archive} --json` 按需把当前操作命中的 `before` / `completed` 动作列表及 `handling` 规约（`suggest` 先询问用户、`auto` 直接按指令执行）随指令返回；真正执行动作的是调用方 coding agent。
 - **与普通配置严格隔离**：`parseConfigYaml()` 在解析 `schema` / `context` / `rules` 前先摘除顶层 `lifecycle:`，确保 `lifecycle:` 的语法/校验错误不会阻塞普通命令；`openspec validate --all` 会单独将其作为 `type: 'config'` 检查项纳入校验，也可通过只读命令 `openspec lifecycle actions [--at <hook>]` 排查。
 - **Store 边界**：当项目指向 Store 时，`lifecycle:` 必须写在 Store 自己的 `openspec/config.yaml` 中，写在指针仓库内会被直接拒绝，防止配置被静默忽略。
+- **Store 边界**：当项目指向 Store 时，`lifecycle:` 必须写在 Store 自己的 `openspec/config.yaml` 中，写在指针仓库内会被直接拒绝，防止配置被静默忽略。同理，指针仓库里的 `presets:` 也会被拒绝——两者都属于"规划本体"的配置。
+- **可以来自 preset（v2.4.0）**：用了某个 preset 的 change，其 lifecycle = **preset + 项目**合并——`actions` 按名合并、`triggers` 拼接（preset 在前）。合并只作用于"使用该 preset 的 change"，项目里其它 change 完全不受影响。
+- **同名 action 是硬冲突**：preset 与项目定义了同名 action 时判为 `invalid`，**即使两边内容完全相同**。理由是"同名意味着同一语义，内容相同是巧合不是保证"。报错会点名两个文件，fix 是改名或删掉其一。
+
 
 ## 从这里跳到专题细节
 
@@ -131,6 +135,7 @@ openspec store register <path> --id <id>      # 只写全局 registry，不碰�
 | apply gate 状态 | `src/core/change-status-policy.ts`、`src/commands/workflow/instructions.ts` |
 | sync 模板 | `src/core/templates/workflows/sync-specs.ts` |
 | lifecycle actions | `src/core/lifecycle.ts`、`src/commands/lifecycle.ts`、`src/core/templates/workflows/create-checkpoint.ts` |
+| lifecycle 与 preset 合并 | `combineLifecycleConfigs()` in `src/core/lifecycle.ts`；冲突文案见 `:236-251` |
 | router 入口 | `src/core/templates/workflows/router.ts`、`src/core/profiles.ts`（`ROUTER_WORKFLOW` / `withRouter`） |
 | archive CLI | `src/core/archive.ts` |
 | store CLI | `src/commands/store.ts`、`src/commands/context.ts` |

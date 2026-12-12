@@ -83,13 +83,13 @@
 - [x] B2 **新增 `multi-repo/` 叙事主线**（🔴，本轮最大结构改动）：`00-map` / `01-单仓模型的边界` / `02-store` / `03-presets` / `04-dedicated-checkout` / `05-硬核-根解析`。按用户要求做成"概念 → 概念背后 → 思路 → 真实现状 → 硬核源码"的渐进结构，从单仓模型四条前提（P1 一码一规划 / P2 规划跟分支 / P3 一项目一配置 / P4 一份检出一写入者）起讲，每堵墙都给出朴素修法为何失败的因果链
 - [x] B2b 事实基线：两个只读子代理分别啃完 `src/core/root-selection.ts` + `src/core/store/*` 与 `src/core/presets/*`（12 模块），产出带行号的事实清单后再动笔；`store remove` 不检查绑定、`--store` 中间层只认 dedicated 两处强断言已手工复核
 - [x] B3 **跨仓内容收口**（🟡→🔴，结构决策）：按"一处讲透"的要求，把 `system/03` 与 `mechanisms/01` 的正文并入 `multi-repo/`——对象/命令/路径查表进 `appendix`，v1.13.x 边界修复进 `06`，叙事进 `02`–`05`。两篇原文件降为纯跳转（保留编号与旧链接兼容），`system/README.md`、`mechanisms/README.md`、`_digested/README.md`、`_coverage/`（src/tests/specs 共 34 处）、`_faq_on_digested/12`、`_faq_on_digested/14`、`system/08` 的引用全部改指新家
-- [ ] B4 `system/04-agent-contract-与工具投递.md`、`mechanisms/02-tool-delivery.md`（🔴）：project check 收归 router、`buildProjectRootGuard()` 一处生成、`recovery` 契约、store 断链报错
-- [ ] B5 `system/05-lifecycle-总览.md`（🔴）：lifecycle 可来自 preset、同名 action 冲突即 fail-closed
-- [ ] B6 `schema/`（`04`/`05`/`06`，🟡）：schema 解析新增"按 change 的 preset collection 优先"一层；核实四层注入表述是否仍成立
-- [ ] B7 `workflows/00`–`12`（🟡）：各技能的 project check 段落改写；`12-update.md` 补 `asks`
-- [ ] B8 `spec_cli/`（`02`/`04`/`07`/`08`，🔴）：三个新命令、`root.binding`、`asks`、`profile [name]` 改名
-- [ ] B9 `_coverage/`（🟡）：`src-coverage.md`（247 文件 +16）、`specs-coverage.md`（48 specs +1）、`tests-coverage.md`（272 测试）、`doc-assertions.md` 补本轮可机械验证断言
-- [ ] B10 checkpoint：机械全库校验 `无效 sha: 0`、`失效链接: 0`
+- [x] B4 `system/04-agent-contract-与工具投递.md`、`mechanisms/02-tool-delivery.md`（🔴）：project check 收归 router、`buildProjectRootGuard()` 一处生成、`recovery` 契约、store 断链报错
+- [x] B5 `system/05-lifecycle-总览.md`（🔴）：lifecycle 可来自 preset、同名 action 冲突即 fail-closed
+- [x] B6 `schema/`（`04`/`05`，🟡）：schema 解析新增"按 change 的 preset collection 优先"一层；核实四层注入表述是否仍成立
+- [x] B7 `workflows/00`–`12`（🟡）：各技能的 project check 段落改写；`12-update.md` 补 `asks`
+- [x] B8 `spec_cli/`（`02`/`04`/`07`/`08`，🔴）：三个新命令、`root.binding`、`asks`、`profile [name]` 改名
+- [x] B9 `_coverage/`（🟡）：`src-coverage.md`（247 文件 +16）、`specs-coverage.md`（48 specs +1）、`tests-coverage.md`（272 测试）、`doc-assertions.md` 补本轮可机械验证断言
+- [x] B10 checkpoint：机械全库校验 `无效 sha: 0`、`失效链接: 0`（本轮校验：0 断链）
 
 ### Phase C：`_faq_on_digested/` 更新
 
@@ -146,3 +146,11 @@
   - 新增 `06-演进史-为什么长成这样.md`：v1.4 workspace/initiative/context-store 三套概念失败 → v1.5 破坏性合并为 store/reference/workset → v1.6–v1.14 十余个版本只修边界 → v2.4.0 换成两个新问题域（presets、dedicated checkout）。文中另立一节诚实交代"哪些结论来自源码、哪些操作建议未经实战"。
   - 新增 `appendix-对象与命令速查.md`：吸收两篇旧文里仍然有效的查表内容（位置总表、四类状态对象字段、store CLI、references/working set、workset、两个 doctor、PlanningHome 备注、源码入口、历史边界修复）。
   - 两篇旧文降为纯跳转；3 个索引、`_coverage/` 34 处映射、`_faq 12/14`、`system/08` 的引用全部改指新家；全库校验无断链、无遗漏引用。
+- **2026-12-12 Phase B 完成（B4–B10）**：
+  - B4：`system/04` 新增「根检查与 recovery 契约」整节（一个模板两种语气、五步判定、禁止副作用、为什么只学一条规则）；`mechanisms/02` 补 v2.4.0 的收归一处与 `references` 哈希变更。
+  - B5：`system/05` 补 lifecycle 可来自 preset、同名 action 硬冲突、合并函数入口。
+  - B6：`schema/04` 改成 5 级名字解析 + 两条目录路径（有/无 preset），新增「第三层：按目录定位」整节与 collection 影子覆盖对照表、两条新陷阱；`schema/05` 标注前两层原料可由 preset 提供。
+  - B7：`workflows/00-overview` 的 project-root 守卫重写为五步；`workflows/12-update` 补 `asks` 语义与三条边界。
+  - B8：`spec_cli/02` 新增「错误与恢复契约」（code 前缀、recovery、非零退出码也要读 JSON）；`spec_cli/04` 补 `store bind/unbind` 与 `preset add/update/extract`；`spec_cli/07` 表增 5 行；`spec_cli/08` 补多仓术语表与 `profile [name]` 改名说明。
+  - B9：`_coverage/` 三张矩阵更新计数（247 源文件 / 48 specs / 272 测试）与新增模块映射。
+  - B10：全库 `_digested/**/*.md` 相对链接校验 **0 断链**。

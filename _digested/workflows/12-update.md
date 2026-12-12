@@ -152,6 +152,23 @@ update workflow，就是这个循环中**"修 gap"**步骤的官方 workflow。�
 - **`openspec-update-change`（本文，`src/core/templates/workflows/update-change.ts`）**：coding agent 消费的工作流技能，用来修订某个活跃 change 的既有规划文档（`proposal.md`、`specs/`、`design.md`、`tasks.md` 等）并保持产物间自洽。
 - **`openspec update`（CLI 命令，`src/core/update.ts`）**：刷新项目级 `.agents/skills/`（或 `skillsScope: global` 下的本机 `~/.agents/skills/`）中的单份共享技能真身、对账各工具目录的技能链接/拷贝（`src/core/shared/skill-links.ts`），并按发布指纹库（`isReleasedGeneratedContent`）清理 1.x 遗留的旧命令文件（v2.0.0 起命令文件已不再生成；未改动的历史生成文件自动移除，用户改过的保留并列出）。未安装的 optional workflows（`new`、`continue`、`ff`、`bulk-archive`、`verify`、`onboard`）仍通过 `formatOptionalWorkflowsNote` 提示可用 `openspec config profile` 开启，刷新完成后通过 `src/core/shared/ide-restart.ts` 提示重启 IDE 以重载 skills。工具投递细节见 [`../mechanisms/02-tool-delivery.md`](../mechanisms/02-tool-delivery.md)。
 
+
+### `openspec update --dry-run --json` 的 `asks`（v2.4.0）
+
+`update` 的预览计划（`UpdatePlan`）v2.4.0 多了一个布尔字段：
+
+| 字段 | 语义 |
+|---|---|
+| `asks` | **一次交互式 update 会不会弹问题**。脚本/应用可以只为需要交互的项目开终端，其余直接更新 |
+
+三条边界，容易记错：
+
+- **`--force` 下恒为 `false`**（强制的意思是"别问"）。
+- **不含 CLI 升级提示**——那依赖一次 dry run 从不做的版本检查。
+- 实现上把散落的 `isInteractive() && !force` 判断收敛成 `UpdateCommand.shouldPrompt()`：dry run 命中一个提示点时把 `asks` 置 true，然后**按非交互继续跑完**，而不是停在第一个提示。
+
+所以 `asks` 回答的是"如果我不用 dry-run 跑一遍，会有人被问到吗"，不是"dry-run 时有没有分支"。
+
 ## Guardrails
 
 | Guardrail | 含义 |

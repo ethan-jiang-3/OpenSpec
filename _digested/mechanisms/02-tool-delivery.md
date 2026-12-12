@@ -84,6 +84,8 @@ SkillTemplate
   - `project` 作用域写入 `.agents/skills/` 与链接，在 `.agents/skills/.openspec-target` 记录工具列表；当用户在 `openspec update` 中选择将技能留在项目内时，`project-skills-scope.ts` 会在 `openspec/config.yaml` 写入 `skillsScope: project`。
   - **离线安装与多文件技能（v2.1.1 `#2283` / v2.2.0 `#2287`）**：`installReleaseSkills()`（`src/core/skill-installer.ts`）把当前 CLI 内置的 `expectedSkillFiles(version)`（含 `SKILL.md` 及 `openspec` router 的 `references/*.md`）先写进本地临时目录 `os.tmpdir()/openspec-skills-*`，再将绝对路径交给 `skills` 包的 `installSkills()`——**完全离线，不需要本机装 `git` 也不访问 GitHub 网络**，且安装的技能文本永远与当前运行的 CLI 版本严格一致。`skill-generation.ts` 的 `generateSkillFiles()` 会对 `references/` 计算 SHA-256 前 12 位写入 `SKILL.md` frontmatter 的 `metadata.references`，确保仅改动 reference 文件时版本状态检测也能识别过期；`skillFolderHash()` 则按 Git tree SHA-1 计算整个技能目录哈希。
 
+- **v2.4.0：根检查收归一处（`#2365` / `#2392`）**：`src/core/templates/workflows/project-root.ts` 的 `buildProjectRootGuard()` 现在同时生成 12 个 workflow skill 的 `PROJECT_ROOT_GUARD` 与 router 的 `ROUTER_PROJECT_ROOT_GUARD`。此前每个 skill 各写一段 project check（措辞还不一致），router 只有末尾一段简短说明；改后 12 个 skill 各 +4/−4、router 净增 21 行。连带 `openspec` router 的 `metadata.references` 哈希从 `eac6a9f83d3b` 变为 `e3c17f7c3bc4`（`references/answers.md` 补了 presets 与 `config.yaml` 字段说明）。设计意图：**技能只学一条 `recovery` 规则，不学每个错误码**，这样新增可恢复错误不必改 13 个文件。
+
 **技能内容有两个分发口子**（v2.x，二者内容必须一致）：
 
 | 口子 | 载体 | 谁消费 | 一致性保障 |
@@ -319,6 +321,8 @@ cloud 文件写入 `.github/` 是有侵入性的动作，所以由 `openspec ini
 | init/update 与 dry-run 计划 | `src/core/init.ts`、`src/core/update.ts`、`src/core/update-plan.ts` |
 | profile drift | `src/core/profile-sync-drift.ts` |
 | migration / legacy cleanup | `src/core/migration.ts`、`src/core/legacy-cleanup.ts` |
+
+| 技能共用根检查文本（v2.4.0） | `src/core/templates/workflows/project-root.ts`（`buildProjectRootGuard()`） |
 
 ## 测试锚点
 

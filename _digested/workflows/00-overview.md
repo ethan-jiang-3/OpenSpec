@@ -130,10 +130,14 @@ v2.3.0 起，`openspec/config.yaml` 中配置的 `lifecycle:` 动作通过 `open
 
 - **引用改写取代 `optional-workflow.ts`**（v2.0.0 #2223）：1.x 时代的 `src/core/templates/optional-workflow.ts` 已删除。当前各模板的正文 handoff 已改为工作流无关的自然语言或通用 CLI 命令（如 `openspec instructions <artifact>`），而模板中残留的 `/opsx:<id>` 占位在生成 `.agents/skills/` 单份共享真身时由 `src/utils/command-references.ts` 的 **`transformToSharedSkillReferences()`** 统一改写为裸技能名 `openspec-<skill>`。
 - **store 选择守卫**（`STORE_SELECTION_GUIDANCE` in `src/core/templates/workflows/store-selection.ts`）：全量注入全部 12 个 workflow。当用户点名或工作位于独立 store 时，先跑 `openspec store list --json` 查注册表，随后在支持 `--store <id>` 的全部命令（`new change`、`status`、`instructions`、`list`、`show`、`validate`、`archive`、`doctor`、`context`、`schemas`、`view`）上将 `--store <id>` 作为粘滞参数全程携带。
-- **project-root 守卫与畸形 `store:` 拦截**（`PROJECT_ROOT_GUARD` in `src/core/templates/workflows/project-root.ts`）：所有 workflow 在**第一个写文件的步骤之前**（`new change`、`archive`、`sync specs`、或落盘 artifact）先跑 `openspec list --json` 并读 `root`：
-  - `root` 是对象才算已初始化；`"root": null`（连同非零退出码）表示此处没有可用根。
-  - **畸形或未注册 `store:` 声明特例（`project-root.ts:27`）**：若 `"root": null` 同时伴随 `status` 错误信息以 `Declared in` 或 `Invalid store declaration in` 开头并点名本项目的 `openspec/config.yaml`（或 `config.yml`），说明该项目确实通过 `store:` 指针使用 OpenSpec，只是本机尚未注册该 store 或 `store:` 语法损坏——**严禁将其当成未初始化项目处理**，必须在任何写操作前立即停止，原样向用户展示该错误的 `message` 与 `fix`。
-  - 普通无根场景下按触发方式分流：模型自发选中的技能直接静默退回普通回答，绝不推销安装；用户显式点名 OpenSpec 或该技能时则停下询问（`openspec init` / `--store <id>` / 本次不用 OpenSpec），两边都严禁把创建 `openspec/` 当副作用。
+- **project-root 守卫（v2.4.0 收归一处）**：`src/core/templates/workflows/project-root.ts` 的 `buildProjectRootGuard()` 生成两段文本——`PROJECT_ROOT_GUARD`（12 个 workflow，"在第一个写操作之前"确认根）与 `ROUTER_PROJECT_ROOT_GUARD`（router，"在回答项目相关问题、判断是否适用、选工作流之前"确认根；通用帮助/安装/排障不查）。此前每篇各写一段、router 只有末尾一句，v2.4.0 起统一。
+  判定顺序是**五步**，第 1 步是新增的：
+  1. **`recovery` 规则**：错误带 `recovery: agent` → 照它的 `fix` 做、告知用户实际做了什么、重试失败的命令（修不动或需要没有的权限则停下报告）；`recovery: user` → 停下并原样展示 `message` + `fix`；**字段缺失不等于可以自行行动**。
+  2. `root` 是对象 → 继续。
+  3. `"root": null` → 先看 `status` 里的错误，别急着当成"没 init"（`new change` 这类命令会顺手创建根）。
+  4. **畸形或未注册 `store:` 特例**：`"root": null` 且 `status` 错误以 `Declared in` / `Invalid store declaration in` 开头并点名本项目的 `openspec/config.yaml`（或 `.yml`）→ 项目确实在用 OpenSpec，只是声明的 store 解析不了。**严禁当成未初始化**，停下并展示 `message` 与 `fix`。
+  5. 普通无根场景按触发方式分流：模型自发选中 → 静默退回普通回答、不推销安装；用户显式点名 → 停下询问（`init` / `--store <id>` / 本次不用）。两支都严禁把创建 `openspec/` 当副作用。
+  > 第 1 步单独抽出来，是为了让**技能只学一条规则、不学每个错误码**：将来新增可恢复错误，改的是 CLI 的 `recovery` 赋值，不是 13 个技能文件。当前只有 dedicated checkout 的三个错误设了它（见 `../multi-repo/04`）。
 - **顶层标题**（v1.13.1 `3312af47`）：proposal/spec/design/tasks 模板以 `# <Artifact>` 开头。
 - **`Next:` 行**（v1.13.1）：`status` text 输出结尾给出推进命令。
 

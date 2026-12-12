@@ -158,6 +158,8 @@ profile 决定启用哪些 workflows。
 
 它回答的是“系统装哪些工作流”。
 
+> 注意：`openspec config profile [name]` 的参数在 v2.4.0 之前叫 `[preset]`，与今天说的 **preset（可共享的配置集）** 毫无关系，已改名以免撞车。旧写法 `openspec config profile core` 用法不变。
+
 ## delivery（v2.0.0 已退役）
 
 1.x 时期的全局配置项（`skills` / `commands` / `both`），曾决定把 workflow 以哪种文件形态安装到 AI 工具目录。**v2.0.0（#2223）起该配置项已退役**，OpenSpec 一律只投递标准 skills；旧 `config.json` 中残留的 `delivery` 字段读取时不报错，但不再改变任何安装行为。
@@ -230,3 +232,25 @@ store 是全局注册的仓库 checkout。数据保存在 `<globalDataDir>/store
 用户/AI 通过 workflow 选择一个 change，`PlanningHome` 判定 repo root，change 使用 `spec-driven` schema，schema 定义 artifact graph，CLI 根据 graph 和文件状态推导 completed/readiness，再通过 instructions 把 template/context/rules 编译成下一步执行包。
 
 跨仓库上下文通过 store registry → references → working set 获取，不进入 change 生命周期。
+
+---
+
+## 多仓术语（v2.4.0）
+
+这一组词经常被混用，完整解释见 [`../multi-repo/00-map.md`](../multi-repo/00-map.md)。
+
+| 词 | 一句话 |
+|---|---|
+| **root** | 本次命令操作的那个 `openspec/`。每条命令第一步都在解析它 |
+| **store** | 一个仓库，整个仓库就是 OpenSpec 的 `openspec/`；多个代码仓可共享它 |
+| **指针仓（pointer repo）** | 只放 `openspec/config.yaml`、用 `store:` 指向 store 的代码仓 |
+| **checkout** | store 仓库在磁盘上的一份工作副本 |
+| **binding（绑定）** | 一条本地记录：**这个项目目录**用**那份 checkout**（仅 `checkout: dedicated`） |
+| **preset** | 一个 YAML，装着 schema + context + rules + operations + lifecycle，可跨项目复用 |
+| **preset collection** | 装着多个 preset 与它们所用 schema 的仓库或文件夹 |
+| **repo-local / store-only / store-optional** | 三种项目形态：规划在自己仓里 / 只有指针 / 两者都有 |
+
+两个最容易混的对照：
+
+- `store:` 决定 **root 在哪**；`references:` 只决定 **context 里额外列出谁**（只读）。
+- `store` 是**可写**的工作副本，OpenSpec 不替你 clone；`preset collection` 是**只读**快照，OpenSpec 自己下载。

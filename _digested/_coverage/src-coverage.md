@@ -1,6 +1,6 @@
 # 源码覆盖矩阵
 
-> 当前仓库 `src/**/*.ts` 共 **231** 个源文件（v2.1.1 为 227 个，v2.3.0 新增 4 个），已全量纳入下表追踪。
+> 当前仓库 `src/**/*.ts` 共 **247** 个源文件（v2.3.0 为 231 个，v2.4.0 新增 16 个：`core/presets/` 12 个、`core/store/bind.ts`、`core/store/binding.ts`、`commands/preset.ts`、`cli/commands/preset.ts`），已全量纳入下表追踪。
 
 ## 机制级覆盖
 
@@ -14,9 +14,12 @@
 | `src/core/planning-home.ts` | `../multi-repo/appendix-对象与命令速查.md` |
 | `src/core/config.ts`、`src/core/global-config.ts`、`src/core/profiles.ts`、`src/core/config-schema.ts` | `../spec_cli/05-config-profile-delivery.md`、`../mechanisms/02-tool-delivery.md` |
 | `src/core/store/` | `../multi-repo/appendix-对象与命令速查.md` |
+| `src/core/store/binding.ts`、`src/core/store/bind.ts` | `../multi-repo/04-dedicated-checkout-并行的代价.md`、`../multi-repo/appendix-对象与命令速查.md` |
+| `src/core/presets/`（v2.4.0 新增 12 模块） | `../multi-repo/03-presets-把配置搬出项目.md`、`../multi-repo/appendix-对象与命令速查.md` |
+| `src/commands/preset.ts`、`src/cli/commands/preset.ts` | `../multi-repo/03-presets-把配置搬出项目.md`、`../spec_cli/04-command-deep-dive.md` |
 | `src/core/worksets.ts` | `../multi-repo/appendix-对象与命令速查.md` |
 | `src/core/references.ts` | `../multi-repo/appendix-对象与命令速查.md` |
-| `src/core/root-selection.ts` | `../multi-repo/appendix-对象与命令速查.md` |
+| `src/core/root-selection.ts` | `../multi-repo/05-硬核-根解析与失败语义.md`（优先级、错误码、JSON 形状） |
 | `src/core/relationship-health.ts` | `../multi-repo/appendix-对象与命令速查.md` |
 | `src/core/working-set.ts` | `../multi-repo/appendix-对象与命令速查.md` |
 | `src/core/openers.ts` | `../multi-repo/appendix-对象与命令速查.md` |

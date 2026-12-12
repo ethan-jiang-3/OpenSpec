@@ -1,6 +1,6 @@
 # 测试覆盖矩阵
 
-> **v2.3.0 基线**：测试文件总数 **254 test files**（含 6660 个测试项，相对 v2.1.1 新增 5 个测试文件；`pnpm run build` 与 `node bin/openspec.js --version` = `2.3.0` 通过）。
+> **v2.4.0 基线**：测试文件总数 **272 test files**（271 passed / 1 skipped；**7174 passed / 19 skipped**，128.39s；相对 v2.3.0 新增 18 个测试文件 + 3 个 helper）。上一基线 v2.3.0 = 254 / 6660。
 > 上一基线 v2.1.1 = 249 / 6510（248 passed / 1 skipped；6491 passed / 19 skipped，122.91s）；v1.17.0 = 241 / 6931（81.68s）；v1.15.0 = 229 / 6722；v1.14.3 = 223 / 6585。
 >
 > **注意测试总数反而下降**：通过数 6931 → 6491（−440），含 skipped 的总数 6947 → 6510（**−437**）。但同时新增了 **45 个测试文件**、+11,931 行测试代码、删了 5 个文件。原因是**命令生成能力整体删除**，对应覆盖随之消失；同时大量「一工具一用例」被改写成参数化与共享用例。**不要把这个下降读成覆盖变差。**
@@ -11,6 +11,12 @@
 |----------|-------------|
 | `test/core/artifact-graph/` | `../schema/` |
 | `test/core/store/` | `../multi-repo/appendix-对象与命令速查.md` |
+| `test/core/store/dedicated-checkout.test.ts` | `../multi-repo/04-dedicated-checkout-并行的代价.md` |
+| `test/commands/dedicated-store-checkout.test.ts` | `../multi-repo/04-dedicated-checkout-并行的代价.md` |
+| `test/core/presets/`（5 个） | `../multi-repo/03-presets-把配置搬出项目.md` |
+| `test/commands/preset-*.test.ts`（6 个）、`test/cli-e2e/presets.test.ts` | `../multi-repo/03-presets-把配置搬出项目.md` |
+| `test/core/update-cli-asks.test.ts`、`test/core/update-dry-run-asks.test.ts` | `../workflows/12-update.md` |
+| `test/presets-docs-claims.test.ts`、`test/lifecycle-docs-claims.test.ts` | 上游自测文档断言（思路同 `doc-assertions.md`） |
 | `test/commands/store*.test.ts` | `../multi-repo/appendix-对象与命令速查.md` |
 | `test/commands/context.test.ts` | `../multi-repo/appendix-对象与命令速查.md` |
 | `test/commands/workset.test.ts` | `../multi-repo/appendix-对象与命令速查.md` |

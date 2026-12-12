@@ -165,6 +165,21 @@
 - 边界：纯 registry 操作，不改 store checkout 内容（`remove` 除外）。
 - **没有 `store info` 子命令。**
 
+### `store bind` / `store unbind`（v2.4.0）
+
+- 角色：把一份 store checkout 绑定到**当前项目目录**，让 `checkout: dedicated` 的项目知道该用哪份副本。
+- 核心对象：`openspec/.local/store-checkout.yaml`（`version` / `store` / `path` / `project`），同目录的 `.gitignore`（内容 `*`）让它自我忽略；**`project` 字段是防"目录被复制后两个项目悄悄共用一个 checkout"的关键**。
+- 边界：只记录，**从不创建、移动或删除 checkout**；拒绝绑定已注册的共享 checkout（`store_bind_registered_checkout`）；拒绝在嵌套 Git checkout 里操作（`store_checkout_project_mismatch`）；绑定文件用独占创建，并发第二个 bind 报 `store_bind_already_bound`。`unbind` 宽容：即使 config 已不再声明 dedicated，也能清掉绑定，且绝不删 checkout。
+- 选项：`bind <path> [--json]`、`unbind [--json]`。相对路径按 **cwd** 解析，不是项目根。
+
+### `preset add` / `update` / `extract`（v2.4.0）
+
+- 角色：管理"跨项目复用的一套配置"（preset）。三者**都没有 `--json` / `--store`**，错误走文本 `Error:` + `Fix:` 与 exitCode 1。
+- 共同边界：**所有检查在写盘之前完成**，失败时 `config.yaml` 一字不改。
+- `add <preset...> <repo-or-path>`：最后一个参数是来源，前面全是 preset 名。repo 形态钉到默认分支最新 commit（已在本地则复用原 commit，不取最新）；folder 形态不联网。
+- `update [<repo>]`：只处理 repo 形态（`path` 链接不动）。前移到最新 commit、打印旧/新 preset 文件的可粘贴 diff；写回前会做一次并发一致性检查（`preset_config_changed`）。
+- `extract <preset> <path>`：把项目的 `rules`/`operations`/`lifecycle` 与默认 schema 搬进 preset，**`context` 留在项目里**；逐步可回滚，失败时报 `preset_extract_failed`（"Nothing was changed."）；回滚本身失败则保留新文件并报 `preset_extract_incomplete`。
+
 ### `context`
 
 - 角色：working set 查看器。
