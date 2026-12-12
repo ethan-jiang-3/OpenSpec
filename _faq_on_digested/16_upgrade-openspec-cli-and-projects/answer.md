@@ -86,6 +86,22 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 
 ---
 
+## ⚠️ v2.4.0 新增的硬门控：link preset 之前必须全员升级
+
+如果你的项目要用 presets（跨项目复用一套配置），**先升 CLI、先跑 `update`，再去 link**。原因：
+
+| 老 CLI 遇到的情况 | 它怎么做 |
+|---|---|
+| `config.yaml` 里的 `presets:` | **静默忽略**，一个字的警告都没有 |
+| change 只有 `preset`、没有 `schema` | `status` 与 instructions 报 "Invalid metadata" 停下，但 `list` 能列出来 |
+| 同上，跑 `archive` / 不带 `--strict` 的 `validate` | 只警告"未识别的键"，然后**不带 preset 继续把活干完** |
+
+最后一行才是真正危险的地方：它会用**错误的配置**完成任务，而且不报错。所以这不是"建议升级"，是门槛——**项目里每个人和它的 CI 都要先升级，才能 link 第一个 preset**。
+
+判断方法：`openspec --version` 只要不是 2.4.0 及以上，就先升。CI 里同样要钉版本。
+
+---
+
 ## 第 2 段：每个项目跑 `openspec update`
 
 ### 为什么项目还要再动一次
@@ -112,6 +128,18 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 ### 先预演：`openspec update --dry-run`
 
 v1.15.0 起，真跑之前可以先看计划：`openspec update --dry-run` 列出会 `add`/`update`/`delete` 的文件、归属 tool、交互式运行会问的步骤（`notes`）以及会失败的工具（`failures`，不中断其余计划）；不写任何文件。`--json` 给机器读，且只能与 `--dry-run` 同用。预演和真实更新走同一条写入路径，不是两套逻辑——预演通过不代表真实一定成功（权限/竞态仍可能失败），但计划内的新增/修改/删除不会漏报。
+
+### `asks`：判断"要不要为人开终端"（v2.4.0）
+
+`--dry-run --json` 的返回多了一个布尔字段 `asks`，回答的是：**如果我不用 dry-run 真跑一遍，会有人被提示吗。**
+
+批量升级 14 个项目时它很有用——只有 `asks: true` 的项目需要开交互终端，其余可以直接非交互跑完。
+
+三条边界：
+
+- `--force` 下恒为 `false`（强制的意思就是别问）。
+- **不含 CLI 升级提示**：那依赖一次 dry run 从不做的版本检查。
+- dry run 命中提示点后**按非交互继续跑完**，而不是停在第一个提示。
 
 ### `--force` 什么时候用
 

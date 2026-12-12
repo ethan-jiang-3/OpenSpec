@@ -29,6 +29,25 @@
 
 **为什么这条线是"信任"问题**：validate 和 archive 都依赖 parser 的理解。parser 漏读时，validate 说 valid、archive 说成功，工具本身失去了可信度。修完之后，`show --diff` 这类报告面才有意义——否则你连"diff 出来的东西是否完整"都无法确信。
 
+### v2.4.0：坏掉的 store / preset 不再"静默降级"
+
+这一类是"静默不生效"在多仓下的翻版，两处都修了：
+
+| 场景 | 旧行为 | 现行为 |
+|---|---|---|
+| 项目声明了无法解析的 `store:`（未注册 / 语法坏） | `/openspec` router 把它当成"这个项目没用过 OpenSpec"，**直接跳过**（`#2365`） | 认出 `Declared in` / `Invalid store declaration in` 前缀 → 停下并展示 `message` + `fix` |
+| 项目 link 的 preset 不可用或非法 | — | **所有会预装 preset 的命令都停**，包括 `openspec list`（于是 bulk archive 在开始前就停）；只有"单个 change 自身的问题"才只停那一个 change |
+| change 带 `preset`、老 CLI 跑 `validate` / `archive` | 只警告"未识别的键"，**不带 preset 继续跑完** | 当前版本不再降级：`archive` 与 `validate` 同样先加载 preset，失败即停 |
+
+第二条值得解释：为什么停得这么狠？因为一条坏链如果只在"用到它的 change"上才报，问题会被藏起来——没人会去动那个 change，直到半年后有人真的需要它。错误信息里已经写了怎么修，所以 Immediate fail 比"等到用时再炸"更便宜。
+
+**排查口径**：
+- `openspec list --json` 的 `root` 是对象？基础没问题。
+- `root` 为 `null` 且错误带 `Declared in` → 是**声明的 store 解析不了**，不是项目没初始化。
+- 错误带 `recovery`？按它决定"自己修"还是"停下问人"。
+
+---
+
 ## 二、报告面：把失真挪到归档前
 
 ### `openspec show <change> --diff`

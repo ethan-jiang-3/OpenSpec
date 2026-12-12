@@ -35,7 +35,7 @@ config        全局配置（组级选项 --scope global）
   unset <key>     移除键
   reset           --all｜-y, --yes
   edit            用 $EDITOR / $VISUAL 打开
-  profile [preset] 交互勾选或预设快捷方式（当前唯一预设为 core）
+  profile [name]  交互勾选或按名直接切换（当前唯一可选值为 core；v2.4.0 起参数由 [preset] 改名，避免与 preset 撞车）
 schema        工作流 schema 管理 [experimental]
   which [name]    --json｜--all
   validate [name] --json｜--verbose
@@ -48,6 +48,12 @@ store         多仓注册 store 管理
   remove <id>     --yes｜--json
   list (别名 ls)  --json
   doctor [id]     --json
+  bind <path>     --json          （v2.4.0：把 checkout 绑定到当前目录，仅 dedicated 项目）
+  unbind          --json          （v2.4.0：解除绑定，绝不删 checkout）
+preset        跨项目共享 OpenSpec 配置 [v2.4.0]
+  add <preset...> <repo-or-path>  最后一参为来源，其余为 preset 名；repo 形态钉到默认分支 HEAD
+  update [repo]                   前移到最新 commit 并打印 diff；path 形态不动
+  extract <preset> <path>         把本项目配置搬成 preset 并 link 它（逐步可回滚）
 doctor        根 / 仓 / 引用关系健康（--store｜--json）
 context       打印解析后的工作上下文（--store｜--json｜--code-workspace｜--force）
 workset       纯本地个人工作视图（隐藏组级 --json 用于错误契约）

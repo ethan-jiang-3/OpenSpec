@@ -33,6 +33,8 @@ project openspec/schemas/<name>/
   -> package built-in schemas
 ```
 
+> v2.4.0 补充：这条三层顺序只适用于**没用 preset** 的 change。用了 preset 的 change 只查「该 preset 的 collection `schemas/<name>/` → 包内置」两层，项目级和用户级**不参与**。见 `_digested/schema/04-schema-解析优先级.md`。
+
 验证命令：
 
 ```bash

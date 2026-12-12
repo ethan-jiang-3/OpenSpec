@@ -29,6 +29,10 @@
 | `schema` 在 new change 时会被写入 change 的 `.openspec.yaml` | 修改项目默认值不会迁移已在进行的 change。 |
 | `lifecycle`（v2.3.0）由独立严格解析器读取并按检查点随 `instructions {create,apply,archive}` 投递 | 用于挂载工作流钩子动作（`suggest`/`auto`），**CLI 不执行**；写法错误不影响普通命令，由 `openspec validate --all` 与 `openspec lifecycle actions` 检查。 |
 | `store` 是 root 选择机制，不是 guidance 字段 | 先确认命令最终选中了哪个 root，再判断正在编辑的 config 是否会被读取。 |
+| `presets`（v2.4.0）是**严格**读取：结构/URL/sha/`use`/路径任一不合法即报错，不像 `config.yaml` 那样「警告并丢弃」 | 一个团队共用的规则不该因为笔误悄悄消失。改 `presets:` 后至少要跑一条普通命令确认能解析。 |
+| 一个 change 的 `context`/`rules`/`operations`/`lifecycle` 可能是 **preset + 项目**合并后的结果 | 排查"为什么 agent 读到了这条规则"时，先确认这个 change 用的是哪个 preset，再看合并顺序（preset 在前、项目在后）。 |
+| preset 只能设 `schema`/`context`/`rules`/`operations`/`lifecycle` 五个键 | `store`、`references`、`githubCopilot`、`skillsScope`、`presets` 写进 preset 是**错误**，不是忽略。想共享这些属于项目边界的东西，得换机制（`store` 共享规划、`references` 声明只读依赖）。 |
+| preset 与项目定义**同名 lifecycle action** 是硬冲突（内容相同也算） | 抽出 preset 前先重命名项目里的 action，否则 `preset add`/`preset extract` 会直接拒绝。 |
 
 因此，排查顺序也应固定为：**生效 root -> 生效 schema -> 目标消费者 -> rendered instructions -> artifacts / deterministic check**。跳过其中任一步，通常只会继续向 `context` 增加无效正文。
 
@@ -42,6 +46,7 @@
 Apply 的稳定项目步骤                -> config.operations.apply.guidance
 Archive 的稳定项目步骤              -> config.operations.archive.guidance
 在 create/apply/archive 检查点触发的定制检查或后置动作 -> config.lifecycle.{actions,triggers}
+多个项目要共用的 schema + context + rules + operations + lifecycle -> preset（collection 里的 `presets/<name>.yaml`），项目用 `presets:` link
 一个 change 的范围、分类、决定      -> proposal / specs / design / tasks
 新的 artifact、依赖、apply 行为      -> schema.yaml / workflow skill
 必须强制且可验证的不变量            -> checker / test / CI

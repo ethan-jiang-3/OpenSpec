@@ -170,7 +170,7 @@ schema: spec-driven
 | `openspec config unset <key>` | 删单个 key | 未设置时报 `Key "<key>" was not set`，退出码 0 |
 | `openspec config reset --all [-y]` | 重置为默认值 | `--all` 是**必填**的，光 `reset` 不算 |
 | `openspec config edit` | 用 `$EDITOR` 打开 | 没配编辑器时报 `No editor configured` |
-| `openspec config profile [preset]` | 看/切 profile | 无参时需要交互式终端，非 TTY 下报错并提示用 `openspec config profile core` |
+| `openspec config profile [name]` | 看/切 profile（v2.4.0 起参数由 `[preset]` 改名 `[name]`，避免与 preset 撞车） | 无参时需要交互式终端，非 TTY 下报错并提示用 `openspec config profile core` |
 
 顶层还有两个跟观感有关的开关：`--no-color`（关彩色输出）和 `openspec init --no-animation`（用静态欢迎屏代替动画）。
 
