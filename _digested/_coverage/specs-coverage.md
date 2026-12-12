@@ -7,7 +7,7 @@
 | spec | 覆盖位置 |
 |------|----------|
 | `artifact-graph` | `../schema/`、`../internal-spec-driven/05-schema-driven-控制面.md` |
-| `change-creation` | `../system/03-planning-home-与-store-模型.md`、`../mechanisms/04-workflow-templates.md` |
+| `change-creation` | `../multi-repo/appendix-对象与命令速查.md`、`../mechanisms/04-workflow-templates.md` |
 | `cli-artifact-workflow`、`graceful-status-empty` | `../spec_cli/03-workflow-runtime-api.md`、`../internal-spec-driven/` |
 | `cli-archive-instructions` | `../spec_cli/03-workflow-runtime-api.md`、`../spec_cli/02-machine-facing-cli.md` |
 | `schema-resolution` | `../schema/04-schema-解析优先级.md` |

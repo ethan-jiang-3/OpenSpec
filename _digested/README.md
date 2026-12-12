@@ -34,7 +34,7 @@
 
 | 目录 | 聚焦 | 一句话 |
 |------|------|--------|
-| `system/` | 总体系统专题 | repo-local planning、store coordination、tool delivery、agent runtime API 的整体模型 |
+| `system/` | 总体系统专题 | repo-local planning、tool delivery、agent runtime API 的整体模型（多仓部分已迁至 `multi-repo/`） |
 | `multi-repo/` | 多仓主叙事 | 单仓模型的四条前提如何在多仓下断裂，store / presets / dedicated checkout 各自补偿哪一条，以及根解析的源码级语义 |
 | `spec_cli/` | CLI 架构解读 | CLI 作为"本地运行时 API"的设计意图和命令 IO 模型 |
 | `schema/` | schema 系统专题 | schema 概念、内置 schema 详解、自定义实战 |

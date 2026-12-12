@@ -22,7 +22,7 @@
 | 0 | `00-map.md` | 总体阅读地图：OpenSpec 当前由哪些系统层组成 |
 | 1 | `01-系统心智模型.md` | specs/changes 的主轴、OpenSpec 的本质、LLM 与 CLI 的边界 |
 | 2 | `02-目录与状态边界.md` | repo-local、store、global data/config、agent 集成目录分别保存什么 |
-| 3 | `03-planning-home-与-store-模型.md` | `PlanningHome` 简化与 v1.5.0 store 模型 |
+| 3 | `03-planning-home-与-store-模型.md` | **已迁出**：只剩跳转。多仓内容见 [`../multi-repo/`](../multi-repo/00-map.md) |
 | 4 | `04-agent-contract-与工具投递.md` | init/update/profile/skillsScope/skills 投递与旧 command 清理的整体契约 |
 | 5 | `05-lifecycle-总览.md` | OPSX workflow 生命周期总览，以及和现有专题的链接 |
 | 6 | `06-源码地图与扩展点.md` | 当前源码模块职责和扩展点，使用路径 + 函数/类名作为锚点 |
@@ -33,6 +33,6 @@
 
 - **熟悉 SDD/AI Coding，但不熟 OpenSpec**：`00` → `07` → `08` → `01` → `02`
 - **第一次建立整体模型**：`00` → `07` → `01` → `02`
-- **想理解 store 模型**：`01` → `03`，再去看 `../mechanisms/01-store-模型与仓库协同.md`
+- **想理解多仓（store / presets / dedicated checkout）**：直接读 [`../multi-repo/`](../multi-repo/00-map.md)。`01` 只提供单仓基线
 - **想理解 agent 为什么会自动知道怎么做**：`04` → `../spec_cli/03-workflow-runtime-api.md`
 - **想从系统图进入命令细节**：`05` → `../internal-spec-driven/00-四条命令的共有机制.md`

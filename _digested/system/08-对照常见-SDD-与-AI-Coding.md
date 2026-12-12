@@ -175,4 +175,4 @@ OpenSpec 的优势在这些场景里最明显：
 | schema 为什么不是模板别名 | `../schema/01-schema-到底是什么.md` |
 | CLI 为什么像 runtime API | `../spec_cli/03-workflow-runtime-api.md` |
 | 默认 spec-driven 到底怎么跑 | `../internal-spec-driven/00-四条命令的共有机制.md` |
-| store/reference 的边界 | `../mechanisms/01-store-模型与仓库协同.md` |
+| store/reference 的边界 | `../multi-repo/02-store-把规划搬出代码仓.md` |

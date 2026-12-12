@@ -2,7 +2,7 @@
 
 `mechanisms/` 不是第五条主线，也不是源码目录清单。它收拢的是理解 OpenSpec 时会继续冒出来的工程追问：
 
-- 多仓库和团队上下文到底怎么协调？
+- 多仓库和团队上下文到底怎么协调？（**已迁出**，见 [`../multi-repo/`](../multi-repo/00-map.md)）
 - OpenSpec 的 workflow 怎么进入不同 coding agent？
 - Markdown 文档为什么能被当成可靠状态？
 - 为什么有这么多 workflow 模板？（1.x 曾同时投递成 `/opsx:*` 命令与 skill，2.0 起只剩技能）
@@ -19,7 +19,7 @@
 | # | 文件 | 回答的问题 |
 |---|------|------------|
 | 0 | `00-map.md` | 这些机制为什么被收拢在一起，读的时候怎么选 |
-| 1 | `01-store-模型与仓库协同.md` | v1.5.0 的 store/reference/workset 如何替代旧 workspace/context-store/initiative |
+| 1 | `01-store-模型与仓库协同.md` | **已迁出**：只剩跳转。多仓内容见 [`../multi-repo/`](../multi-repo/00-map.md) |
 | 2 | `02-tool-delivery.md` | 同一套 workflow 语义如何投递到不同 coding agent |
 | 3 | `03-spec-model.md` | Markdown 如何成为可验证、可查询、可归档的协议状态 |
 | 4 | `04-workflow-templates.md` | workflow 模板为什么是 agent 操作手册源码，而不是 CLI 硬编码流程 |
