@@ -15,7 +15,7 @@
 | v1.0.0 | OPSX 品牌迁移：`/openspec:*` → `/openspec-*`，`project.md` → `config.yaml`，线性 phase-lock → 灵活 action 系统 | `_faq_on_digested/04_propose-to-apply-ready/` 研究的正是 OPSX 工作流 |
 | v1.2.0 | Profile 系统（`core` / `custom`），`/openspec-verify-change` | `_digested/spec_cli/05-config-profile-delivery.md` 覆盖了 profile 机制 |
 | v1.4.0 | `/openspec-update-change` workflow、Kimi CLI、Mistral Vibe 支持 | `_digested/workflows/` 深挖了 workflow templates |
-| v1.5.0 | Stores（早期 beta）、sync workflow 进 core profile | `_digested/system/03-planning-home-与-store-模型.md` 覆盖了 store 模型 |
+| v1.5.0 | Stores（早期 beta）、sync workflow 进 core profile | `_digested/multi-repo/02-store-把规划搬出代码仓.md` 覆盖了 store 模型 |
 | v1.6.0-beta.1 | Canonical resolution 统一、auto-approve CLI | — |
 | v1.7.0 | nested main specs、`skip_specs`、operation guidance / `instructions archive`、Purpose carry-through、early-sync no-op、Codex skills-only | v1.7.0 同步的当前依据 |
 | v1.8.0 | vendor-neutral `agents` 目标（`.agents/skills/`）、GitHub Copilot（本地 + opt-in cloud）、MiniMax/Rovo、`retire_capabilities`、`status.isPlanningComplete`、validate SHALL/MUST 放宽 + scenario-loss 前置、archive 可重跑命令 | v1.8.0 同步的当前依据（见 [`0005`](../../_digested/_change_log/0005-v1.7.0-to-v1.8.0.md)） |
@@ -84,7 +84,7 @@
 - **进行中**：manual beta reality pass（新用户体验走查）、context store 首次运行和清理 UX、agent 交付输出打磨、workspace beta 指南拆分
 - **计划中**：escalation UX、团队硬化、initiative-hosted changes、review beta 兼容
 
-**和我们研究的关系**：context store 是 `_digested/system/03-planning-home-与-store-模型.md` 研究的延续——我们分析的是 v1.5.0 的 "PlanningHome 简化 + store 模型"，而上游正在把这个模型从 "单机引用系统" 扩展为 "跨 repo 协调系统"。
+**和我们研究的关系**：context store 是 `_digested/multi-repo/02-store-把规划搬出代码仓.md` 研究的延续——我们分析的是 v1.5.0 的 "PlanningHome 简化 + store 模型"，而上游正在把这个模型从 "单机引用系统" 扩展为 "跨 repo 协调系统"。
 
 ### 1.5 社区呼声最高的 Feature Requests
 
@@ -197,7 +197,7 @@ v1.0.0 是第一次重大 breaking change：
 | spec-code 漂移是核心问题 | `_digested/specs_truth/` 专题 + `_faq_on_digested/11` | 上游没有自动化方案，我们也没有 |
 | v1.0.0 OPSX 迁移与 v2.0.0 Skills-Only | `_faq_on_digested/04–07` 与 `_faq_on_digested/16` | v2.0.0 之后的第 5 步（router skill + 更瘦 skills）尚未落地 |
 | Profile 与 Skills 投递机制（`delivery` 已退役） | `_digested/spec_cli/05-config-profile-delivery.md` + `_faq_on_digested/16` | 各宿主对全局/项目级 skills 软链的真实边缘行为没有端到端宿主回归矩阵 |
-| Store 模型 | `_digested/system/03-planning-home-与-store-模型.md` | Initiative 跨 repo 协调层我们没研究 |
+| Store 模型 | `_digested/multi-repo/02-store-把规划搬出代码仓.md` | Initiative 跨 repo 协调层我们没研究 |
 | SDD 工具对比 | `_digested/system/08-对照常见-SDD-与-AI-Coding.md` | 和 SpecKit/Kiro 的具体对比我们已有 |
 | Config 怎么配 | `_faq_on_digested/08_config-yaml-growth/` | `project.md` → `config.yaml` 的迁移痛点和我们问的"普通程序员怎么配 config"是同一个问题的不同阶段 |
 
