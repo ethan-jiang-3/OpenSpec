@@ -446,7 +446,7 @@ v1.12.0 新增 `--report findings`（bulk scope 下只输出 findings 列表）�
 
 多条新命令各有独立职责：
 
-`store` 的全部子命令是 `setup` / `register` / `unregister` / `remove` / `list`（别名 `ls`）/ `doctor`——**没有 `info`**。
+`store` 的全部子命令是 `setup` / `register` / `unregister` / `remove` / `list`（别名 `ls`）/ `doctor`，v2.4.0 起再加 `bind` / `unbind`——**没有 `info`**。另有独立的 `preset` 命令组（v2.4.0）。
 
 ### `openspec store register <path> --id <id>`
 
@@ -459,6 +459,24 @@ v1.12.0 新增 `--report findings`（bulk scope 下只输出 findings 列表）�
 ### `openspec store list` / `unregister` / `remove` / `doctor`
 
 列出、注销（保留文件）、注销**并删除**本地文件夹（`remove`）、检查注册与元数据健康（`doctor`）。
+
+### `openspec store bind <path>` / `store unbind`（v2.4.0）
+
+把一份 store checkout **绑定到当前项目目录**，供 `checkout: dedicated` 的项目使用。只做校验与记录——**不 clone、不建分支、不移动目录**；`unbind` 也只删绑定文件，绝不删 checkout。
+
+- `bind` 拒绝：已注册的共享 checkout、嵌套 Git checkout、非该 store 的 checkout、项目没声明 `dedicated`。
+- 绑定文件在 `openspec/.local/store-checkout.yaml`（同目录 `.gitignore` 内容为 `*`），**不进版本控制**——它是"这台机器上这个目录的选择"，不是团队契约。
+- 相对路径按 **cwd** 解析，不是项目根。
+
+### `openspec preset add` / `update` / `extract`（v2.4.0）
+
+管理"跨项目复用的一套配置"。三者都**没有 `--json` / `--store`**，错误走文本 `Error:` + `Fix:`。
+
+- `add <preset...> <repo-or-path>`：最后一参是来源，前面全是 preset 名；repo 形态钉到默认分支最新 commit。
+- `update [<repo>]`：前移 collection 并打印可贴进 PR 的 diff（`path` 形态不动）。
+- `extract <preset> <path>`：把本项目配置搬成 preset 并 link 它；`context` 留在项目里，全程可回滚。
+
+共同边界：**所有检查在写盘之前完成**，失败时 `config.yaml` 一字不改。
 
 ### `openspec context`
 
