@@ -72,10 +72,13 @@ const ProjectConfigSchema = z.object({
 | `references` | 否 | string 或 `{id, remote}` 数组 | 由 `readProjectConfig()` 手工解析；渲染出的索引共享 **50KB** 上限（`MAX_RENDERED_INDEX_SIZE`） | 无 |
 | `githubCopilot` | 否 | `{ cloudAgent?: boolean }` | GitHub Copilot cloud coding-agent 生成开关 | 无 |
 | `skillsScope` | 否 | `'project' \| 'global'` | 项目 OpenSpec skills 的存放作用域（项目内 `.agents/skills/` 或本机 `~/.agents/skills/`） | 无 |
+| `presets` | 否 | `Array<{repo, sha, use} \| {path, use}>` | **v2.4.0**。link 哪些 preset collection。走**独立严格读取**（`readPresetLinks()`），任一结构/URL/sha/`use`/路径不合法即报错，不像其它字段那样「警告并丢弃」——因为一条坏链会让团队的 rules 从所有 change 上消失 | 无 |
 
-当前项目级 `openspec/config.yaml` 的已消费顶层字段共有**八个**：`schema`、`context`、`rules`、`operations`、`store`、`references`、`githubCopilot` 与 **`skillsScope`**。其中 `rules` 只属于 artifact prompt 注入层；`context` 同时进入 artifact 与 operation input；`operations` 只为 Apply/Archive 提供 advisory guidance；`schema` 属于 workflow schema 选择层；`store` / `references` 处理 root 与跨 store 上下文；`githubCopilot` 控制云端 agent 文件生成；`skillsScope` 记录技能安装作用域。
+当前项目级 `openspec/config.yaml` 的已消费顶层字段共有**九个**：`schema`、`context`、`rules`、`operations`、`store`、`references`、`githubCopilot`、`skillsScope` 与 **`presets`**（v2.4.0 新增）。其中 `rules` 只属于 artifact prompt 注入层；`context` 同时进入 artifact 与 operation input；`operations` 只为 Apply/Archive 提供 advisory guidance；`schema` 属于 workflow schema 选择层；`store` / `references` 处理 root 与跨 store 上下文；`githubCopilot` 控制云端 agent 文件生成；`skillsScope` 记录技能安装作用域；`presets` 则决定这个项目 link 了哪些外部配置包——**用了某个 preset 的 change，读到的 `context`/`rules`/`operations`/`lifecycle` 是 preset + 项目合并后的结果**，不再等于本文件里写的东西。
 
-![openspec/config.yaml 八大字段在各阶段的精确消费路由图](figures/06-config-routing.svg)
+![openspec/config.yaml 各字段在各阶段的精确消费路由图](figures/06-config-routing.svg)
+
+> 图为 v2.3.0 口径（八大字段）。v2.4.0 新增第九个 `presets`，且 `context`/`rules`/`operations`/`lifecycle` 的实际来源可能是 preset 与项目的合并。
 
 如果 YAML 顶层额外写了其他 key，例如 `team:`、`metadata:`、`owner:`，当前实现会被 YAML parser 读到，但不会成为 OpenSpec 的运行时配置。结果就是：**静默忽略，不报错，也不生效**；不要把自定义 metadata 与上述已消费字段混在一起期待它被 workflow 使用。
 

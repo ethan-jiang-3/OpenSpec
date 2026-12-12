@@ -23,6 +23,14 @@
 >
 > **v2.1.1 增量与二轮全库精校（2026-11-21）**：对比区间为 `579fcac5`（v1.17.0）→ `0c737dc1`（v2.1.1），共 23 提交。继 [plan-13](./../_change_log/_plan-13-v2.1.1-full-sync.md) / [plan-14](./../_change_log/_plan-14-v2.1.1-doc-complete-sync.md) 首轮回填后，按 `v2.1.1` 真实源码对三套资料共 243 个 Markdown 与 24 个 SVG 做全量逐行核验，清零全部批量替换残留、跨目录断链、越界行号与过期实测数字。下表已刷新为全库实测值。
 >
+> **v2.4.0 增量（2026-12-13）**：对比区间 `1cd87c4e`（v2.3.0）→ `ba2f20bb`（v2.4.0），共 7 提交（含 `v2.4.0`；tag 后 `05124771` 为发版基建，不纳入）。本轮结构性改动最大的是**多仓叙事收口**：新增 `_digested/multi-repo/` 八篇、`system/03` 与 `mechanisms/01` 降为跳转、手册 24 章改名并扩写。断言口径新增三条可机械核验项，供下轮复跑：
+>
+> 1. **指针仓红线**：`src/core/lifecycle.ts:181-196` 与 `src/core/presets/project.ts:90-108` 必须仍对 pointer-only 仓库的 `lifecycle:` / `presets:` 抛错——这是「写在这里会被静默忽略所以我们直接拒绝」的两条断言出处。
+> 2. **`--store` 三段顺序**：`src/core/root-selection.ts:667-695` 依次为「外层 checkout → `checkout: dedicated` 绑定 → 注册表」。若这段顺序变更，`multi-repo/05` 与 handbook 24 需同改。
+> 3. **`recovery` 只在三个 dedicated 错误上**：`grep -c "recovery:" src/core/root-selection.ts` 应为 3；新增可恢复错误属于 #2393 的范围，届时同步 `multi-repo/04`。
+>
+> 本轮实测：`_digested`/`_faq_on_digested`/`_openspec_handbook` 相对链接 **0 断链**；`_digested` 126 篇 21785 行、`_faq` 109 篇 14694 行、handbook 20 篇 7819 行。下表 #1/#2/#3/#4 的计数是 v2.1.1 轮全量基线，尚未重跑，**不应视为本轮结论**。
+
 > **v2.3.0 增量（2026-12-05）**：对比区间为 `0c737dc1`（v2.1.1）→ `1cd87c4e`（v2.3.0），共 23 提交（含 `v2.2.0`、`v2.3.0`）。继 [plan-15](./../_change_log/_plan-15-v2.3.0-full-sync.md) 完成源码同步与三套资料对齐、并将 `_plan-01`–`_plan-09` 统一两位数命名后，复跑全库 SHA 与相对链接/锚点校验：`无效 sha: 0`、`失效链接: 0`。
 
 | # | 断言类型 | 判定方法 | 当前 |

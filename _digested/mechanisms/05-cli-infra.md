@@ -39,6 +39,8 @@ openspec __complete <type>          # 顶层命令，不是 completion 的子命
 
 `src/core/completions/command-registry.ts` 手写维护 command name、description、positional 参数、flags、subcommands、flag value candidates。风险也在这里：CLI 新增/改名时，如果 registry 不同步，completion 会漂移。
 
+这条风险一直在兑现：v1.14.1 把 CLI 改成按需加载时 registry 同步改了一次；v2.4.0 又因新增 `store bind` / `store unbind` / `preset add` / `preset update` / `preset extract` 以及 `config profile [preset]` → `[name]` 改名而再次更新（`command-registry.ts` +59 行）。**判断依据**：刷新后 `openspec completion` 里能补出新子命令，且 `config profile` 的候选不再是 `preset`。
+
 `CompletionProvider` 提供动态候选：active change ids、spec ids、schema names。它有 2 秒 TTL cache，避免用户按 Tab 时频繁扫文件系统。
 
 生成器消费同一个 `COMMAND_REGISTRY`，但脚本语法分成 bash、zsh、fish、PowerShell。installers 负责写 completion script、更新 shell profile、创建 backup、返回 warnings/instructions。这一层最容易碰到用户环境差异。

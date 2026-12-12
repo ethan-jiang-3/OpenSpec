@@ -83,13 +83,15 @@ proposal ────────┤                        ├────> tas
 
 ```text
 resolveRootForCommand()
+  -> 预装 linked preset collections（v2.4.0：只读下载，断链则整条命令停）
   -> 得到 resolved root.path / changesDir
   -> loadChangeContext()
-       -> 解析 change 使用的 schema 名称
-       -> resolveSchema(name, root.path)
+       -> 解析 change 的 schema（v2.4.0：resolveChangeSchema 返回 {name, dir}）
+       -> 按 dir 读模板（不再按名字重查）
        -> 构建 ArtifactGraph + 按文件存在性检测 completed
   -> loadRootConfigContext(root)
        -> readProjectConfig(root.path)
+       -> 若 change 用了 preset：合并 preset 与项目的 context/rules/operations
        -> 如有 references，实时构建上游 spec 索引
   -> generateInstructions(...) 或 generateApplyInstructions(...)
 ```
@@ -100,6 +102,11 @@ resolveRootForCommand()
 - 新 change 创建时，`createChange()` 按显式 `--schema` -> config `schema` -> 默认 `spec-driven` 选名，并把结果写入 change 的 `.openspec.yaml`（[`createChange()`](../../src/utils/change-utils.ts)）。
 - 已有 change 按显式 `--schema` -> `.openspec.yaml` -> config `schema` -> `spec-driven` 解析名称（[`resolveSchemaForChange()`](../../src/utils/change-metadata.ts)）。因此修改 config `schema` 不会悄悄迁移已有、带 metadata 的 change。
 - 相反，`context`、`rules`、`operations`、`references` 没有写入 change metadata；每次 instructions 命令都会从当前 resolved root 重新读取，所以它们对活跃 change 是动态生效的（[`loadRootConfigContext()`](../../src/commands/workflow/instructions.ts)）。
+
+**v2.4.0 的两处结构性变化**（都在这条链上）：
+
+- **schema 从"名字"变成"名字 + 目录"**：`resolveChangeSchema()` 返回 `{name, dir}`，模板读取、apply 指令、任务进度、校验器一律用 `dir`。原因见 [`../schema/04-schema-解析优先级.md`](../schema/04-schema-解析优先级.md) 的第三层——两个 change 可以用同一个 schema 名而指向不同目录。
+- **config 不再等于"项目里写的东西"**：用了 preset 的 change，`context`/`rules`/`operations`/`lifecycle` 是 **preset + 项目合并**后的结果（preset 在前）。所以"改了 config 但 instructions 没变"的排查多了一种可能：**这个 change 用的 preset 覆盖了它**。
 
 ## 4. `context`、`rules`、`operations`、`references` 的精确注入路径
 

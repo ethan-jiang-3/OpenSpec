@@ -172,3 +172,11 @@
   - `_change_log/README.md` 状态表结清：资料回填进度转 ✅、"已知术语冲突"标记已处理、下一步改为交人复核。
   - 验收：`node bin/openspec.js --version` 与 `package.json` 均为 `2.4.0`；`git diff --diff-filter=MD v2.4.0 HEAD` **为空**；非资料路径漂移 **为空**；三套资料相对链接 **0 断链**。
   - E4 结论：本机 14 个消费项目仍在 2.1.1，本轮不动。**但若要使用 presets，必须先升级**（老 CLI 静默忽略 `presets:`）——这一条已写进 runbook 与 99-FAQ。
+- **2026-12-13 复核补漏（用户追问"底下还有什么"后）**：按清单之外重新扫了一遍"v2.4.0 改动是否在资料里留下缺口"，补了 6 处清单未列出的内容：
+  - `internal-spec-driven/06`：config 顶层字段 **八个 → 九个**（补 `presets`），并说明用了 preset 的 change 读到的 `context`/`rules`/`operations`/`lifecycle` 是合并结果；图注标注口径。
+  - `internal-spec-driven/07`：读取时序图补「预装 preset」「schema 按目录」两步，新增「v2.4.0 的两处结构性变化」。
+  - `system/06-源码地图`：补 `src/core/presets/`、`src/core/store/{binding,bind}.ts` 两行；`project-root.ts` 行改为"v2.4.0 起唯一来源"。
+  - `system/02-目录与状态边界`：global data dir 补 `presets/<repo>-<hash>/<sha>/`；新增 `openspec/.local/` 本地状态块（绑定 + 自我忽略）。
+  - `mechanisms/05-cli-infra`：completion registry 增补 v2.4.0 的 5 个新子命令与改名，并给出判断依据。
+  - `_coverage/doc-assertions`：新增 v2.4.0 增量段，写清三条可机械核验的断言（指针仓红线两处、`--store` 三段顺序、`recovery` 恰为 3 处）并标明 #1–#4 计数仍是 v2.1.1 基线、**不算本轮结论**。
+  - 教训：B/D 阶段"其余篇目核实"只做了按关键词扫，没按"v2.4.0 改动的行为面"反查每个专题，导致 config 字段数与源码地图漏了两轮。下轮开 plan 时应把"行为面 → 专题映射"作为独立 checklist。
