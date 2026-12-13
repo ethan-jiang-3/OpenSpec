@@ -95,7 +95,7 @@
 
   <rect x="82" y="648" width="150" height="28" rx="6" fill="#eef2ff" stroke="#6366f1" stroke-width="1.2"/>
   <text class="src" x="100" y="667" fill="#3730a3">store</text>
-  <text class="body" x="244" y="667">命中外层 checkout</text>
+  <text class="body" x="244" y="667">--store 命中外层 checkout（A1）或注册表（A3）</text>
 
   <rect x="82" y="686" width="150" height="28" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
   <text class="src" x="100" y="705" fill="#5b21b6">declared</text>

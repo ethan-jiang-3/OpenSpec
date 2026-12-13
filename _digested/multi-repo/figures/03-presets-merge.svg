@@ -95,8 +95,8 @@
   <rect x="790" y="330" width="304" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
   <text class="body" x="802" y="352" fill="#991b1b">同名 action = 硬冲突，内容相同也算</text>
 
-  <text class="muted" x="790" y="394">没有 preset 的 change 完全不受影响：link 不改已有 change，</text>
-  <text class="muted" x="790" y="414">只有 preset update 前移 collection 才会带着它们一起走</text>
+  <text class="muted" x="790" y="394">无 preset 的 change 不受影响：link 不改已有</text>
+  <text class="muted" x="790" y="414">change，仅 preset update 会带着它们前移</text>
 
   <!-- 底部三条 -->
   <rect x="48" y="462" width="1064" height="150" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4"/>

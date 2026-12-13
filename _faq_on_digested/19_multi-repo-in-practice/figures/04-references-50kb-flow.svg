@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="580" viewBox="0 0 1240 580" role="img" aria-labelledby="title desc">
+  <title id="title">references: 跨仓只读上下文的两段式数据流与 50KB 预算</title>
+  <desc id="desc">展示 web-app 声明 references 指向 api-server 后，只读扫描上游正式 specs 目录（不扫 changes、始终读注册表 checkout），分别驱动 openspec context 工作集与 openspec instructions 的 50KB referenced_stores 单行摘要索引，再由 Agent 按需执行 openspec show 拉取单篇完整 spec。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .card-t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .body { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11.8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pill { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="578" rx="14"/>
+  <text class="h1" x="44" y="46">references: 只读跨仓上下文 —— 两段式按需读取，不塞爆窗口</text>
+  <text class="sub" x="44" y="72">核心价值：各仓库继续自治规划（不改 root），Agent 先看 50KB 摘要目录，再按需精准拉取单篇上游 spec 正文</text>
+
+  <!-- 左：上游 store -->
+  <rect x="44" y="106" width="320" height="330" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="64" y="124" width="146" height="24" rx="12" fill="#2563eb"/>
+  <text class="pill" x="137" y="140" text-anchor="middle" fill="#fff">上游 Store（只读）</text>
+  <text class="card-t" x="64" y="176" fill="#1d4ed8">api-server（已注册）</text>
+
+  <rect x="64" y="192" width="280" height="124" rx="8" fill="#fff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text class="code" x="78" y="216" fill="#0f172a">api-server/openspec/</text>
+  <text class="code" x="92" y="240" fill="#166534">├── specs/        ← 只扫这里</text>
+  <text class="code" x="112" y="262" fill="#166534">├── payments/spec.md</text>
+  <text class="code" x="112" y="282" fill="#166534">└── auth/spec.md</text>
+  <text class="code" x="92" y="304" fill="#94a3b8">└── changes/      ← 绝不扫描</text>
+
+  <text class="body" x="64" y="346">• 始终读本机注册表 checkout</text>
+  <text class="body" x="64" y="368">• 绝不自动 pull（读磁盘现状）</text>
+  <text class="body" x="64" y="390">• 缺失只告警 reference_unresolved，</text>
+  <text class="body" x="74" y="410">不阻断本仓日常命令</text>
+
+  <!-- 中间：两个作用面 -->
+  <path d="M366,220 L422,220 L422,190 L446,190" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M366,280 L422,280 L422,340 L446,340" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <!-- 中上：openspec context -->
+  <rect x="450" y="106" width="368" height="150" rx="12" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+  <text class="card-t" x="470" y="136">面 ① openspec context（工作集清单）</text>
+  <text class="body" x="470" y="164">• 列出当前 root + 每个 referenced store 路径</text>
+  <text class="body" x="470" y="186">• 缺失时直接给出可粘贴 clone + register 命令</text>
+  <text class="body" x="470" y="208">• 不枚举每份 spec；支持 --code-workspace</text>
+  <text class="muted" x="470" y="236">适合人核对环境或一键导出 IDE 多根工作区</text>
+
+  <!-- 中下：openspec instructions -->
+  <rect x="450" y="278" width="368" height="158" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="card-t" x="470" y="308" fill="#1d4ed8">面 ② openspec instructions（50KB 摘要）</text>
+  <rect x="470" y="322" width="328" height="72" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text class="code" x="482" y="344" fill="#1d4ed8">&lt;referenced_stores&gt;</text>
+  <text class="code" x="488" y="364" fill="#0f172a">Store api-server:</text>
+  <text class="code" x="494" y="384" fill="#334155">- payments: 计费与退款规则摘要</text>
+  <text class="muted" x="470" y="418">artifact/apply 面自动注入；超 50KB 按仓截断提示</text>
+
+  <!-- 右：Agent 按需拉取 -->
+  <line x1="820" y1="358" x2="872" y2="358" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-g)"/>
+
+  <rect x="876" y="106" width="320" height="330" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="896" y="124" width="156" height="24" rx="12" fill="#16a34a"/>
+  <text class="pill" x="974" y="140" text-anchor="middle" fill="#fff">第二段：按需深读</text>
+  <text class="card-t" x="896" y="176" fill="#166534">AI Agent 精准拉取正文</text>
+
+  <text class="body" x="896" y="208">1. Agent 读到 &lt;referenced_stores&gt;</text>
+  <text class="body" x="910" y="228">里的单行摘要，发现需要支付契约</text>
+  <text class="body" x="896" y="256">2. 仅对相关 spec 发起精确读取：</text>
+
+  <rect x="896" y="272" width="280" height="62" rx="8" fill="#fff" stroke="#86efac" stroke-width="1.2"/>
+  <text class="code" x="908" y="298" fill="#166534">openspec show payments \</text>
+  <text class="code" x="916" y="320" fill="#166534">--type spec --store api-server</text>
+
+  <text class="body" x="896" y="362">3. 在本仓 web-app 里正常写代码与</text>
+  <text class="body" x="910" y="382">本仓 change，引用上游行为合同</text>
+  <text class="muted" x="896" y="418">源码：src/core/references.ts:46, 207, 514</text>
+
+  <!-- 底部提醒 -->
+  <rect x="44" y="464" width="1152" height="82" rx="10" fill="#0f172a"/>
+  <text x="68" y="494" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#f8fafc">避坑提醒：references: 必须写在规划根的 config.yaml（store-only 模式下要写在 store 仓里，写在指针仓会被 doctor 报 pointer_declarations_inert）。</text>
+  <text x="68" y="522" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#cbd5e1">另外：openspec doctor 只对当前 store-backed root 检查 git 漂移，不会逐个检查 referenced stores 是否落后远端——记得定期在参考仓 git pull。</text>
+</svg>

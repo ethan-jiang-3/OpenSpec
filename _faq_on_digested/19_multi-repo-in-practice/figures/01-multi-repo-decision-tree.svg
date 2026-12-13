@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="780" viewBox="0 0 1260 780" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 多仓库选型总决策树</title>
+  <desc id="desc">从团队真实痛点出发的四条选型分支：单仓痛点留在 repo-local；多项目复用规矩用 repo-local 加 presets；各仓自治但需查阅上游契约用 store-optional 加 references；一个 feature 跨多仓共享同一规划源用 store-only，并按需在 store 内叠 presets 或开启 checkout dedicated 支持多 Agent worktree 并行。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .q { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .res { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .body { font: 400 12.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .muted { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .warn { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #b45309; }
+    .code { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .tag { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1258" height="778" rx="14"/>
+  <text class="h1" x="48" y="48">多仓库选型决策树：先问清楚你真正痛的是哪一件事</text>
+  <text class="sub" x="48" y="74">不要因为“我有好几个仓库”就反射性上 store——绝大多数多仓痛点其实只需要 presets，或者只需要只读 references</text>
+
+  <!-- 顶部起点 -->
+  <rect x="330" y="98" width="600" height="58" rx="10" fill="#0f172a"/>
+  <text x="630" y="133" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="16" font-weight="700" fill="#f8fafc">起点：你在多仓 / 多项目里卡住的「核心痛点」是什么？</text>
+
+  <!-- 四条分支连线 -->
+  <path d="M460,156 L460,180 L176,180 L176,204" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M560,156 L560,180 L474,180 L474,204" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M700,156 L700,180 L772,180 L772,204" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M800,156 L800,180 L1076,180 L1076,204" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 列 1：不需要多仓 -->
+  <rect x="44" y="210" width="264" height="128" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text class="q" x="62" y="238">只是单个仓库太大、</text>
+  <text class="q" x="62" y="260">specs 太多或单仓多模块</text>
+  <text class="muted" x="62" y="288">（含 Monorepo：代码本就在</text>
+  <text class="muted" x="62" y="308">同一 Git 仓，同分支同 PR）</text>
+
+  <line x1="176" y1="338" x2="176" y2="374" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="44" y="380" width="264" height="194" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+  <rect x="62" y="396" width="112" height="24" rx="12" fill="#475569"/>
+  <text class="tag" x="118" y="412" text-anchor="middle" fill="#fff">别上 store</text>
+  <text class="res" x="62" y="446" fill="#0f172a">保持 repo-local</text>
+  <text class="body" x="62" y="474">• specs 太多：靠嵌套目录</text>
+  <text class="body" x="74" y="494">taxonomy + 薄 catalog</text>
+  <text class="body" x="62" y="518">• 单仓跨模块：靠 proposal</text>
+  <text class="body" x="74" y="538">impact matrix 标范围</text>
+  <text class="muted" x="62" y="562">store 不会帮你做相关性检索</text>
+
+  <!-- 列 2：纯 presets -->
+  <rect x="342" y="210" width="264" height="128" rx="10" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+  <text class="q" x="360" y="238">N 个独立项目想共用一套</text>
+  <text class="q" x="360" y="260">schema / rules / lifecycle</text>
+  <text class="muted" x="360" y="288">各项目规划互不相干，只是</text>
+  <text class="muted" x="360" y="308">不想复制粘贴 config.yaml</text>
+
+  <line x1="474" y1="338" x2="474" y2="374" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="342" y="380" width="264" height="194" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="360" y="396" width="132" height="24" rx="12" fill="#d97706"/>
+  <text class="tag" x="426" y="412" text-anchor="middle" fill="#fff">零 store 复杂度</text>
+  <text class="res" x="360" y="446" fill="#92400e">repo-local + presets</text>
+  <text class="body" x="360" y="474">• 建一个 preset collection 仓</text>
+  <text class="body" x="360" y="494">• 各项目 config.yaml 按 SHA</text>
+  <text class="body" x="372" y="514">link presets，保留各自 context</text>
+  <text class="body" x="360" y="538">• 工具自动下载，无注册表负担</text>
+  <text class="warn" x="360" y="562">门控：须全员 + CI 先升 v2.4.0+</text>
+
+  <!-- 列 3：store-optional + references -->
+  <rect x="640" y="210" width="264" height="128" rx="10" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="q" x="658" y="238">各仓自治规划，但开发时</text>
+  <text class="q" x="658" y="260">要按需查阅上游仓的 specs</text>
+  <text class="muted" x="658" y="288">例如 Web/Mobile 各自有</text>
+  <text class="muted" x="658" y="308">openspec/，只读 API 的 specs</text>
+
+  <line x1="772" y1="338" x2="772" y2="374" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="640" y="380" width="264" height="194" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="658" y="396" width="126" height="24" rx="12" fill="#2563eb"/>
+  <text class="tag" x="721" y="412" text-anchor="middle" fill="#fff">自治 + 只读引用</text>
+  <text class="res" x="658" y="446" fill="#1d4ed8">store-optional + references</text>
+  <text class="body" x="658" y="474">• 各仓保留本地 openspec/</text>
+  <text class="body" x="658" y="494">• 把上游仓 register 成 store</text>
+  <text class="body" x="658" y="514">• 本仓写 references: [&lt;id&gt;]</text>
+  <text class="body" x="658" y="538">• instructions 注入 50KB 摘要</text>
+  <text class="muted" x="658" y="562">偶发跨仓写任务可用 --store</text>
+
+  <!-- 列 4：store-only -->
+  <rect x="938" y="210" width="276" height="128" rx="10" fill="#fff" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="q" x="956" y="238">单个 feature 经常跨多仓，</text>
+  <text class="q" x="956" y="260">必须在一个地方写统一规划</text>
+  <text class="muted" x="956" y="288">例如前后端分仓、三端共享同</text>
+  <text class="muted" x="956" y="308">一套行为合同，不能各写一半</text>
+
+  <line x1="1076" y1="338" x2="1076" y2="374" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="938" y="380" width="276" height="194" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="956" y="396" width="120" height="24" rx="12" fill="#16a34a"/>
+  <text class="tag" x="1016" y="412" text-anchor="middle" fill="#fff">集中单一规划源</text>
+  <text class="res" x="956" y="446" fill="#166534">store-only（指针仓）</text>
+  <text class="body" x="956" y="474">• 建独立 store 仓（team-plans）</text>
+  <text class="body" x="956" y="494">• 各代码仓只留 config.yaml：</text>
+  <text class="code" x="970" y="516" fill="#166534">store: team-plans</text>
+  <text class="body" x="956" y="540">• 规划、规则、specs 全部放 store</text>
+  <text class="muted" x="956" y="562">所有业务仓共享一份真相源</text>
+
+  <!-- 底部叠加选项（针对 store-only） -->
+  <line x1="1076" y1="574" x2="1076" y2="606" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="44" y="612" width="1170" height="136" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text class="q" x="68" y="642" fill="#5b21b6">选了 store-only 后，再叠加两道独立开关（按需组合，互不冲突）：</text>
+
+  <rect x="68" y="658" width="540" height="72" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <text class="body" x="84" y="682" font-weight="700" fill="#92400e">开关 A：多个 store 或团队也要统一规矩？ → 在 store 内 link presets</text>
+  <text class="body" x="84" y="706">写在 <tspan font-family="ui-monospace, monospace" font-weight="600">team-plans/openspec/config.yaml</tspan>（切忌写在指针仓，会报错）</text>
+
+  <rect x="632" y="658" width="558" height="72" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text class="body" x="648" y="682" font-weight="700" fill="#5b21b6">开关 B：要在多个 git worktree 并行跑多个 Agent？ → 开 dedicated</text>
+  <text class="body" x="648" y="706">代码仓改写 <tspan font-family="ui-monospace, monospace" font-weight="600">store: { id: team-plans, checkout: dedicated }</tspan>，各目录绑专属副本</text>
+</svg>

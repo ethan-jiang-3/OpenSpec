@@ -84,7 +84,7 @@
   <text class="body" x="60" y="502">OpenSpec 从不替你创建 checkout——那是你和你的 agent 的决定。</text>
 
   <!-- 绑定文件 inset -->
-  <rect x="880" y="300" width="312" height="204" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="880" y="300" width="312" height="218" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.4"/>
   <text class="box-label" x="900" y="326">绑定文件（不进版本控制）</text>
   <text class="code" x="900" y="352">openspec/.local/</text>
   <text class="code" x="916" y="372">├── .gitignore      # 内容为 *</text>

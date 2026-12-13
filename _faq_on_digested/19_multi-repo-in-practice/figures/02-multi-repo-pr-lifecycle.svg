@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="740" viewBox="0 0 1320 740" role="img" aria-labelledby="title desc">
+  <title id="title">跨仓 Feature（store-only）从 Propose 到 Archive 的完整 Git 协作时间线</title>
+  <desc id="desc">三条泳道：上方 team-plans（Store 规划仓）、中间 api-server（后端代码仓）、下方 web-app（前端代码仓）。分四阶段演示：阶段一在 store 仓开分支完成统一 proposal/specs/design/tasks；阶段二在两个代码仓各自拉分支并按统一 change 实施（多 Agent 并行时各自绑定 dedicated checkout）；阶段三按依赖顺序评审并合并代码 PR；阶段四所有代码合并验证后在 store 仓执行 openspec archive 并提 Archive PR 更新主 specs。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .phase { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .lane { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .body { font: 400 12.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1318" height="738" rx="14"/>
+  <text class="h1" x="40" y="46">实战时间线：一个跨仓需求（add-discounts）怎么走完 Propose → Apply → Archive</text>
+  <text class="sub" x="40" y="72">前提：store-only 模式，api-server 与 web-app 的 config.yaml 均指向 team-plans；OpenSpec 不做跨仓原子合并，对齐靠固定节奏</text>
+
+  <!-- 四阶段列头 -->
+  <rect x="192" y="96" width="258" height="34" rx="6" fill="#e0e7ff"/>
+  <text class="phase" x="321" y="118" text-anchor="middle">① 统一规划（Propose）</text>
+
+  <rect x="470" y="96" width="268" height="34" rx="6" fill="#fef3c7"/>
+  <text class="phase" x="604" y="118" text-anchor="middle">② 分仓实施（Apply）</text>
+
+  <rect x="758" y="96" width="250" height="34" rx="6" fill="#dbeafe"/>
+  <text class="phase" x="883" y="118" text-anchor="middle">③ 代码合入（Code PRs）</text>
+
+  <rect x="1028" y="96" width="252" height="34" rx="6" fill="#dcfce7"/>
+  <text class="phase" x="1154" y="118" text-anchor="middle">④ 统一归档（Archive）</text>
+
+  <!-- 泳道 1：Store 规划仓 -->
+  <rect x="36" y="146" width="1248" height="164" rx="10" fill="#ecfdf5" stroke="#86efac" stroke-width="1.4"/>
+  <text class="lane" x="52" y="182" fill="#166534">team-plans</text>
+  <text class="muted" x="52" y="204">Store 规划仓</text>
+  <text class="muted" x="52" y="222">（独立 Git 仓）</text>
+  <text class="muted" x="52" y="254">所有 specs 与</text>
+  <text class="muted" x="52" y="272">changes 住在这</text>
+
+  <!-- Store ① -->
+  <rect x="192" y="162" width="258" height="132" rx="8" fill="#fff" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="code" x="206" y="184" fill="#166534">branch: plan/add-discounts</text>
+  <text class="body" x="206" y="206">• new change add-discounts</text>
+  <text class="body" x="206" y="226">• 写统一 proposal / delta specs /</text>
+  <text class="body" x="216" y="244">design / 按仓分组的 tasks.md</text>
+  <text class="body" x="206" y="266">• 提 Planning PR 评审口径并合入</text>
+  <text class="muted" x="206" y="284">（前后端先对准接口契约再写代码）</text>
+
+  <!-- Store ② -->
+  <rect x="470" y="162" width="268" height="132" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text class="body" x="484" y="188" font-weight="700">实施期同步更新 tasks.md 进度</text>
+  <text class="body" x="484" y="212">• 若发现设计缺口：回 store 更新</text>
+  <text class="body" x="494" y="230">delta specs / design 并 push</text>
+  <text class="body" x="484" y="254">• 多 Agent 并行：各自在绑定的</text>
+  <text class="body" x="494" y="272">dedicated checkout 提交再合并</text>
+
+  <!-- Store ④ -->
+  <rect x="1028" y="162" width="244" height="132" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="code" x="1042" y="184" fill="#166534">archive add-discounts</text>
+  <text class="body" x="1042" y="208">• 确认所有受影响代码仓均已合入</text>
+  <text class="body" x="1042" y="228">• 将 delta 合入 team-plans 正式</text>
+  <text class="body" x="1052" y="246">openspec/specs/ 并移入归档</text>
+  <text class="body" x="1042" y="270">• 提 Archive PR 并合入 store main</text>
+
+  <!-- 泳道 2：api-server -->
+  <rect x="36" y="326" width="1248" height="140" rx="10" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.4"/>
+  <text class="lane" x="52" y="362" fill="#3730a3">api-server</text>
+  <text class="muted" x="52" y="382">后端代码仓</text>
+  <text class="code" x="52" y="406" fill="#3730a3">store: team-plans</text>
+  <text class="muted" x="52" y="428">指针仓（无本地</text>
+  <text class="muted" x="52" y="444">specs/changes）</text>
+
+  <rect x="470" y="344" width="268" height="104" rx="8" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+  <text class="code" x="484" y="366" fill="#3730a3">branch: feat/add-discounts</text>
+  <text class="body" x="484" y="388">• Agent 读 team-plans 统一 specs</text>
+  <text class="body" x="484" y="408">• 实现改本仓（allowedEditRoots）</text>
+  <text class="body" x="484" y="428">• 勾选 tasks.md 里 [api-server] 项</text>
+
+  <rect x="758" y="344" width="250" height="104" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="body" x="772" y="368" font-weight="700" fill="#1d4ed8">后端 PR #101 → 合并 main</text>
+  <text class="body" x="772" y="390">• 描述注明 Change: add-discounts</text>
+  <text class="body" x="772" y="410">• API 先向后兼容上线（或带开关）</text>
+  <text class="muted" x="772" y="432">此时暂不 archive（前端尚未合入）</text>
+
+  <!-- 泳道 3：web-app -->
+  <rect x="36" y="482" width="1248" height="140" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.4"/>
+  <text class="lane" x="52" y="518" fill="#5b21b6">web-app</text>
+  <text class="muted" x="52" y="538">前端代码仓</text>
+  <text class="code" x="52" y="562" fill="#5b21b6">store: team-plans</text>
+  <text class="muted" x="52" y="584">指针仓（可开</text>
+  <text class="muted" x="52" y="600">dedicated 并行）</text>
+
+  <rect x="470" y="500" width="268" height="104" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text class="code" x="484" y="522" fill="#5b21b6">branch: feat/add-discounts</text>
+  <text class="body" x="484" y="544">• Agent 读同一份 team-plans 契约</text>
+  <text class="body" x="484" y="564">• 实现前端 UI 与接口对接</text>
+  <text class="body" x="484" y="584">• 勾选 tasks.md 里 [web-app] 项</text>
+
+  <rect x="758" y="500" width="250" height="104" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="body" x="772" y="524" font-weight="700" fill="#1d4ed8">前端 PR #204 → 合并 main</text>
+  <text class="body" x="772" y="546">• 描述同样注明 add-discounts</text>
+  <text class="body" x="772" y="566">• 联调验收通过，合并主干</text>
+  <text class="muted" x="772" y="588">所有受影响仓均已合并 → 触发 ④</text>
+
+  <!-- 跨泳道箭头 -->
+  <line x1="450" y1="228" x2="466" y2="228" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M321,294 L321,396 L466,396" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+  <path d="M321,396 L321,552 L466,552" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="738" y1="396" x2="754" y2="396" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="738" y1="552" x2="754" y2="552" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M1008,396 L1018,396 L1018,228 L1024,228" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+  <path d="M1008,552 L1018,552 L1018,396" fill="none" stroke="#64748b" stroke-width="1.8"/>
+
+  <!-- 底部红线提示 -->
+  <rect x="36" y="644" width="1248" height="70" rx="10" fill="#0f172a"/>
+  <text x="60" y="672" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#f8fafc">黄金纪律：不要在第一个代码仓合完时就提前 archive —— 只有所有受影响仓库都落地后，主 specs 才代表“真实已上线行为”。</text>
+  <text x="60" y="698" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#cbd5e1">注：以上 PR 拆分与归档时机属于基于 OpenSpec 源码契约推导的工程协作建议（非 CLI 强制锁），团队可按发布节奏微调。</text>
+</svg>

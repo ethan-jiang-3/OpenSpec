@@ -1,206 +1,154 @@
 # 02 · store：把规划搬出代码仓
 
-> 补偿的是墙一：**一个 feature 横跨多个代码仓库**。
+> 补偿的是墙一：**一个 feature 横跨多个代码仓库，规划不能切两半**。
 >
-> 读这篇只记住一条：store 不是"多个仓库的集合"，而是**一个装 `openspec/` 的仓库**。它解决的问题是"规划放哪"，不是"仓库怎么协作"。
+> 读这一篇只抓两个锚点：① **store 就是个装着 `openspec/` 的普通 Git 仓库**；② **指针仓只是纯指针，千万别往里面塞规划配置**。
 
-## 概念：store 就是一个仓库
+## 概念：store 不是“仓库集合”，就是一个独立 Git 仓
 
-先把名字的误导性去掉。`store` 的英文联想是"仓库/存储"，容易以为是一堆仓库的集合。在 OpenSpec 里它非常具体：
+先把英文词 `store` 带来的误导彻底擦掉。它不是数据库、不是 monorepo 工具，也不是“把一堆代码仓打包起来的 workspace”。在磁盘上它非常简单：
 
 ```text
-team-plans/                     ← 这个仓库就是一个 store
+team-plans/                     ← 这个普通 Git 仓库就是一个 store
 ├── .openspec-store/
-│   └── store.yaml              ← 它的身份：id + remote
-└── openspec/                   ← 和单仓项目一模一样的规划本体
+│   └── store.yaml              ← 唯一多出来的文件：身份（id + 可选 remote）
+└── openspec/                   ← 和单仓项目逐字节同构的规划本体
     ├── config.yaml
     ├── specs/
     └── changes/
 ```
 
-**store = 一个普通的 Git 仓库，它恰好整个仓库都是 OpenSpec 的 `openspec/`。** 没有新格式，没有数据库。你和同事共享它的方式就是 commit / push / pull —— 和共享代码完全一样。
+**store 的全部秘密就在这三行目录里**：
+- 它的 `specs/`、`changes/`、`config.yaml`、schema 与 archive 逻辑，和单仓项目**一模一样**；
+- 你和队友共享它的方式就是普通的 `git commit` / `git push` / `git pull` / PR review；
+- 唯一多出来的 `.openspec-store/store.yaml` 只声明两件事：“我叫什么（`id`）”以及“新同事去哪 clone 我（可选 `remote`）”。
 
-这一点必须钉死：store 里 `openspec/specs/` 和 `openspec/changes/` 的结构、schema 语义、archive 行为，**和单仓项目逐字节相同**。多出来的只有 `.openspec-store/store.yaml` 这一个身份文件。
+---
 
-## 三种 setup
+## 三种项目形态：不是三套功能，是同一根解析的三种结果
 
-引入 store 之后，项目形态从一种变成三种。上游文档用的名字值得直接沿用，因为它们精准：
+引入 `store` 后，一个业务代码仓只有三种形态（上游文档用的名字非常准确，建议直接沿用）：
 
-![三种项目形态：repo-local、store-only、store-optional](figures/02-three-setups.svg)
+![OpenSpec 的三种项目形态：repo-local、store-only、store-optional](figures/02-three-setups.svg)
 
-### 1. repo-local（默认，也是单仓）
+| 形态 | 代码仓里的 `openspec/` 长什么样 | 规划读写落在哪 | 适用场景 |
+|---|---|---|---|
+| **`repo-local`**（默认） | 完整：`config.yaml` + `specs/` + `changes/` | 就在本仓库 | 单仓项目；**绝大多数项目应停在这里** |
+| **`store-only`**（指针仓） | **只有 `config.yaml`**，里面写 `store: <id>` | 全部路由到独立 store 仓 | 前后端/多端分仓，但由同一团队统一规划 |
+| **`store-optional`** | 完整（自己有 `specs/` 或 `changes/`） | 默认本仓；显式传 `--store <id>` 时去 store | 老项目本身有单仓规划，偶尔参与跨仓项目 |
 
-```text
-web-app/
-└── openspec/          ← 规划在这里，和代码一起提交
-```
+判断一个仓库属于哪种，规则只有一条：**看 `openspec/` 下有没有 `specs/` 或 `changes/`（源码里叫 planning shape）**。有，它就是规划本体；没有且带 `store:`，它就是**指针仓（pointer repo）**。
 
-和 `01` 讲的完全一样。**绝大多数项目停在这里**。
+---
 
-### 2. store-only
+## 设计思想：为什么做成这样，而不是那样？
 
-```text
-team-plans/                 web-app/  (代码仓)
-└── openspec/               └── openspec/
-    ├── specs/                  └── config.yaml     ← 只有这一行内容
-    └── changes/                    store: team-plans
-          ▲                              │
-          └──────────────────────────────┘
-```
+### 1. 为什么不用复制、submodule 或软链接？
 
-代码仓里的 `openspec/` **只有 config.yaml**，没有 specs 也没有 changes。这就是 `00` 里说的**指针仓**：它的 `openspec/` 是一根指针，指向真正的规划。
-
-适用于"一个团队所有仓库都在一个地方规划"。
-
-### 3. store-optional
-
-```text
-team-plans/                 web-app/
-└── openspec/               └── openspec/
-    ├── specs/                  ├── config.yaml
-    └── changes/                ├── specs/       ← 自己也有
-                                └── changes/
-```
-
-项目**自己有一套**，同时能通过 `--store <id>` 够到 store 里那套共享的。适用于"仓库早就在用 OpenSpec，偶尔参与跨仓工作"。
-
-> 这三种形态不是三种功能，是**同一个 root 解析逻辑在不同配置下的三种结果**。理解这一点，后面所有行为都能推出来。
-
-## 为什么是"独立仓库"，不是 submodule 或共享目录
-
-三个方案都试过，store 赢在**它没有任何新机制**：
-
-| 方案 | 具体问题 |
+| 方案 | 为什么被放弃 |
 |---|---|
-| 复制 `openspec/` 到每个代码仓 | 立刻漂移（就是墙一的原症状） |
-| git submodule 指到共享规划仓 | 每个代码仓都有一份"指针提交"，任何一方更新都要手动 bump；新人 clone 要 `--recursive`；CI 经常忘 |
-| 软链接到共享目录 | Git 不能跟踪软链接指向的内容；跨机器完全不成立 |
-| **store** | 规划就是一个仓库。每个代码仓只需要**一行配置**说明"我用哪个 store"，不需要持有它的任何副本 |
+| 复制 `openspec/` 到每个代码仓 | 立刻漂移，这正是墙一的原症状 |
+| Git submodule 指到共享规划仓 | 每个代码仓持有具体 commit 指针，规划一更新所有代码仓都要 bump；忘 `--recursive` 就炸 |
+| 软链接到共享目录 | Git 无法跟踪目标内容，跨机器彻底不成立 |
+| **`store`（按名字声明指针）** | **代码仓不持有规划内容，也不持有规划版本，只持有一行 `store: <id>`** |
 
-关键在于最后一行：**代码仓不持有 store 的内容，只持有它的名字。** 这和 submodule 有本质区别——submodule 是"我引用某个外部内容的具体版本"，store 是"我的规划在别处"。
+这就是 store 与 submodule 的本质区别：**submodule 引用的是“某个外部仓库的某个 commit”，store 声明的是“我的规划根在别处，按名字找”。**
 
-## OpenSpec 从不替你 clone 一个 store
+### 2. 为什么 OpenSpec 绝不替你 clone / pull / push？
 
-这是第一次接触 store 时最容易搞错的地方。
+初次上手最容易踩的预期差：以为 `openspec store setup` 或 `register` 会顺手帮你把远端仓库拉下来。**不会。**
 
-`openspec store setup` / `store register` 做的是：
+- `openspec store setup`：在本地**新建**目录、`git init`、写 `.openspec-store/store.yaml`、登记到本机注册表。即使传了 `--remote <url>`，它也**只把 URL 写进 `store.yaml` 当作元数据**（给别人报错时生成 clone 提示），**绝不执行 `git remote add`**。
+- `openspec store register <path>`：把你**已经 clone 到本地的**目录登记到注册表。不联网、不检查远端、不改文件。
 
-- `setup`：**在本地新建**一个目录、初始化 git、写 `store.yaml`、登记到注册表。它**不 clone 任何远端**。`--remote <url>` 只是把团队约定的 clone 地址写进 `store.yaml` 作为元数据，**不会**执行 `git remote add`。
-- `register`：把**已经存在的**一个本地 checkout 登记到注册表。它不检查远端、不拉取、不改任何文件内容。
-
-所以一份 store 要在你机器上可用，标准流程是：
+所以新同事接入一个团队 store 的标准动作永远是两步：
 
 ```bash
 git clone git@github.com:acme/team-plans.git ~/openspec/team-plans   # 你自己 clone
 openspec store register ~/openspec/team-plans                        # 告诉 OpenSpec 它在哪
 ```
 
-**为什么不做自动 clone？** 因为 store 是**你要编辑的工作副本**，不是只读依赖。谁 clone、clone 到哪、在哪个分支上、要不要带未提交改动——这些是人的决定。对比一下 v2.4.0 的 preset：preset collection **是**只读的，所以 OpenSpec 会自己下载（见 [`03`](./03-presets-把配置搬出项目.md)）。**可写的交给用户，只读的交给工具**，这条规律贯穿整个多仓设计。
+**背后的铁律**：store 是你要**编辑、切分支、提 PR 的可写工作副本**。放在磁盘哪儿、停在哪个分支、有没有未提交改动，必须由人掌控。对比下一篇的 `presets`——preset collection 是**只读快照**，所以 OpenSpec 会自动下载。**可写的交给人，只读的交工具**，这条哲学贯穿整个多仓设计。
 
-## 四类状态对象
+### 3. 四类持久状态：团队契约 vs 本机映射
 
-store 体系里只有四类持久状态，全都很小：
-
-| 对象 | 位置 | 作用 | 谁写 |
+| 状态对象 | 磁盘位置 | 进 Git？ | 谁负责维护 |
 |---|---|---|---|
-| **registry（注册表）** | `<globalDataDir>/stores/registry.yaml`（macOS：`~/.local/share/openspec/stores/registry.yaml`） | 这台机器上 id → 本地路径的映射 | `store setup` / `register` / `unregister` / `remove` |
-| **store metadata** | `<checkout>/.openspec-store/store.yaml` | 这个 checkout 的身份（id、remote） | `store setup`；随仓库提交，全队共享 |
-| **pointer（指针）** | `<repo>/openspec/config.yaml` 的 `store:` 一行 | 这个项目用哪个 store | 人（或 agent）手写 |
-| **binding（绑定）** | `<repo>/openspec/.local/store-checkout.yaml` | 这个**目录**用哪一份 checkout（仅 dedicated 模式） | `openspec store bind` |
+| **store 身份** | `<checkout>/.openspec-store/store.yaml` | ✅ 进 store 仓 | `store setup` 创建，全队共享 |
+| **项目指针** | `<code-repo>/openspec/config.yaml` 的 `store:` | ✅ 进代码仓 | 人手写并提交，全队共享 |
+| **本机注册表** | `<globalDataDir>/stores/registry.yaml`（macOS：`~/.local/share/openspec/stores/registry.yaml`） | ❌ 机器级 | `store setup` / `register` / `unregister` / `remove` |
+| **checkout 绑定** | `<code-repo>/openspec/.local/store-checkout.yaml` | ❌ 自我 `.gitignore` | `store bind` / `unbind`（仅 `dedicated` 模式，见 [`04`](./04-dedicated-checkout-并行的代价.md)） |
 
-前两个是"store 是什么、在哪"，后两个是"谁在用它"。`binding` 是 v2.4.0 才有的，见 [`04`](./04-dedicated-checkout-并行的代价.md)。
+因为“项目指针进 Git，而本机注册表不进 Git”，新同事刚 clone 代码仓跑命令时一定会看到 `unknown_store`——这不是 bug，而是提醒他“这台机器还没告诉 OpenSpec `team-plans` 在哪”。
 
-注册表**是机器级的、不进版本控制**：同事 clone 了项目，不代表他机器上注册过那个 store —— 这正是 `00` 里提醒的"注册表引入了一份需要显式维护的状态"。
+---
 
-## root 解析：多仓的全部复杂度都在这里
+## 必须分清：`store:` 与 `references:` + 指针仓配置真值表
 
-命令的第一步永远是"根在哪"。有 store 之后，这一步变成一棵判断树。这里只给**形状**，精确顺序和源码位置见 [`05`](./05-硬核-根解析与失败语义.md)：
+这两个键都写在 `openspec/config.yaml` 里、都指向一个 store ID，但方向和权限完全相反——**再加上指针仓的字段红线，是初学者最容易写错的两处地方**：
+
+![store: 与 references: 的方向对比，以及指针仓 config.yaml 各字段的真实命运](figures/02b-store-vs-references.svg)
+
+### `store:` vs `references:` 对比
+
+| 维度 | `store: <id>` | `references: [<id>, ...]` |
+|---|---|---|
+| **语义方向** | “**我的规划根在那边**”（写入转移） | “**我还想按需读那边的正式 specs**”（只读上下文） |
+| **是否改变 root** | ✅ 改变（前提是当前目录没有自己的 `specs/`/`changes/`） | ❌ 不改变 |
+| **权限** | 可读可写 | **纯只读**（始终读该 store 的注册表 checkout，即使本项目是 dedicated） |
+| **实际作用面** | 所有 OpenSpec 读写命令 | **两处都生效**：① `openspec context` 输出工作集与缺失 clone 修复命令；② `openspec instructions`（artifact/apply 面）向 Agent 注入 `<referenced_stores>` per-spec 单行摘要索引（仅扫正式 `specs/`、不扫活跃 `changes/`，与 `context:` 共享 **50KB** 预算，`src/core/references.ts:46, 207, 514`），Agent 看摘要后按需 `openspec show <spec-id> --type spec --store <id>` |
+
+### 源码实测：在“指针仓”里写各字段到底会怎样？
+
+> **重点纠偏**：不要把“指针仓 + store”误以为像“项目 + preset”那样会合并配置！
+> 在指针仓模式下，运行时调用 `readProjectConfig(root.path)`（`src/commands/workflow/instructions.ts:101`、`src/core/artifact-graph/instruction-loader.ts:392`），而 `root.path` 是 **store 目录**，OpenSpec **根本不会把指针仓的 `context`/`rules` 合并进去**。
+
+指针仓（只有 `config.yaml`、无 `specs/` 与 `changes/`）里写入各字段的真实行为：
+
+| 写在指针仓 `openspec/config.yaml` 里 | 真实运行时结果 | 源码证据 | 正确放法 |
+|---|---|---|---|
+| `store:` | ✅ **生效**（决定 root 与 shared/dedicated） | `src/core/root-selection.ts:555-585` | 就写在这里 |
+| `lifecycle:` | 🛑 **Fail-Closed 报错**（`only points at store '<id>', so its lifecycle: block would be ignored`） | `src/core/lifecycle.ts:196` | 移进 store 的 `openspec/config.yaml` |
+| `presets:` | 🛑 **Fail-Closed 报错**（`preset_link_invalid`，提示搬进 store） | `src/core/presets/project.ts:90-108` | 移进 store 的 `openspec/config.yaml` |
+| `references:` | ⚠️ **运行时失效**，`openspec doctor` 专门回查指针仓并发出 `pointer_declarations_inert` 警告 | `src/commands/doctor.ts:89-102` | 移进 store 的 `openspec/config.yaml` |
+| `context` / `rules` / `operations` / `schema` | ⚪ **静默忽略**（不报错也不合并，因为只读 store 的 config） | `instructions.ts:101`、`instruction-loader.ts:392` | 移进 store 的 `openspec/config.yaml` |
+
+另外三条指针仓硬边界：
+- **`openspec store register` 拒绝指针仓**：报 `store_root_pointer_declared`——指针仓不是 store。
+- **`openspec init` 在指针仓只装 AI 工具集成**：必须从仓库根目录运行（子目录直接拒绝），原样保留 `config.yaml` 逐字节不变、不建 `specs/`/`changes/`，拒绝 `--language`。注意一个细微差别（`src/core/init.ts:230-232`）：`shared` 指针仓跑 `init` 会**先校验**目标 store 是否已注册且健康；而 `dedicated` 指针仓跑 `init` 会**跳过根解析**（因为绑定是之后按目录发生的）。
+- **代码仓的编辑范围提示（`allowedEditRoots`）**：当你在声明了同一 `store:` 的指针仓里跑 `openspec status --change <name> --json`，`actionContext.allowedEditRoots` 会同时列出 `[代码仓根, store 根]`，提醒 Agent 业务代码改回本代码仓、规划改在 store 里。
+
+---
+
+## 根解析直觉版（精确状态机见 `05`）
+
+有 store 之后，每条命令第一步“找 root”的骨架如下：
 
 ```text
-1. 命令行给了 --store <id>？
-   ├─ 是 → 我在某个 store checkout 里面吗？        → 用这个
-   │       该项目声明了 dedicated checkout 吗？     → 用绑定的
-   │       否则                                     → 用注册表里的
-   └─ 否 ↓
-
-2. 往上找到的 openspec/ 里有没有 specs/ 或 changes/（planning shape）？
-   ├─ 有 → 就是它（单仓行为，注意：此时若还写了 store:，会被忽略并警告）
-   └─ 没有 → 它是指针仓，看它的 store:
-        ├─ checkout: dedicated → 走绑定（见 04）
-        └─ 否则                 → 走注册表
-
-3. 都没有 → 看机器级 defaultStore（低优先级 fallback）
-
-4. 还没有 → 报错，并列出这台机器上注册过的 store（绝不会替你挑一个）
+1. 命令行显式给了 --store <id>？
+   └─ 是 → ① 当前就在该 store 的某个 checkout 里？ → 用脚下这份
+           ② 当前项目声明了同 id 的 dedicated 绑定？ → 用绑定的那份
+           ③ 否则 → 查本机注册表
+2. 没给 --store：往上找最近的合格 openspec/（有 specs/、changes/ 或 config 文件）
+   ├─ 有 specs/ 或 changes/（planning shape） → 就是它（若同时写了 store:，仅警告并忽略）
+   └─ 只有 config.yaml 且写了 store: → 指针仓（dedicated 走绑定，否则走注册表）
+3. 都没有 → 看机器级 defaultStore（低优先级兜底）
+4. 还没有 → 如果机器注册过 store，报错并列出候选（若 git origin 仓库名恰好命中某 store，只建议、绝不自动猜）；否则按命令决定隐式根或报错
 ```
 
-三个要点：
+---
 
-- **planning shape 优先**。一个仓库如果既有自己的 `specs/`/`changes/`，又写了 `store:`，OpenSpec 用**自己的**，只发一句警告。这就是 store-optional 形态的实现方式。
-- **`--store` 的中间那一层只认 `checkout: dedicated`**。`store: <id>`（共享模式）的声明不参与 `--store` 的选择——因为共享模式下"用哪个 checkout"本来就只有一个答案，没什么好选的。
-- **绝不按名字猜**。OpenSpec 不会因为你的仓库叫 `api-server` 就自动用叫 `api-server` 的 store（不同组织可以有同名仓库）。它只会在报错信息里**建议**。
+## 常见失败与一个必须记住的危险洞
 
-## 必须分清：`store:` 与 `references:`
-
-这两个键都在 `config.yaml` 里，都和 store 有关，但解决相反方向的问题：
-
-| | `store: <id>` | `references: [<id>, ...]` |
+| 报错码 / 现象 | 含义 | 怎么修 |
 |---|---|---|
-| 方向 | **我的规划在那边** | **我还关心那边的 specs** |
-| 权限 | 可读可写（它就是 root） | **只读** |
-| 作用 | 改变 root | 不改变 root，只影响 `openspec context` |
-| 典型场景 | store-only 项目 | store-optional 项目想看一眼别的 store 的 spec |
+| `unknown_store` / `no_registered_stores` | 本机注册表里没有这个 id | `git clone` 后 `openspec store register <path>` |
+| `store_identity_mismatch` | 目录存在，但缺 `.openspec-store/store.yaml` 或 id 不符 | 检查路径是否指错了目录 |
+| `unhealthy_store_root` | checkout 在，但内部 `openspec/` 不完整 | `openspec store doctor <id>` |
+| `invalid_store_pointer` | `config.yaml` 里 `store:` 写坏（形态错、多余键、非法 `checkout`） | 按报错点名的字段修正 |
+| `Declared in <file>: ` 前缀 | 项目声明了 store 但解析失败（不是“没用 OpenSpec”） | v2.4.0（#2365）起 router 会停下直接展示 fix，不再静默跳过 |
 
-```yaml
-# web-app/openspec/config.yaml
-store: team-plans          # 我的规划在 team-plans
-
-references:                # 另外：api-server 的 specs 我也要看
-  - api-server
-```
-
-`references:` 的产出是 `openspec context` 打印的一份 **working set**：root + 每个 reference 的 spec 索引（id + 摘要 + 修复命令）。它**不内联内容、不克隆、不写任何东西**。可以把它理解成"跨仓的目录"，不是"跨仓的合并"。
-
-> 历史包袱提醒：早期材料里 `store`、`reference`、`working set`、`workset` 经常被并列成"五个核心对象"一起抛出来，导致读者以为是同一层的四件事。实际层次是：`store:` 决定 root，`references:` 决定 context 的附加内容，`workset` 是纯本地的编辑器视图（与规划无关）。
-
-## 红线：指针仓里不能写什么
-
-一个指针仓的 `openspec/` 只有 `config.yaml`。既然规划本体在别处，**任何"属于规划本体"的配置写在这里都会被静默忽略**——所以 OpenSpec 干脆让它报错：
-
-| 写在指针仓里 | 结果 | 正确写法 |
-|---|---|---|
-| `lifecycle:` | 报错：`only points at store '<id>', so its lifecycle: block would be ignored` | 写进 store 的 `openspec/config.yaml` |
-| `presets:` | 报错：`only points to the store '<id>', so its presets would be ignored` | 写进 store 的 `openspec/config.yaml` |
-| `context` / `rules` | 允许（作为项目侧补充，与 store 的合并） | — |
-
-另外两条硬边界：
-
-- **`openspec store register` 不接受指针仓**：会报 `store_root_pointer_declared`。指针仓不是 store。
-- **`openspec init` 在 store-only 仓库里不会建规划**：它保留 `config.yaml` 逐字节不变，只在代码仓里装 AI 工具集成，**不创建 `specs/`、`changes/`**；并且拒绝从子目录运行（必须仓库根）、拒绝 `--language`（语言属于 store 的 config）。
-
-这两条背后的同一句话：**指针仓不是规划的一半，它是纯指针。** 任何试图让指针仓"也承担一点规划职责"的写法都会让"规划到底在哪"变得不确定。
-
-## 失败模式与含义
-
-| 现象 | 含义 | 该怎么办 |
-|---|---|---|
-| `unknown_store` | 注册表里没有这个 id | `openspec store register <path>`，或检查 id 拼写 |
-| `no_registered_stores` | 这台机器一个 store 都没注册过 | 同上 |
-| `store_identity_mismatch` | 目录存在，但 `.openspec-store/store.yaml` 缺失或 id 不符 | 指向正确的 checkout |
-| `unhealthy_store_root` | checkout 在，但里面的 `openspec/` 不健康 | `openspec store doctor <id>` |
-| `invalid_store_pointer` | `config.yaml` 里 `store:` 写坏了（形态、未知字段、非法 `checkout` 值） | 按报错点名的字段改 |
-| `store_root_pointer_declared` | 想注册一个指针仓 | 注册它指向的那个 store |
-| 报错信息带 `Declared in <file>: ` 前缀 | 错误来自"某个项目声明的 store"，不是来自 `--store` | 先修那个项目的配置 |
-
-最后一行是 v2.4.0 之前**最坑的一条**：它是"项目用了 OpenSpec，但声明的 store 解析不了"的信号，而 router 技能以前会把它当成"项目没用过 OpenSpec"直接跳过。v2.4.0 修了（`#2365`），现在会明确停下并给出修法。
-
-## 一个容易被忽略的洞
-
-`openspec store remove <id>` 会**连本地目录一起删**，而它**完全不检查有没有项目正绑定在那个目录上**（`src/core/store/operations.ts` 里没有任何 binding 引用）。
-
-也就是说：如果某个 worktree 通过 binding 绑定了 `~/openspec/team-plans`，你执行 `store remove team-plans` 会把那份 checkout 连同未推送的规划提交一起删掉。
-
-> 这是当前版本的真实行为，不是设计文档里的假设。危险操作前先 `openspec store list` 看清路径。
+> ⚠️ **源码级真实暗坑**：`openspec store remove <id>` 会**连本地目录一起 `rm -rf`**。虽然 v1.13 补上了“目录内嵌套其他已注册 store 时拒绝删除”，但它**完全不检查有没有 `dedicated` 项目正通过绑定文件指向这个目录**（`src/core/store/operations.ts:986-1044`）。删除前务必先 `openspec store list` 看清路径，只想取消注册请用 `openspec store unregister <id>`。
 
 ---
 

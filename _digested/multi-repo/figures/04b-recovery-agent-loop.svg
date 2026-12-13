@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="760" viewBox="0 0 1240 760" role="img" aria-labelledby="title desc">
+  <title id="title">并行 Agent 下的 recovery 协议闭环：缺可自动补，坏必问人</title>
+  <desc id="desc">左右两条时序对比。左侧为新 worktree 首次触发 store_checkout_unbound（recovery: agent），Agent 按 CLI 返回的 fix 新建独立 checkout 并执行 openspec store bind，告知用户后重试原命令成功。右侧为已有绑定损坏或目录被复制触发 store_checkout_binding_invalid（或嵌套 Git 触发 store_checkout_project_mismatch），recovery 为 user，Agent 立刻停手，保护旧 checkout 里可能未提交的规划，展示 message 与 fix 等人决策。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .col { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .step-t { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .body { font: 400 12.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .muted { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="758" rx="14"/>
+  <text class="h1" x="48" y="48">v2.4.0 recovery 协议：Agent 什么时候该自己修，什么时候必须停手？</text>
+  <text class="sub" x="48" y="74">router 与 12 个工作流技能共享同一份 Project Check 守卫（project-root.ts），只背一条规则：看 CLI JSON 里的 recovery 字段</text>
+
+  <!-- 左栏：recovery: agent -->
+  <rect x="48" y="102" width="560" height="540" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="col" x="72" y="136" fill="#166534">场景 A · 新 worktree 首次开工（“还没有”）</text>
+  <rect x="440" y="116" width="144" height="24" rx="12" fill="#16a34a"/>
+  <text class="badge" x="458" y="132" fill="#fff">recovery: agent</text>
+
+  <!-- A1 -->
+  <rect x="72" y="158" width="512" height="74" rx="8" fill="#fff" stroke="#86efac" stroke-width="1.3"/>
+  <text class="step-t" x="90" y="182">1. Agent 先跑只读守卫（绝不直接写文件）</text>
+  <text class="code" x="90" y="204" fill="#0f172a">$ openspec list --json</text>
+  <text class="muted" x="90" y="222">命令退出非零，但 stdout 仍返回结构化 JSON（router 规则要求必读）</text>
+
+  <line x1="328" y1="234" x2="328" y2="258" stroke="#16a34a" stroke-width="2" marker-end="url(#ag)"/>
+
+  <!-- A2 -->
+  <rect x="72" y="262" width="512" height="94" rx="8" fill="#fff" stroke="#86efac" stroke-width="1.3"/>
+  <text class="step-t" x="90" y="286">2. CLI 判定：dedicated 项目尚无绑定文件</text>
+  <text class="code" x="90" y="308" fill="#166534">root: null, code: "store_checkout_unbound", recovery: "agent"</text>
+  <text class="body" x="90" y="330">fix 给出精确方案：新建一份属于本目录的 checkout（建议放</text>
+  <text class="body" x="90" y="348">openspec/.local/&lt;id&gt;，不许复用共享副本），再 store bind</text>
+
+  <line x1="328" y1="358" x2="328" y2="382" stroke="#16a34a" stroke-width="2" marker-end="url(#ag)"/>
+
+  <!-- A3 -->
+  <rect x="72" y="386" width="512" height="92" rx="8" fill="#fff" stroke="#86efac" stroke-width="1.3"/>
+  <text class="step-t" x="90" y="410">3. Agent 自主执行自愈并向用户汇报</text>
+  <text class="code" x="90" y="432" fill="#0f172a">$ git clone &lt;remote-or-local&gt; openspec/.local/team-plans</text>
+  <text class="code" x="90" y="452" fill="#0f172a">$ openspec store bind openspec/.local/team-plans</text>
+  <text class="muted" x="90" y="470">若因权限/断网无法执行 fix，立刻停下上报，不做猜测性替代</text>
+
+  <line x1="328" y1="480" x2="328" y2="504" stroke="#16a34a" stroke-width="2" marker-end="url(#ag)"/>
+
+  <!-- A4 -->
+  <rect x="72" y="508" width="512" height="110" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="step-t" x="90" y="534" fill="#166534">4. 重试原命令 → 绑定生效，后续会话自动复用</text>
+  <text class="code" x="90" y="556" fill="#166534">root: { source: "declared", binding: ".../store-checkout.yaml" }</text>
+  <text class="body" x="90" y="580">为什么允许 Agent 自己做？因为“还没有”——新建一份独立副本</text>
+  <text class="body" x="90" y="600">不会覆盖、丢弃或污染任何已有规划工作。</text>
+
+  <!-- 右栏：recovery: user -->
+  <rect x="632" y="102" width="560" height="540" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text class="col" x="656" y="136" fill="#991b1b">场景 B · 绑定损坏或目录错位（“有了但不对”）</text>
+  <rect x="1032" y="116" width="136" height="24" rx="12" fill="#dc2626"/>
+  <text class="badge" x="1050" y="132" fill="#fff">recovery: user</text>
+
+  <!-- B1 -->
+  <rect x="656" y="158" width="512" height="74" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.3"/>
+  <text class="step-t" x="674" y="182">1. Agent 同样先跑 openspec list --json</text>
+  <text class="body" x="674" y="204">可能触发原因：旧 checkout 被删/移动、整个项目目录被 cp 复制、</text>
+  <text class="body" x="674" y="222">或者当前站在嵌套 submodule/worktree 里（找不到自身 config）</text>
+
+  <line x1="912" y1="234" x2="912" y2="258" stroke="#dc2626" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- B2 -->
+  <rect x="656" y="262" width="512" height="106" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.3"/>
+  <text class="step-t" x="674" y="286">2. CLI 判定：绝不回退到共享 checkout，也不允许自动重绑</text>
+  <text class="code" x="674" y="308" fill="#991b1b">• store_checkout_binding_invalid  (recovery: "user")</text>
+  <text class="code" x="674" y="328" fill="#991b1b">• store_checkout_project_mismatch (recovery: "user")</text>
+  <text class="muted" x="674" y="352">检查顺序：先查嵌套 .git（mismatch），再读绑定文件（invalid/unbound）</text>
+
+  <line x1="912" y1="370" x2="912" y2="394" stroke="#dc2626" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- B3 -->
+  <rect x="656" y="398" width="512" height="106" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text class="step-t" x="674" y="424" fill="#991b1b">3. Agent 必须立刻停手，把 message 与 fix 原样交给用户</text>
+  <text class="body" x="674" y="448">• 严禁私自 unbind + 重建（旧 checkout 里可能躺着未提交的 specs/changes！）</text>
+  <text class="body" x="674" y="468">• 严禁降级去写共享 store（会悄悄污染别的并行 Agent 的工作树）</text>
+  <text class="body" x="674" y="488">• 若 JSON 里没有 recovery 字段，同样不等于可以擅自修复</text>
+
+  <!-- B4 补充框：#2365 -->
+  <rect x="656" y="520" width="512" height="98" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text class="step-t" x="674" y="544">顺带修掉的老坑（#2365 断链静默跳过）</text>
+  <text class="body" x="674" y="566">即使没有 recovery 字段，只要错误信息以 Declared in 或 Invalid store</text>
+  <text class="body" x="674" y="586">declaration in 开头，router 就会停下报错，不再误判成“没用过 OpenSpec”。</text>
+  <text class="muted" x="674" y="606">源码：src/core/templates/workflows/project-root.ts:30-37</text>
+
+  <!-- 底部收束 -->
+  <rect x="48" y="666" width="1144" height="68" rx="10" fill="#0f172a"/>
+  <text x="72" y="694" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#f8fafc">设计哲学：策略归 CLI，规则归 Skill —— 将来 CLI 新增任何可自愈错误，不需要修改或重装 13 个 Skill 提示词。</text>
+  <text x="72" y="718" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#cbd5e1">边界提醒：dedicated checkout 下的 store 同步仍由人/Agent 手动 git commit/push；删除 git worktree 前务必先确认内部 checkout 无未推送改动。</text>
+</svg>

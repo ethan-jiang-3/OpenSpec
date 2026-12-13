@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="820" viewBox="0 0 1260 820" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 多仓全景地图：四块物理空间、Git 归属与只读/可写边界</title>
+  <desc id="desc">四象限架构图：左上业务代码仓（进 Git，只存指针或 presets 链接，含 gitignore 的 .local 绑定）；右上 Store 规划仓（进 Git，可写，用户自行 clone/push）；左下 Preset 配置仓（进 Git，只读，按 SHA 锁定并由 OpenSpec 自动下载）；右下本机全局状态（不进 Git，含 registry、preset 缓存、worksets）。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .card-h { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .body { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .muted { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 500 12.2px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .pill { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .arrow-lbl { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1258" height="818" rx="14"/>
+  <text class="h1" x="48" y="48">多仓 OpenSpec 全景地图：四块物理空间各管什么</text>
+  <text class="sub" x="48" y="74">核心规律：可写的工作副本交给人（Git 自行 clone / push），只读的规则快照交给工具（OpenSpec 自动下载）</text>
+
+  <!-- 象限 1：业务代码仓 -->
+  <rect x="48" y="106" width="540" height="270" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <text class="card-h" x="72" y="138" fill="#3730a3">① 业务代码仓（web-app / api-server）</text>
+  <rect x="444" y="118" width="124" height="24" rx="12" fill="#fff" stroke="#6366f1" stroke-width="1.2"/>
+  <text class="pill" x="458" y="134" fill="#3730a3">进 Git · 团队共享</text>
+
+  <rect x="68" y="156" width="500" height="148" rx="8" fill="#fff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text class="code" x="84" y="180">web-app/</text>
+  <text class="code" x="96" y="202">├── src/                     # 业务代码</text>
+  <text class="code" x="96" y="224">└── openspec/</text>
+  <text class="code" x="120" y="246">├── config.yaml          # store: 或 presets:（进 Git）</text>
+  <text class="code" x="120" y="268">└── .local/store-checkout.yaml  # dedicated 绑定（不进 Git）</text>
+  <text class="muted" x="84" y="294">注：store-only 形态下，代码仓里没有 specs/ 与 changes/，它只是一根指针</text>
+
+  <text class="body" x="72" y="330">类比 AI Coding：像在仓库里放一份轻量的入口配置，告诉 Agent</text>
+  <text class="body" x="72" y="352">“我的规划去哪找、我的团队规则从哪拉”，不把规划副本复制进代码仓。</text>
+
+  <!-- 象限 2：Store 规划仓 -->
+  <rect x="672" y="106" width="540" height="270" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="card-h" x="696" y="138" fill="#166534">② Store 规划仓（team-plans）</text>
+  <rect x="1032" y="118" width="160" height="24" rx="12" fill="#fff" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="pill" x="1044" y="134" fill="#166534">进 Git · 可写 · 人工同步</text>
+
+  <rect x="692" y="156" width="500" height="148" rx="8" fill="#fff" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text class="code" x="708" y="180">team-plans/                  # 独立 Git 仓，可有多份 checkout</text>
+  <text class="code" x="720" y="202">├── .openspec-store/store.yaml  # 身份：id + 可选 remote</text>
+  <text class="code" x="720" y="224">└── openspec/                # 规划本体（与单仓逐字节同构）</text>
+  <text class="code" x="744" y="246">├── config.yaml          # 生效的 context / rules / presets</text>
+  <text class="code" x="744" y="268">└── specs/ &amp; changes/    # 跨仓统一的行为合同与提案</text>
+  <text class="muted" x="708" y="294">OpenSpec 绝不替你 clone / pull / push；和普通代码仓一样走分支与 PR</text>
+
+  <text class="body" x="696" y="330">回答的问题：一个跨仓 feature 的规划文件住在哪？</text>
+  <text class="body" x="696" y="352">并行 Agent 时，每个 worktree 可绑一份独立的 team-plans checkout。</text>
+
+  <!-- 象限 3：Preset 配置仓 -->
+  <rect x="48" y="438" width="540" height="252" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text class="card-h" x="72" y="470" fill="#92400e">③ Preset 配置仓（openspec-presets）</text>
+  <rect x="408" y="450" width="160" height="24" rx="12" fill="#fff" stroke="#d97706" stroke-width="1.2"/>
+  <text class="pill" x="420" y="466" fill="#92400e">进 Git · 只读 · 工具下载</text>
+
+  <rect x="68" y="488" width="500" height="134" rx="8" fill="#fff" stroke="#fde68a" stroke-width="1.2"/>
+  <text class="code" x="84" y="512">openspec-presets/            # preset collection（Git 仓或目录）</text>
+  <text class="code" x="96" y="534">├── presets/</text>
+  <text class="code" x="120" y="556">└── strict-tdd.yaml      # schema + context/rules/ops/lifecycle</text>
+  <text class="code" x="96" y="578">└── schemas/tdd/             # 可选：自带自定义 schema 与模板</text>
+  <text class="muted" x="84" y="606">不装 specs/changes；完全独立于 store，单仓项目照样能用</text>
+
+  <text class="body" x="72" y="646">回答的问题：12 个项目怎么共用同一套团队规矩（不靠复制粘贴）？</text>
+  <text class="body" x="72" y="668">按完整 40/64 位 commit SHA 锁定；升级走显式 openspec preset update。</text>
+
+  <!-- 象限 4：本机全局状态 -->
+  <rect x="672" y="438" width="540" height="252" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+  <text class="card-h" x="696" y="470" fill="#334155">④ 本机状态（&lt;globalDataDir&gt;，不进 Git）</text>
+  <rect x="1052" y="450" width="140" height="24" rx="12" fill="#fff" stroke="#64748b" stroke-width="1.2"/>
+  <text class="pill" x="1066" y="466" fill="#475569">机器级 · 不提交</text>
+
+  <rect x="692" y="488" width="500" height="134" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="code" x="708" y="512">~/.local/share/openspec/     # macOS/Linux 默认（遵循 XDG）</text>
+  <text class="code" x="720" y="534">├── stores/registry.yaml     # id → 共享 checkout 本地路径</text>
+  <text class="code" x="720" y="556">├── presets/&lt;repo&gt;-&lt;h12&gt;/&lt;sha&gt;/  # 自动下载只读快照（可删）</text>
+  <text class="code" x="720" y="578">└── worksets/worksets.yaml   # 个人多目录打开视图（无关规划）</text>
+  <text class="muted" x="708" y="606">多仓报错比单仓多，几乎都因为“团队配置进了 Git，但本机状态还没对齐”</text>
+
+  <text class="body" x="696" y="646">新同事 clone 代码仓后，需要一次 store register（shared 模式）</text>
+  <text class="body" x="696" y="668">或由 Agent 首次自动建 checkout + bind（dedicated 模式）；preset 则全自动。</text>
+
+  <!-- 连接箭头 -->
+  <line x1="590" y1="210" x2="668" y2="210" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text class="arrow-lbl" x="628" y="198" text-anchor="middle" fill="#166534">store:</text>
+  <text class="muted" x="628" y="228" text-anchor="middle">指向规划根</text>
+
+  <line x1="590" y1="564" x2="668" y2="564" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <text class="arrow-lbl" x="628" y="552" text-anchor="middle" fill="#92400e">自动下载</text>
+  <text class="muted" x="628" y="582" text-anchor="middle">按 SHA 缓存</text>
+
+  <line x1="250" y1="378" x2="250" y2="434" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-amber)"/>
+  <text class="arrow-lbl" x="262" y="410" fill="#92400e">单仓项目：presets: 链接</text>
+
+  <line x1="942" y1="436" x2="942" y2="380" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text class="arrow-lbl" x="954" y="412" fill="#475569">registry.yaml 映射本机路径</text>
+
+  <!-- 底部收束条 -->
+  <rect x="48" y="718" width="1164" height="72" rx="10" fill="#0f172a"/>
+  <text x="72" y="748" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#f8fafc">一句话记住三者关系：store 决定“根（root）在哪”，presets 决定“根里读到什么规矩”，dedicated checkout 决定“根指向哪一份本地副本”。</text>
+  <text x="72" y="774" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#cbd5e1">组合规则：store + presets 可以一起用（presets 必须写在 store 的 config.yaml，不能写在指针仓）；dedicated 只能叠在 store 之上；presets 可独立用于单仓。</text>
+</svg>

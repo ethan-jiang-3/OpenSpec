@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="700" viewBox="0 0 1260 700" role="img" aria-labelledby="title desc">
+  <title id="title">Presets 全环境落地与安全升级路径：本机、CI、无网沙盒与离线内网</title>
+  <desc id="desc">上半部分展示 preset collection 仓库如何通过完整 SHA 锁定并分发到四种消费环境：开发者本机自动下载、CI 凭只读 Deploy Key 获取、无网沙盒 Agent 由宿主机预热缓存、全内网改用本地 path 链接。下半部分强调上线硬门控：全员与 CI 必须先升至 v2.4.0 以上，避免老 CLI 静默忽略 presets 甚至带错配置完成 archive。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .card-t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .body { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11.8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pill { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1258" height="698" rx="14"/>
+  <text class="h1" x="44" y="46">Presets 落地全景：四种运行环境怎么拿配置 + 上线升级门控</text>
+  <text class="sub" x="44" y="72">命令启动前在 preparePresetsForRoot() 统一联网预装一次（零交互、禁 hooks/LFS、禁 URL 写密码），之后全程同步离线运行</text>
+
+  <!-- 顶部源头：preset collection -->
+  <rect x="44" y="100" width="1172" height="92" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text class="card-t" x="68" y="130" fill="#92400e">上游源头：preset collection 仓库（如 github.com/acme/openspec-presets）</text>
+  <text class="body" x="68" y="156">• 业务仓 config.yaml 钉死完整 40/64 位 commit SHA（openspec preset add / update），绝不跟分支漂移</text>
+  <text class="body" x="68" y="178">• 缓存路径：&lt;globalDataDir&gt;/presets/&lt;repo&gt;-&lt;hash12&gt;/&lt;sha&gt;/（已删 .git 的只读纯目录，原子 rename 落盘）</text>
+
+  <!-- 四条连线 -->
+  <line x1="176" y1="194" x2="176" y2="230" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="474" y1="194" x2="474" y2="230" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="772" y1="194" x2="772" y2="230" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="1076" y1="194" x2="1076" y2="230" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 环境 1 -->
+  <rect x="44" y="236" width="268" height="206" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="62" y="252" width="116" height="24" rx="12" fill="#16a34a"/>
+  <text class="pill" x="120" y="268" text-anchor="middle" fill="#fff">① 开发者本机</text>
+  <text class="card-t" x="62" y="302">全自动按需下载</text>
+  <text class="body" x="62" y="328">• 复用本机 SSH key 或</text>
+  <text class="body" x="72" y="348">HTTPS credential helper</text>
+  <text class="body" x="62" y="372">• 拉完业务仓后跑任意命令</text>
+  <text class="body" x="72" y="392">即自动补齐缺失 SHA</text>
+  <text class="muted" x="62" y="424">删掉缓存目录下次自动重下</text>
+
+  <!-- 环境 2 -->
+  <rect x="340" y="236" width="268" height="206" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="358" y="252" width="116" height="24" rx="12" fill="#2563eb"/>
+  <text class="pill" x="416" y="268" text-anchor="middle" fill="#fff">② CI 流水线</text>
+  <text class="card-t" x="358" y="302">只读 Deploy Key 鉴权</text>
+  <text class="body" x="358" y="328">• 私仓需给 CI 授只读权限</text>
+  <text class="body" x="358" y="352">• 严禁把 token 写进 repo URL</text>
+  <text class="body" x="368" y="372">（会被 repoUrlProblem 拒绝）</text>
+  <text class="body" x="358" y="396">• 零交互、120s 超时防卡死</text>
+  <text class="muted" x="358" y="424">CI 须先升至 OpenSpec v2.4.0+</text>
+
+  <!-- 环境 3 -->
+  <rect x="636" y="236" width="272" height="206" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="654" y="252" width="136" height="24" rx="12" fill="#7c3aed"/>
+  <text class="pill" x="722" y="268" text-anchor="middle" fill="#fff">③ 无网沙盒 Agent</text>
+  <text class="card-t" x="654" y="302">宿主机先跑 list 预热</text>
+  <text class="body" x="654" y="328">• 沙盒无法联网时，先在有网</text>
+  <text class="body" x="664" y="348">宿主机终端执行：</text>
+  <text class="code" x="664" y="374" fill="#5b21b6">$ openspec list</text>
+  <text class="body" x="654" y="398">• 挂载缓存目录即可离线运行</text>
+  <text class="muted" x="654" y="424">否则报 preset_download_failed</text>
+
+  <!-- 环境 4 -->
+  <rect x="936" y="236" width="280" height="206" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="954" y="252" width="150" height="24" rx="12" fill="#475569"/>
+  <text class="pill" x="1029" y="268" text-anchor="middle" fill="#fff">④ 草稿 / 全内网离线</text>
+  <text class="card-t" x="954" y="302">使用 path: 就地读取</text>
+  <text class="code" x="954" y="330" fill="#334155">presets:</text>
+  <text class="code" x="966" y="350" fill="#334155">- path: ../../my-presets</text>
+  <text class="code" x="978" y="370" fill="#334155">use: [strict-tdd]</text>
+  <text class="body" x="954" y="398">• 不联网不下载，改完即生效</text>
+  <text class="muted" x="954" y="424">定稿后改用 repo+sha 团队共享</text>
+
+  <!-- 底部红线门控区 -->
+  <rect x="44" y="468" width="1172" height="196" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="68" y="486" width="166" height="26" rx="13" fill="#dc2626"/>
+  <text class="pill" x="151" y="503" text-anchor="middle" fill="#fff">上线前必过硬门控</text>
+  <text class="card-t" x="250" y="504" fill="#991b1b">先全员 + CI 升级到 v2.4.0+，再往业务仓 link preset！</text>
+
+  <rect x="68" y="528" width="550" height="114" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.2"/>
+  <text class="body" x="86" y="554" font-weight="700" fill="#991b1b">若有人仍停在老版本 CLI（&lt; v2.4.0）：</text>
+  <text class="body" x="86" y="578">• config.yaml 里的 presets: 段会被静默忽略，零警告</text>
+  <text class="body" x="86" y="600">• archive 与非严格 validate 只打一条警告，然后不带 preset 跑完</text>
+  <text class="body" x="86" y="622">• 升级前可用 openspec update --dry-run --json 检查 asks 字段</text>
+
+  <rect x="642" y="528" width="550" height="114" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.2"/>
+  <text class="body" x="660" y="554" font-weight="700" fill="#991b1b">两条容易忽略的真实边界（design.md）：</text>
+  <text class="body" x="660" y="578">• Explore 尚无 change，只读项目 config.yaml，不读 preset 的规则</text>
+  <text class="body" x="660" y="600">• Bulk Archive 混批多个 preset 时，整批沿用单个 change 的 preset</text>
+  <text class="body" x="660" y="622">• preset 允许带 mode: auto 动作，评审 preset PR 须等同核心代码</text>
+</svg>

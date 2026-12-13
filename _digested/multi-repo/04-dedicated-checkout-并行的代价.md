@@ -1,51 +1,37 @@
 # 04 · dedicated checkout：并行的代价
 
-> 补偿的是墙三：**两个 agent 在各自的 worktree 里干活，却写同一份规划**。
+> 补偿的是墙三：**你开了两个 Claude Code / Codex 在各自的 `git worktree` 里并行开发，却因为共用一份 store checkout 互相踩踏**。
 >
-> 一句话：让每个项目目录可以绑定**属于它自己**的 store checkout，而不是共用一个全局注册的那份。
+> 一句话：允许每个项目目录绑定一份**属于它自己的 store checkout**，并引入 `recovery: agent | user` 协议，让并行 Agent 既能“缺了自动建”，又在“坏了时立刻停手保数据”。
 
-## 先看清问题出在哪
+## 问题现场：为什么共享 store 在多 Agent 并行时会撞车？
 
-你已经用了 store。项目形态是 store-only：
-
-```text
-team-plans/  (store checkout，全机器唯一)
-└── openspec/specs, changes
-
-web-app/     (代码仓)
-└── openspec/config.yaml → store: team-plans
-```
-
-现在两个 agent 并行：
+你已经上了 `store-only`，平时单窗口干活很顺。直到你像大多数 AI Coding 重度用户一样，用 `git worktree` 拉出两个工作目录并行跑两个 Agent：
 
 ```text
-web-app/ (worktree feat/auth)     ─┐
-                                    ├──→  team-plans/     ← 只有这一份
-web-app/ (worktree feat/billing)  ─┘
+web-app-auth/     (worktree: feat/auth)     ─┐
+                                              ├──→  ~/openspec/team-plans/   ← 全机器只有这一份！
+web-app-billing/  (worktree: feat/billing)  ─┘
 ```
 
-冲突不发生在"不同 change 之间"（`changes/add-auth/` 和 `changes/add-billing/` 是不同目录），而发生在**规划仓的 Git 状态**上：
+表面上 `changes/add-auth/` 和 `changes/add-billing/` 是不同子目录，但撞车发生在 **Git 工作树本身**：
+1. **分支打架**：代码仓各自停在 `feat/auth` 和 `feat/billing`，但 `team-plans/` 只有一个工作树，同一刻只能停在一个分支上——Agent A 一切分支，Agent B 眼前的规划文件瞬间全变；
+2. **脏工作树污染**：Agent A 刚写完 proposal 还没 commit，Agent B 跑 `git pull` 或提交时把两人的改动搅在一起；
+3. **并发归档冲突**：两人如果先后执行 `archive`，等于在同一棵 `specs/` 树上并发合主 spec。
 
-- A 写完 proposal 后 `team-plans` 里出现未提交改动，B 此时 `git pull` 或切分支就打架。
-- 更要命的是分支：两个 agent 在代码仓里各切了 `feat/auth` / `feat/billing`，但 store 只有一个工作树，**只能停在一个分支**上。A 切到 `feat/auth`，B 的规划立刻跟着换了。
-- archive 会改 `specs/`，两个 agent 同时 archive 就是在同一个工作树上做两次 merge。
+根因就是 `01` 里的 **P4（一份检出 = 一个写入者）** 断掉了。
 
-根因是 `01` 里的 **P4：一份检出，一个写入者**。原来一条配置（`store: team-plans`）只能映射到**一份** checkout，一对一是写死的。
+![shared 与 dedicated 两种 store checkout 归属，以及绑定文件的作用](figures/04-dedicated-binding.svg)
 
-![shared 与 dedicated 两种归属，以及绑定文件的作用](figures/04-dedicated-binding.svg)
+---
 
-## 概念：checkout 与绑定
+## 概念：checkout 与 binding（绑定）
 
-先把两个词分开：
+先把两个词分干净：
+- **checkout**：store 仓库在磁盘上的某一份 Git 工作副本（一个真实目录）。
+- **binding（绑定）**：写在 `<repo>/openspec/.local/store-checkout.yaml` 里的一条本地记录——**“当前这个项目目录，认领那一份 checkout”**。
 
-| 词 | 指什么 |
-|---|---|
-| **checkout** | store 仓库在磁盘上的**某一份工作副本**（一个目录） |
-| **binding（绑定）** | 一条记录：**这个项目目录**用**那份 checkout** |
-
-原来只有 checkout（机器上注册的那一份），现在多了一个"目录 → checkout"的映射层。这就是全部新意。
-
-声明方式变了——`store:` 从字符串变成可以带 `checkout` 的对象：
+开启方式：在代码仓的 `openspec/config.yaml` 把 `store:` 从字符串改成 map 形式（并提交到 Git）：
 
 ```yaml
 # web-app/openspec/config.yaml
@@ -56,131 +42,86 @@ store:
 
 | 写法 | 用哪份 checkout |
 |---|---|
-| `store: team-plans` | 注册表里那份（共享） |
-| `store: {id: team-plans, checkout: shared}` | 同上（`shared` 是默认值） |
-| `store: {id: team-plans, checkout: dedicated}` | **绑定的那份** |
+| `store: team-plans` | 机器注册表里那份（共享） |
+| `store: { id: team-plans, checkout: shared }` | 同上（`shared` 与省略完全等价） |
+| `store: { id: team-plans, checkout: dedicated }` | **当前目录绑定的那份专属 checkout** |
 
-**没有绑定就直接失败，绝不回退到共享 checkout。** 这一条是整个设计的底线：dedicated 项目永远不读、也不写注册的那份。如果允许回退，A 以为在用自己那份、实际写到了别人的工作树上，比直接报错危险得多。
+> **底线原则：绝不悄悄回退到共享 checkout。**
+> 一旦项目声明 `checkout: dedicated`，找不到或读坏绑定时直接报错停止，**永远不会**降级去读写注册表里那份共享副本——因为“你以为在改自己的副本，实际污染了别人的工作树”比直接报错危险十倍。
 
-## 为什么 OpenSpec 不帮你创建 checkout
+---
 
-`store bind <path>` 只做一件事：**校验这个路径是一个健康的、属于该 store 的 checkout，然后记下来。**
+## 设计思想：绑定文件为什么长成这样？
 
-它不 clone、不建分支、不移动目录、不删任何东西。`store unbind` 也只是删那条记录。
-
-理由和 store 一样：**可写的交给用户**。哪个分支、放在哪、要不要保留未提交改动，是人的决定。OpenSpec 只负责"记住你选了哪个"。
-
-（对比 preset：只读，所以工具自己下载。这条规律在 [`02`](./02-store-把规划搬出代码仓.md) 和 [`03`](./03-presets-把配置搬出项目.md) 各出现一次，这里是第三次。）
-
-## 绑定的细节
-
-### 它长什么样
+绑定文件落在 `<repo>/openspec/.local/store-checkout.yaml`：
 
 ```yaml
-# web-app/openspec/.local/store-checkout.yaml
 version: 1
 store: team-plans
 path: /Users/you/openspec/team-plans-auth
 project: /Users/you/work/web-app-auth
 ```
 
-三个字段都是必要信息，其中 `project` 特别值得说。
+这里面有四处非常克制的工程设计：
 
-### 为什么记录"项目路径"
-
-因为 `openspec/.local/` **会跟着项目目录一起被复制或移动**（它是项目里的普通目录）。如果你把整个 `web-app-auth` 复制成 `web-app-auth-2`，那份绑定文件也会跟着过去，于是两个目录会**悄悄共用一个 checkout**——正是 dedicated 模式要避免的事。
-
-所以解析时会把记录里的 `project` 与当前目录比较，不符就报 `store_checkout_binding_invalid`（"这个目录看起来被复制或移动过"）。想故意共用？在那个目录里再 `bind` 一次。
-
-### 它会自我忽略
-
-`openspec/.local/` 下有一个内容为 `*` 的 `.gitignore`，由绑定写入时创建。所以绑定文件**不会进版本控制**——它是"这台机器上这个目录的选择"，不是团队契约。
-
-这一点和 `store:` 相反：`store:` 在 `config.yaml` 里，会提交、会共享；绑定是本地状态，不提交。**"用哪个 store"是团队约定，"用哪份 checkout"是本机选择。**
-
-### 写入是独占的
-
-绑定文件用 `wx`（独占创建）写入。并发时第二个 `bind` 会拿到 `EEXIST`，然后**重读**：
-
-- 如果三个字段完全相同 → 幂等成功（`changed: false`）。
-- 否则报 `store_bind_already_bound`。
-
-不会出现"两个 bind 同时写、其中一个静默赢"的情况。
-
-## 三种失败，两种责任
-
-这是本版最值得理解的一处设计（也是 `recovery` 协议诞生的地方）：
-
-| code | 什么时候 | `recovery` | 谁该动手 |
-|---|---|---|---|
-| `store_checkout_unbound` | 声明了 dedicated，但没有绑定文件 | **`agent`** | agent 可以**新建**一份 checkout 再 bind |
-| `store_checkout_binding_invalid` | 有绑定文件，但读不了 / store 名不符 / 项目路径不符 / 那个 checkout 不健康 | `user` | **停手**，等用户确认 |
-| `store_checkout_project_mismatch` | 在一个没有自己 `openspec/` 的嵌套 Git checkout 里运行 | `user` | 用户处理（例如把 `config.yaml` 带进那个分支） |
-
-差别在哪？
-
-- **unbound 是"还没有"**。新建一份 checkout 不会破坏任何已有的东西，所以 agent 可以自己动手——错误里的 `fix` 会告诉它：这是本目录**自己的** checkout、不许复用已存在的、机器上有已注册 checkout 时给出路径与 remote 作参考、建议克隆到 `openspec/.local/<id>`，最后 `openspec store bind <new-path>`。
-- **binding_invalid 是"有了但不对"**。旧的那份 checkout 里**可能躺着没提交的规划工作**。这时候 agent 自作主张新建一份，就等于把那些工作遗弃了。所以必须停下来问人。
-
-**"缺"可以自动补，"坏"不能自动补** —— 这条判断构成了 `recovery: agent | user` 的语义。
-
-`store_checkout_project_mismatch` 的判定很轻：从当前目录往上走到项目根，途中只要遇到 `.git`（文件或目录都算），就说明你在**别人的 checkout** 里。不启动 Git 进程，也不解析内容。它覆盖 worktree、clone、submodule 三种情况。
-
-检查顺序上，它发生在**读绑定之前**——所以一个还没绑定的项目，如果你在错误的目录里跑命令，先看到的是 mismatch 而不是 unbound。
-
-## `--store` 在 dedicated 项目里的行为
-
-`--store <id>` 的完整优先级是：
-
-```text
-1. 我所在目录的外层 store checkout（往上找 .openspec-store/store.yaml）
-2. 项目声明的绑定 —— 仅当 store: 是 checkout: dedicated 且 id 匹配
-3. 注册表里那个 id 的 checkout
-```
-
-第 1 步存在的理由：agent 经常会 `cd` 进 store 里干活，此时"你在哪个 checkout 里"是比"项目绑了哪个"更强的信号。但它只在该 checkout 的 id 匹配、且健康时才生效，否则静默跳过。
-
-第 2 步**只对 dedicated 生效**。`store: <id>`（共享模式）不参与这个选择——因为共享模式下本来就只有一个答案。
-
-> 注意第 2 步是 v2.4.0 的行为变更：此前从 store checkout 内部跑 `--store` 会用注册的那份，现在会用外层 checkout（#2336）。
-
-## 相关的两个边角
-
-### `openspec init` 会跳过解析
-
-在 "声明了 dedicated 但还没绑定" 的项目里，解析根**必然失败**。而 `init` 恰恰是用来在这种项目里装 AI 工具集成的。所以 `init` 只判断"这是个指针仓"，不解析根。
-
-### `openspec doctor` 会显示绑定
-
-人类可读输出里会多两行：`Bound checkout` 和 `Binding file`。JSON 里，根对象会多一个 `binding` 字段（仅在 dedicated 解析成功时出现）。
-
-## 红线与坑
-
-| 情况 | 行为 |
-|---|---|
-| 把一个**已注册的**共享 checkout 拿来 bind | 拒绝（`store_bind_registered_checkout`），否则 dedicated 就名存实亡了 |
-| 在嵌套 Git checkout 里 bind | 拒绝（`store_checkout_project_mismatch`），防止写到外层项目的绑定 |
-| 项目不再是 dedicated 了，还想清掉绑定 | `unbind` **宽容**：不管 config 现在写什么，都删最近的绑定 |
-| 绑定文件损坏 | `unbind` 照样删（返回 `path: null`） |
-| `store remove <id>` | ⚠️ **会删目录，且不检查有没有项目绑定在它上面**。见 [`02`](./02-store-把规划搬出代码仓.md) 末尾 |
-| 两个项目 bind 同一个 checkout | 允许（"故意共用"是合法场景） |
-| 绑定路径不在项目内 | 允许，不校验 |
-
-最后一条是取舍：技术上完全可以要求 checkout 必须放在项目里，但那会禁掉"所有人共用 `~/openspec/` 下的集中布局"。所以只校验"它是该 store 的健康 checkout"，不校验位置。
-
-## 它和 presets 的交界
-
-两者都会在 root 解析完成后触发一次"准备工作"，但顺序和失败语义不同：
-
-```text
-解析 root
-  → 若是 dedicated，解析到绑定那份
-  → 预装 linked presets（若 store 的 config.yaml link 了 preset）
-  → 跑命令
-```
-
-所以一个 dedicated + preset 的项目，失败点有两个：**绑定坏**（先停）或 **preset 断链**（后停）。前者是 `recovery: user`，后者是 `preset_*` 错误，没有 recovery 字段——需要人去看 `config.yaml` 里的链接。
+1. **为什么存 `project` 路径（防复制炸弹）？**
+   因为 `openspec/.local/` 是项目目录下的普通子目录。如果你把整个 `web-app-auth/` 用 `cp -r` 复制成 `web-app-auth-2/`，绑定文件会跟着被拷过去，导致两个目录悄悄共用同一份 checkout。因此解析时必须把记录里的 `project` 与当前 canonical 项目路径比对——**不符立刻报 `store_checkout_binding_invalid`**。
+2. **为什么自带 `.local/.gitignore`（内容 `*`）？**
+   “用哪个 store（`config.yaml`）”是**团队契约**，要进 Git；“我这台机器这个 worktree 用哪份本地副本（`store-checkout.yaml`）”是**本机状态**，必须自我忽略、绝不进 Git。
+3. **为什么 `store bind` 只校验和记录，不帮你 clone / 建分支？**
+   和 `02` / `03` 同一条铁律——**可写的交给人/Agent 显式控制，只读的才交工具自动管**。`bind` 用 `wx`（独占创建）写文件，防并发竞态：两个并发 `bind` 若三字段一致则幂等返回 `changed: false`，否则报 `store_bind_already_bound`。
+4. **为什么 `openspec init` 在 `dedicated` 指针仓里要跳过根解析？**
+   刚拉出新 worktree 还没绑定时，解析根必然失败；而 `openspec init` 正是用来在代码仓装技能集成的。因此源码专门放行：`if (pointer.checkout !== 'dedicated') await resolveOpenSpecRoot(...)`（`src/core/init.ts:230-232`）。
 
 ---
 
-**下一步**：[`05` 硬核：根解析与失败语义](./05-硬核-根解析与失败语义.md)
+## 核心思想点睛：`recovery: agent | user` 自愈闭环
+
+这是 v2.4.0 最有意思的 Agent 协议设计，专门为“并行 AI Agent 遇到新 worktree”而生：
+
+![并行 Agent 下的 recovery 协议闭环：缺可自动补，坏必问人](figures/04b-recovery-agent-loop.svg)
+
+三种 dedicated 失败，对应两种截然不同的责任边界：
+
+| 错误码 | 触发场景 | `recovery` | 谁动手 & 为什么 |
+|---|---|---|---|
+| `store_checkout_unbound` | 声明了 `dedicated`，但当前目录还没有绑定文件 | **`agent`** | **“还没有”→ Agent 可安全自愈**：新建一份独立 checkout（`fix` 会建议放 `openspec/.local/<id>`，并禁止复用已注册的共享副本），再 `openspec store bind`，然后告知用户并重试原命令 |
+| `store_checkout_binding_invalid` | 绑定文件存在，但解析失败 / store 名不符 / `project` 路径不符 / 目标 checkout 不健康 | **`user`** | **“有了但不对”→ 必须停手问人**：旧 checkout 里**可能躺着未提交的规划工作**，Agent 私自新建等于把用户心血抛弃 |
+| `store_checkout_project_mismatch` | 当前目录位于一个嵌套 Git checkout（worktree / clone / submodule）里，且它自己没有 `openspec/` | **`user`** | **目录错位 → 必须停手问人**：防止把绑定错写到外层父仓库里 |
+
+记住这条极简判断原则：
+
+> **“缺”可以自动补，“坏”绝不能自动补。**
+> **且策略归 CLI，规则归 Skill**：12 个工作流技能 + 1 个 router 技能全部由 `buildProjectRootGuard()` 统一生成，只学一条通用规则（读 JSON 的 `recovery` 字段）。未来 CLI 新增任何可自愈错误，不需要改动 13 个 Skill 提示词。
+
+几个关键细节：
+- **检测顺序**：先查嵌套 `.git`（轻量向上遍历目录找 `.git` 文件/目录，不启动 git 进程，覆盖 worktree/clone/submodule），再读绑定文件——所以站在错误嵌套目录里先报 `mismatch` 而不是 `unbound`。
+- **缺失 `recovery` 不等于可以自由发挥**：只有显式标为 `recovery: agent` 时 Agent 才能自动执行 `fix`。
+
+---
+
+## `--store` 优先级与日常红线
+
+在 `dedicated` 项目里显式传 `--store <id>` 时，v2.4.0 确立了三段优先级（此前直接查注册表，#2336 修复）：
+
+```text
+1. 你当前站立的外层 store checkout（往上找 .openspec-store/store.yaml，id 匹配且健康）
+2. 当前项目的 dedicated 绑定（仅当项目声明 checkout: dedicated 且 id 匹配；shared 不参与）
+3. 本机注册表里的共享 checkout
+```
+
+### 红线与防踩坑清单
+
+| 情况 | 真实行为 |
+|---|---|
+| 把本机**已注册的共享 checkout** 拿来 `store bind` | 🛑 拒绝（`store_bind_registered_checkout`），避免 dedicated 名存实亡 |
+| 两个项目目录故意 `bind` 同一个非注册 checkout | ✅ 允许（有意共用属合法场景） |
+| 把 dedicated checkout 放在项目外（如 `~/openspec/team-plans-auth`） | ✅ 允许，不强制放在 `openspec/.local/` 内 |
+| 删除 `git worktree` 前忘了检查内部 checkout | ⚠️ 若 checkout 建在 `openspec/.local/<id>` 下，**删 worktree 会连带删掉未 push 的规划改动**！务必先 commit/push 再删 worktree |
+| `openspec store unbind` | 宽容删除绑定文件（哪怕 config 已改回 shared 或绑定文件已损坏），**绝不删除 checkout 目录** |
+| `openspec store remove <id>` | ⚠️ **会删目录且不检查绑定**（详见 [`02`](./02-store-把规划搬出代码仓.md) 末尾与 [`05`](./05-硬核-根解析与失败语义.md)） |
+| `dedicated` + `presets` 同时使用 | 先解析 root（含绑定校验），再跑 `preparePresetsForRoot()` 预装 preset——前者失败带 `recovery: user`，后者失败报 `preset_*`（无 `recovery` 字段） |
+
+---
+
+**下一步**：想先看这三代设计是怎么一路演化成今天这样的 → [`06` 演进史](./06-演进史-为什么长成这样.md)；想直接钻进 `src/` 看完整状态机与契约 → [`05` 硬核：根解析与失败语义](./05-硬核-根解析与失败语义.md)。
