@@ -12,6 +12,10 @@
 - 改变工具状态：会（全局或项目侧 skills）。
 - 主要风险：误以为只是在本地建目录，实际上它会生成全局/项目工具侧技能并按指纹清理未修改的旧产物。
 - `--language` 边界：flag 只负责 greenfield config seed；生成的三行 context 才是后续 artifact instructions 的输入，结构约束仍由 schema 提供。已有 config 不覆盖，应手工编辑 `context`。
+- v2.4.1 起的三个行为变化（`f3909b9` #2413、`2f2ca62` #2418）：
+  - **scope 选择会记入项目配置**：显式 `--scope project` 时把 `skillsScope: project` 写入 `openspec/config.yaml`（无配置则创建含 `schema: spec-driven` 的最小 config）；保存失败不阻断安装，提示手改；成功则提示 commit 该文件让队友免问。切回全局时先清该键，失败则保留项目技能（fail-closed）。`skillsScope` 若用了 YAML 锚点/别名，拒绝自动编辑。config 指向外部 store（integrationsOnly）时跳过保存。
+  - **welcome 收敛**：welcome 界面只对“用 project skills 的新项目”显示；`openspec/` 已存在即跳过，直达工具选择。
+  - **全局技能编辑保护**：替换/删除被编辑过或无法验证的全局技能文件前询问（默认 No；`--force` 批准且不改变所选 scope；`--tools` 单独传入不算批准；拒绝/取消/无法交互 → 全局与项目技能不变、exit 1）。
 
 ### `update`
 
@@ -22,6 +26,11 @@
 - 主要风险：用户以为不会删除内容，但它会清理被取消选中的 workflow 产物与未编辑的历史命令文件。
 - v1.10.0 的 restart 提示是条件性的：只有本次实际影响了 registry 中标记 `requiresIdeRestart` 的 IDE surface 才显示；仅更新 CLI/即时加载 skills 的工具不提示。
 - v1.15.0 起支持 `--dry-run`（只报告计划）与 `--json`（仅配 dry-run）；预演与真实更新共用同一条 `UpdateFileOps` 写入路径，报告含 `add/update/delete`、`notes`、`failures`。
+- v2.4.1 起的三个行为变化（`2f2ca62` #2418、`f3909b9` #2413）：
+  - **全局技能编辑保护**（同 init）：替换/删除被编辑的全局技能文件前询问，`--force` 才动；拒绝→技能不变、exit 1；转投 init 时不再透传 `--tools`，让编辑确认照常发生。
+  - **dry-run 另出独立 `globalSkills` 段**：`write: definite|possible` + 逐文件 `edit: clean|edited|unknown`；首次 setup 未选工具时只查共享目录（`toolSelectionPending`）。
+  - **不再重复问 scope**：项目配置已记 `skillsScope: project` 时直接沿用，不再弹询问；fresh checkout 只带该键也能识别。
+  - 升级到 2.4.2 后跑一次 `openspec update` 刷新已装技能（Explore 瘦身）；被编辑过的全局技能会先被问到——这正是编辑保护的预期行为。
 
 ### `install [version]`
 
@@ -136,6 +145,7 @@
 - 角色：全局工作流配置器。
 - 核心对象：`profile`、`workflows`、`skillsScope`、`defaultStore`、`openers`、`telemetry`（1.x 的 `delivery` 已在 v2.0.0 退役）。
 - 影响：下次 `init` / `update` 如何生成工具侧 skills 及本机默认行为。
+- v2.4.1 性能拆分（`01ceb8f` #2417）：`config path`/`list`/`get` 改走新只读模块 `src/commands/config-read.ts`，不再连带 schema 校验与工具发现——非法配置也能 `path`/`list`/`get`（错误报告职责留给会写配置的命令）；`list` 标注 explicit/default（`profile`/`delivery`（退役，ignored）/`workflows`），`get` 缺 key exit 1。
 
 ### `feedback`
 

@@ -2,12 +2,13 @@
 
 ## 源文件
 
-`src/core/templates/workflows/explore.ts` → `getExploreSkillTemplate()` + `getOpsxExploreCommandTemplate()`
+`src/core/templates/workflows/explore.ts` → `getExploreSkillTemplate()` + `getOpsxExploreCommandTemplate()`（**v2.4.2 起共 416 行，瘦身前 587 行**）
 
 > **调用方式**：技能 `openspec-explore` [想法|change名|空]——Claude Code 等工具里 `/openspec-explore` [想法|change名|空]，Codex 用 `$openspec-explore` [想法|change名|空]。1.x 写作 `/opsx:explore`；v2.0.0 起命令文件已移除，`/opsx:` 只用于历史解释。
 > **agent 看到的名字**：`openspec-explore`（skill）/ `OPSX: Explore`（command）
 > **独立 CLI 命令**：无——explore 没有对应的 `openspec explore` CLI 命令，它是纯 agent 模板。
 > **profile**：core（大多数用户默认可见）
+> **v2.4.2 瘦身（`328b4e8` #2454）**：SKILL.md 从约 3300 词砍到约 1400 词（模板 −316 行）。“怎么思考”的散文、示例对话、重复 guardrails 被删；“创建 change”与“项目未初始化恢复”两块移入新 reference `references/create-change.md`、`references/project-recovery.md` 按需加载。**skill 版与 command 版自此分叉**：skill 版删掉捕获表与 9 条 guardrails（只留 1 条），command 版（OPSX: Explore）仍保留捕获表。保留口径：不写代码、写文件前确认、stores/custom schemas/Create lifecycle 规则、ASCII-only 图示。上游要求升级后跑 `openspec update` 刷新已装技能。
 
 ## 一句话
 
@@ -28,13 +29,14 @@ explore 的模板里没有 "Step 1/2/3"，只有 "What You Might Do" 和 "The St
 
 ## CLI 命令调用
 
-template 要求 agent 启动时跑一次：
+template 要求的前置检查（v2.4.2 起固化为 **Store selection** 与 **Project check** 两段，放在 IMPORTANT 块之后）：
 
 ```bash
-openspec list --json
+openspec store list --json   # 用户点名 store 或工作发生在 store 里时：找 id，之后每条读写 specs/changes 的命令都带 --store <id>
+openspec list --json         # Project check：验根。root 是对象→继续；root 为 null 或 JSON 错误带 recovery 字段→读 references/project-recovery.md，处理完再跑别的
 ```
 
-**这只是 change 清点那一步的命令**——不是 explore 全程只用这一个。发现相关 active change 时它还会：
+**`openspec list --json` 同时是 change 清点那一步的命令**——发现相关 active change 时它还会：
 
 ```bash
 openspec status --change "<name>" --json
@@ -46,10 +48,10 @@ OpenSpec Awareness 段里还有 spec 侧和 capture 侧的命令：
 
 | 用途 | 命令 | 何时 |
 |---|---|---|
-| 清点 capability | `openspec list --specs`（可带 `--json`） | 判断讨论是否触及既有 capability |
+| 清点 capability | `openspec list --specs`（可带 `--json`） | 判断讨论是否触及既有 capability；`list` 本身不显示 specs |
 | 两步读 spec | 先 `openspec show "<spec-id>" --type spec --json --no-scenarios` 看概要，做覆盖决策前再 `openspec show "<spec-id>" --type spec` 读含 scenarios 全文 | 涉及某既有能力时 |
-| 项目上下文 | 读 `<root.path>/openspec/config.yaml`（或 `config.yml`）的 `context` 与 `rules` | 需要遵守项目约定或写对应 artifact 时 |
-| 落地捕获 | `openspec instructions create --json` → `openspec new change "<name>"` → `openspec status --change "<name>" --json` → `openspec instructions <artifact-id> --change "<name>" --json` | 用户确认或主动要求捕获成 change 时（v2.3.0 起含 Create lifecycle 检查点，但绝不在 explore 中实施业务代码） |
+| 项目上下文 | 读 `<root.path>/openspec/config.yaml`（或 `config.yml`）的 `context` 与 `rules`；**这是约束，不得抄进对话或产出的 artifact** | 需要遵守项目约定或写对应 artifact 时 |
+| 落地捕获 | 读 `references/create-change.md` 并照做（内部：`openspec instructions create --json` → `openspec new change "<name>"` → `openspec instructions <artifact-id> --change "<name>" --json` → `openspec status --change "<name>" --json`） | 用户确认或主动要求捕获成 change 时（v2.4.2 起 skill 版正文不再内联这些步骤；仍绝不在 explore 中实施业务代码） |
 
 ## 时序图
 
@@ -90,48 +92,46 @@ sequenceDiagram
     end
 ```
 
-## 四个 entry point 场景
+## 入口场景：示例对话已删（v2.4.2）
 
-template 里硬编码了四种典型入口的示例对话（`## Handling Different Entry Points`，`explore.ts` L228/L251/L282/L299）。**没有"空输入"这一种**——直接进入 explore mode 而不给具体入口时，template 不做特殊处理，走自由对话：
+旧版模板硬编码了四种入口的示例对话（`## Handling Different Entry Points`，explore.ts L228/L251/L282/L299，共约 90 行）。**v2.4.2（`328b4e8` #2454）整段删除**：这些“怎么应对模糊想法 / 具体问题 / 实施133卡住 / 方案比较”的示范对白属于被裁掉的“怎么思考”类内容。四种入口依然存在，但处理方式交回给 The Stance 与 Planning a Change 的原则条款（好奇不预设、一次一个聚焦问题、有据推荐）——模板不再手把手示范。
 
-| 入口 | 用户说什么 | agent 怎么回应 |
-|---|---|---|
-| 模糊想法 | "I'm thinking about adding real-time collaboration" | 画 spectrum 图，帮用户定位 |
-| 具体问题 | "The auth system is a mess" | 读代码 → 画架构图 → 找痛点 |
-| 实施卡住 | "/openspec-explore add-auth-system" | 读 artifacts → 追踪复杂度 → 建议方向 |
-| 方案比较 | "Should we use Postgres or SQLite?" | 追问上下文 → 建对比表 → 给推荐 |
+> **v1.8.0 / v2.3.0（历史口径）**：旧版要求捕捉成**新 change** 时先调 `openspec instructions create --json`（v2.3.0 Create lifecycle 检查点），再 `openspec new change "<name>"` scaffold（保住 `.openspec.yaml` metadata），随后按 `status`/`instructions` 建 artifact。v2.4.2 起 skill 版把这套步骤移入 `references/create-change.md`，语义不变。详见 `../internal-spec-driven/01-explore-探索模式.md` 第五节。
 
-> **v1.8.0 / v2.3.0**：捕捉成**新 change** 时先调 `openspec instructions create --json`（v2.3.0 Create lifecycle 检查点，且明确禁止在 explore 中实施业务代码），再 `openspec new change "<name>"` scaffold（保住 `.openspec.yaml` metadata），随后按 `status`/`instructions` 建 artifact；capture 后不需用户再跑额外命令。详见 `../internal-spec-driven/01-explore-探索模式.md` 第五节。
+## 捕获去哪：skill 版删表，command 版保留（v2.4.2 分叉）
 
-## 捕获表是默认 schema 的
+**skill 版（`openspec-explore`，v2.4.2 起）**：内置“捕获到哪里”表（New requirement → `specs/<capability-path>/spec.md`、Design decision → `design.md`…）不再内联在正文。取而代之的两条路：
 
-explore 的内置「捕获到哪里」表（New requirement → `specs/<capability-path>/spec.md`、Design decision → `design.md`、New work → `tasks.md`……）与示例 offer（"That's a design decision. Capture it in design.md?"）都是**默认 spec-driven schema** 的产物。换用自定义 schema 时，表里那些文件可能根本不存在（#2086）。
+- **无 change 时**：提议“够扎实了，要不要开 change？”；用户确认或主动要求 → 读 `references/create-change.md` 照做
+- **已有 change 时**：从 `status --change --json` 的 `artifactPaths` 里选**适合这条洞察的工件**捕获每一个决定；**绝不创建 schema 未定义的工件**；spec 固定落在 `specs/<capability-path>/spec.md`，保留既有 capability 的完整路径（如 `identity/user-auth`），新 capability 沿项目既有组织方式
 
-模板现在的规定是：
+“捕获表是默认 schema 的产物”（#2086）这一限定随表一起从 skill 版消失，其语义由“绝不创建 schema 未定义的工件”一句继承。
 
-| 情形 | 行为 |
-|---|---|
-| 默认 schema | 按表与示例 offer 直接用 |
-| 其他 schema | 从 `artifactPaths` 里选**该 schema 定义了**、且适合这条洞察的工件，并在 offer 里点名它 |
-| 兜底 | 绝不创建 schema 未定义的文件（例如没有 `design` 工件时，不去建 `design.md`） |
+**command 版（`OPSX: Explore`，experimental）**：旧捕获表与示例 offer（"That's a design decision. Capture it in design.md?"）仍保留（explore.ts L364–L372），该模板未被本轮瘦身覆盖，仍属 1.x 遗留命令层。
 
-工作流结束时的示例措辞也一并改掉：`"Updated design.md with these decisions"` → `"Updated the design with these decisions"`——同一个句子里不再假设文件名。
+工作流结束时的措辞规则不变：`"Updated design.md with these decisions"` → `"Updated the design with these decisions"`——同一句子里不假设文件名。
+
+创建 change 的 Create lifecycle 语义（`CAPTURE_SCOPE`，两版共用）：用户点名捕获=确认创建与所点名的 artifacts；接受提议=只确认提议范围内的事；创建确认后按配置的 Create actions 走——`auto` 类直接执行不再问，`suggest` 类要先问；actions 之外只写已确认的 change 工件，扩大捕获范围前先问。
 
 ## Guardrails
 
-template 里写了 9 条 guardrail：
+**v2.4.2 起 skill 版的独立 Guardrails 段从 9 条缩到 1 条**：
 
 | Guardrail | 类型 |
 |---|---|
-| **Don't implement** — 绝不写业务代码或实现功能；**创建或编辑工作流配置（schemas、templates、`openspec/config.yaml`）同样属于改动而非思考，一律禁止** | 硬约束 |
-| **Don't fake understanding** — 不清楚就深挖 | 软约束 |
-| **Don't rush** — 探索是思考时间，不是任务时间 | 姿态 |
-| **Don't force structure** — 让模式自然浮现 | 姿态 |
-| **Don't auto-capture** — 提议保存洞察，但不替用户决定。只读工具和命令不需要确认；在第一次写操作之前（含 agent 主动提议时的 `openspec new change`），命名拟创建/编辑的 artifacts 或文件，ask a direct yes/no question，在单独的 user message 中等待确认。回答设计/澄清问题不是写入授权。 | 硬约束 |
 | **Don't manually scaffold changes** — 绝不手建 `openspec/changes/<name>/`，一律走 `openspec new change "<name>"`（必要时 `--store <id>`），好让 `.openspec.yaml` 这类必需元数据先于工件落盘 | 硬约束 |
-| **Do visualize** — 好图胜过千言（且仅用纯 ASCII 字符画图，防止跨终端宽度漂移） | 鼓励 |
-| **Do explore the codebase** — 扎根现实 | 鼓励 |
-| **Do question assumptions** — 包括用户的和你自己的 | 鼓励 |
+
+其余 8 条的去向：
+
+| 原 Guardrail | v2.4.2 后去向 |
+|---|---|
+| Don't implement（含禁改 schemas/templates/`openspec/config.yaml`） | IMPORTANT 边界块开头两句（含 lifecycle action 途径），要求实现时转“捕获为 change” |
+| Don't fake understanding / Don't rush / Don't force structure | 删除——“怎么思考”类散文整体裁掉，姿态交由 The Stance 三条概括 |
+| Don't auto-capture（写入前命名 + 直接问 + 单独消息等确认） | IMPORTANT 块保留同语义：回答设计/澄清问题、接受推荐都不等于写入授权；写前说清要建/改什么，单独问 yes/no 并等答案；点名捕获=确认创建 |
+| Do visualize（纯 ASCII） | The Stance 第三条 "Visual"，ASCII-only 规则原文保留 |
+| Do explore the codebase / Do question assumptions | 删除（姿态由 “Curious, not prescriptive”“扎根代码”覆盖） |
+
+新增的边界细则（`CAPTURE_SCOPE`）：创建确认后按配置的 Create actions 走——`auto` 直接执行、`suggest` 先问；actions 之外只写已确认的工件。
 
 ## 历史行为演进
 
@@ -141,7 +141,8 @@ template 里写了 9 条 guardrail：
 | spec inventory + 两步读取 | v1.13.0 | 显式列出 spec inventory（`openspec list --specs` + `show --no-scenarios` → 全文读取），不再把 in-flight changes 当 specs 读 |
 | 不再声称「绝不写文件」 | v1.13.0 | `b9281652` 修正了 explore 指令中过度承诺的措辞 |
 | capture 即确认 | v1.13.1 | 用户主动明确要求捕获为新 change 即视为该次写入的确认；其余写操作仍需命名 + 直接问 + 单独等确认 |
-| 自然语言交接（移除命令绑定） | v2.0.0 | 所有交接常量（`explore.ts:33-50`）改为工作流无关的自然语言表述（如 `offer to capture the discussion as a change`），不再引用已移除的 `/opsx:*` 斜杠命令 |
+| 自然语言交接（移除命令绑定） | v2.0.0 | 所有交接常量（旧 L33-50）改为工作流无关的自然语言表述（如 `offer to capture the discussion as a change`），不再引用已移除的 `/opsx:*` 斜杠命令 |
+| **瘦身 + references 化** | **v2.4.2** | `328b4e8` #2454：3300→1400 词，模板 587→416 行；删示例对话与 8/9 条 guardrails；创建 change / 项目恢复移入 `references/create-change.md`、`references/project-recovery.md`；Store selection 与 Project check 固化为正文两段；skill 版删捕获表（command 版保留），上游要求升级后 `openspec update` 刷新已装技能 |
 
 ## 和 FAQ 的衔接
 
@@ -149,19 +150,24 @@ FAQ `03_explore-to-propose-change/` 是从 "Explore 怎么判断是否 propose" 
 
 ## 源码锚点
 
-| 内容 | 行号范围（`explore.ts`，共 587 行） |
+| 内容 | 行号范围（`explore.ts`，**v2.4.2 瘦身后共 416 行**） |
 |---|---|
-| 交接文案常量 | L33-L50 |
-| SkillTemplate 定义 | L51-L374 |
-| CommandTemplate 定义 | L376-L587 |
-| `STORE_SELECTION_GUIDANCE` + `PROJECT_ROOT_GUARD` 注入 | L61-L63, L388-L390 |
-| 纯 ASCII 画图规范 | L122-L123, L456-L457 |
-| `## OpenSpec Awareness` 段 | L132-L212 / L466-L548 |
-| capture 的输出路径选择（步骤 3） | skill 版 L173；command 版 L509 |
-| 捕获表 + 默认 schema 限定（#2086） | 限定句 L195 / L531；表 L197-L205 / L533-L541 |
-| 四个 entry point 示例 | L228, L251, L282, L299 |
-| `## Ending Discovery` 段 | L330-L355 / L562-L571 |
-| `## Guardrails` 段 | L359-L369 / L575-L585 |
+| 交接文案常量 | L35-L47 |
+| `EXPLORE_BOUNDARIES`（IMPORTANT 边界块）/ `CAPTURE_SCOPE`（Create action 规则） | L49-L53 |
+| references 正文常量：`EXPLORE_CREATE_CHANGE` / `EXPLORE_PROJECT_RECOVERY` | L55-L65 / L73-L84 |
+| `EXPLORE_STORE_SELECTION` / `EXPLORE_PROJECT_CHECK` 导出常量 | L69 / L71 |
+| SkillTemplate 定义 | L86-L201（instructions L90-97，Store selection L94，The Stance L100，Planning a Change L108，Awareness L123，Ending Discovery L169，Guardrails L185-187，references 挂载 L189-192） |
+| CommandTemplate 定义（`OPSX: Explore`） | L203-L416 |
+| `STORE_SELECTION_GUIDANCE` + `PROJECT_ROOT_GUARD` 注入（command 版） | L210, L212（skill 版用自有的 `EXPLORE_*` 常量，L94 起） |
+| 纯 ASCII 画图规范 | skill 版 L104；command 版 L278 |
+| `## OpenSpec Awareness` 段 | skill L123-L167；command L288-L331 |
+| capture 走 references（skill 版） | L150 |
+| capture 步骤 1-4（command 版） | L333-L341 |
+| 捕获表（**仅 command 版保留**） | L364-L372 |
+| 四个 entry point 示例 | **已删**（v2.4.2 `328b4e8`） |
+| `## Ending Discovery` 段 | skill L169-L183；command L391-L403 |
+| `## Guardrails` 段 | skill L185-L187；command L404 起 |
 
-- **捕获表限定默认 schema（v1.14.2，`9cb5ba8c` #2086）**：捕获表与示例 offer 标注为默认 spec-driven schema；换 schema 时按 `artifactPaths` 选该 schema 定义的工件并点名，绝不创建 schema 未定义的文件。
-- **输出路径先定后写（v1.14.3，`276d0150` #2104）**：capture 步骤 3 与 propose/ff/continue 同口径——先定并校验 `changeRoot` 内的具体路径，再创建。
+- **瘦身 + references 化（v2.4.2，`328b4e8` #2454）**：587→416 行；示例对话与 8/9 条 guardrails 删除；创建 change / 项目恢复移入两个新 reference；Store selection / Project check 固化为正文两段；skill 版捕获表删除，仅 command 版保留。
+- **捕获表限定默认 schema（v1.14.2，`9cb5ba8c` #2086，历史口径）**：原适用于两版共有的捕获表；v2.4.2 后 skill 版已无表，该语义由“绝不创建 schema 未定义的工件”继承；command 版的表仍受此限定。
+- **输出路径先定后写（v1.14.3，`276d0150` #2104）**：capture 与 propose/ff/continue 同口径——先定并校验 `changeRoot` 内的具体路径，再创建；现仍适用于两版。

@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **计划状态**：计划已创建，Phase 0 待执行
+- **计划状态**：Phase 0–E 全部完成，**仅剩 E6 交人复核**
 - **本地分支**：`ethan`（工作区干净；`origin/ethan` 落后本地 17 个提交，待本轮资料提交后一并推送）
 - **旧基线**：OpenSpec `v2.4.0`，tag/commit `ba2f20bb`（2026-12-11 22:29 UTC 发布）
 - **目标基线**：OpenSpec `v2.4.2`，tag/commit `f90c4279`（2026-12-21 18:33 UTC 发布）
@@ -63,22 +63,23 @@
 
 ### Phase 0：源码同步与门禁验证
 
-- [ ] 0.1 预检（已于 2026-12-13 完成）：`git status -sb` 干净在 `ethan`；`git diff --stat v2.4.0 HEAD -- src scripts test bin build.js package.json` 为空；`git fetch upstream --tags` 后 `v2.4.2`=`f90c4279` 在本地；`node bin/openspec.js --version`=`2.4.0`
-- [ ] 0.2 `./_digested/_change_log/_runbook/sync-upstream.sh v2.4.2`（计划模式）核对行为面报告，确认改动分组符合预期后 `--apply` 执行 squash 覆盖
-- [ ] 0.3 脚本三轮验收通过：冲突 0、`--diff-filter=MD` 为空、非资料路径差异为空
-- [ ] 0.4 门禁：`CI=true pnpm install --frozen-lockfile --store-dir .pnpm-store/v10`（lockfile 有实际变更，见恢复协议第 7 条）、`pnpm build` 通过、`pnpm test` 全绿、`node bin/openspec.js --version` = `2.4.2`；记录测试数（预期较 2.4.0 的 7174 显著减少，`198a4077` 删了大量模板/交付测试）
-- [ ] 0.5 源码同步单独提交：`chore: sync upstream v2.4.2`（脚本 `--commit` 自动做；不推送 `upstream`）
+- [x] 0.1 预检（2026-12-13 完成）：`git status -sb` 干净在 `ethan`；`git diff --stat v2.4.0 HEAD -- src scripts test bin build.js package.json` 为空；`git fetch upstream --tags` 后 `v2.4.2`=`f90c4279` 在本地；`node bin/openspec.js --version`=`2.4.0`
+- [x] 0.2 `sync-upstream.sh v2.4.2` 计划模式核对行为面报告（分组符合预期：test 62 / src 18 / skills 6）后 `--apply` 执行；62 处冲突全部取 v2.4.2（merge base 过老所致），1 处残余漂移修正，19 个上游已删文件清理
+- [x] 0.3 脚本三轮验收通过：上游路径逐字节等于 v2.4.2（M/D 空）、非资料路径无漂移、无遗漏文件、暂存区未触碰我们的任何文件
+- [x] 0.4 门禁：`CI=true pnpm install --frozen-lockfile --store-dir .pnpm-store/v10`（lockfile 实际变更：`@inquirer/core` 12.1.2、`skills` 1.10.1、`@types/node` 22.20.8、新增 `minimatch` 11.0.10）、`pnpm build` 通过、`pnpm test` 全绿（无管道重跑，原始退出码 0：250 个测试文件 249 passed / 1 skipped；5333 tests 中 5314 passed / 19 skipped；263s；对比 2.4.0 的 272 文件 / 7174 tests，缩量与 `198a4077` 等测试精简一致）；`node bin/openspec.js --version` = `2.4.2`
+- [x] 0.5 源码同步单独提交：`chore: sync upstream v2.4.2`（`0fe9d4b1`，仅含暂存的 v2.4.2 上游树；不推送 `upstream`）
 
 ### Phase A：upstream 行为审计 → `_change_log/0018-v2.4.0-to-v2.4.2.md`
 
-- [ ] A1 产出 `0018-v2.4.0-to-v2.4.2.md`：覆盖区间全部 16 个提交，附三套资料影响矩阵（🔴 必改 / 🟡 核实 / 🟢 无影响）
-- [ ] A2 源码精校（对照真实源码核实结构、签名、状态与边界）：
-  - `src/core/global-skill-changes.ts`、`global-skills.ts`、`skill-installer.ts`、`update.ts`、`update-plan.ts`：全局技能保护的判定来源（指纹？diff？）、询问与 `--force` 语义、dry-run `asks` 的新条目形态
-  - `src/core/project-skills-scope.ts`、`init.ts`：scope 记忆写到哪个文件哪个字段、存量项目跳过 welcome 的条件
-  - `src/commands/config-read.ts`、`config-values.ts`、`config-schema.ts`：哪些校验/工具发现被移出读取路径、行为差异边界（错误报法是否变化）
-  - `src/core/templates/workflows/explore.ts`、`skills/openspec-explore/*`：瘦身后的 SKILL 结构、两个新 reference 的内容与触发条件
-  - `src/core/templates/workflows/router.ts`、`project-config.ts`、`skills/openspec/SKILL.md`、`skills/openspec/references/project-config.md`：config.yaml 编辑指引的分章口径
-- [ ] A3 checkpoint：影响矩阵给出每套资料分级，标注 Phase B–D 强制处理项
+- [x] A1 产出 `0018-v2.4.0-to-v2.4.2.md`：覆盖区间全部 16 个提交，附三套资料影响矩阵（🔴 必改 / 🟡 核实 / 🟢 无影响）
+- [x] A2 源码精校（已逐文件读过并登记到 0018 各节）：
+  - `global-skill-changes.ts`：`edit: clean/edited/unknown` 三态；installedHash 是 Git tree hash，整目录重算相等即 pristine（上次发版的正常差异不算用户编辑）；逐 destination 检查、symlink canonical 解析；`needed` 才报
+  - `update.ts`/`update-plan.ts`：询问默认 No、`--force` 批准、`--tools` 不算批准；拒绝/取消/无法交互 → 不变 + exit 1；`UpdatePlan.globalSkills { write, toolSelectionPending?, changes }` 独立段落渲染
+  - `project-skills-scope.ts`/`init.ts`：`skillsScope: project` 记忆载体、保存失败不阻断、`forgetProjectSkills` fail-closed、anchor/alias 拒绝编辑、integrationsOnly 跳过、welcome 收敛
+  - `commands/config-read.ts`/`config-values.ts`：读取侧不再触发校验与工具发现；list 标注 explicit/default；get 缺 key exit 1
+  - `templates/workflows/explore.ts` + `skills/openspec-explore/*`：成品 110 行、两个新 reference 内容与触发条件
+  - `router.ts`/`project-config.ts` 模板/`SKILL.md`/`answers.md`：config.yaml 编辑指引三分法与 router 触发词扩容
+- [x] A3 checkpoint：影响矩阵已定级（见 0018 末表），🔴 共 6 处（workflows explore、workflows update、spec_cli、faq16、handbook 00/index、handbook explore 章）
 
 ### Phase B：`_digested/` 更新
 
@@ -90,33 +91,45 @@
 
 ### Phase C：`_faq_on_digested/` 更新
 
-- [ ] C1 `12_upstream-roadmap-and-issues`（🟡）：版本表补 `v2.4.1`、`v2.4.2`，链接 `0018`
-- [ ] C2 `16_upgrade-openspec-cli-and-projects`（🔴）：升级到 2.4.2 后必须 `openspec update` 刷新技能（上游官方口径）；被编辑过的全局技能在升级时会先询问（`--force` 语义）；`init --scope project` 不再重复问
-- [ ] C3 `13_how_to_design_maintain_config_yaml`（🟡）：技能侧新增的 config.yaml 编辑指引口径；其余目录核实为主
-- [ ] C4 checkpoint：抽查 C1–C3，确认无过时口径
+- [x] C1 `12_upstream-roadmap-and-issues`（🟡）：版本表补 `v2.4.1`、`v2.4.2` 两行（含 0018 依据链接），标题“最新至 v2.4.0”→“最新至 v2.4.2”
+- [x] C2 `16_upgrade-openspec-cli-and-projects`（🔴）：升级到 2.4.2 后必须 `openspec update` 刷新技能（上游官方口径，已写入“为什么项目还要再动一次”）；被编辑过的全局技能在升级时会先询问（`--force` 批准；拒绝/无法交互→不变、exit 1；`--tools` 不算批准）；`init --scope project` 自动写入 `skillsScope: project`（“init 不读项目 config 的 skillsScope”旧口径已标注过时并改写）；新增 `globalSkills` dry-run 小节（批量升级先看 edited 文件再决定人在场还是 --force）；爆炸半径节补编辑保护。共 5 处，均已改
+- [x] C3 `13_how_to_design_maintain_config_yaml`（🟡）：新增“v2.4.1 起 agent 侧有了统一的编辑入口”一节（router 触发词扩容 + project-config.md 三分法与本文同口径，升级后刷新技能）；`18_.../appendix-a-cli-surface.md` 核实为 [~] 无需改——无新命令，config 只读快路径注已加在手册 00-index 命令表
+- [x] C4 checkpoint：抽查 C1–C3 完成；E2 全库扫描确认 FAQ/手册目录无残留“最新至 v2.4.0”类过时口径（见进度日志）
 
 ### Phase D：`_openspec_handbook/` 更新
 
-- [ ] D1 `00-index.md` & `README.md`（🔴）：版本表升版、changelog 补 `v2.4.1`/`v2.4.2`、CLI 速查表核实（无新命令，预期仅版本行）
-- [ ] D2 Explore 相关章节（🔴）与 `21`/`23` config 两章核实（🟡）：Explore 瘦身口径、config.yaml 编辑指引
-- [ ] D3 `99-FAQ-常见问题.md`（🟡）：升级后刷新技能提醒、全局技能保护
-- [ ] D4 其余章节核实 + checkpoint：全文无自相矛盾版本口径、相对链接 0 断链
+- [x] D1 `00-index.md` & `README.md`（🔴）：手册版本升 v2.2、对齐 OpenSpec 2.4.2、changelog 表追加 v2.2 行（含依据链接）；命令表 config 行补只读快路径注
+- [x] D2 Explore 相关章节与 config 两章：全手册 grep 核实**无** explore 结构性过时描述（无 guardrail/示例对话/捕获表/3300 词残留）；`50-实战` 两处 router references 补 `project-config.md` 与路由分流；`99-FAQ` Q2 同步；`21`/`23` 章核实为 [~] 无需改（config 键清单未变，编辑指引由 FAQ13 与 changelog 行覆盖）
+- [x] D3 `99-FAQ-常见问题.md`（🟡）：Q2 补 router 新 reference；Q32 补 v2.4.1/v2.4.2 两点变化（scope 自动记忆 + 编辑保护 + 2.4.2 刷新提醒）
+- [x] D4 其余章节核实 + checkpoint：概念章 explore 提法均为用法级、瘦身不影响；版本口径一致性归 E2 全库扫描
 
 ### Phase E：验收与收尾
 
-- [ ] E1 构建与版本核验：`pnpm build` 通过；`node bin/openspec.js --version` = `2.4.2`
-- [ ] E2 三套资料与 `package.json` 版本一致性核对（`2.4.2`）
-- [ ] E3 更新 `_change_log/README.md`（当前工作状态表 + 目录索引新增 `0018` 与 `_plan-17`）；`_digested/README.md` SSOT 基线行升到 `v2.4.2`（**Phase B–D 全部完成后才改**，避免资料未对齐而基线先行）
-- [ ] E4 评估 `_runbook-machine-upgrade.md`：本机 14 个消费项目在 `2.1.1`；补 2.4.2 升级提示（全局技能保护、升级后 `openspec update` 刷新）
-- [ ] E5 资料提交（不推送 `upstream`），并复核 `git diff --diff-filter=MD v2.4.2 HEAD` 为空
+- [x] E1 构建与版本核验：`pnpm build` 通过（门禁内）；终验复跑 `node bin/openspec.js --version` = `2.4.2`
+- [x] E2 三套资料与 `package.json` 版本一致性核对（`2.4.2`）：全库扫描无残留“基线 2.4.0”类过时口径（FAQ18 appendix 的“v2.4.0 起改名”属历史叙述，保留）；AI_TOOLS 总数仍为 87（49+38，skills@1.10.1 未增删工具，实測 dist 确认）
+- [x] E3 更新 `_change_log/README.md`（状态表六行 + 恢复动作版本 + 目录索引新增 `0018` 与 `_plan-17`）；`_digested/README.md` SSOT 基线行升到 `v2.4.2`（Phase B–D 完成后才改，未先行）
+- [x] E4 `_runbook-machine-upgrade.md` 头部补 2026-12-13 注：升 2.4.2 的两个新理由（全局技能编辑保护、Explore 瘦身）、升级前先 `--dry-run --json` 看 `globalSkills` 段
+- [x] E5 资料提交（不推送 `upstream`），并复核 `git diff --diff-filter=MD v2.4.2 HEAD` 为空（终验已过）
 - [ ] E6 交人复核
 
 ## 阻塞与决策
 
 | 时间 | 现象 | 证据 | 恢复入口 |
 |------|------|------|----------|
-| （暂无） | | | |
+| 2026-12-13 | 会话 lint 工具对 `.github/workflows/binaries.yml`、`ci.yml` 报行宽/花括号风格 🔴 | `git diff --cached v2.4.2 -- <两文件>` 与 `git diff -- .github/` 均为空：与上游 tag 逐字节一致，是 squash 原样内容；恢复协议第 5 条禁止改动上游路径，若按 lint“修复”反而破坏不变量 | 判定为误报，不修；若未来上游自己改了这两个文件，随下一次 tag 同步自然更新 |
 
 ## 进度日志
 
 - **2026-12-13 计划创建**：应用户指示将基线从 `v2.4.0` 推进到 `v2.4.2`。预检通过：`ethan` 工作区干净、`v2.4.0` 基线源码零改动、`v2.4.2`（`f90c4279`）已在本地。区间 16 提交初核完成（详见「同步原则」第 3 条），行为面变化集中在 Explore 瘦身与 init/update/config 三处修复。plan-16 的 E6 人工复核仍待人工，不阻塞本计划。下一步：Phase 0 计划模式跑 `sync-upstream.sh v2.4.2`。
+- **2026-12-13 Phase 0（0.1–0.3）与 Phase A 完成**：
+  - 计划文件先提交（`878d4a63`）以满足脚本工作区干净前置；计划模式报告与预期一致后 `--apply`：62 冲突取上游、1 漂移修正、19 个上游删除清理，三轮验收全绿，暂存 110 files +2997/−11737。
+  - 门禁：install（lockfile 实际变更：`@inquirer/core` 12.1.2、`skills` 1.10.1、`@types/node` 22.20.8、新增 `minimatch` 11.0.10）与 build 均过；`pnpm test` 首跑因命令尾部 `| tail -30` 吞掉 vitest 退出码且输出零行，不可作证据，已无管道后台重跑，结果待通知。
+  - lint 误报裁决：会话 lint 对 vendored 上游 CI 文件报行宽/风格，经 `git diff --cached v2.4.2` 验证逐字节一致，按恢复协议第 5 条不改，已记入「阻塞与决策」。
+  - 盘面巡检：`openspec/specs/{billing,identity}` 为 7 月旧实验留下的空目录，git 不跟踪、不影响不变量。
+  - Phase A：0018 产出（16 提交全覆盖 + 影响矩阵 13 行），源码精校逐文件完成。待办：0.4 重跑结果 → 0.5 提交 → Phase B。
+- **2026-12-13 Phase B–E 完成**：
+  - B1：`workflows/01-explore` 重写（瘦身背景、Store selection/Project check 两段、入口示例对话删除、捕获表 skill/command 分叉、Guardrails 9→1、历史表补 v2.4.2 行、源码锚点全部重算至 416 行版）。
+  - B2：`workflows/12-update` 补编辑保护与 `globalSkills` 小节；`spec_cli/07` 版本注记+init/update/config 三行；`spec_cli/04` 三节；`spec_cli/01` 两处；`spec_cli/08` skillsScope 词条；`workflows/00-overview` explore 段补瘦身注。
+  - C：FAQ12 版本表两行；FAQ16 五处（含 globalSkills 小节与过时口径改写）；FAQ13 新增 v2.4.1 编辑入口一节；FAQ18 核实无需改。
+  - D：手册 00-index/README 升 v2.2/2.4.2 并追加 changelog 行；50/99 补 router 新 reference 与 Q32 两点变化；21/23 核实无需改；全手册无 explore 结构性过时描述。
+  - E：终验 version=2.4.2、不变量 MD 空；`_digested/README.md` 基线、`_change_log/README.md` 状态表、机器升级 runbook 注均已更新。待 E6 交人复核。

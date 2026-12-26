@@ -19,7 +19,7 @@
 
 - 目标项目路径。
 - 可选 `--tools <all|none|ids>`，用于非交互指定配置哪些 AI 工具（支持 `windsurf → devin` 别名；传入退役工具如 `amazon-q` 会报错并指路 `kiro`）。
-- 可选 `--scope <global|project>`：技能装在本机全局（默认，供本机所有项目使用）还是当前项目仓库内（`.agents/skills/` + 工具链接）；也可由环境变量 `OPENSPEC_SKILLS_SCOPE` 或全局 `config.json` 的 `skillsScope` 指定。
+- 可选 `--scope <global|project>`：技能装在本机全局（默认，供本机所有项目使用）还是当前项目仓库内（`.agents/skills/` + 工具链接）；也可由环境变量 `OPENSPEC_SKILLS_SCOPE` 或全局 `config.json` 的 `skillsScope` 指定。**v2.4.1 起显式传 `--scope project` 会把 `skillsScope: project` 记入项目 `openspec/config.yaml`**（保存失败不阻断；队友 pull 后 `update` 不再重复问；存量项目跳过 welcome 直达工具选择）。
 - 可选 `--profile <core|custom>`，覆盖全局配置中的 profile。
 - 可选 `--language <language>`：只在 greenfield 初始化时为新 `openspec/config.yaml` 种下 `context`，要求 artifact prose 使用该语言，同时保留英文结构 headings 与 `SHALL/MUST`。它不是持续的语言开关。
 - 可选 `--force`（免确认清理旧文件）、`--no-animation`（静态欢迎屏）、`--copilot-cloud` / `--no-copilot-cloud`（非交互显式启用/跳过 GitHub Copilot 云端 agent 文件；启用云端文件要求 `--scope project`）。
@@ -68,7 +68,7 @@
 - 更新后的全局和/或项目 skills 文件（及各工具目录链接/拷贝）。
 - 删除不再需要的产物，包括未选中的 workflow skills、未编辑过的 1.x command 文件，以及旧版本写在“当前版本根本不会写”的路径上且内容仍是某发布版原样输出的文件（清扫只回收空目录，不碰非空目录）。
 - 控制台上的更新计划与结果；清扫过时会单独一行说明删了几个旧文件。
-- `--dry-run` 时只报告计划：`add` / `update` / `delete`、每个文件归属的 tool、交互式运行会问的步骤（`notes`）、以及会失败的工具（`failures`，不中断其余计划）；不写任何文件。
+- `--dry-run` 时只报告计划：`add` / `update` / `delete`、每个文件归属的 tool、交互式运行会问的步骤（`notes`）、以及会失败的工具（`failures`，不中断其余计划）；不写任何文件。**v2.4.1 起另出独立 `globalSkills` 段**（`write: definite|possible` + 逐文件 `edit: clean|edited|unknown`，首次 setup 未选工具时只查共享目录）；同版本起**被编辑过的全局技能文件先问后动**（默认 No，`--force` 才替换/删除；`--tools` 不算批准；拒绝→技能不变、exit 1）。升级到 2.4.2 后跑一次 `openspec update` 刷新已装技能（Explore 技能已瘦身）。
 - **`notes[].code` 是稳定代号，v2.x 从 2 个增到 6 个**（`src/core/update-plan.ts` 的 `UpdatePlanNoteCode`）：
   - 1.x 就有：`legacy-tool-directories`（要迁移的旧工具目录）、`legacy-artifacts`（要清理的旧产物）
   - v2.x 新增：`edited-skills`（技能被改过、会被替换）、`global-skills`（本次还会动到项目之外的全局技能）、`removed-skills`（会被移除的技能）、`left-alone-skills`（保留不动的技能）

@@ -32,7 +32,7 @@
 
 ### Q5: `/openspec` 路由技能是做什么用的？
 
-**A**: 只要 profile 至少启用 1 个工作流，OpenSpec 就会自动安装统一入口技能 `openspec`（附 `references/answers.md` 与 `references/where-things-stand.md`）。当你不确定该用哪个工作流、想问“现在进行到哪一步”或一次下达多步请求（如“实现然后归档”）时，直接调用 `/openspec`（Codex 为 `$openspec`）即可。若请求所需的技能未安装，路由器会停在该步之前并引导你运行 `openspec config profile` 与 `openspec update` 补装，绝不用裸 CLI 硬替。详见 [01](01-初级-先把-openspec-用起来.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
+**A**: 只要 profile 至少启用 1 个工作流，OpenSpec 就会自动安装统一入口技能 `openspec`（附 `references/answers.md` 与 `references/where-things-stand.md`；v2.4.1 起新增 `project-config.md`，专管 `openspec/config.yaml` 的写入与编辑）。当你不确定该用哪个工作流、想问“现在进行到哪一步”或一次下达多步请求（如“实现然后归档”）时，直接调用 `/openspec`（Codex 为 `$openspec`）即可。若请求所需的技能未安装，路由器会停在该步之前并引导你运行 `openspec config profile` 与 `openspec update` 补装，绝不用裸 CLI 硬替。详见 [01](01-初级-先把-openspec-用起来.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
 
 ### Q6: 我必须按 propose → apply → archive 的死顺序走吗？
 
@@ -181,6 +181,8 @@
 ### Q32: 全局安装和 `--scope project` 怎么选？`openspec update` 会互串吗？
 
 **A**: 新项目 `openspec init` 默认采用 **`global` 作用域**（装在 `~/.agents/skills/`，本机所有项目共享、仓库保持干净）。当团队需要锁死仓库技能版本或使用云端托管 Copilot agent 时，使用 **`--scope project`**（可在 `openspec/config.yaml` 记入 `skillsScope: project`）。在已有项目级技能的仓库里运行 `openspec update` 严格只刷新本项目、绝不改动全局技能；刷新全局技能时切到项目目录外运行即可（升级后可先加 `--dry-run` 预演）。详见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md) 与 [55](55-实战-多人协作与Git工作流.md)。
+
+**v2.4.1/v2.4.2 起的两点变化**（`f3909b9`/`2f2ca62`）：① 显式 `openspec init --scope project` 会**自动**把 `skillsScope: project` 写进项目 `openspec/config.yaml`（保存失败不阻断、提示手改），fresh checkout 只带这个键也被识别为 project scope，`update` 读到记录就不再重复问；② `init`/`update` 替换或删除**被编辑过**的全局技能文件前会先问（默认 No，`--force` 才动；拒绝/无法交互→技能不变、exit 1），批量升级前先 `--dry-run --json` 看 `globalSkills` 段里有哪些 `edited` 文件。另外升级到 2.4.2 后跑一次 `openspec update` 刷新技能——Explore 技能已从约 3300 词瘦身到约 1400 词。
 
 ### Q33: 为什么除了 `openspec/` 还有 `.agents/skills/`？`.openspec-target` 是干什么的？
 

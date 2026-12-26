@@ -45,7 +45,7 @@ buildflow/openspec/
 
 ## 第二层：Claude Code 入口层与双作用域投递
 
-在 Claude Code 中，OpenSpec 以 **skill** 作为唯一工作流入口。默认的 `core` profile 安装 **7 个技能**——6 个核心工作流技能（`propose`、`explore`、`apply-change`、`update-change`、`sync-specs`、`archive-change`），加上任意非空 profile 自动附带的 `/openspec` 统一路由技能（携带 `references/answers.md` 与 `references/where-things-stand.md` 速查文件）。所有技能均从已安装的 `@fission-ai/openspec` npm 包内置模板离线写入，无需联网或 Git clone，且正文与当前 CLI 版本严格一致。
+在 Claude Code 中，OpenSpec 以 **skill** 作为唯一工作流入口。默认的 `core` profile 安装 **7 个技能**——6 个核心工作流技能（`propose`、`explore`、`apply-change`、`update-change`、`sync-specs`、`archive-change`），加上任意非空 profile 自动附带的 `/openspec` 统一路由技能（携带 `references/answers.md` 与 `references/where-things-stand.md` 速查文件，v2.4.1 起新增 `references/project-config.md`——任何对 `openspec/config.yaml` 的编辑、哪怕一条规则，都路由到它）。所有技能均从已安装的 `@fission-ai/openspec` npm 包内置模板离线写入，无需联网或 Git clone，且正文与当前 CLI 版本严格一致。
 
 先用一张架构图把双作用域投递拓扑与后文的协作钩子边界钉死：
 
@@ -143,7 +143,7 @@ buildflow/
 |---|---|
 | **不确定该用哪个 skill**：`/openspec 帮我给 BuildFlow 施工任务加 CSV 导出` | 按内置路由表识别意图，直接转交 `/openspec-propose` 并按其步骤执行 |
 | **问项目现状与下一步**：`/openspec 现在进度到哪了？下一步该做什么？` | 按需读取 `references/where-things-stand.md`，调用 `openspec list --json`、`openspec status --change "<name>" --json` 汇总现状，点名下一步建议与对应 skill，**等你确认后才动手** |
-| **问配置与用法**：`/openspec 怎么给项目配 lifecycle 检查点或跨仓 store？` | 按需读取 `references/answers.md`，给出配置结构与校验命令（如 `openspec lifecycle actions`、`openspec doctor`），并在引用 flag 前对照 `openspec <cmd> --help` |
+| **问配置与用法**：`/openspec 怎么给项目配 lifecycle 检查点或跨仓 store？` | 按需读取 `references/answers.md`，给出配置结构与校验命令（如 `openspec lifecycle actions`、`openspec doctor`），并在引用 flag 前对照 `openspec <cmd> --help`；**要写/改 `openspec/config.yaml` 时（v2.4.1 起）改读 `references/project-config.md`**（共享约束进 `context`、单 artifact 进 `rules`、apply/archive 指引进 `operations.*.guidance`） |
 | **一次下达多步串联**：`/openspec 把 add-task-csv-export 实现完，然后帮我归档` | 按顺序逐个执行 `/openspec-apply-change` → `/openspec-archive-change`；遇到需要用户输入或中途阻塞就停在当前步并说明剩余事项 |
 
 > **缺失 skill 的严格边界**：如果请求触达了当前 profile 尚未安装的 skill（例如还没在 `custom` profile 开启 `/openspec-verify-change`），`/openspec` 路由会**停在该步**并告知你运行 `openspec config profile` + `openspec update` 安装对应 skill，**绝不私自用终端 CLI 步骤或其他工作流替代**（除非你显式要求替代方案）。

@@ -70,7 +70,7 @@ CLI 负责保存和解释状态（确定性的），template 负责告诉 agent 
 
 ### 发现类（1 个）
 
-**explore** — 和其他所有 workflow 不同，它是 stance 不是 workflow。没有固定步骤、没有强制输出。agent 被要求好奇、纯 ASCII 可视化、扎根代码；经用户明确确认或主动要求后，也可直接在原会话中捕获 change 与指定 artifacts。
+**explore** — 和其他所有 workflow 不同，它是 stance 不是 workflow。没有固定步骤、没有强制输出。agent 被要求好奇、纯 ASCII 可视化、扎根代码；经用户明确确认或主动要求后，也可直接在原会话中捕获 change 与指定 artifacts。**v2.4.2 起大幅瘦身**（3300→1400 词）：“创建 change / 项目未初始化恢复”移入 `references/create-change.md`、`references/project-recovery.md` 按需加载，详见 [`01-explore.md`](./01-explore.md)。
 
 ### 规划类（4 个）
 

@@ -17,6 +17,8 @@
 > **v1.13.1**：`status` 的 text 输出结尾新增 `Next: <command>` 行（仅 text，JSON 不变；`new change` 自 v1.5.0 即有同款收尾）。
 >
 > **v2.4.0**：新增 `store bind`/`unbind`、`preset add/update/extract`；`update --dry-run --json` 增加 `asks`；`config profile` 的参数由 `[preset]` 改名 `[name]`；根 JSON 在 dedicated 场景多 `binding` 字段。
+>
+> **v2.4.1/v2.4.2**：`init`/`update` 替换或删除**被编辑过**的全局技能文件前必须询问（默认 No；`--force` 批准；拒绝→不变、exit 1；`--tools` 不算批准）；`init --scope project` 的选择记入 `openspec/config.yaml` 的 `skillsScope: project`（队友 pull 后不再被问；存量项目跳过 welcome 直达工具选择）；`update --dry-run` 另出独立 `globalSkills` 段（`write: definite|possible` + 逐文件 `edit: clean|edited|unknown`）；`config path/list/get` 改走只读快路径（不再顺带 schema 校验与工具发现）；Explore 技能瘦身（升级后需 `openspec update` 刷新已装技能）。
 > **v1.14.0**：新增 `version [--json] [--check]`；`list` 支持 `--archived/--all`；`view` 加 workflow status 行与 "Archived Changes" 分区；`show --json` 的 requirement/scenario 带 `name`；`status --json` 的 `actionContext.allowedEditRoots` 纳入 store 声明项目；`instructions apply --json` 的任务项带 `sourcePath`/`line`。
 >
 > **v1.14.1**：`view` **移除**了 v1.14.0 加的 "Archived Changes" 分区——归档多时它把活动工作挤出屏幕，现在只看当前工作；`list --archived/--all` 仍然照看归档。
@@ -27,8 +29,8 @@
 
 | 命令 | 主要受众 | 输入来源 | 直接输出 | 间接影响 | 是否改状态 |
 | --- | --- | --- | --- | --- | --- |
-| `init` | 人类 + 工具集成 | 项目路径、global config（`profile`/`workflows`/`skillsScope`）、已检测工具目录、可选 `--tools` / `--scope <global\|project>` / `--profile` / `--language` / `--force` / `--no-animation` / `--copilot-cloud` / `--no-copilot-cloud` | `openspec/` 基础设施、全局 `~/.agents/skills/`（新项目默认）或项目 `.agents/skills/` + 工具链接的 `SKILL.md`（v2.0+ 不再生成 commands）、可选 Copilot cloud 文件、`<globalDataDir>/projects.json` 记录与安装报告 | 决定外部工具能否使用 OpenSpec 技能；`--copilot-cloud` 要求 `project` 作用域；已有 config 不被 `--language` 覆盖 | 是 |
-| `update` | 人类 + 工具集成 | 可选路径（已装全局 skills 时无需 `openspec/`）、当前版本、global `profile`/`workflows`、项目 `openspec/config.yaml` `skillsScope`、可选 `--force` / `--dry-run` / `--json`（`--json` 必须配 `--dry-run`） | 刷新后的全局与项目 skills（v2.0+ 仅 skills）、清理未编辑的 1.x commands 与退役工具残留、同步报告；dry-run 时输出计划（`add/update/delete` + `notes` + `failures`），不落盘 | 决定本机全局与项目工具侧技能是否与当前版本及 profile 一致 | 是（dry-run 否） |
+| `init` | 人类 + 工具集成 | 项目路径、global config（`profile`/`workflows`/`skillsScope`）、已检测工具目录、可选 `--tools` / `--scope <global\|project>` / `--profile` / `--language` / `--force` / `--no-animation` / `--copilot-cloud` / `--no-copilot-cloud` | `openspec/` 基础设施、全局 `~/.agents/skills/`（新项目默认）或项目 `.agents/skills/` + 工具链接的 `SKILL.md`（v2.0+ 不再生成 commands）、可选 Copilot cloud 文件、`<globalDataDir>/projects.json` 记录与安装报告；v2.4.1 起显式 `--scope project` 会把 `skillsScope: project` 写入 `openspec/config.yaml`（保存失败不阻断，提示手改）；welcome 仅对“用 project skills 的新项目”显示，`openspec/` 已存在即跳过 | 决定外部工具能否使用 OpenSpec 技能；`--copilot-cloud` 要求 `project` 作用域；已有 config 不被 `--language` 覆盖；替换/删除被编辑的全局技能文件前询问（默认 No，`--force` 批准，拒绝→不变、exit 1） | 是 |
+| `update` | 人类 + 工具集成 | 可选路径（已装全局 skills 时无需 `openspec/`）、当前版本、global `profile`/`workflows`、项目 `openspec/config.yaml` `skillsScope`、可选 `--force` / `--dry-run` / `--json`（`--json` 必须配 `--dry-run`） | 刷新后的全局与项目 skills（v2.0+ 仅 skills；v2.4.1 起被编辑的全局技能文件先问后动）、清理未编辑的 1.x commands 与退役工具残留、同步报告；dry-run 时输出计划（`add/update/delete` + `notes` + `failures`；v2.4.1 起另加独立 `globalSkills` 段：`write: definite\|possible` + 逐文件 `edit` 标注），不落盘 | 决定本机全局与项目工具侧技能是否与当前版本及 profile 一致 | 是（dry-run 否） |
 | `install [version]` | 人类 | 版本号（可选）、官方安装脚本、`OPENSPEC_INSTALL_DIR` | standalone 单文件装到 `~/.local/bin`（Windows：`%LOCALAPPDATA%\Programs\openspec`）；PATH 检查与移除旧副本的命令 | 切换 CLI 安装形态；不改项目内容 | 是（本机安装） |
 | `version` | 人类 + 机器 | 当前安装（`location` / `packageManager`: `npm\|pnpm\|bun\|yarn\|volta\|homebrew\|nix\|null` / `scope`）；`--check` 时查 registry | 版本报告，或 `{ schemaVersion, version, install, update? }` JSON（`update` 仅 `--check` 时出现；`homebrew` 升级命令为 `brew upgrade openspec`，`nix` 的 `update.command` 为 `null`） | 提示用户是否/如何升级 CLI；standalone 的升级命令是 `openspec install` | 否 |
 | `list` | 人类 + 机器 | changes/specs 目录（`--archived/--all` 含 `changes/archive/`）、task progress、mtime | 列表或 JSON 索引；归档浏览时条目带 `archived: true/false` | 帮助选择目标 change/spec | 否 |
@@ -36,7 +38,7 @@
 | `show` | 人类 + 机器 | 指定 change/spec 及其内容 | 对象展示或 JSON（requirement = `{ name, text, scenarios: [{ name, rawText }] }`） | 帮助人工审阅和调试解析结果；JSON 读者可按 `name` 引用 requirement | 否 |
 | `validate` | 人类 + 机器 | change delta specs、正式 specs；`--archived` 时为 archive 目录的 tasks；bulk scope 可 `--report findings`（v1.12.0） | 合法性报告、退出码；findings 精简报告（JSON 标识 report/scope） | 决定是否需要修复、是否适合 archive；`--archived` 给 CI 抓未勾完的归档工作；merge-conflict 标记作为 informational findings 报告 | 否 |
 | `archive` | 人类 + OPSX | change 内容、主 specs、validate 结果 | 更新后的 specs、archive 目录、报告 | 结束 change 生命周期 | 是 |
-| `config` | 人类 | global config、workflow 选择 | 配置变更与摘要 | 影响后续 `init/update` 投递结果 | 是 |
+| `config` | 人类 | global config、workflow 选择 | 配置变更与摘要（v2.4.1 起 `path`/`list`/`get` 走只读快路径：不再顺带 schema 校验与工具发现，非法配置也能读；`list` 标注 explicit/default，`get` 缺 key exit 1） | 影响后续 `init/update` 投递结果 | 是 |
 | `schema` | 高级用户/作者 | schema 搜索路径、schema.yaml、templates | schema 列表、校验结果、脚手架 | 改变 workflow 定义层 | 可能 |
 | `new change` | 人类 + OPSX | change 名称、schema、项目根目录 | 新建 change 目录与元数据 | 开启一个新的 workflow 实例 | 是 |
 | `status` | 人类 + agent workflow | schema、artifact graph、已存在输出文件、`skip_specs` metadata、store/declaring project | artifact 状态图（可含 `skipped`）与 `actionContext`（`allowedEditRoots` 含 store 声明项目） | 决定下一步应推进哪个 artifact；store-only apply 的 edit scope | 否 |

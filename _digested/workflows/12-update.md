@@ -151,6 +151,7 @@ update workflow，就是这个循环中**"修 gap"**步骤的官方 workflow。�
 
 - **`openspec-update-change`（本文，`src/core/templates/workflows/update-change.ts`）**：coding agent 消费的工作流技能，用来修订某个活跃 change 的既有规划文档（`proposal.md`、`specs/`、`design.md`、`tasks.md` 等）并保持产物间自洽。
 - **`openspec update`（CLI 命令，`src/core/update.ts`）**：刷新项目级 `.agents/skills/`（或 `skillsScope: global` 下的本机 `~/.agents/skills/`）中的单份共享技能真身、对账各工具目录的技能链接/拷贝（`src/core/shared/skill-links.ts`），并按发布指纹库（`isReleasedGeneratedContent`）清理 1.x 遗留的旧命令文件（v2.0.0 起命令文件已不再生成；未改动的历史生成文件自动移除，用户改过的保留并列出）。未安装的 optional workflows（`new`、`continue`、`ff`、`bulk-archive`、`verify`、`onboard`）仍通过 `formatOptionalWorkflowsNote` 提示可用 `openspec config profile` 开启，刷新完成后通过 `src/core/shared/ide-restart.ts` 提示重启 IDE 以重载 skills。工具投递细节见 [`../mechanisms/02-tool-delivery.md`](../mechanisms/02-tool-delivery.md)。
+- **v2.4.1 起全局技能有编辑保护**（`2f2ca62` #2418，新模块 `src/core/global-skill-changes.ts`）：替换或删除**被编辑过或无法验证**的全局技能文件前必须询问（默认 No），`--force` 才跳过；`--tools` 单独传入不算批准；拒绝/取消/无法交互 → 全局与项目技能保持不变、exit 1。判定依据：安装记录是 **Git tree hash**，目录重算 hash 与安装记录相等即视为“上次发版的原始内容”（`clean`，上次发版的正常差异不算用户编辑）；同版本下内容不符才是真编辑（`edited`）；无法验证记 `unknown`。升级到 2.4.2 后需跑一次 `openspec update` 刷新已装技能（Explore 技能已瘦身，见 [`01-explore.md`](./01-explore.md)）。
 
 
 ### `openspec update --dry-run --json` 的 `asks`（v2.4.0）
@@ -167,7 +168,26 @@ update workflow，就是这个循环中**"修 gap"**步骤的官方 workflow。�
 - **不含 CLI 升级提示**——那依赖一次 dry run 从不做的版本检查。
 - 实现上把散落的 `isInteractive() && !force` 判断收敛成 `UpdateCommand.shouldPrompt()`：dry run 命中一个提示点时把 `asks` 置 true，然后**按非交互继续跑完**，而不是停在第一个提示。
 
-所以 `asks` 回答的是"如果我不用 dry-run 跑一遍，会有人被问到吗"，不是"dry-run 时有没有分支"。
+所以 `asks` 回答的是“如果我不用 dry-run 跑一遍，会有人被问到吗”，不是“dry-run 时有没有分支”。
+
+### `globalSkills`：dry-run 单独报告机器级技能变化（v2.4.1）
+
+`UpdatePlan` v2.4.1（`2f2ca62` #2418）新增可选块：
+
+```
+globalSkills?: {
+  write: 'definite' | 'possible'   // 确定写全局 vs 取决于 scope 选择
+  toolSelectionPending?: true      // 首次 setup 还没选工具：只查共享目录，工具目录等选完再查
+  changes: [{ path, action, edit }]// edit: 'clean' | 'edited' | 'unknown'
+}
+```
+
+四条边界：
+
+- **与项目内计划分开渲染**：文本输出里是独立段落，每条 change 带动作（add/update/delete）与 `(edited)`/`(unknown)` 标注；JSON 里是独立顶层字段，不与 `changes` 混杂。
+- **与 `asks` 协同但不重叠**：`asks` 只回答“会不会弹问题”；`globalSkills` 回答“会动机器上哪些文件、其中哪些被编辑过”。
+- **原 note 职能被吸收**：v2.4.0 时代的 `global-skills`/`removed-skills` 两条 note 由该块取代（`formatUpdatePlan` 去重，不再重复出现）。
+- **判定细节见上一节**：tree hash 判 pristine、逐 destination 检查、悬空链接不算自家证据、单独一个个人文件不触发刷新。
 
 ## Guardrails
 

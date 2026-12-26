@@ -108,6 +108,8 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 
 投递到仓库或用户级目录的 `SKILL.md`（以及 1.x 曾生成的命令文件）是 CLI **用自己当前版本的模板生成**的。0.x/1.x 生成的 `SKILL.md` 在 frontmatter 里带 `generatedBy: "<version>"`；当前实现里 `expectedSkillFiles()` 调用 `stripVolatileFrontmatter()`（`src/core/skill-installer.ts`、`src/core/shared/skill-generation.ts`）**剥掉了 `generatedBy:` 行**（若技能含 `references/` 子文件如 `openspec` router，还会把内容哈希写入 `metadata.references`），安装出的技能目录与仓库内发布的文本逐字节一致。旧 CLI 留下的文件只描述旧工具、旧 workflow、旧语义——例如 v2.2.0 的 `/openspec` router、v2.3.0 的 Lifecycle Actions 检查点指令，或 v2.0/v2.1 的共享 `.agents/skills/`、全局作用域，旧 CLI 根本不知道。所以「升级全局 CLI」≠「项目和本机技能自动跟上」。
 
+**升到 2.4.2 后这一步不是可选的**：v2.4.2（`328b4e8` #2454）把 Explore 技能从约 3300 词砍到约 1400 词，并把“创建 change / 项目恢复”移入 `references/` 按需加载——上游 CHANGELOG 明确要求升级后跑 `openspec update` 刷新已装技能；不刷新的话，本机所有会话里跑的还是旧版长文。
+
 ### `openspec update` 做了什么（`src/core/update.ts` 的 `UpdateCommand`）
 
 1. **先查 CLI 更新**（`src/cli/index.ts:386-423`，见上；`--dry-run` 跳过网络检查）。
@@ -115,6 +117,7 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 3. **交互式技能作用域询问**（v2.1.0，`src/core/update.ts:220-253`，仅交互终端、非 `--dry-run`、非 `--force`）：
    - 若项目自己装有技能（`projectHasOwnSkills`）且未在 `openspec/config.yaml` 记录 `skillsScope: project`，询问 `"Where should OpenSpec keep this project’s skills?"`：选 **`Keep in this project`** 会把 `skillsScope: project` 写入 `openspec/config.yaml`（提交后全队不再被问），继续项目内更新；选 **`Switch to global`**（若开启了 Copilot cloud 会先确认是否关闭）直接委派给 `InitCommand({ scope: 'global', ... })` 安装本机全局技能并移除仓库内的旧技能/命令文件后返回。
    - 若项目内和本机都没有技能、且 `OPENSPEC_SKILLS_SCOPE !== 'project'`，询问 `"Set up OpenSpec skills for your coding tools on this machine?"`，确认后同样委派 `InitCommand({ scope: 'global' })`。
+   - **v2.4.1 起（`f3909b9` #2413）这个询问大幅变少**：`init --scope project` 会自动把 `skillsScope: project` 写入项目 `openspec/config.yaml`（保存失败不阻断，提示手改；成功提示 commit），fresh checkout 只带这个键就被识别为 project scope——「提交后全队不再被问」从口头建议变成 CLI 自动行为；`update` 读到已有记录就直接沿用，不再重复弹问。
 4. **迁移 legacy 工具目录与一次性 profile 迁移**：`migrateLegacyToolDirs`（如 `.kimi` → `.kimi-code`）+ `migrateIfNeededShared`（如 1.8.0 把 **Codex 的 `.codex` skill 树迁到共享 `.agents/skills/`**，保留用户定制文件；并按已装工作流做一次性全局 `config.json` profile 迁移）。
 5. **清理已退役工具**（`cleanUpRetiredTools`，`src/core/retired-tools.ts`）：对 `RETIRED_TOOLS` 中的 **Amazon Q Developer（`amazon-q` / `.amazonq`）** 移除早期版本生成的未改动文件，用户改过的文件保留并列出，提示改用 Kiro。
 6. **检测哪些工具过期或正文漂移**：`getToolVersionStatus()` 对 0.x/1.x 技能读 `extractGeneratedByVersion()`，对无 `generatedBy:` 的共享技能比对归一化文本与 `expectedSkillFiles(currentVersion)`（含 `SKILL.md` 及 `metadata.references` 哈希；1.x 纯命令安装永远视为过期）；同时 `findToolsWithDriftedSkills()`（`src/core/update.ts`）逐文件比对 `SKILL.md` 正文与当前模板，揪出版本号没变但正文被外部篡改的技能。全部一致且无遗留清理项时输出「All tools are up to date」。
@@ -141,9 +144,17 @@ v1.15.0 起，真跑之前可以先看计划：`openspec update --dry-run` 列�
 - **不含 CLI 升级提示**：那依赖一次 dry run 从不做的版本检查。
 - dry run 命中提示点后**按非交互继续跑完**，而不是停在第一个提示。
 
+### `globalSkills`：提前看到机器级技能会被怎么动（v2.4.1）
+
+`--dry-run --json` v2.4.1（`2f2ca62` #2418）起另加独立块 `globalSkills`：`write: 'definite' | 'possible'`、可选 `toolSelectionPending`，以及逐文件 `changes`（每条带 `edit: 'clean' | 'edited' | 'unknown'`）。
+
+对批量升级 14 个项目的场景它回答的是 `asks` 答不了的问题：**这台机器的全局技能哪些文件会被替换/删除，其中哪些是有人改过的**（`edited`/`unknown` 的会触发询问）。升级流程相应变成：先 `--dry-run --json` 看 `globalSkills`，`edited` 非空的项目要么让人在场回答询问，要么确认改动可丢弃后 `--force`。
+
 ### `--force` 什么时候用
 
 智能检测认为 up to date、但你怀疑模板变了没触发版本戳差异时，用 `openspec update --force` 强制全部重生成。
+
+**v2.4.1 起 `--force` 多了一个关键语义：批准替换/删除被编辑过或无法验证的全局技能文件**。不加 `--force` 时，交互终端会列出受影响路径并询问（**默认 No**）；拒绝、取消或无法交互（如 CI）时**全局与项目技能保持不变并以 exit 1 结束**——升级不会半途把你的手工修改冲掉。另注意 `--tools` 单独传入不算批准（v2.4.1 起 update 转投 init 时也不再透传 `--tools`，让编辑确认照常发生）。所以批量升级前先用 dry-run 的 `globalSkills` 段确认哪些机器有 `edited` 文件，再决定是人在场回答还是明确 `--force` 丢弃。
 
 **v1.17.0 起，清理旧文件不再需要 `--force`**：以前 `update` 会因为“检测到 legacy 产物”而要求 `--force` 或终端确认，现在只要这些文件**没人编辑过**就直接删——因为指纹证明里面没有用户内容。还剩两个要 `--force` 的地方：`~` 里的共享 prompt 文件（同一台机器多个项目共用，不替它们擅自决定）、以及别处仍在使用但你想强制清掉的情形。工具更新失败时整个清扫会跳过，旧文件保留。
 
@@ -265,7 +276,8 @@ npx skills remove -g openspec-explore openspec-propose openspec-apply-change \
 如果你选过全局作用域，技能落在**用户级目录**（例如 Claude Code 的 `~/.claude/skills/`，由 `skills` 包定义），不在任何项目里。于是：
 
 - 这些技能会出现在你**每一个** Claude Code 会话的技能列表中，**包括完全没用过 OpenSpec 的仓库**
-- 之后在**任意项目**里跑 `openspec update`，都会顺带刷新这套全局技能（`update` 检测到机器上有全局技能就刷新，这是设计行为）
+- 之后在**任意项目**里跑 `openspec update`，都会顺带刷新这套全局技能（`update` 检测到机器上有全局技能就刷新，这是设计行为）。
+- **v2.4.1 起刷新动作有编辑保护**（`2f2ca62` #2418）：替换或删除**被编辑过或无法验证**的全局技能文件前必须询问（默认 No，`--force` 才跳过）；判定靠安装时记录的 Git tree hash——上次发版的正常差异算 `clean` 静默更新，同版本下内容不符才是真编辑。以前“update 顺带覆盖你对全局技能的手工修改”这个风险点，现在被压缩到“要先过一道默认 No 的询问”。
 
 ### 为什么实际风险比你担心的小
 
@@ -294,10 +306,11 @@ openspec config set skillsScope project              # 3) 全局 config.json 的
 # 已有仓库内技能的项目，让后续 openspec update 不再弹窗询问切全局：
 # 在 openspec/config.yaml 写入：
 #   skillsScope: project
+# v2.4.1 起 openspec init --scope project 会自动写入此键（保存失败会提示手改）
 ```
 
-- **`openspec init` 不读 `openspec/config.yaml` 的 `skillsScope`**：`InitCommand.resolveSkillScope()` 只看 `--tools none`、`--scope`、项目是否已有仓库内技能（`projectHasOwnSkills`）、`OPENSPEC_SKILLS_SCOPE`、**全局 `config.json` 的 `skillsScope`**，以及 `--copilot-cloud` 或不支持全局技能的工具（`eve`、`promptscript`）。
-- **`openspec/config.yaml` 的 `skillsScope: project` 是给 `openspec update` 读的**（`keepsProjectSkills`），用来记录「本团队已决定把技能留在这个仓库里，别再每次交互提示切全局」。
+- **~~`openspec init` 不读 `openspec/config.yaml` 的 `skillsScope`~~（v2.4.1 起过时）**：v2.4.1 起 `InitCommand.resolveSkillScope()` 多了 `keepsProjectSkills(projectPath)` 分支——项目 config 里已有 `skillsScope: project` 时直接采用 project scope（fresh checkout 只带这个键、没有任何已装技能也识别），优先于机器默认；显式 `--scope` 仍然最高。其余输入不变：`--tools none`、项目是否已有仓库内技能（`projectHasOwnSkills`）、`OPENSPEC_SKILLS_SCOPE`、**全局 `config.json` 的 `skillsScope`**，以及 `--copilot-cloud` 或不支持全局技能的工具（`eve`、`promptscript`）。
+- **`openspec/config.yaml` 的 `skillsScope: project` 由 `init`/`update` 共读**（`keepsProjectSkills`）：`update` 用它跳过“切全局”询问（v2.1.0 起），v2.4.1 起 `init` 也用它记住团队选择；显式 `--scope project` 会自动写入（无配置则创建含 `schema: spec-driven` 的最小 config；`skillsScope` 用了 YAML 锚点/别名时拒绝自动编辑；config 指向外部 store 时跳过保存）。切回全局时 CLI 先清这个键，清失败则保留项目技能（fail-closed）。
 - **注意新项目默认值**：在还没有项目内技能的新仓库里跑 `openspec init`，**无论交互还是非交互（CI、agent 调用），默认作用域都是 `global`**（除非命中上述 `eve` / `promptscript` 或 `--copilot-cloud`）。想让新仓库把技能装进项目目录，必须显式传 `--scope project`（或设 `OPENSPEC_SKILLS_SCOPE=project` / 全局 `config.json` `skillsScope`）。
 
 项目作用域的技能只在这个仓库生效，别处看不见，也不会因为别处跑 `update` 而被改。

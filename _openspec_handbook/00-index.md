@@ -6,8 +6,8 @@
 
 | 项 | 值 |
 |----|----|
-| **手册版本** | **v2.1** |
-| **对齐 OpenSpec** | 2.4.0 |
+| **手册版本** | **v2.2** |
+| **对齐 OpenSpec** | 2.4.2 |
 | **本版日期** | 2026-12 |
 
 ---
@@ -249,7 +249,7 @@ graph LR
 | `openspec instructions [artifact\|create\|apply\|archive] [--change <name>] [--schema <name>] [--store <id>] [--json]` | 输出指定 artifact 或 `create` / `apply` / `archive` 操作的生成与执行指令（含按需附加的 `lifecycle` 动作，支持 `--json`） |
 | `openspec lifecycle actions [--at <hook>] [--store <id>] [--json]` | 只读列出 `openspec/config.yaml` 中配置的生命周期动作并校验 `lifecycle:` 块（CLI 不执行任何动作） |
 | `openspec archive [name] [-y] [--skip-specs] [--no-validate] [--store <id>] [--json]` | 归档已完成 change 并更新主 `specs/`（注：CLI 确定性 spec merge 处于维护模式，AI agent 请优先走 `/openspec-archive-change`） |
-| `openspec config <profile\|path\|list\|get\|set\|unset\|reset --all\|edit> [--scope global]` | 查看与修改全局配置（`profile [name]` 切换 `core`/`custom` 工作流技能集，v2.4.0 起参数由 `[preset]` 改名；`list [--json]`、`get`、`set <key> <value> [--string] [--allow-unknown]`、`unset`、`reset --all [-y]`、`edit` 管理配置项） |
+| `openspec config <profile\|path\|list\|get\|set\|unset\|reset --all\|edit> [--scope global]` | 查看与修改全局配置（`profile [name]` 切换 `core`/`custom` 工作流技能集，v2.4.0 起参数由 `[preset]` 改名；`list [--json]`、`get`、`set <key> <value> [--string] [--allow-unknown]`、`unset`、`reset --all [-y]`、`edit` 管理配置项；v2.4.1 起 `path`/`list`/`get` 走只读快路径，不再顺带 schema 校验与工具发现） |
 | `openspec update [path] [--force] [--dry-run [--json]]` | 刷新已安装的工作流 skills 并按内容指纹清理未改动的历史旧文件；`--dry-run`（可配 `--json`）预演计划不落盘 |
 | `openspec install [version]` | 安装/切换 standalone 单文件可执行程序（无需 Node.js）；不自动删除旧包管理器副本 |
 | `openspec store register [path] [--id <id>] [--yes] [--json]` | 注册已有本地仓库 checkout 为本机 store |
@@ -424,8 +424,8 @@ graph LR
 
 **两个版本维度（别混）**：
 
-- **手册版本**（`v2.1`）：本手册自身的版次。理解加深、内容大修时升版。
-- **对齐 OpenSpec**（`2.4.0`）：本手册当前对应的 OpenSpec 上游版本。
+- **手册版本**（`v2.2`）：本手册自身的版次。理解加深、内容大修时升版。
+- **对齐 OpenSpec**（`2.4.2`）：本手册当前对应的 OpenSpec 上游版本。
 
 **freshness 约定**：
 
@@ -456,3 +456,4 @@ graph LR
 | v1.18 | 2026-12 | 2.3.0 | **全手册 v2.3.0 深度同步、事实勘误与架构图体系升级**：① 在 `_openspec_handbook/figures/` 新增 8 张手绘架构 SVG（覆盖工作流路由、三层模型、`config.yaml` 注入、Store 双模式、硬/软治理边界、Claude Code 投递拓扑、Lifecycle 与 CI 流水线、机器协议运行时闭环），并写入《内容宪章》明确 SVG 与 Mermaid 分工；② 逐篇完成 v2.3.0 全量勘误：`90` 修正 `operationGuidance` 为 `string[]`、`cline` 归回 33 个 universal 工具、`Eve` 归属与 `delivery` 退役语义，补齐 `instructions create` / `lifecycle actions` JSON 载荷、`/openspec` `#2328` 缺失技能契约与退出码契约；③ `99`/`00`/`README` 统一 7/13 技能口径、9 字段 `config.yaml`、`/openspec-archive-change` 与 CLI 维护模式双轨、`validate`/`context`/`config` 参数与 `profile`/`lifecycle`/`openspec` 术语定义。 |
 | v2.0 | 2026-12 | 2.3.0 | **Handbook v2.0 里程碑重构**：① 确立 `21/22/23/52/53/55` 单一事实源边界，消除跨章重复并修复 `01`/`51`/`90` 的主干逻辑与机器时序连贯性；② 全书正文统一为 OpenSpec 2.3.0 现在时态叙述，彻底剥离正文中的历史 PR 编号与零散版本补丁标记，历史变更收归本节统一归档；③ `99-FAQ` 清除 `Q11a`/`Q20a–b`/`Q27a–j` 补丁编号并重新顺排，隔离「从 1.x 升级到 2.x」专区；④ `figures/` 补全为 **13 张架构与决策 SVG 图解**并建立全书图解索引，`00-index` 与 `README` 同步升级并 1 对 1 对齐 8 条阅读路径。 |
 | v2.1 | 2026-12 | 2.4.0 | **多仓成为独立主线，并吸收 v2.4.0 的两个新机制**：① 24 章由「Store 跨仓库协同」扩写改名为 **「多仓协作（Store / Presets / 并行 checkout）」**，新增「三种项目形态」判断表（repo-local / store-only / store-optional，判据是 `openspec/` 里有没有 `specs/` 或 `changes/`）、根解析改为 v2.4.0 顺序（`--store` 走「外层 checkout → 绑定 → 注册表」）、新增 **presets** 与 **dedicated checkout** 两整节；② 手册侧与 `_digested/multi-repo/` 明确分工（手册讲怎么选怎么配，机制深度在 `_digested`）；③ `00`/`README` 升版并补 `store bind/unbind`、`preset add/update/extract` 命令、`profile [name]` 改名；④ `21/23` 补 presets 归属，`99` 补多仓问答。依据见 [`0017`](../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)。 |
+| v2.2 | 2026-12 | 2.4.2 | 对齐 v2.4.1/v2.4.2：**全局技能编辑保护**——init/update 替换或删除被编辑过/无法验证的全局技能文件前必须询问（默认 No，`--force` 批准，拒绝/无法交互→技能不变、exit 1，`--tools` 不算批准），dry-run 增独立 `globalSkills` 段（`write: definite\|possible` + 逐文件 `edit`）；**`init --scope project` 自动记忆**——`skillsScope: project` 写入项目 config（保存失败不阻断），存量项目跳过 welcome，Q32 口径更新；**config 只读快路径**——`path/list/get` 不再顺带 schema 校验与工具发现；**router 新增 `project-config.md`**——任何对 `openspec/config.yaml` 的编辑（哪怕一条规则）都路由到它（50/99 补引用）；**Explore 技能瘦身**——约 3300→1400 词，创建 change/项目恢复移入 `references/create-change.md`、`project-recovery.md` 按需加载（skill 版删捕获表与 8/9 条 guardrails，command 版保留），升级后需 `openspec update` 刷新已装技能。依据见 [`0018`](../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)。 |

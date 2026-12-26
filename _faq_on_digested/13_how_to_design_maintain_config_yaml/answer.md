@@ -113,6 +113,10 @@ Archive 的稳定项目步骤              -> config.operations.archive.guidance
 
 每次 archive 后回顾 agent 被重复纠正的点。只有它跨多个 future changes、能定位到明确 consumer、可写成可判断动作、且不应该由其他层承担时，才升级为 config rule 或 operation guidance。改动后用代表性 change 的 `openspec instructions <artifact> --json` 逐个检查 rules 注入，并单独检查 `openspec instructions apply --json` 与 `openspec instructions archive --json`，确认 context/guidance 出现在正确 operation。
 
+## v2.4.1 起 agent 侧有了统一的编辑入口
+
+v2.4.1（`d9dd5d3` #2414）起，`openspec` router 的触发词扩容到“任何对 `openspec/config.yaml` 的编辑，哪怕一条规则”，并新增 reference `references/project-config.md`：只有用户**明确要持久规则**才保存（明确请求无需再批准）；`root.store_id` 已设时指引作用于整个 store、超出请求范围的写入要先问；共享约束进 `context`、单 artifact 进 `rules`（按 artifact id 键控）、apply/archive 指引进 `operations.apply.guidance` / `operations.archive.guidance`；只收“会改变 agent 写 artifact / 执行 workflow 方式”的约束，代码里可读出的事实不收。**与本图的“信息该去哪”三分法完全同口径**——本文的结论不需要改，升级到 2.4.2 后跑一次 `openspec update` 让本机拿到这个新 reference 即可。
+
 ## 延伸材料
 
 - 从下游项目类型选择初稿：[`00-initial-config-baselines.md`](00-initial-config-baselines.md)

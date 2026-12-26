@@ -8,7 +8,7 @@
 
 ## 一、Roadmap：上游在做什么
 
-### 1.1 已交付（历史至 v1.6，其后逐版补入，最新至 v2.4.0）
+### 1.1 已交付（历史至 v1.6，其后逐版补入，最新至 v2.4.2）
 
 | 版本 | 关键交付 | 对应我们的研究 |
 |------|----------|---------------|
@@ -40,6 +40,8 @@
 | v2.2.0 | 新增 `/openspec` 统一入口路由技能（`router.ts`，含 `references/answers.md` 与 `references/where-things-stand.md`，保留各独立 skill 的 Tab 补全快捷方式，非空 profile 自动附带，技能总数增至 13 个）；Windows 安装重试锁定 exe（`#2302`） | v2.2.0 依据（见 [`0016`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)） |
 | v2.3.0 | **Lifecycle Actions**（`#2305`–`#2307` / `#2333`）：在 `openspec/config.yaml` 新增 `lifecycle:`（`actions` + `triggers`，`suggest`/`auto` 模式），新增只读命令 `openspec lifecycle actions` 与 `openspec instructions create`，并将 `change.{create,apply,archive}.{before,completed}` 接入各技能检查点（`verify` 显式忽略）；project-local `update` 不再改动全局 skills（`#2332`）；缺失 skill 时停止用 CLI 步骤替代（`#2328`）；`openspec archive --help` 声明 CLI merge 处于维护模式（`#2326`） | v2.3.0 依据（见 [`0016`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)） |
 | v2.4.0 | **多仓三件事**：① **presets**（`#2394`）把 schema + context/rules/operations/lifecycle 打包成可跨项目复用的 YAML，新增 `openspec preset add/update/extract`；change 改存 `preset:` 而非 `schema:`，schema 定位从按名字改为按目录；② **dedicated store checkouts**（`#2392`）用 `store: {id, checkout: dedicated}` + `openspec store bind/unbind` 让每个 worktree 用自己的 checkout，`--store` 改为「外层 checkout → 绑定 → 注册表」；③ 根错误引入 `recovery: agent \| user`，router 不再静默跳过断链 store（`#2365`）。另：`update --dry-run --json` 增 `asks`；`config profile [preset]` 参数改名 `[name]` | v2.4.0 依据（见 [`0017`](../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)） |
+| v2.4.1 | **行为补丁四件**：① **全局技能编辑保护**（`2f2ca62` `#2418`，新模块 `global-skill-changes.ts`）：init/update 替换或删除被编辑过/无法验证的全局技能文件前必须询问（默认 No，`--force` 才动，拒绝→不变、exit 1，`--tools` 不算批准）；② **`init --scope project` 记忆**（`f3909b9` `#2413`）：`skillsScope: project` 自动写入项目 config，存量项目跳过 welcome；③ **config 只读提速**（`01ceb8f` `#2417`）：`config path/list/get` 拆出只读快路径（不再顺带 schema 校验与工具发现）；④ **技能新增 config.yaml 编辑指引**（`d9dd5d3` `#2414`）：router 触发词扩容（“任何对 config.yaml 的编辑”）、新 reference `project-config.md`。另：发版 tag 恢复 v 前缀（`0512477`，0017 悬案结清）；依赖 bump（`skills` 1.9.0→1.10.1 等） | v2.4.1 依据（见 [`0018`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)） |
+| v2.4.2 | **Explore 技能瘦身**（`328b4e8` `#2454`，唯一 feat）：约 3300→1400 词（模板 587→416 行），“创建 change / 项目未初始化恢复”移入 `references/create-change.md`、`references/project-recovery.md` 按需加载；skill 版删捕获表与 8/9 条 guardrails（command 版保留）；**升级后需 `openspec update` 刷新已装技能** | v2.4.2 依据（见 [`0018`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)） |
 
 ### 1.2 近期待交付（从 Discussion #111 和维护者确认）
 
