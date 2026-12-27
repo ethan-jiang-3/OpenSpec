@@ -239,18 +239,18 @@ graph LR
 | 命令 | 作用 |
 |------|------|
 | `openspec init [path] [--tools <ids>] [--scope <global\|project>] [--language <lang>] [--profile <core\|custom>] [--force] [--copilot-cloud\|--no-copilot-cloud] [--no-animation]` | 初始化项目并安装工作流 skills；新项目默认装到 `global` 作用域（传 `--scope project` 留在仓库内）；`--language` 只在创建新 config 时写入语言 `context`，不覆盖已有配置 |
-| `openspec new change <name> [--description <text>] [--goal <text>] [--schema <name>] [--store <id>] [--json]` | 新建一个 change 目录（脚手架；`openspec-new-change` 技能的 CLI 形态） |
+| `openspec new change <name> [--description <text>] [--goal <text>] [--schema <name>] [--preset <name>] [--store <id>] [--json]` | 新建一个 change 目录（脚手架；`openspec-new-change` 技能的 CLI 形态；使用 `--preset` 或项目已 link `presets:` 时在 `.openspec.yaml` 写入 `preset:`） |
 | `openspec list [--specs\|--changes] [--archived\|--all] [--sort <recent\|name>] [--store <id>] [--json]` | 列出所有 changes；`--archived` 只看归档、`--all` 两者都看（读 `changes/archive/` 子目录），`--specs` 模式下这两个 flag 直接报错 |
 | `openspec list --specs --json` | 列出 main-spec capability path，作为 discovery 的起点，不会自动读取全文 |
 | `openspec show [name] [--type <change\|spec>] [--diff] [--deltas-only] [--store <id>] [--json]` | 查看某个 change 或 spec 详情 |
 | `openspec show <capability> --type spec --json --requirements` | 查看某个 capability 的 requirement 标题（另有 `--no-scenarios`、`-r <id>`）；确实要改时再读取完整 block/scenarios |
 | `openspec validate [item] [--all\|--changes\|--specs\|--archived] [--strict] [--report <full\|findings>] [--type <change\|spec>] [--concurrency <n>] [--no-interactive] [--store <id>] [--json]` | 验证 artifacts 与 specs 结构、格式和最低门槛（`SHALL`/`MUST` 与 `WHEN`/`THEN` 缺失在普通模式为 WARNING、`--strict` 才失败；未识别 `## ... Requirements` 段、MODIFIED scenario 丢失及不可读/坏 YAML `config.yaml` 直接 ERROR 失败；`--all` 同时校验 `lifecycle:` 配置块；`--archived` 检查已归档未勾完的 tasks；批量 scope 在项目外非零退出）。不验证需求合理性或设计质量 |
 | `openspec status [--change <id>\|--all] [--schema <name>] [--store <id>] [--json]` | 查看单个或全部活跃 change 的进展（artifact 完成状态、进度计数与 `Next:` 提示） |
-| `openspec instructions [artifact\|create\|apply\|archive] [--change <name>] [--schema <name>] [--store <id>] [--json]` | 输出指定 artifact 或 `create` / `apply` / `archive` 操作的生成与执行指令（含按需附加的 `lifecycle` 动作，支持 `--json`） |
+| `openspec instructions [artifact\|create\|apply\|archive] [--change <name>] [--schema <name>] [--preset <name>] [--store <id>] [--json]` | 输出指定 artifact 或 `create` / `apply` / `archive` 操作的生成与执行指令（含按需附加的 `lifecycle` 动作，支持 `--json`） |
 | `openspec lifecycle actions [--at <hook>] [--store <id>] [--json]` | 只读列出 `openspec/config.yaml` 中配置的生命周期动作并校验 `lifecycle:` 块（CLI 不执行任何动作） |
 | `openspec archive [name] [-y] [--skip-specs] [--no-validate] [--store <id>] [--json]` | 归档已完成 change 并更新主 `specs/`（注：CLI 确定性 spec merge 处于维护模式，AI agent 请优先走 `/openspec-archive-change`） |
 | `openspec config <profile\|path\|list\|get\|set\|unset\|reset --all\|edit> [--scope global]` | 查看与修改全局配置（`profile [name]` 切换 `core`/`custom` 工作流技能集，v2.4.0 起参数由 `[preset]` 改名；`list [--json]`、`get`、`set <key> <value> [--string] [--allow-unknown]`、`unset`、`reset --all [-y]`、`edit` 管理配置项；v2.4.1 起 `path`/`list`/`get` 走只读快路径，不再顺带 schema 校验与工具发现） |
-| `openspec update [path] [--force] [--dry-run [--json]]` | 刷新已安装的工作流 skills 并按内容指纹清理未改动的历史旧文件；`--dry-run`（可配 `--json`）预演计划不落盘 |
+| `openspec update [path] [--force] [--dry-run [--json]]` | 刷新已安装的工作流 skills 并按内容指纹清理未改动的历史旧文件；替换或删除被编辑过/无法验证的全局技能前会询问（默认 No，拒绝或非交互时不变并 exit 1，`--force` 批准覆盖）；`--dry-run --json` 预演计划并包含 `asks` 与 `globalSkills`（逐文件 `edit: clean\|edited\|unknown`） |
 | `openspec install [version]` | 安装/切换 standalone 单文件可执行程序（无需 Node.js）；不自动删除旧包管理器副本 |
 | `openspec store register [path] [--id <id>] [--yes] [--json]` | 注册已有本地仓库 checkout 为本机 store |
 | `openspec store setup [id] [--path <path>] [--init-git\|--no-init-git] [--remote <url>] [--json]` | 从零创建并注册本机 store（不同于 `register` 只指向已有目录；`--remote` 仅写入 `.openspec-store/store.yaml`） |
@@ -278,8 +278,8 @@ graph LR
 
 | 项 | 当前行为 |
 |---|---|
-| `--scope <global\|project>` 与 `OPENSPEC_SKILLS_SCOPE` | 新项目 `openspec init` 默认 `global`（装入 `~/.agents/skills/` 及各工具全局目录，本机所有项目共享）；传 `--scope project`（或设 `OPENSPEC_SKILLS_SCOPE=project`）则留在仓库内。注意：`openspec init --scope project` **不会自动把 `skillsScope: project` 写入 `openspec/config.yaml`**——须由交互式 `openspec update` 选择保留项目级技能时写入，或团队手动添加。在已有项目级技能的仓库里运行 `openspec update` 严格只刷新该项目、绝不改动全局技能（更新全局技能需在项目外运行 `openspec update`）。`eve` 与 `promptscript` 仅支持 `project` 作用域 |
-| 87 个支持工具（`skills@1.9.0`） | 底层使用 `skills@1.9.0` 从已安装 npm 包直接离线安装 skills（无需联网或 Git clone）；完整 `--tools` ID 列表见 `openspec init --help` |
+| `--scope <global\|project>` 与 `OPENSPEC_SKILLS_SCOPE` | 新项目 `openspec init` 默认 `global`（装入 `~/.agents/skills/` 及各工具全局目录，本机所有项目共享）；传 `--scope project`（或设 `OPENSPEC_SKILLS_SCOPE=project`）则留在仓库内，且普通项目会自动把 `skillsScope: project` 写入 `openspec/config.yaml`（仅 pointer-only 指针仓的 `integrationsOnly` 与 `--tools none` 跳过；保存失败不阻断并提示手改）。在已有项目级技能的仓库里运行 `openspec update` 严格只刷新该项目、绝不改动全局技能（更新全局技能需在项目外运行 `openspec update`）。`eve` 与 `promptscript` 仅支持 `project` 作用域 |
+| 87 个支持工具（`skills@1.10.1`） | 底层使用 `skills@1.10.1` 从已安装 npm 包直接离线安装 skills（无需联网或 Git clone）；完整 `--tools` ID 列表见 `openspec init --help` |
 | `.agents/skills/` 单份真身（33 直读 + 54 链接） | 项目作用域下全部 87 个工具共用 `.agents/skills/openspec-*/SKILL.md` 一份真身：**33 个 universal 工具**（含 `codex`、`cursor`、`gemini`、`github-copilot`、`cline`、`opencode`、`antigravity`、`zed`、`warp`、`amp`、`gsd`、`dsh`、`veai`、`agents` 等）直接读取 `.agents/skills/`（`dsh` 不写 `.dsh/skills/`）；**54 个独立目录工具**（如 `claude`、`command-code`、`kiro`、`devin`、`continue`、`qwen`、`trae` 等）在各自 `skills/` 目录建立指向真身的相对链接（Windows 项目安装或无法建链接时退化为拷贝；Windows 检出已提交链接需 `git config --global core.symlinks true` 并开启开发者模式） |
 | `.agents/skills/.openspec-target` | 项目作用域的多工具清单（每行 `<tool>` 或 `<tool> own-files`），供 `openspec update` 识别已启用工具与受管链接；删掉某工具自有的链接目录再跑 `update` 会自动移除该工具；`npx skills add` 装入项目的 OpenSpec 技能也可通过 `skills-lock.json` 被识别刷新 |
 | `--tools agents`（通用兜底目标） | 交互选择器显示为 `"Other / Universal (shared .agents skills)"`（搜 `universal`/`other`/`generic`/`vendor-neutral` 可命中），只管理 `openspec-*` 目录与 `.openspec-target`，绝不生成或改写根 `AGENTS.md` |
@@ -313,24 +313,30 @@ graph LR
 | [90-附录-给机器看的-agent-协议.md](90-附录-给机器看的-agent-协议.md) | 看机器执行机制 | 想研究底层 protocol 的人 |
 | [99-FAQ-常见问题.md](99-FAQ-常见问题.md) | 新手常见问题速查（按主题分类） | 遇到具体疑问时翻一翻 |
 
-### 架构 SVG 图解索引（`figures/`，共 14 张）
+### 架构 SVG 图解索引（`figures/`，共 20 张）
 
 | 图解文件 | 宿主章节 | 覆盖主题 |
 |---------|---------|---------|
 | [`01-workflow-and-router.svg`](figures/01-workflow-and-router.svg) | [01 初级](01-初级-先把-openspec-用起来.md) | 新手工作流与 `/openspec` 路由全景 |
 | [`10-three-layer-model.svg`](figures/10-three-layer-model.svg) | [10 中级](10-中级-把核心概念真正串起来.md) | 三层事实模型与归档汇流全景 |
+| [`11-change-lifecycle-and-four-dispositions.svg`](figures/11-change-lifecycle-and-four-dispositions.svg) | [11 中级](11-中级-定位节奏与边界.md) | Actions-not-phases 状态环与在途四处置 |
+| [`20-sdlc-to-openspec-loop.svg`](figures/20-sdlc-to-openspec-loop.svg) | [20 高级](20-高级-openspec-的软件开发生命周期思想.md) | SDLC 演进到四动词短反馈环与完成新定义 |
+| [`21-four-objects-and-preset-resolution.svg`](figures/21-four-objects-and-preset-resolution.svg) | [21 高级](21-高级-config-schema-与项目边界.md) | 四大结构对象边界与 Schema / Preset 解析优先级链 |
 | [`22-constraint-placement-decision-tree.svg`](figures/22-constraint-placement-decision-tree.svg) | [22 高级](22-高级-项目级全局约束到底放哪.md) | 项目级约束归位决策树（7 槽位） |
-| [`23-config-injection-map.svg`](figures/23-config-injection-map.svg) | [23 高级](23-高级-config-yaml-怎么写到真正好用.md) | `config.yaml` 9 顶层字段与 5 消费者路由（v2.3.0 口径，图内含 v2.4.0 presets 注记） |
+| [`23-config-injection-map.svg`](figures/23-config-injection-map.svg) | [23 高级](23-高级-config-yaml-怎么写到真正好用.md) | `config.yaml` 10 顶层字段与 5 消费者路由 |
 | [`24-store-two-patterns.svg`](figures/24-store-two-patterns.svg) | [24 高级](24-高级-多仓协作.md) | Store 双模式协同与诊断边界 |
 | [`24-three-setups.svg`](figures/24-three-setups.svg) | [24 高级](24-高级-多仓协作.md) | 三种项目形态（repo-local / store-only / store-optional）的判断依据 |
 | [`25-schema-escalation-and-resolution.svg`](figures/25-schema-escalation-and-resolution.svg) | [25 高级](25-高级-自定义-schema-创建自己的工作流.md) | 自定义 Schema 四级递进与三层解析优先级 |
 | [`26-hard-vs-soft-governance.svg`](figures/26-hard-vs-soft-governance.svg) | [26 高级](26-高级-治理边界与漂移维护.md) | 硬能力与软能力治理边界全景 |
 | [`50-claude-code-delivery.svg`](figures/50-claude-code-delivery.svg) | [50 实战](50-实战-claude-code-里的-openspec-到底怎么落地.md) | Claude Code 投递拓扑与双钩子分层 |
+| [`51-brownfield-change-lifecycle.svg`](figures/51-brownfield-change-lifecycle.svg) | [51 实战](51-实战-从一个真实-change-走完整条主线.md) | BuildFlow 棕地主线泳道与 6 个内置 `lifecycle` 检查点 |
+| [`51-delta-merge-before-after.svg`](figures/51-delta-merge-before-after.svg) | [51 实战](51-实战-从一个真实-change-走完整条主线.md) | Delta Spec 归档前后合并对照（ADDED / MODIFIED / REMOVED） |
 | [`52-artifact-editing-decision-tree.svg`](figures/52-artifact-editing-decision-tree.svg) | [52 实战](52-实战-如何正确修改-artifacts.md) | 修改 Artifacts 的四条路径决策树 |
 | [`53-greenfield-mvp-capability-map.svg`](figures/53-greenfield-mvp-capability-map.svg) | [53 实战](53-实战-从零开始设计一个较复杂系统.md) | Greenfield MVP 5 Capability 架构与边界 |
 | [`54-lifecycle-and-ci-pipeline.svg`](figures/54-lifecycle-and-ci-pipeline.svg) | [54 实战](54-实战-用-openspec-管理-devops-部署与验证.md) | DevOps 生命周期检查点与 CI 硬门禁双闭环 |
 | [`55-multi-dev-capability-coordination.svg`](figures/55-multi-dev-capability-coordination.svg) | [55 实战](55-实战-多人协作与Git工作流.md) | 多人协作：异路径并行 vs 同路径同步重基 |
 | [`90-agent-protocol-loop.svg`](figures/90-agent-protocol-loop.svg) | [90 附录](90-附录-给机器看的-agent-协议.md) | 机器协议运行时闭环 |
+| [`99-faq-router-map.svg`](figures/99-faq-router-map.svg) | [99 FAQ](99-FAQ-常见问题.md) | 45 问六区速查地图与 `_faq_on_digested/` 深度专题路由 |
 
 ---
 
@@ -379,7 +385,7 @@ graph LR
   - **架构 SVG（`figures/*.svg`）**：用于分层架构、配置注入路由、双路径/硬软治理对照与投递拓扑等高信息密度结构图——统一对齐 `_digested/*/figures/` 视觉语言，必须带 `<title>` 与 `<desc>` 无障碍元数据，并保证零文字溢出与清晰留白。
   - **Mermaid**：用于轻量线性流程、阅读路径导览、`sequenceDiagram`（交互时序）、`gantt`（时间线/阶段对比）、`mindmap`（概念全景）与 `gitGraph`（Git 分支流程）；除 `00-index` 路线导览外，同篇同种 ≤3 张、勿与文字流程列表重复。**选图种的第一原则是"这个场景用它最直观"，不是"别的篇没用过所以不能用"**。
 - **emoji 克制**：**禁用风险灯**（🟢🟡🔴 这类孤例符号）；`✅`/`❌` 仅用于判断表/对错示例，**同篇 ≤10 处、不得与风险灯同框**。
-- **版本耦合写进开篇定位句**（`(v2.3.0)` / `适用 openspec 2.3.0`），不散落正文；不把版本编码进文件名。
+- **版本耦合写进开篇定位句**（`(v2.4.2)` / `适用 openspec 2.4.2`），不散落正文；不把版本编码进文件名。
 - **收尾速查统一命名**："压缩结论"或"最该带走的 N 句话"，**不另造**"黄金法则 / 速查卡"等同义词。
 - **术语铁律：OpenSpec 核心概念在中文行文中必须保持英文原词**——`spec`/`specs`（非"规格"）、`change`（非"变更"，当指 OpenSpec 的 change 对象时）、`artifact`（非"工件"）、`capability`（非"能力"，当指 `specs/<capability>/` 组织单位时）、`requirement`（非"要求"，当指 `### Requirement:` 标题时）、`scenario`（非"场景"，当指 `#### Scenario:` 时）、`delta spec`（非"增量规格"）。**判断标准**：问自己"这个中文词在这里是不是某个 OpenSpec 术语的替身"——是，则用英文；只是中文叙述中的一般描述，可保留中文。**架构概念标签**（如"项目事实层""入口层"）和**方法论概念**（如"弱约束""行为合同"）在首次定义时标注英文对应，形成 `中文（English）` 双语模式，确保读者跨语言查阅时能准确对应。
 - **三层递进梯度**：装修这类生活比喻是帮没概念的读者建立直觉的"拐杖"，随读者爬升平滑淡出，不一直赖着——**初级浓**（生活类比建立直觉、概念最少、图多）、**中级淡**（仅在核心概念处短锚点呼应、不大段铺陈；概念精选讲透、不面面俱到吓走读者；图多）、**高级不铺垫装修**（读者已建立软件开发心智模型，用纯概念/设计动机论述；但允许装修作**精炼对照锚点**，如 20 用"勘测/方案/施工/验收"对照串四动词 `explore→propose→apply→archive`），按需用 graph/gantt/架构图。各篇装修浓度据此定位，不各写各的。
@@ -456,4 +462,4 @@ graph LR
 | v1.18 | 2026-12 | 2.3.0 | **全手册 v2.3.0 深度同步、事实勘误与架构图体系升级**：① 在 `_openspec_handbook/figures/` 新增 8 张手绘架构 SVG（覆盖工作流路由、三层模型、`config.yaml` 注入、Store 双模式、硬/软治理边界、Claude Code 投递拓扑、Lifecycle 与 CI 流水线、机器协议运行时闭环），并写入《内容宪章》明确 SVG 与 Mermaid 分工；② 逐篇完成 v2.3.0 全量勘误：`90` 修正 `operationGuidance` 为 `string[]`、`cline` 归回 33 个 universal 工具、`Eve` 归属与 `delivery` 退役语义，补齐 `instructions create` / `lifecycle actions` JSON 载荷、`/openspec` `#2328` 缺失技能契约与退出码契约；③ `99`/`00`/`README` 统一 7/13 技能口径、9 字段 `config.yaml`、`/openspec-archive-change` 与 CLI 维护模式双轨、`validate`/`context`/`config` 参数与 `profile`/`lifecycle`/`openspec` 术语定义。 |
 | v2.0 | 2026-12 | 2.3.0 | **Handbook v2.0 里程碑重构**：① 确立 `21/22/23/52/53/55` 单一事实源边界，消除跨章重复并修复 `01`/`51`/`90` 的主干逻辑与机器时序连贯性；② 全书正文统一为 OpenSpec 2.3.0 现在时态叙述，彻底剥离正文中的历史 PR 编号与零散版本补丁标记，历史变更收归本节统一归档；③ `99-FAQ` 清除 `Q11a`/`Q20a–b`/`Q27a–j` 补丁编号并重新顺排，隔离「从 1.x 升级到 2.x」专区；④ `figures/` 补全为 **13 张架构与决策 SVG 图解**并建立全书图解索引，`00-index` 与 `README` 同步升级并 1 对 1 对齐 8 条阅读路径。 |
 | v2.1 | 2026-12 | 2.4.0 | **多仓成为独立主线，并吸收 v2.4.0 的两个新机制**：① 24 章由「Store 跨仓库协同」扩写改名为 **「多仓协作（Store / Presets / 并行 checkout）」**，新增「三种项目形态」判断表（repo-local / store-only / store-optional，判据是 `openspec/` 里有没有 `specs/` 或 `changes/`）、根解析改为 v2.4.0 顺序（`--store` 走「外层 checkout → 绑定 → 注册表」）、新增 **presets** 与 **dedicated checkout** 两整节；② 手册侧与 `_digested/multi-repo/` 明确分工（手册讲怎么选怎么配，机制深度在 `_digested`）；③ `00`/`README` 升版并补 `store bind/unbind`、`preset add/update/extract` 命令、`profile [name]` 改名；④ `21/23` 补 presets 归属，`99` 补多仓问答。依据见 [`0017`](../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)。 |
-| v2.2 | 2026-12 | 2.4.2 | 对齐 v2.4.1/v2.4.2：**全局技能编辑保护**——init/update 替换或删除被编辑过/无法验证的全局技能文件前必须询问（默认 No，`--force` 批准，拒绝/无法交互→技能不变、exit 1，`--tools` 不算批准），dry-run 增独立 `globalSkills` 段（`write: definite\|possible` + 逐文件 `edit`）；**`init --scope project` 自动记忆**——`skillsScope: project` 写入项目 config（保存失败不阻断），存量项目跳过 welcome，Q32 口径更新；**config 只读快路径**——`path/list/get` 不再顺带 schema 校验与工具发现；**router 新增 `project-config.md`**——任何对 `openspec/config.yaml` 的编辑（哪怕一条规则）都路由到它（50/99 补引用）；**Explore 技能瘦身**——约 3300→1400 词，创建 change/项目恢复移入 `references/create-change.md`、`project-recovery.md` 按需加载（skill 版删捕获表与 8/9 条 guardrails，command 版保留），升级后需 `openspec update` 刷新已装技能。依据见 [`0018`](../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)。 |
+| v2.2 | 2026-12 | 2.4.2 | **全手册对齐 v2.4.1/v2.4.2、跨目录收口与 20 张架构 SVG 体系升级**：① 对齐 v2.4.1/v2.4.2 全部源码行为——全局技能编辑保护（覆写/删手改全局技能前默认询问、`--force` 覆盖、`update --dry-run --json` 增 `asks` 与 `globalSkills`）、`init --scope project` 自动写入 `skillsScope: project`（指针仓 `integrationsOnly` 与 `--tools none` 除外）、`config path\|list\|get` 只读快路径、router 新增 `references/project-config.md`（共 3 份）、Explore `SKILL.md` 瘦身（3,323→1,002 词 + 两份按需 references 437 词，模板 608→416 行）及 `skills@1.10.1`；② 全册勘误与事实统一——所有章节与机器附录 `90` 升至 v2.4.2，统一 10 顶层字段、`8` 键 `.openspec.yaml`（`schema`/`preset` 二选一）、`instructions archive` 不返 task/delta/references、`change.archive.before` 无论是否 sync 均触发、`apply` 重跑忽略 `lifecycle`，清除 `context` 里的 `Stack:` 反例与历史补丁语，并与 `_faq_on_digested/` 建立 SSOT 互链；③ 修复存量 14 张 SVG（重绘对齐 `53` 架构图与 `23` 10 字段注入图、清零溢出/裁切/非法标签）并新增 6 张 SVG（`11`/`20`/`21`/`51`×2/`99`），全册扩至 **20 张 SVG**。依据见 [`0018`](../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)。 |

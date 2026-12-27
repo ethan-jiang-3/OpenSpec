@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec v2.3.0 机器运行时协议闭环（Agent ↔ Router ↔ CLI JSON API ↔ Filesystem）</title>
-  <desc id="desc">展示 OpenSpec v2.3.0 的机器协议闭环：Host Agent 与 /openspec 统一路由（SKILL.md 加 references/answers.md 与 where-things-stand.md，含缺失技能硬阻断规则：缺少目标技能时必须立即停止并引导用户执行 openspec config profile 与 openspec update，严禁静默退化到裸 CLI）协同，调用确定性 CLI JSON API（status [--all] --json、instructions {create,&lt;artifact&gt;,apply,archive} --json、lifecycle actions [--at] --json、validate --json、list/show/context --json）读写文件系统唯一事实源（config.yaml、specs/、changes/&lt;name&gt;/、.openspec.yaml），并在底部展示 JSON 错误信封 { ..., status: [...] } 与进程退出码 0 / 1 / 130 契约。</desc>
+  <title id="title">OpenSpec v2.4.2 机器运行时协议闭环（Agent ↔ Router ↔ CLI JSON API ↔ Filesystem）</title>
+  <desc id="desc">展示 OpenSpec v2.4.2 的机器协议闭环：Host Agent 与 /openspec 统一路由（SKILL.md 加 references/answers.md、project-config.md、where-things-stand.md 3 份参考文档，explore 另带 2 份 references/；含缺失技能硬阻断规则）协同，调用确定性 CLI JSON API（status、instructions、lifecycle actions、validate、update --dry-run --json 含 asks/globalSkills、store bind、preset 等）读写文件系统唯一事实源（10 顶层字段 config.yaml、specs/、changes/&lt;name&gt;/、8 键 .openspec.yaml），并在底部展示含 recovery 字段的 JSON 错误信封与进程退出码 0 / 1 / 130 契约。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -35,7 +35,7 @@
   <rect class="bg" x="1" y="1" width="1358" height="798" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">OpenSpec v2.3.0 机器运行时协议闭环（Agent · Router · CLI JSON API · Filesystem）</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">OpenSpec v2.4.2 机器运行时协议闭环（Agent · Router · CLI JSON API · Filesystem）</text>
   <text class="sub" x="680" y="64" text-anchor="middle">宿主模型只通过路由与结构化 JSON API 驱动状态流转，文件系统承载唯一事实，零隐式内存态</text>
 
   <!-- ==================== MAIN RUNTIME LOOP PANEL ==================== -->
@@ -66,11 +66,12 @@
 
   <!-- Router internal files -->
   <rect x="502" y="182" width="376" height="140" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.5"/>
-  <text class="mono-h" x="518" y="206" fill="#4c1d95">技能包结构（~/.agents/skills/openspec/）</text>
-  <text class="mono" x="518" y="232" fill="#5b21b6">├── SKILL.md（路由决策与分派协议）</text>
-  <text class="mono" x="518" y="256" fill="#5b21b6">└── references/</text>
-  <text class="mono" x="534" y="278" fill="#6d28d9">├── answers.md（常见问题权威应答）</text>
-  <text class="mono" x="534" y="300" fill="#6d28d9">└── where-things-stand.md（只读盘点协议）</text>
+  <text class="mono-h" x="518" y="204" fill="#4c1d95">技能包结构（openspec/ + explore refs）</text>
+  <text class="mono" x="518" y="226" fill="#5b21b6">├── SKILL.md（统一路由与分派协议）</text>
+  <text class="mono" x="518" y="246" fill="#5b21b6">└── references/（3 份按需速查）</text>
+  <text class="mono" x="534" y="266" fill="#6d28d9">├── answers.md / where-things-stand.md</text>
+  <text class="mono" x="534" y="286" fill="#6d28d9">└── project-config.md（配置编辑路由）</text>
+  <text class="muted" x="518" y="310">注：explore 另含 create-change / project-recovery</text>
 
   <!-- Missing Skill Stop Rule Box -->
   <rect x="894" y="182" width="396" height="140" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
@@ -102,10 +103,10 @@
 
   <rect x="452" y="446" width="342" height="130" rx="8" fill="#ffffff" stroke="#4ade80" stroke-width="1.3"/>
   <text class="mono" x="466" y="469" fill="#14532d">openspec lifecycle actions [--at] --json</text>
-  <text class="mono" x="466" y="495" fill="#14532d">openspec validate [--all] --json</text>
-  <text class="mono" x="466" y="521" fill="#14532d">openspec list --json</text>
-  <text class="mono" x="466" y="545" fill="#14532d">openspec show &lt;item&gt; --json</text>
-  <text class="mono" x="466" y="569" fill="#14532d">openspec context --json</text>
+  <text class="mono" x="466" y="493" fill="#14532d">openspec validate [--all|--archived] --json</text>
+  <text class="mono" x="466" y="517" fill="#14532d">openspec update --dry-run --json (asks)</text>
+  <text class="mono" x="466" y="541" fill="#14532d">openspec store bind / preset add|update</text>
+  <text class="mono" x="466" y="565" fill="#14532d">openspec list / show / context --json</text>
 
   <!-- Bidirectional arrows CLI <-> Filesystem -->
   <line x1="812" y1="474" x2="884" y2="474" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-orange)"/>
@@ -119,10 +120,10 @@
   <text class="card-h" x="904" y="419" fill="#9a3412">④ Filesystem Truth（文件系统唯一事实源）</text>
 
   <text class="mono-h" x="904" y="458" fill="#9a3412">openspec/</text>
-  <text class="mono" x="904" y="482" fill="#7c2d12">├── config.yaml       (9 顶层字段配置)</text>
+  <text class="mono" x="904" y="482" fill="#7c2d12">├── config.yaml       (10 顶层字段配置)</text>
   <text class="mono" x="904" y="506" fill="#7c2d12">├── specs/&lt;cap&gt;/      (已上线主 spec 基线)</text>
   <text class="mono" x="904" y="530" fill="#7c2d12">└── changes/&lt;name&gt;/   (活跃 change 与归档)</text>
-  <text class="mono" x="920" y="554" fill="#9a3412">├── .openspec.yaml  (schema 元数据)</text>
+  <text class="mono" x="920" y="554" fill="#9a3412">├── .openspec.yaml  (8 键 schema/preset)</text>
   <text class="mono" x="920" y="576" fill="#9a3412">└── proposal / specs / design / tasks.md</text>
 
   <!-- Feedback arc from Agent writing to Filesystem -->
@@ -135,9 +136,9 @@
 
   <!-- Left: JSON Error Envelope -->
   <rect x="52" y="672" width="690" height="88" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
-  <text class="mono-h" x="68" y="696" fill="#0f172a">JSON 错误信封：{ ..., "status": [ { "severity", "code", "message", "fix" } ] }</text>
-  <text class="body" x="68" y="722">· 携带 --json 时保持 stdout 纯净 JSON，错误与告警统一结构化输出在 status 数组中</text>
-  <text class="muted" x="68" y="744">· Agent 可直接解析 error code 与 fix 字段定位问题（如断链 Store、lifecycle 配置错误）</text>
+  <text class="mono-h" x="68" y="696" fill="#0f172a">JSON 错误信封：{ ..., "status": [ { severity, code, message, fix?, recovery? } ] }</text>
+  <text class="body" x="68" y="722">· 携带 --json 时 stdout 仅输出单份合法 JSON；错误与告警结构化落在 status 数组</text>
+  <text class="muted" x="68" y="744">· recovery: "agent" 可按 fix 自补（如未绑定 checkout），"user" 表示损坏须停下问人</text>
 
   <!-- Right: Exit Codes -->
   <rect x="760" y="672" width="548" height="88" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>

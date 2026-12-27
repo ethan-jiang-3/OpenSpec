@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="820" viewBox="0 0 1360 820" role="img" aria-labelledby="title desc">
-  <title id="title">Claude Code 技能投递拓扑（v2.3.0）与 OpenSpec lifecycle vs Claude Hooks 对比</title>
-  <desc id="desc">上半部分展示 OpenSpec v2.3.0 在 Claude Code 中的双作用域技能投递拓扑：global 默认作用域（~/.agents/skills/ 含 7 个目录：6 个核心工作流技能加 openspec/ 路由及 references/，链接到 ~/.claude/skills/）与 project 作用域（--scope project 或 skillsScope: project，.agents/skills/ 单一真身加 .openspec-target 清单，链接或 Windows 下拷贝至 .claude/skills/），并用呼出框强调项目级仓库运行 openspec update 绝不触碰全局技能。下半部分对比 OpenSpec lifecycle:（跨工具、工作流检查点、软引导）与 Claude Code Hooks（Claude 专属、工具/会话事件、硬拦截）。</desc>
+  <title id="title">Claude Code 技能投递拓扑（v2.4.2）与 OpenSpec lifecycle vs Claude Hooks 对比</title>
+  <desc id="desc">上半部分展示 OpenSpec v2.4.2 在 Claude Code 中的双作用域技能投递拓扑：global 默认作用域（~/.agents/skills/ 含 7 个目录：6 个核心工作流技能加 openspec/ 路由及 3 份 references/，链接到 ~/.claude/skills/；全局覆盖/删除已手改技能前默认先确认）与 project 作用域（--scope project 自动将 skillsScope: project 写入真实规划仓 config.yaml，.agents/skills/ 单一真身加 .openspec-target 清单，链接或 Windows 下拷贝至 .claude/skills/），并用呼出框强调项目级仓库运行 openspec update 绝不触碰全局技能。下半部分对比 OpenSpec lifecycle:（跨工具、工作流检查点、软引导）与 Claude Code Hooks（Claude 专属、工具/会话事件、硬拦截）。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -27,12 +27,12 @@
   <rect class="bg" x="1" y="1" width="1358" height="818" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">Claude Code 集成架构（v2.3.0）：双作用域技能投递 · lifecycle vs Hooks</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">Claude Code 集成架构（v2.4.2）：双作用域技能投递 · lifecycle vs Hooks</text>
   <text class="sub" x="680" y="64" text-anchor="middle">技能目录由 .agents/skills/ 单一真身投递至 Claude Code；协作钩子与宿主硬拦截各司其职</text>
 
   <!-- ==================== TOP HALF: DELIVERY TOPOLOGY ==================== -->
   <rect class="panel" x="32" y="84" width="1296" height="404" rx="14"/>
-  <text class="band-h" x="52" y="112">Part 1 · Claude Code 技能投递拓扑（v2.3.0 Core Profile = 7 个技能目录）</text>
+  <text class="band-h" x="52" y="112">Part 1 · Claude Code 技能投递拓扑（v2.4.2 Core Profile = 7 个技能目录）</text>
 
   <!-- Left: Global Scope -->
   <rect x="52" y="128" width="612" height="270" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
@@ -43,7 +43,7 @@
   <rect x="70" y="180" width="322" height="148" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
   <text class="mono-h" x="86" y="204" fill="#4c1d95">~/.agents/skills/（唯一真身）</text>
   <text class="body" x="86" y="228">默认安装 7 个技能目录：</text>
-  <text class="mono" x="86" y="250" fill="#5b21b6">├── openspec/ (路由 + references/)</text>
+  <text class="mono" x="86" y="250" fill="#5b21b6">├── openspec/ (路由 + 3 份 refs)</text>
   <text class="mono" x="86" y="272" fill="#5b21b6">├── openspec-explore / propose</text>
   <text class="mono" x="86" y="294" fill="#5b21b6">├── openspec-{apply,archive}-change</text>
   <text class="mono" x="86" y="316" fill="#5b21b6">└── openspec-sync-specs / update-change</text>
@@ -60,8 +60,8 @@
   <text class="body" x="470" y="278">  即用 /openspec*</text>
   <text class="muted" x="470" y="310">仓库内零工具噪音文件</text>
 
-  <text class="muted" x="70" y="356">触发方式：openspec init（默认即 global）；后续 openspec update 统一刷新全局技能。</text>
-  <text class="muted" x="70" y="378">跨工具共享：Cursor / Codex / Gemini 等 33 个 Universal 工具直读 ~/.agents/skills/。</text>
+  <text class="muted" x="70" y="356">触发方式：openspec init（默认 global）；覆写/删除手改全局技能前默认先确认（--force 强制）。</text>
+  <text class="muted" x="70" y="378">跨工具说明：33 个 Universal 工具项目级共享 .agents/skills/，全局级各读其 globalSkillsDir。</text>
 
   <!-- Right: Project Scope -->
   <rect x="696" y="128" width="612" height="270" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
@@ -91,12 +91,12 @@
   <text class="body" x="1092" y="302">  文件拷贝确保可用</text>
 
   <text class="muted" x="714" y="356">适用场景：团队需按仓锁技能版本、CI/容器隔离环境、或配置了 githubCopilot 云代理。</text>
-  <text class="muted" x="714" y="378">配置固定：在 openspec/config.yaml 写入 skillsScope: project 即可持久化。</text>
+  <text class="muted" x="714" y="378">自动持久化：规划仓跑 init --scope project 自动写入 skillsScope: project（指针仓除外）。</text>
 
   <!-- Isolation Callout Strip -->
   <rect x="52" y="412" width="1256" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
-  <text class="mono-h" x="70" y="436" fill="#14532d">✓ 作用域隔离保障</text>
-  <text class="body" x="70" y="458" fill="#166534">在采用 project 作用域技能的仓库中执行 openspec update，只同步当前仓库的 .agents/skills/ 与 .claude/skills/，绝不触碰或修改本机 ~/.agents/skills/ 全局技能。</text>
+  <text class="mono-h" x="70" y="436" fill="#14532d">✓ 作用域隔离与编辑保护</text>
+  <text class="body" x="70" y="458" fill="#166534">project 作用域仓库内运行 openspec update 只刷新当前仓，绝不触碰本机全局技能；全局升级前可先用 update --dry-run --json 检查 globalSkills 编辑保护状态。</text>
 
   <!-- ==================== BOTTOM HALF: LIFECYCLE VS HOOKS ==================== -->
   <rect class="panel" x="32" y="508" width="1296" height="288" rx="14"/>

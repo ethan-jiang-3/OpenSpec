@@ -10,7 +10,7 @@
 
 术语上先记住一点：`openspec` 是终端 CLI 与文件状态机制；`/openspec-*`（Claude Code、Cursor、Zed 等）与 `$openspec-*`（Codex）是宿主里调用工作流 **skill**（技能）的写法，非空 profile 另自动附带统一入口 `/openspec`（`$openspec`）。1.x 时代的 `/opsx:*` 命令文件已在 2.0 移除，详见 [99 FAQ](99-FAQ-常见问题.md#从-1x-升级到-2x)。
 
-架构配图统一存放在 [`figures/`](figures/) 目录（**14 张架构与决策 SVG 图解**，完整索引见 [`00-index.md`](00-index.md#架构-svg-图解索引figures共-14-张)）。
+架构配图统一存放在 [`figures/`](figures/) 目录（**20 张架构与决策 SVG 图解**，完整索引见 [`00-index.md`](00-index.md#架构-svg-图解索引figures共-20-张)）。
 
 ## 目录结构
 

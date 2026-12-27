@@ -5,7 +5,7 @@
 
 > **配置路由速记**：`context` 进入所有 artifact instructions 与 Create / Apply / Archive；`rules.<artifact>` 只进入同名 artifact；Apply / Archive 专属的短稳定提示写进 `operations.{apply,archive}.guidance`；需要在 `create` / `apply` / `archive` 前后按序触发的命名检查点动作写进 `lifecycle.{actions,triggers}`。`openspec init --language` 只是创建新 config 时写入语言 `context` 的快捷入口。
 
-本章是手册中**唯一维护 `openspec/config.yaml` 完整字段表、5 类消费者路由图、可复制 YAML 范本与验证命令**的权威章节；若还不确定某条信息是否该进入项目层，先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
+本章聚焦 **`openspec/config.yaml` 的写法心法（弱→强改写）、5 类消费者路由、可复制 YAML 范本与验证闭环**；10 个顶层字段的解析器宽严差异、边界值与易错对照参考卡统一维护在 [`_faq_on_digested/13` · `config.yaml` 顶级字段全览与写法指南](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；若还不确定某条信息是否该进入项目层，先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
 
 ---
 
@@ -37,7 +37,8 @@ schema: spec-driven
 
 context: |
   Project: BuildFlow
-  Stack: TypeScript, React, Node.js, PostgreSQL
+  Domain: Construction work inspection request and approval platform
+  Priority: correctness of approval decisions, auditability of critical actions
 
 rules:
   proposal:
@@ -82,11 +83,11 @@ CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.y
 | `rules` | `Record<artifactId, string[]>` | 否 | 按 artifact ID 精确分流，仅注入同名 artifact 的生成指令（文本模式包裹在 `<rules>` 中）；所有可用 schema 都不认识的 key 会告警 |
 | `operations` | `{ apply?: { guidance?: string[] }, archive?: { guidance?: string[] } }` | 否 | 仅支持 `apply` 与 `archive`，各自的 `guidance` 分别注入 `instructions apply` 与 `instructions archive`（`instructions create` 没有 `operationGuidance`） |
 | `lifecycle` | `{ actions?: Record<kebabId, { title?, description?, instructions }>, triggers?: Array<{ on, action, mode }> }` | 否 | 由独立严格解析器读取，按检查点注入 `instructions create` / `apply` / `archive`（`/openspec-verify-change` 显式忽略），由 `openspec lifecycle actions` 与 `openspec validate --all` 严格校验；pointer-only 仓库禁止本地声明 |
-| `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions` 组装引用索引（详见 [24](24-高级-多仓协作.md)） |
-| `store` | `string \| { id: string, checkout?: 'shared' \| 'dedicated' }` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store（v2.4.0 起支持 `checkout: dedicated` 为每个 worktree 绑定独立 checkout）；本地已有规划目录时忽略并告警（详见 [24](24-高级-多仓协作.md)） |
-| `presets` | `Array<{ repo, sha, use } \| { path, use }>` | 否 | 声明 link 哪些 preset collection（v2.4.0）。**严格读取**：结构/URL/sha/路径任一不合法即报错，不像其它字段那样「警告并丢弃」。值无法来自 preset 自身（preset 不能 link preset）。详见 [24](24-高级-多仓协作.md) |
+| `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions <artifact>` / `instructions apply` 组装引用索引（`instructions create` 与 `instructions archive` 不返回 `references`，详见 [24](24-高级-多仓协作.md)） |
+| `store` | `string \| { id: string, checkout?: 'shared' \| 'dedicated' }` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store（支持 `checkout: dedicated` 为每个 worktree 绑定独立 checkout）；本地已有规划目录时忽略并告警（详见 [24](24-高级-多仓协作.md)） |
+| `presets` | `Array<{ repo, sha, use } \| { path, use }>` | 否 | 声明 link 哪些 preset collection。**严格读取**：结构/URL/sha/路径任一不合法即报错，不像其它字段那样「警告并丢弃」；pointer-only 仓同样禁止本地声明，且值无法来自 preset 自身（preset 不能 link preset）。详见 [24](24-高级-多仓协作.md) |
 | `githubCopilot` | `{ cloudAgent?: boolean }` | 否 | 记录是否生成 GitHub Copilot 云端 coding-agent 工作流与 agent 文件（需配合仓库内 `project` 技能作用域） |
-| `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 存放作用域（v2.4.1 起 `openspec init --scope project` 自动写入 `skillsScope: project`，fresh checkout 即使尚无技能文件也会被 `init` 与 `update` 共同识别，不再重复询问） |
+| `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 存放作用域；在真实规划仓运行 `openspec init --scope project`（且安装至少一个工具、非 pointer-only 的 `integrationsOnly` 场景）时自动写入 `skillsScope: project`，fresh checkout 即使尚无技能文件也会被 `init` 与 `update` 共同识别，不再重复询问 |
 
 > **语法损坏时的 CI 硬门禁**：普通命令（如 `list`、`status`、`instructions`）遇到不可读或 YAML 语法损坏的 `config.yaml` 时只打警告并忽略该文件继续运行；但 **`openspec validate` 会直接以退出码 `1` 失败**（`--json` 诊断码为 `unreadable_config` 或 `unparseable_config`），防止配置写坏导致全部规则静默失效却在 CI 里绿灯放行。
 >
@@ -96,15 +97,15 @@ CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.y
 
 `config.yaml` 不是所有阶段共享的万能 prompt；把正确内容放进错误 consumer，效果等价于没写。
 
-![config.yaml 9 顶层字段与 5 消费者路由](figures/23-config-injection-map.svg)
+![config.yaml 10 顶层字段与 5 消费者路由](figures/23-config-injection-map.svg)
 
 | 阶段 / 消费者 | 自动拿到什么 | 关键边界 |
 |---------------|--------------|----------|
 | **Explore** | 探索阶段直接读取生效 root 的 `openspec/config.yaml`（`context` 与 `rules`）；确认 capture 新 change 时调用 `instructions create` 与 `instructions <artifact>` | 没有 `operations.explore`；复杂探索步骤放 workflow skill、`AGENTS.md` 或 playbook |
-| **Create**（`instructions create`） | `context` + `lifecycle`（`change.create.before` / `change.create.completed`）或 `lifecycleError` | **没有 `operationGuidance`**；供 `new` / `propose` / `explore`（确认 capture 时）/ `ff` / `onboard` 在建 change 前后消费 |
-| **Artifact 生成**（`proposal` / `specs` / `design` / `tasks`） | `context` + 当前 artifact ID 的 `rules` + schema 依赖 artifacts | rule key 必须是当前 schema 的真实 artifact ID，不会收到 `operations` 或 `lifecycle` |
-| **Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `lifecycle`（`change.apply.before` / `change.apply.completed`）+ 当前落盘 artifacts | 不会收到 `rules.tasks` 等 artifact rules；**`/openspec-verify-change` 虽会调用 `instructions apply` 读取规划上下文，但显式忽略 `lifecycle` 与 `lifecycleError`** |
-| **Archive**（`instructions archive`） | `context` + `operations.archive.guidance` + `lifecycle`（`change.archive.before` / `change.archive.completed`）+ tasks/delta/status | `instructions archive` 本身不返回 artifact rules，但 `/openspec-archive-change` 在内联运行 `openspec-sync-specs` 同步主 spec 时，会主动拉一次 `openspec instructions specs --change <name> --json` 仅用其中的 `rules.specs` 约束合并结果；AI agent 应优先走 `/openspec-archive-change` 而非处于维护模式的 CLI 确定性合并 |
+| **Create**（`instructions create`） | `context` + `root` + `lifecycle`（`change.create.before` / `change.create.completed`）或 `lifecycleError` | **没有 `operationGuidance`，也不返回 `references`**；供 `new` / `propose` / `explore`（确认 capture 时）/ `ff` / `onboard` 在建 change 前后消费，建单时可通过 `--preset <name>` 绑定共享 preset |
+| **Artifact 生成**（`proposal` / `specs` / `design` / `tasks`） | `context` + 当前 artifact ID 的 `rules` + schema 依赖 artifacts + 跨仓 `references` 摘要索引 | rule key 必须是当前 schema 的真实 artifact ID，不会收到 `operations` 或 `lifecycle` |
+| **Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `lifecycle`（`change.apply.before` / `change.apply.completed`）+ 当前落盘 `contextFiles` + 跨仓 `references` 摘要索引 | 不会收到 `rules.tasks` 等 artifact rules；**`/openspec-verify-change` 虽会调用 `instructions apply` 读取规划上下文，但显式忽略 `lifecycle` 与 `lifecycleError`** |
+| **Archive**（`instructions archive`） | `changeName` + 可选 `preset` + `context` + `operations.archive.guidance` + `root` + `lifecycle`（`change.archive.before` / `change.archive.completed`）或 `lifecycleError` | **不返回 `references`、task 清单或 delta 内容**（这些由技能另通过 `status --json` 与 `instructions apply --json` 获取）；也不返回 artifact rules，但 `/openspec-archive-change` 在内联运行 `openspec-sync-specs` 同步主 spec 时，会主动拉一次 `openspec instructions specs --change <name> --json` 仅用其中的 `rules.specs` 约束合并结果；AI agent 应优先走 `/openspec-archive-change` 而非处于维护模式的 CLI 确定性合并 |
 
 不要生造 `operations.explore`、`apply_rules`、`stage_context` 或顶层 `guidance`——解析器不会把它们变成运行时能力。
 
@@ -114,7 +115,7 @@ CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.y
 
 `context` 最常见的问题不是少，而是乱。很多人会把 `context` 写成产品 PRD 摘要、当前 sprint 的临时目标，或一堆频繁变动的实现细节——这些都不适合长期注入每一次工作流。
 
-`context` 真正适合装的是五类**长期稳定背景**：项目定位、核心领域、技术栈、最看重的质量属性，以及兼容性/审计性/可靠性底线。
+`context` 真正适合装的是**无法直接从代码推导出的长期稳定约束**：项目定位、核心领域、最看重的质量属性、兼容性/审计性/可靠性底线，以及输出语言约定。**不要把 agent 读一眼 `package.json` 或代码树就能确认的常规技术栈清单、完整 README 或架构文档塞进 `context`**——那些事实只会消耗 50 KB 预算，不增加判断力。
 
 ### 弱 `context` vs 强 `context`
 
@@ -125,13 +126,12 @@ context: |
   This project is a web app.
 ```
 
-强写法用 10 行就把项目类型、技术栈、质量重心和兼容底线交代清楚：
+强写法用 9 行就把项目领域、质量重心和兼容底线交代清楚：
 
 ```yaml
 context: |
   Project: BuildFlow
   Domain: Construction work inspection request and approval platform
-  Stack: TypeScript, React, Node.js, PostgreSQL
   Quality priorities:
   - correctness of approval decisions
   - auditability of critical actions
@@ -192,7 +192,7 @@ brownfield 项目保留既有背景，直接把三行语言约定并入 `context
 schema: spec-driven
 context: |
   Project: BuildFlow
-  Stack: TypeScript, React, Node.js, PostgreSQL
+  Domain: Construction work inspection request and approval platform
   Language: 简体中文
   All artifacts must be written in 简体中文.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
@@ -361,7 +361,6 @@ schema: spec-driven
 context: |
   Project: BuildFlow
   Domain: Construction work inspection request and approval platform
-  Stack: TypeScript, React, Node.js, PostgreSQL
   Quality priorities:
   - correctness of approval decisions
   - auditability of critical actions
@@ -474,12 +473,14 @@ lifecycle:
 
 ### 精确检查点时机与执行边界
 
-6 个内置检查点分别为 `change.create.before`、`change.create.completed`、`change.apply.before`、`change.apply.completed`、`change.archive.before`、`change.archive.completed`。落地时务必记住四条精确契约：
+6 个内置检查点分别为 `change.create.before`、`change.create.completed`、`change.apply.before`、`change.apply.completed`、`change.archive.before`、`change.archive.completed`。落地时务必记住六条精确契约：
 
 1. **`change.create.completed` 发生在规划文档落盘之前**：它在 `openspec new change` 成功后立刻触发一次，此时**还没有写入任何 planning artifact**；如果用户在继续一个既有 change，则 `change.create.before` 与 `change.create.completed` 都会被跳过。
-2. **顺序与确认节奏**：同一检查点下多个动作按 `triggers` 声明顺序执行。`suggest` 会先展示 `title` 与 `description`，停下来等待用户回答，未获同意前不继续后续动作也不改任何文件；`auto` 无需再次询问即可按 `instructions` 执行，但仍受宿主常规工具权限约束。
-3. **`/openspec-verify-change` 显式忽略 `lifecycle`**：verify 虽然调用 `openspec instructions apply --json` 读取规划上下文，但明确忽略 `lifecycle` 与 `lifecycleError`，绝不触发 Apply 生命周期动作。
-4. **CLI 永不替你跑动作**：`openspec lifecycle actions` 与 `openspec instructions {create,apply,archive}` 均为只读解析/投递命令，真正执行的是宿主 coding agent 或外层编排器。
+2. **`apply` 的状态分流与单任务重跑例外**：遇到 `lifecycleError` 时立刻停步；change 处于 `blocked` 时跳过全部 `lifecycle` 钩子；处于 `ready` 时在开始实施前触发一次 `change.apply.before`；若进入时任务已 `all_done`，跳过 `before`、读完 `contextFiles` 后直接触发一次 `change.apply.completed`；**针对单个任务重跑（per-task rerun）时忽略 `lifecycle` 与 `lifecycleError`**；实施中途暂停（`pause`）永不触发 `completed`。
+3. **`archive` 钩子与是否同步 spec 无关**：遇到 `lifecycleError` 时立刻停步；`change.archive.before` 在完成“是否同步 spec”的确认停顿之后触发一次——**无论用户选择同步还是跳过同步都会触发**；`change.archive.completed` 在 `mv` 把目录移入 `archive/` 后触发一次（同样与是否同步无关）。处于维护模式的终端 CLI `openspec archive` 不消费也不执行 `lifecycle`。
+4. **顺序与确认节奏**：同一检查点下多个动作按 `triggers` 声明顺序执行。`suggest` 会先展示 `title` 与 `description`，停下来等待用户回答，未获同意前不继续后续动作也不改任何文件；`auto` 无需再次询问即可按 `instructions` 执行，但仍受宿主常规工具权限约束。
+5. **`/openspec-verify-change` 显式忽略 `lifecycle`**：verify 虽然调用 `openspec instructions apply --json` 读取规划上下文，但明确忽略 `lifecycle` 与 `lifecycleError`，绝不触发 Apply 生命周期动作。
+6. **CLI 永不替你跑动作**：`openspec lifecycle actions` 与 `openspec instructions {create,apply,archive}` 均为只读解析/投递命令，真正执行的是宿主 coding agent 或外层编排器。
 
 ### 独立严格校验（fail-closed）契约
 
@@ -505,7 +506,7 @@ lifecycle:
 
 从零起草或重构一份 `config.yaml`，按这 6 步走最稳：
 
-1. **先写 4 行 `context`**：只定项目名、核心领域、技术栈和质量重点，不求一步写满。
+1. **先写 4 行 `context`**：只定项目名、核心领域、质量重点和兼容性底线（跳过 agent 可直接从代码读出的技术栈清单），不求一步写满。
 2. **列出 5 条跨 change 长期规则**：围绕目录结构、模块边界、artifact 反映要求、测试重点和风险底线筛选，一次性要求直接剔除。
 3. **改写成强规则**：删掉 `clean` / `proper` / `enough` / `best practice` 等模糊词，逐条改成“对象 + 条件 + 约束”的清晰句式。
 4. **砍掉重复口号**：删去 `write good code`、`maintain quality` 等已被具体规则覆盖的废话。
@@ -544,7 +545,7 @@ schema: spec-driven
 
 context: |
   Domain: external partner API platform
-  Stack: TypeScript, Node.js, PostgreSQL
+  Compatibility: published partner endpoints require a 90-day deprecation window
   Priority:
   - backward compatibility
   - observability
@@ -574,7 +575,7 @@ schema: spec-driven
 
 context: |
   Domain: admin console for SaaS product operations
-  Stack: TypeScript, React, Vite
+  Accessibility: WCAG 2.1 AA keyboard and focus navigation required for core admin flows
   Priority:
   - predictable interaction behavior
   - accessible UI flows
@@ -605,7 +606,7 @@ schema: spec-driven
 
 context: |
   Domain: data processing and workflow orchestration
-  Stack: Python, PostgreSQL, background workers
+  Execution model: at-least-once delivery; job handlers must tolerate duplicate runs
   Priority:
   - correctness of job execution
   - retry safety
@@ -638,7 +639,7 @@ rules:
 schema: spec-driven
 
 context: |
-  Stack: TypeScript, React, Node.js
+  Domain: internal workflow prototype
   Priority:
   - fast iteration
   - predictable user-visible behavior
@@ -667,7 +668,7 @@ rules:
 ## 压缩结论
 
 1. **`config.yaml` 必须有判断力**：用“对象 + 条件 + 约束”替代“clean / best practices”类空口号。
-2. **五层分工、9 个字段、5 类消费者**：别把 `rules` 写成纯文本，别指望 `Apply` 读取 `rules.tasks`，也别生造无消费者的字段。
+2. **五层分工、10 个顶层字段、5 类消费者**：别把 `rules` 写成纯文本，别指望 `Apply` 读取 `rules.tasks`，别以为 `instructions archive` 返回 task/delta，也别生造无消费者的字段。
 3. **`context` 保持精简稳定（≤ 50 KB）**：不抄全量 capability catalog 或 PRD；多语言 greenfield 用 `init --language`，brownfield 手工合并进 `context` 并保持英文结构词与 `SHALL`/`MUST`。
 4. **防住两个隐蔽坑**：`rules:` 中含 `": "` 的句子必须加引号，否则整组丢弃；`lifecycle:` 采用独立 fail-closed 严格解析，pointer-only 仓不得本地声明。
 5. **条件化知识走 `proposal` Context Card**：先在 proposal 分类留痕，再由 `specs` / `design` / `tasks` 逐层承接，不要靠冗长 `context` 穿透 DAG。

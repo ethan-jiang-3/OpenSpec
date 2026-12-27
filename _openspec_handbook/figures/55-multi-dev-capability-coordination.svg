@@ -132,5 +132,5 @@
 
   <!-- Bottom Footer Strip -->
   <rect class="footer-box" x="32" y="708" width="1296" height="36" rx="10"/>
-  <text class="body" x="680" y="731" text-anchor="middle" fill="#334155">协同铁律：异 capability 放心并行；同 capability 必走「先 sync 定主基线 → 后 git pull + update-change 重基 → validate --strict → archive」。</text>
+  <text class="body" x="680" y="731" text-anchor="middle" fill="#334155">协同铁律：异 capability 并行；同 capability 必走「sync → pull + update-change → validate」；外置 Store 并行配 checkout: dedicated + store bind。</text>
 </svg>

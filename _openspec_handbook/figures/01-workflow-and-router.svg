@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="750" viewBox="0 0 1320 750" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec v2.3.0 入门总览：/openspec 统一路由 · 四步核心工作流 · 三目录真相源</title>
-  <desc id="desc">展示 OpenSpec v2.3.0 面向初学者的整体工作流：顶部 /openspec 统一路由技能承接模糊意图、进度盘点与多步串联，向下分发至 explore（可选调研）、propose（规划 artifact 与人工审阅停顿点）、apply（按 tasks 实现）与 archive（内联同步 specs/ 并归档）四个核心动词，并映射到底部 openspec/ 目录下的 config.yaml、specs/ 与 changes/ 三大事实源。</desc>
+  <title id="title">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步核心工作流 · 三目录真相源</title>
+  <desc id="desc">展示 OpenSpec v2.4.2 面向初学者的整体工作流：顶部 /openspec 统一路由技能承接模糊意图、进度盘点、配置编辑与多步串联，向下分发至 explore（可选调研）、propose（规划 artifact 与人工审阅停顿点）、apply（按 tasks 实现）与 archive（内联同步 specs/ 并归档）四个核心动词，并映射到底部 openspec/ 目录下的 config.yaml、specs/ 与 changes/ 三大事实源。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -43,7 +43,7 @@
   <!-- ==================== TOP ENTRY BAR: /openspec ROUTER ==================== -->
   <rect x="32" y="84" width="1256" height="114" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
   <rect x="32" y="84" width="1256" height="36" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-  <text class="mono-h" x="52" y="107" fill="#4c1d95">/openspec 统一路由技能（Core Profile 内置 · 含 references/answers.md、where-things-stand.md 与 project-config.md）</text>
+  <text class="mono-h" x="52" y="107" fill="#4c1d95">/openspec 统一路由技能（Core Profile 内置 · 含问答、进度盘点与配置编辑 3 份按需速查指南）</text>
 
   <!-- 4 entry use-case pills -->
   <rect x="52" y="134" width="294" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
@@ -56,7 +56,7 @@
 
   <rect x="676" y="134" width="298" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
   <text class="card-h" x="690" y="155" fill="#5b21b6">③ 编辑 config.yaml 规则</text>
-  <text class="muted" x="690" y="173">走 project-config.md 三分法写入</text>
+  <text class="muted" x="690" y="173">按 context / rules / operations 安全写入</text>
 
   <rect x="988" y="134" width="280" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
   <text class="card-h" x="1002" y="155" fill="#5b21b6">④ 多步任务自动串联</text>
@@ -154,9 +154,9 @@
 
   <!-- Folder 1: config.yaml -->
   <rect x="52" y="582" width="380" height="86" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-  <text class="mono-h" x="70" y="606" fill="#92400e">openspec/config.yaml</text>
-  <text class="body" x="70" y="629" fill="#78350f">项目约定与工作流配置：context / rules</text>
-  <text class="muted" x="70" y="650" fill="#78350f">operations / lifecycle / schema / references / store</text>
+  <text class="mono-h" x="70" y="606" fill="#92400e">openspec/config.yaml（10 顶层字段）</text>
+  <text class="body" x="70" y="629" fill="#78350f">项目约定与工作流配置：schema / context / rules</text>
+  <text class="muted" x="70" y="650" fill="#78350f">operations / lifecycle / presets / store / references</text>
 
   <!-- Folder 2: specs/ -->
   <rect x="454" y="582" width="390" height="86" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
@@ -172,5 +172,5 @@
 
   <!-- Footer -->
   <rect class="footer-box" x="32" y="698" width="1256" height="36" rx="10"/>
-  <text class="body" x="660" y="721" text-anchor="middle" fill="#334155">v2.3.0 Core Profile 默认交付 7 个技能目录（/openspec 路由 + 6 个核心工作流技能），全部遵循跨工具统一技能规范。</text>
+  <text class="body" x="660" y="721" text-anchor="middle" fill="#334155">v2.4.2 Core Profile 默认交付 7 个技能目录（/openspec 路由 + 6 个核心工作流技能），全部遵循跨工具统一技能规范。</text>
 </svg>

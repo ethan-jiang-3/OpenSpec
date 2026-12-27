@@ -1,6 +1,6 @@
 # 51 · 实战：从一个真实 change 走完整条主线
 
-> 前面的几篇已经把概念一层层拆开了。这一篇不再单独讲概念，而是用一个完整的 BuildFlow 案例，把 `explore → propose → apply → archive` 整条主线真正走一遍（适用 openspec 2.3.0；下文以 Claude Code 的 `/openspec-*` 作为技能触发示例）。建议先读 [01 初级篇](01-初级-先把-openspec-用起来.md) 与 [10 中级篇](10-中级-把核心概念真正串起来.md)，熟悉 `specs/`、`changes/`、artifact 与 delta spec 的基本概念。
+> 前面的几篇已经把概念一层层拆开了。这一篇不再单独讲概念，而是用一个完整的 BuildFlow 案例，把 `explore → propose → apply → archive` 整条主线真正走一遍（适用 openspec 2.4.2；下文以 Claude Code 的 `/openspec-*` 作为技能触发示例）。建议先读 [01 初级篇](01-初级-先把-openspec-用起来.md) 与 [10 中级篇](10-中级-把核心概念真正串起来.md)，熟悉 `specs/`、`changes/`、artifact 与 delta spec 的基本概念。
 
 ---
 
@@ -132,7 +132,9 @@ OpenSpec 的思路不是这样。
 > - **若项目在 `openspec/config.yaml` 配置了 `lifecycle:`**，6 个内置检查点会按以下顺序落在这条主线上：
 >   - **第 1 步（Create）**：`change.create.before`（建目录前）→ `change.create.completed`（目录建完、写首份 artifact 前）
 >   - **第 7 / 9 步（Apply）**：`change.apply.before`（首次进入实施循环前）→ `change.apply.completed`（全部任务达到 `all_done` 且非中途暂停后）
->   - **第 10 步（Archive）**：`change.archive.before`（确认同步选项与归档目标后、写主 spec 或移动前）→ `change.archive.completed`（目录移入 `changes/archive/` 后）
+>   - **第 10 步（Archive）**：`change.archive.before`（确认同步选择后，无论是否同步均触发）→ `change.archive.completed`（目录移入 `changes/archive/` 后）
+
+![BuildFlow 棕地增量主线泳道与 6 个内置 lifecycle 检查点](figures/51-brownfield-change-lifecycle.svg)
 
 ---
 
@@ -175,8 +177,8 @@ openspec show task-tracking --type spec --json --requirements
 
 `/openspec-propose` 实际按固定顺序串联 CLI：
 
-1. 先调 `openspec instructions create --json` 定位权威 OpenSpec root，并提前加载项目 `context` 以及可选的 create 阶段 `lifecycle` 动作（若存在 `lifecycleError` 会直接停止）。
-2. 若配置了 **`change.create.before`**，按 `suggest` / `auto` 处理完毕后，再运行 `openspec new change add-task-csv-export` 创建目录与 `.openspec.yaml`。
+1. 先调 `openspec instructions create --json` 定位权威 OpenSpec root，并提前加载项目 `context` 以及可选的 create 阶段 `lifecycle` 动作（若存在 `lifecycleError` 会直接停止；仅当面对旧版 CLI 缺少 `root` 字段时，技能才回退调用 `openspec context --json`）。
+2. 若配置了 **`change.create.before`**，按 `suggest` / `auto` 处理完毕后，再运行 `openspec new change add-task-csv-export` 创建目录与 `.openspec.yaml`（记录绑定的 `schema:`，若项目启用了共享 preset collection 或显式传入 `--preset <name>`，则写入 `preset:`；详见 [24](24-高级-多仓协作.md)）。
 3. 目录建好后、**写入任何 planning artifact 之前**，若配置了 **`change.create.completed`**，先执行该检查点。
 4. 随后按 `openspec status --change add-task-csv-export --json` 与 `openspec instructions <artifact> --change add-task-csv-export --json` 沿依赖图依次生成 `proposal.md`、`specs/task-tracking/spec.md`、`design.md`、`tasks.md`。
 5. **规划边界（Planning boundary）**：所有规划 artifacts 写完后，`/openspec-propose` 会**主动停下来等你审查**——哪怕你在同一句话里顺口说了“顺便把代码实现了”，它也不会在同一次回复里修改业务代码，必须等你显式发起 `/openspec-apply-change` 才会开工。
@@ -494,10 +496,11 @@ openspec validate add-task-csv-export --type change --strict
 2. 运行 `openspec status --change "add-task-csv-export" --json` 检查各 artifact 状态与 `artifactPaths.specs.existingOutputPaths`，再运行 `openspec list --json` 核对精确任务完成计数（`completedTasks` / `totalTasks`）。
 3. 检查前置阻断：若有 `lifecycleError` 则直接报错停止；在写入任何主 spec 之前，先检查目标归档路径 `openspec/changes/archive/YYYY-MM-DD-add-task-csv-export/` 是否已存在冲突。
 4. 对比 delta spec 与主 spec 后，向你确认同步方式：`Sync now (recommended)` / `Archive without syncing` / `Cancel`。
-5. 若选择同步，先拉取 `openspec instructions specs --change "add-task-csv-export" --json` 获取 specs 规则快照；若配置了 **`change.archive.before`**，按 `suggest` / `auto` 处理；随后**内联执行 `openspec-sync-specs`**（agent 驱动的语义合并，把 `ADDED` / `MODIFIED` / `REMOVED` 写入 `openspec/specs/task-tracking/spec.md`），再运行 `openspec validate --specs` 并做同步后结构与内容复核——任何一项失败都会立刻停止，且不移动 change 目录。
-6. 复核全部通过后，执行 `mkdir -p` + `mv` 将 `add-task-csv-export/` 移入 `openspec/changes/archive/YYYY-MM-DD-add-task-csv-export/`；移动完成后若配置了 **`change.archive.completed`**，再执行归档后动作。
+5. 若配置了 **`change.archive.before`**，在完成同步选择确认后先按 `suggest` / `auto` 处理一次——**无论用户选择同步还是跳过同步都会触发**。
+6. 若选择同步，先拉取 `openspec instructions specs --change "add-task-csv-export" --json` 获取 specs 规则快照，随后**内联执行 `openspec-sync-specs`**（agent 驱动的语义合并，把 `ADDED` / `MODIFIED` / `REMOVED` 写入 `openspec/specs/task-tracking/spec.md`），由 sync 技能（或未安装时的内联回退路径）运行 `openspec validate --specs`，再由 archive 技能做同步后逐能力复核——任何一项失败都会立刻停止，且不移动 change 目录。
+7. 复核全部通过后（或跳过同步时），执行 `mkdir -p` + `mv` 将 `add-task-csv-export/` 移入 `openspec/changes/archive/YYYY-MM-DD-add-task-csv-export/`；移动完成后若配置了 **`change.archive.completed`**，再执行归档后动作（同样与是否同步无关）。
 
-> **关于终端 CLI `openspec archive`**：终端 CLI 提供了另一条纯确定性合并路径（若已同步过完全一致的 delta 会识别为幂等 no-op），但该确定性 spec merge 目前处于维护模式，且不会执行 `lifecycle:` 检查点与 `operations.archive.guidance`。日常使用 coding agent 时请优先走上文的 `/openspec-archive-change`，两条归档路径的治理边界见 [26 高级篇](26-高级-治理边界与漂移维护.md)。
+> **关于终端 CLI `openspec archive`**：终端 CLI 提供了另一条纯确定性合并路径（若已同步过完全一致的 delta 会识别为幂等 no-op），但该确定性 spec merge 目前处于维护模式（upstream `#2033`），且不会执行 `lifecycle:` 检查点与 `operations.archive.guidance`。日常使用 coding agent 时请优先走上文的 `/openspec-archive-change`；两条归档路径的治理边界见 [26 高级篇](26-高级-治理边界与漂移维护.md)，归档全链路与审查校验深挖见 [`_faq_on_digested/07` · Archive-Ready 到 Archived](../_faq_on_digested/07_archive-ready-to-archived/answer.md) 与 [`_faq_on_digested/17` · Review 与校验面](../_faq_on_digested/17_review-and-validation-surface/answer.md)。
 
 无论走哪条路径，archive 的核心结果都是两件事：
 
@@ -509,6 +512,8 @@ openspec validate add-task-csv-export --type change --strict
 ---
 
 ## 第 11 步：archive 前后，项目到底发生了什么变化
+
+![Delta Spec 归档合并前后对照](figures/51-delta-merge-before-after.svg)
 
 ### archive 之前
 
@@ -569,7 +574,7 @@ openspec/
 
 ---
 
-## 最该带走的 9 句话
+## 压缩结论
 
 1. 一个 change 的起点不是写代码，而是先把模糊需求收束成边界清晰的工作包。
 2. `proposal.md` 守住 `Why`、`What Changes`、`Capabilities`、`Impact` 四段骨架，并用 `Out of Scope` 挡住范围蔓延。

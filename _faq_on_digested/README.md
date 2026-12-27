@@ -3,7 +3,7 @@
 这里沉淀的是**跨源码、跨手册、直击真实工程难题的深度专题解答**（19 个专题，覆盖从安装启动、核心工作流、`config.yaml` 定制、漂移与上下文治理、到多仓实战与升级维护）。
 
 > **三层资料怎么选？**
-> - 想**快速学会用** → 先去 [`../_openspec_handbook/README.md`](../_openspec_handbook/README.md)（20 篇体系化教程，14 张图）
+> - 想**快速学会用** → 先去 [`../_openspec_handbook/README.md`](../_openspec_handbook/README.md)（20 篇体系化教程，20 张图）
 > - 卡在**某个具体工程难题 / 想一次看懂机制边界** → **留在当前目录**，从下面导航表直接进
 > - 想**逐模块啃透 TypeScript 源码** → 去 [`../_digested/README.md`](../_digested/README.md)（源码机制剖析）
 >

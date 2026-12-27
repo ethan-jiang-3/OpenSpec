@@ -20,29 +20,7 @@
 
 ## 先一句话钉死 4 个对象
 
-```mermaid
-graph TB
-    subgraph 项目层
-    A["openspec/specs/<br/>（正式 spec 基线）"]
-    B["openspec/config.yaml<br/>（项目级提示背景）"]
-    C["openspec/schemas/<br/>（工作流骨架定义）"]
-    end
-
-    subgraph 单次 change 层
-    D["openspec/changes/&lt;name&gt;/<br/>（一次 change）"]
-    E[".openspec.yaml<br/>（绑定哪套 schema）"]
-    end
-
-    B -.提供背景.-> D
-    C -.定义结构.-> D
-    E -.选择.-> C
-    D -.archive 后 merge.-> A
-
-    style A fill:#e8f5e9,stroke:#4caf50
-    style B fill:#fff3e0,stroke:#ff9800
-    style C fill:#e1f5fe,stroke:#03a9f4
-    style D fill:#f3e5f5,stroke:#9c27b0
-```
+![四大结构对象边界与 Schema / Preset 解析优先级链](figures/21-four-objects-and-preset-resolution.svg)
 
 | 对象 | 它真正管什么 | 类比 |
 |------|--------------|------|
@@ -59,7 +37,7 @@ graph TB
 
 ## `config.yaml` 的职责边界
 
-`openspec/config.yaml`（也兼容 `config.yml`，同目录并存时 `.yaml` 优先）只负责承载**稳定、跨 change、高价值**的项目级提示与检查点指令——例如技术栈（如 BuildFlow 的 `TypeScript + React + Node.js + PostgreSQL`）、测试与回归基线、兼容性约束，以及按 artifact 或工作流阶段分流的团队纪律。
+`openspec/config.yaml`（也兼容 `config.yml`，同目录并存时 `.yaml` 优先）只负责承载**稳定、跨 change、高价值**且读代码难以直接推断的项目级提示与检查点指令——例如业务领域边界、质量优先级、测试与回归基线、兼容性约束，以及按 artifact 或工作流阶段分流的团队纪律。
 
 OpenSpec 共识别 **10 个顶层字段**，按边界分为四组：
 
@@ -67,19 +45,19 @@ OpenSpec 共识别 **10 个顶层字段**，按边界分为四组：
 |------|----------|----------|
 | **工作流与提示注入**（日常手写） | `schema`、`context`、`rules`、`operations`、`lifecycle` | 默认 schema 选择、全局项目背景（50 KB 上限）、按 artifact ID 分流的结构化规则、Apply/Archive 轻量静态提示，以及绑定到 `create`/`apply`/`archive` 前后或 `custom.*` 的命名检查点动作 |
 | **跨仓库 store 关联**（多仓可选） | `references`、`store` | `references` 声明只读引用的上游 store；`store` 仅在无本地 `specs/`/`changes/` 的 config-only 目录下作为规划 root 指针（详见 [24](24-高级-多仓协作.md)） |
-| **跨项目配置复用**（v2.4.0，多仓可选） | `presets` | 声明 link 哪些 preset（schema/context/rules/operations/lifecycle 的可版本化打包）；严格读取，写错即报错。详见 [24](24-高级-多仓协作.md) |
-| **工具与技能投递偏好**（多由 CLI 维护） | `skillsScope`、`githubCopilot` | `skillsScope`（`project` / `global`）记录技能存放作用域；`githubCopilot.cloudAgent` 记录是否生成 GitHub Copilot 云端 coding-agent 文件 |
+| **跨项目配置复用**（多仓可选） | `presets` | 声明 link 哪些 preset（schema/context/rules/operations/lifecycle 的可版本化打包）；严格读取，写错即报错。详见 [24](24-高级-多仓协作.md) |
+| **工具与技能投递偏好**（多由 CLI 维护） | `skillsScope`、`githubCopilot` | `skillsScope`（`project` / `global`）记录技能存放作用域（`init --scope project` 自动写回，pointer 仓与 `--tools none` 除外）；`githubCopilot.cloudAgent` 记录是否生成 GitHub Copilot 云端 coding-agent 文件 |
 
-其中 `lifecycle:` 刻意采用**独立严格解析（fail-closed）**边界：弹性配置解析器会先把顶层 `lifecycle:` 剥离出去，由专门的严格解析器单独校验。因此 `lifecycle:` 写错键名或出现重复键时，不会拖垮 `list`、`status`、`instructions <artifact>` 等普通命令；同时在 `openspec lifecycle actions`、`openspec validate --all` 与 `openspec instructions create|apply|archive`（返回 `lifecycleError`）中绝不静默放行。另外，仅声明 `store: <id>` 的 pointer-only 仓库**禁止在本地声明 `lifecycle:`**——Store 自己的 `openspec/config.yaml` 是唯一权威，不做 repo + store 合并，本地声明会被直接判错。
+其中 `lifecycle:` 与 `presets:` 均采用**独立严格解析（fail-closed）**边界：弹性配置解析器不会静默放行它们的格式或键名错误。`lifecycle:` 写错时不会拖垮 `list`、`status`、`instructions <artifact>` 等普通命令，但在 `openspec lifecycle actions`、`openspec validate --all` 与 `openspec instructions create|apply|archive`（返回 `lifecycleError`）中直接报错；`presets:` 坏链则会在所有预装 preset 的命令（包括 `list`/`validate`/`archive`）中直接阻断。另外，仅声明 `store: <id>` 的 pointer-only 仓库**禁止在本地声明 `lifecycle:` 与 `presets:`**（分别报 `lifecycleError` 与 `preset_link_invalid`）——Store 自己的 `openspec/config.yaml` 是唯一权威，不做 repo + store 合并；其中 `openspec doctor` 目前仅对指针仓的 `references:` 报 `pointer_declarations_inert`，其余 `schema`/`context`/`rules` 会被静默忽略。
 
-> **完整字段写法与验证指南**：10 个顶层字段的逐项说明、5 类消费者（Explore / Create / Artifact / Apply / Archive）的完整注入路由图、可直接复制的 YAML 范本以及 6 条 `instructions --json` 排查命令，统一维护在 [23 · `config.yaml` 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)。如果你还在纠结“某条工程约束到底该不该进 `config.yaml`”，先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
+> **完整字段规格与写作指南**：10 个顶层字段的完整规格、宽严解析差异与避坑对照表统一维护在 [`_faq_on_digested/13/.../03-config-yaml-fields-reference.md`](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；面向日常的「弱→强」写法与多场景可复制范本见 [23 · `config.yaml` 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)；不确定某条约束该放哪一层先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
 
 ### `config.yaml` vs `schema`
 
 | 维度 | `config.yaml` | `schema` |
 |------|---------------|----------|
 | **改的是什么层** | 提示层（告诉 AI 项目背景与检查点动作） | 结构层（定义 change 骨架与依赖图） |
-| **典型内容** | 技术栈、测试约定、artifact rules、operation guidance、lifecycle actions | artifact 种类、DAG 依赖关系、模板路径、apply 前置条件 |
+| **典型内容** | 领域与质量重心、测试约定、artifact rules、operation guidance、lifecycle actions | artifact 种类、DAG 依赖关系、模板路径、apply 前置条件 |
 | **影响范围** | 所有 change 的写作与执行质量 | change 的产物形态与推进顺序 |
 | **修改频率** | 偶尔（项目栈或长期工程纪律演进时） | 很少（工作流阶段模型变化时） |
 | **类比** | 项目的 README + 团队规范 | 项目的 Makefile 或构建流水线定义 |
@@ -161,11 +139,12 @@ artifacts:
 
 ## `.openspec.yaml` 为什么关键
 
-`openspec/changes/<name>/.openspec.yaml` 是单次 change 的元数据文件，把“本次工作包”与工作流骨架绑定在一起。完整字段如下：
+`openspec/changes/<name>/.openspec.yaml` 是单次 change 的元数据文件，把“本次工作包”与工作流骨架（或 `preset`）绑定在一起。官方白名单共 **8 个键**（另豁免顶层 `x-*` 扩展键）：
 
 | 字段 | 必填 | 用途 |
 |------|------|------|
-| `schema` | 是 | 本次 change 绑定到哪套工作流 schema |
+| `schema` | 与 `preset` 二选一 | 本次 change 绑定到哪套工作流 schema（使用 preset 时**不写** `schema`） |
+| `preset` | 与 `schema` 二选一 | 本次 change 绑定到项目已 link 的哪个 preset（schema 由该 preset 决定，避免 collection 升级后漂移） |
 | `created` | 否 | 创建日期（`YYYY-MM-DD`） |
 | `goal` | 否 | 一句话描述这次 change 的目标 |
 | `affected_areas` | 否 | 涉及的代码区域列表 |
@@ -180,20 +159,20 @@ artifacts:
 
 任何重写既有 `.openspec.yaml` 的脚本或 agent 都必须先从原始 YAML 合并保留既有的 `x-*` 键，否则按标准元数据 schema 重新序列化时会把未知扩展键静默裁掉。
 
-### schema 解析的四步优先级
+### schema 与 preset 解析优先级
 
-`.openspec.yaml` 最核心的作用是让单次 change 可以合法地偏离项目默认 schema。对已有 change 解析 schema 时，CLI 严格按四步优先级回退：
+`.openspec.yaml` 最核心的作用是让单次 change 可以合法地偏离项目默认配置。对已有 change 解析 schema 时，CLI 按以下优先级回退：
 
 ```text
 CLI 参数（--schema）
-  → change 的 .openspec.yaml
-  → 项目 config.yaml 的 schema
+  → change 的 .openspec.yaml（若写 preset: 则从该 preset 取 schema；若写 schema: 则直接按名解析）
+  → 项目 config.yaml（若 link 了 presets: 则默认取首个 preset；否则取 config.yaml 的 schema）
   → 硬编码默认（spec-driven）
 ```
 
 不存在所谓“planning home 默认 schema”这一中间层——状态输出里的 `planningHome.defaultSchema` 仅用于展示摘要，从不参与 schema 解析，因此不存在项目 `config.yaml` 与 planning home 争抢优先级的问题。
 
-创建新 change 时的解析链只有三步（`--schema` → `config.yaml` 的 `schema` → 默认 `spec-driven`），创建后 CLI 会把最终结果写入该 change 的 `.openspec.yaml` 钉住，后续即使修改了项目默认 schema 也不会悄悄改变已有 change 的结构。
+创建新 change 时同样遵循该优先级：传 `--preset <name>` 或项目已 link `presets:`（且未显式传 `--schema`）时，CLI 会在 `.openspec.yaml` 写入 `preset: <name>`（而非 `schema:`）；否则写入 `schema: <name>`。钉住后即使修改了项目默认配置，也不会悄悄改变已有 change 的绑定对象。
 
 此外，当当前 schema 根本不产生 `specs` artifact 时，`openspec new change` 会在 `.openspec.yaml` 中自动写入：
 
@@ -261,7 +240,7 @@ store 不改变 change 生命周期：一个 change 既可落在本地仓库，�
 ## 压缩结论
 
 1. **`config.yaml` 管提示层与检查点动作，`schema` 管结构骨架**——改前者补项目常识与节奏，改后者改工作流形态。
-2. **`.openspec.yaml` 是 change 级绑定点**，按 `--schema` → `.openspec.yaml` → `config.yaml` → `spec-driven` 钉住单次 change 的 schema，并支持顶层 `x-*` 扩展键。
+2. **`.openspec.yaml` 是 change 级绑定点**，共 8 个白名单键（`schema` 与 `preset` 二选一必填，另支持顶层 `x-*` 扩展键），并按 `--schema` → `.openspec.yaml`（`preset:` / `schema:`）→ `config.yaml`（默认 preset / `schema`）→ `spec-driven` 解析。
 3. **`profile` 管入口多少，`schema` 管 change 长相**——两个正交维度，互不干扰。
 4. **`specs/` 是行为真相，`specs/README.md` 是薄导航，`AGENTS.md` 是协作纪律，`config.yaml` 是稳定原则**——绝不把全量 specs 抄进 `context`。
 5. **`store` 只解决跨仓库引用与外部规划 root**，单仓库治理不需要为此引入额外复杂度。

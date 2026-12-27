@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800" role="img" aria-labelledby="title desc">
   <title id="title">OpenSpec 治理边界：代码强门控（Hard）vs Prompt 弱引导（Soft）</title>
-  <desc id="desc">左右双栏对比 OpenSpec v2.3.0 中的硬能力（CLI / Parser / Validator 确定性执行：validate ERROR/WARNING/--strict、50KB context/references 裁剪上限、artifact DAG requires 与 apply.requires、lifecycle 严格 fail-closed 配置校验、CLI openspec archive 5 道硬门控）与软能力（Skill / Agent Prompt 协作遵循：context/rules/operations.guidance、lifecycle 动作 suggest/auto 执行且 CLI 不跑任何命令、/openspec-archive-change 内联 sync 与同步后自检、status allowedEditRoots、跨 change 重叠与方向漂移审视），底部锚定不可绕过的硬纪律必须下沉至 Tests / Lint / CI 或宿主原生 Hooks。</desc>
+  <desc id="desc">左右双栏对比 OpenSpec v2.4.2 中的硬能力（CLI / Parser / Validator 确定性执行：validate ERROR/WARNING/--strict、50KB context/references 裁剪上限、artifact DAG requires 与 apply.requires、lifecycle 与 presets 严格 fail-closed 配置校验、CLI openspec archive 5 道硬门控）与软能力（Skill / Agent Prompt 协作遵循：context/rules/operations.guidance、lifecycle 动作 suggest/auto 执行且 CLI 不跑任何命令、/openspec-archive-change 内联 sync 与同步后自检、status allowedEditRoots、跨 change 重叠与方向漂移审视），底部锚定不可绕过的硬纪律必须下沉至 Tests / Lint / CI 或宿主原生 Hooks。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
@@ -47,15 +47,15 @@
 
   <!-- Hard Item 4 -->
   <rect x="52" y="458" width="596" height="92" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
-  <text class="card-h" x="68" y="482" fill="#14532d">④ lifecycle: 严格 fail-closed 配置解析（只验配置，不执行）</text>
-  <text class="body" x="68" y="506">· 独立严格校验钩子名、字段类型及指针仓禁写约束，绝不静默跳过</text>
-  <text class="muted" x="68" y="530">· 在 openspec validate --all 与 openspec lifecycle actions 中直接报错阻断</text>
+  <text class="card-h" x="68" y="482" fill="#14532d">④ lifecycle: 与 presets: 严格 fail-closed 解析（只验配置）</text>
+  <text class="body" x="68" y="506">· 独立校验钩子名、preset 源/SHA 及指针仓禁写约束，绝不静默跳过</text>
+  <text class="muted" x="68" y="530">· validate --all / lifecycle actions / preset 解析出错直接阻断退出 1</text>
 
   <!-- Hard Item 5 -->
   <rect x="52" y="562" width="596" height="92" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text class="card-h" x="68" y="586" fill="#334155">⑤ CLI openspec archive 5 道硬门控（维护模式 maintenance mode）</text>
+  <text class="card-h" x="68" y="586" fill="#334155">⑤ CLI openspec archive 5 道硬门控（维护模式 #2033）</text>
   <text class="body" x="68" y="610">· ① validate 规则集 · ② scenario 丢失双闸 · ③ 干跑合并预检</text>
-  <text class="muted" x="68" y="634">· ④ 全或无指纹写入 · ⑤ retire_capabilities 退场门控（CLI 维护模式）</text>
+  <text class="muted" x="68" y="634">· ④ 全或无指纹写入 · ⑤ retire_capabilities 退场门控（不执行 lifecycle）</text>
 
   <!-- ==================== RIGHT COLUMN: SOFT CAPABILITIES ==================== -->
   <rect x="692" y="86" width="636" height="584" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>

@@ -1,6 +1,6 @@
 # 54 · 实战：用 OpenSpec 管理 DevOps 部署与验证
 
-> **OpenSpec 不是 CI/CD 引擎，而是把一次部署的意图、风险、上线验证、回滚阈值与完成证据纳入 change 闭环的工程协议**（适用 openspec 2.3.0）。持续性的团队发布检查沉淀进 `config.yaml` 的 `operations` 与 `lifecycle:` 检查点，单次发布的上线验证则落进 `tasks.md` 每条 checkbox 的内联 `verify:`。
+> **OpenSpec 不是 CI/CD 引擎，而是把一次部署的意图、风险、上线验证、回滚阈值与完成证据纳入 change 闭环的工程协议**（适用 openspec 2.4.2）。持续性的团队发布检查沉淀进 `config.yaml` 的 `operations` 与 `lifecycle:` 检查点，单次发布的上线验证则落进 `tasks.md` 每条 checkbox 的内联 `verify:`。
 
 ---
 
@@ -267,7 +267,8 @@ openspec validate --all
 OpenSpec 官方提供独立可执行文件（standalone binary），不依赖 Node.js 或 npm，安装脚本会自动核对 `SHA256SUMS`：
 
 ```bash
-curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.3.0 sh
+# 钉死团队验证通过的 release tag（以下以 v2.4.2 为例）
+curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
@@ -325,7 +326,7 @@ jobs:
 
       - name: Install OpenSpec standalone CLI
         run: |
-          curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.3.0 sh
+          curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Strict validate active changes, main specs, and config/lifecycle
@@ -337,7 +338,7 @@ jobs:
 
 若团队另设定时巡检 job 检查 CI 固定的 CLI 版本是否落后，可单独取消 `OPENSPEC_NO_UPDATE_CHECK` 后运行 `openspec version --check --json`（standalone 通道会核对完整发行版的 `SHA256SUMS`，避免误报半成品 tag）。
 
-> **脚本化自动归档提示**：若流水线确实在无人值守场景调用 `openspec archive <name> --yes --json`，请记住 CLI 确定性 spec merge 已进入维护模式且不会触发 `lifecycle:` 动作；强制发布门禁应直接写成流水线独立 step，日常 AI 协作归档仍优先使用 `/openspec-archive-change`（边界说明见 [26](26-高级-治理边界与漂移维护.md)）。
+> **脚本化自动归档提示**：若流水线确实在无人值守场景调用 `openspec archive <name> --yes --json`，请记住 CLI 确定性 spec merge 已进入维护模式（upstream `#2033`）且不会触发 `lifecycle:` 动作；强制发布门禁应直接写成流水线独立 step，日常 AI 协作归档仍优先使用 `/openspec-archive-change`（边界说明见 [26](26-高级-治理边界与漂移维护.md)，CI 校验与升级实务深挖见 [`_faq_on_digested/17` · Review 与校验面](../_faq_on_digested/17_review-and-validation-surface/answer.md) 与 [`_faq_on_digested/16` · CLI 升级指南](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)）。
 
 ---
 

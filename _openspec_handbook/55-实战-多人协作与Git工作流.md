@@ -1,6 +1,6 @@
 # 55 · 实战：多人协作与 Git 工作流
 
-> **多人用 OpenSpec + Git 时，绝大多数冲突都来自打破两条基本纪律：一个 change 对应一个 Git 分支（PR 合并后及时 archive），以及把并行边界锚定在 capability path 而不是分支名**（适用 openspec 2.3.0；该纪律是推荐团队约定而非 CLI 硬锁，同 capability path 并行仍需提前 sync 或重基线）。这一篇把团队技能作用域、`/openspec-sync-specs` 的真实方向与 4 个 BuildFlow 典型协作场景一次讲透。
+> **多人用 OpenSpec + Git 时，绝大多数冲突都来自打破两条基本纪律：一个 change 对应一个 Git 分支（PR 合并后及时 archive），以及把并行边界锚定在 capability path 而不是分支名**（适用 openspec 2.4.2；该纪律是推荐团队约定而非 CLI 硬锁，同 capability path 并行仍需提前 sync 或重基线）。这一篇把团队技能作用域、`/openspec-sync-specs` 的真实方向与 4 个 BuildFlow 典型协作场景一次讲透。
 
 ---
 
@@ -44,7 +44,7 @@ bugfix/fix-approval-status-guard     ←→  changes/fix-approval-status-guard/
 三条落地要点（完整配置细节见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md)）：
 
 - **项目级 `openspec update` 严格隔离**：只要仓库持有项目内技能或声明了 `skillsScope: project`，在该仓库内运行 `openspec update` 只更新仓库自身技能，绝不改动个人全局技能（若本机全局技能已过期，CLI 只打印一行提醒，让你在项目外单独更新）。
-- **显式声明 `skillsScope: project`**：`openspec init --scope project` 不会自动写入该字段；选用项目级作用域时，建议在 `openspec/config.yaml` 中显式补充并提交进 Git（本机记录已知项目的 `projects.json` 属纯本地元数据，绝不入库）。
+- **自动持久化 `skillsScope: project`**：在真实规划仓运行 `openspec init --scope project`（且安装至少一个工具、非 pointer-only 指针仓的 `integrationsOnly` 场景）时，CLI 会**自动将 `skillsScope: project` 写入项目 `openspec/config.yaml`**（fresh checkout 即使尚无技能文件也会被识别为 project scope）；提交该行即可让全队后续 `openspec update` 免重复询问（本机记录已知项目的 `projects.json` 属纯本地元数据，绝不入库）。
 - **Windows 协同注意**：若仓库使用 `--scope project` 且由 macOS/Linux 提交了相对符号链接，Windows 成员 clone 前需开启 `git config --global core.symlinks true` 与系统开发者模式（未开启时后续运行 `openspec update` 会自动替换为普通文件拷贝）。
 
 ### 并行的真正边界是 capability path，不是 Git 分支名
@@ -256,7 +256,7 @@ git commit -m "Rebaseline approvals/decision delta against approval delegation"
 Bob 正在开发 `feature/add-audit-export`，线上突然爆出审批状态守卫漏洞，需要立刻修复 `approvals/decision`：
 
 ```bash
-# 1. 暂存当前分支工作（或先提交 WIP）
+# 1. 暂存当前分支工作（或先提交 WIP；经常并行处理插队或同时跑多个 agent 时，更推荐 `git worktree add` 开独立工作树，免去 stash 切分支损耗；若使用外置 Store，配合 `checkout: dedicated` + `openspec store bind`，见 24 篇）
 git stash
 
 # 2. 基于最新 main 开独立 bugfix 分支与 change
@@ -410,11 +410,11 @@ Carol: feature/add-audit-export          → 修改 specs/audit/history/spec.md
 2. **周三**：Alice 的核对清单规格定稿后执行 `/openspec-sync-specs`（或完成合并与 `/openspec-archive-change`）并通知团队；Bob `git pull` 拉取最新 `specs/quality/inspections/spec.md` 后切出分支启动 `add-quality-gate-approval`。
 3. **周五评审与收尾**：每个 PR 同时评审代码与 delta spec；合并后立即在 `main` 归档，保证下周一全队从干净一致的主基线出发。
 
-### 跨仓库协同提示（Store）
+### 跨仓库协同提示（Store / Presets / 并行 checkout）
 
-本文聚焦单仓多开发协作；若系统拆成多个代码库并需跨仓共享能力契约，使用 OpenSpec Store（beta）通过 `references:` 按需引用外部仓库 specs，各仓仍维护自己的 `spec-driven` change 与归档节奏（完整机制见 [24](24-高级-多仓协作.md)）。
+本文聚焦单仓多开发协作；若系统拆成多个代码库并需共享规划仓库、跨仓引用 specs、跨项目复用配置或双 worktree 并行写规划，请使用 OpenSpec 的 Store、`presets:` 与 `checkout: dedicated`（完整选型见 [24](24-高级-多仓协作.md)，27 问生产排错与 PR-before-archive 实战见 [`_faq_on_digested/19` · 多仓协作实践](../_faq_on_digested/19_multi-repo-in-practice/answer.md)）。
 
-注意一条硬约束：当业务仓库的 `openspec/config.yaml` 仅作为指针指向外部 Store（配置了 `store: <id>` 且本地无独立 `specs/`/`changes/`）时，**`lifecycle:` 必须写在 Store 仓库自身的 `openspec/config.yaml` 中**——写在指针仓库里会按 fail-closed 直接校验报错，防止团队误以为配置已生效。
+注意两条硬边界：当业务仓库的 `openspec/config.yaml` 仅作为指针指向外部 Store（配置了 `store: <id>` 且本地无独立 `specs/`/`changes/`）时，**`lifecycle:` 与 `presets:` 都必须写在 Store 仓库自身的 `openspec/config.yaml` 中**——写在指针仓库里会按 fail-closed 直接报错（`lifecycleError` / `preset_link_invalid`）；而在指针仓里声明 `references:` 会在 `openspec doctor` 中触发 `pointer_declarations_inert` 警告（其余 `schema`/`context`/`rules`/`operations` 在指针仓静默忽略）。
 
 ---
 

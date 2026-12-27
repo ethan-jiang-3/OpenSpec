@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="760" viewBox="0 0 1360 760" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 四大结构对象边界与 Schema / Preset 解析优先级链（v2.4.2）</title>
+  <desc id="desc">上半部分区分 OpenSpec 四大核心对象与正交的 profile 维度：项目层包含 openspec/specs/（正式行为合同）、openspec/config.yaml（10 顶层字段提示与检查点层，不含全量 spec 抄录）、openspec/schemas/（工作流 DAG 骨架与模板）；单次 change 层包含 openspec/changes/&lt;name&gt;/ 与 8 键白名单的 .openspec.yaml（schema 与 preset 二选一必填，另豁免顶层小写 x-*）；右侧标出与 schema 正交的 profile（core 7 技能 vs custom 最多 13 技能）。下半部分展示 4 级 Schema/Preset 解析优先级链：CLI 参数 → .openspec.yaml（preset 或 schema）→ config.yaml（presets 首项优先于 schema）→ 内置 spec-driven。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .card-h { font: 700 13.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 12.4px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 11.4px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12.1px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.3px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .edge-t { font: 600 11.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
+    </marker>
+    <marker id="arr-green" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="758" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">四大结构对象边界 · 正交 Profile · Schema / Preset 解析优先级链（v2.4.2）</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">一句钉死：config.yaml 改提示层 · schema 改结构层 · .openspec.yaml 绑单次 change · profile 管工具入口多少</text>
+
+  <!-- ==================== TOP BAND: 4 OBJECTS + PROFILE ==================== -->
+  <rect class="panel" x="32" y="84" width="1296" height="334" rx="14"/>
+  <text class="band-h" x="52" y="112">Part 1 · 四大核心对象边界（项目层 3 对象 + 单次 Change 绑定点 + 正交 Profile）</text>
+
+  <!-- Object 1: specs/ -->
+  <rect x="52" y="128" width="290" height="270" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="52" y="128" width="290" height="36" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="mono-h" x="68" y="151" fill="#14532d">① openspec/specs/</text>
+  <text class="card-h" x="68" y="186" fill="#166534">当前正式行为合同</text>
+  <text class="body" x="68" y="212">· 系统现在承诺什么（唯一真相）</text>
+  <text class="body" x="68" y="236">· 相对路径即 capability 身份</text>
+  <text class="body" x="68" y="260">· 每次 archive 后增量演进</text>
+  <rect x="66" y="320" width="262" height="62" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.3"/>
+  <text class="muted" x="78" y="344" fill="#14532d">导航分层：specs/README.md 做薄索引</text>
+  <text class="muted" x="78" y="364" fill="#166534">绝不把全量 specs 抄进 config.context</text>
+
+  <!-- Object 2: config.yaml -->
+  <rect x="360" y="128" width="300" height="270" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="360" y="128" width="300" height="36" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="mono-h" x="376" y="151" fill="#92400e">② openspec/config.yaml</text>
+  <text class="card-h" x="376" y="186" fill="#92400e">提示层与检查点（10 顶层字段）</text>
+  <text class="body" x="376" y="212">· 提示：schema / context / rules /</text>
+  <text class="body" x="376" y="234">  operations / lifecycle</text>
+  <text class="body" x="376" y="260">· 多仓：presets / references / store</text>
+  <text class="body" x="376" y="284">· 投递：skillsScope / githubCopilot</text>
+  <rect x="374" y="320" width="272" height="62" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+  <text class="muted" x="386" y="344" fill="#991b1b">fail-closed：lifecycle 与 presets 严格解析</text>
+  <text class="muted" x="386" y="364" fill="#7f1d1d">pointer 指针仓禁止本地声明这两项</text>
+
+  <!-- Object 3: schemas/ -->
+  <rect x="678" y="128" width="290" height="270" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="678" y="128" width="290" height="36" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="mono-h" x="694" y="151" fill="#1e40af">③ openspec/schemas/</text>
+  <text class="card-h" x="694" y="186" fill="#1e40af">工作流结构骨架（DAG）</text>
+  <text class="body" x="694" y="212">· 定义 artifact 种类与输出路径</text>
+  <text class="body" x="694" y="236">· 定义 requires 依赖与并发顺序</text>
+  <text class="body" x="694" y="260">· 绑定单个文档的 template 骨架</text>
+  <text class="body" x="694" y="284">· 规定 apply 前置门控与 tracks</text>
+  <rect x="692" y="320" width="262" height="62" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text class="muted" x="704" y="344" fill="#1e3a8a">template = 单份文档内部标题骨架</text>
+  <text class="muted" x="704" y="364" fill="#1d4ed8">schema = 整套 change 的结构依赖图</text>
+
+  <!-- Object 4: .openspec.yaml + Profile -->
+  <rect x="986" y="128" width="322" height="170" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="986" y="128" width="322" height="36" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="mono-h" x="1002" y="151" fill="#4c1d95">④ changes/&lt;name&gt;/.openspec.yaml</text>
+  <text class="body" x="1002" y="186">· 8 键白名单：schema / preset（二选一</text>
+  <text class="body" x="1002" y="208">  互斥必填）、created、goal、initiative、</text>
+  <text class="body" x="1002" y="230">  affected_areas、skip_specs、retire_...</text>
+  <text class="muted" x="1002" y="256">· 顶层小写 x-* 扩展键放行（如 x-ticket）</text>
+  <text class="muted" x="1002" y="278">· 钉住单次 change，不受项目默认变更影响</text>
+
+  <!-- Orthogonal Profile Box -->
+  <rect x="986" y="310" width="322" height="88" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text class="card-h" x="1002" y="334" fill="#0f172a">正交维度 · profile（管入口多少）</text>
+  <text class="body" x="1002" y="358">core（7 技能）vs custom（最多 13 技能）</text>
+  <text class="muted" x="1002" y="380">只控安装哪些技能，不改 change 工件形状</text>
+
+  <!-- ==================== BOTTOM BAND: 4-TIER RESOLUTION CHAIN ==================== -->
+  <rect class="panel" x="32" y="438" width="1296" height="298" rx="14"/>
+  <text class="band-h" x="52" y="466">Part 2 · Schema &amp; Preset 解析优先级链（从高到低依次回退，钉住即稳定）</text>
+
+  <!-- Tier 1 -->
+  <rect x="52" y="486" width="286" height="156" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="66" y="498" width="120" height="24" rx="12" fill="#2563eb"/>
+  <text class="badge-t" x="126" y="514" text-anchor="middle" fill="#ffffff">1 · 最高优先级</text>
+  <text class="card-h" x="66" y="548" fill="#1e40af">CLI 显式参数</text>
+  <text class="mono" x="66" y="574" fill="#1d4ed8">--schema &lt;name&gt;</text>
+  <text class="mono" x="66" y="596" fill="#1d4ed8">--preset &lt;name&gt;（建单）</text>
+  <text class="muted" x="66" y="624">两者互斥；显式传入压倒一切默认</text>
+
+  <line x1="338" y1="564" x2="374" y2="564" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Tier 2 -->
+  <rect x="376" y="486" width="302" height="156" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="390" y="498" width="126" height="24" rx="12" fill="#7c3aed"/>
+  <text class="badge-t" x="453" y="514" text-anchor="middle" fill="#ffffff">2 · 单次绑定点</text>
+  <text class="card-h" x="390" y="548" fill="#4c1d95">change 的 .openspec.yaml</text>
+  <text class="body" x="390" y="574">· 写 preset: → 从该 preset 取 schema</text>
+  <text class="body" x="390" y="598">· 写 schema: → 直接按名三层查找</text>
+  <text class="muted" x="390" y="624">保护已有 change 不随项目默认漂移</text>
+
+  <line x1="678" y1="564" x2="714" y2="564" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Tier 3 -->
+  <rect x="716" y="486" width="308" height="156" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="730" y="498" width="120" height="24" rx="12" fill="#d97706"/>
+  <text class="badge-t" x="790" y="514" text-anchor="middle" fill="#ffffff">3 · 项目默认层</text>
+  <text class="card-h" x="730" y="548" fill="#92400e">openspec/config.yaml</text>
+  <text class="body" x="730" y="574">· 有 presets: → 取列表首个 preset</text>
+  <text class="body" x="730" y="598">  （优先于同文件里的 schema:）</text>
+  <text class="body" x="730" y="622">· 无 presets: → 取 config 的 schema:</text>
+
+  <line x1="1024" y1="564" x2="1060" y2="564" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Tier 4 -->
+  <rect x="1062" y="486" width="246" height="156" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <rect x="1076" y="498" width="110" height="24" rx="12" fill="#475569"/>
+  <text class="badge-t" x="1131" y="514" text-anchor="middle" fill="#ffffff">4 · 硬编码兜底</text>
+  <text class="card-h" x="1076" y="548" fill="#0f172a">内置默认基线</text>
+  <text class="mono-h" x="1076" y="578" fill="#334155">spec-driven</text>
+  <text class="muted" x="1076" y="608">无需任何配置即可</text>
+  <text class="muted" x="1076" y="626">开箱跑通四件套主线</text>
+
+  <!-- Bottom Note Strip -->
+  <rect x="52" y="660" width="1256" height="58" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="body" x="70" y="684" fill="#1e293b">关键细节：① planningHome.defaultSchema 仅用于状态展示，从不参与优先级争夺；② 无 specs/ 产物的自定义 schema 新建 change 时自动写入 skip_specs: true。</text>
+  <text class="muted" x="70" y="706">新建 change 写入规则：传 --preset 或项目配了 presets:（且未显式传 --schema）时写入 preset: &lt;name&gt;，否则写入 schema: &lt;name&gt;。</text>
+</svg>

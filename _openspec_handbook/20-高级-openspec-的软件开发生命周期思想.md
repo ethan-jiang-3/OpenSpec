@@ -21,17 +21,9 @@ OpenSpec 的 5 条设计哲学（详见 [`00-index`](00-index.md#openspec-核心
 
 在理解 OpenSpec 之前，先花一点时间看 SDLC 是怎么一步步走到今天的——知道"为什么会有敏捷"，才真正理解"为什么 OpenSpec 长这样"。
 
-### SDLC 简史：从瀑布到敏捷
+### SDLC 简史：从瀑布到敏捷，再到 OpenSpec 四动词短反馈环
 
-```text
-1970s 瀑布式              1980s V 模式              2001 敏捷
-────────────              ────────────              ────────────
-需求→设计→开发→测试       需求拆解→逐层验证         短迭代 sprint
-      ↓                         ↓                         ↓
-过了就不能回头            每一步有对应测试          持续反馈、拥抱变化
-      ↓                         ↓                         ↓
-问题：阶段锁              问题：阶段锁没破          突破：靠短反馈环反复精炼
-```
+![从传统 SDLC 阶段锁到 OpenSpec 四动词短反馈环](figures/20-sdlc-to-openspec-loop.svg)
 
 **瀑布式**（1970s）是最早的正规 SDLC：需求→设计→开发→测试线性排开，适合需求在起点就完全锁死的场景（航天、军用软件）。**V 模式**（1980s）在其上加了左右对称的逐层验证，但仍是线性推进，**阶段锁**没有破。
 
@@ -50,19 +42,6 @@ Agile 的 sprint 循环（plan → build → review → retro），在 AI 辅助
 把 `explore` 和 `propose` 拆开是 OpenSpec 在 AI 时代做的关键区分——在敏捷里，review 和 retro 主要靠人来做；在 OpenSpec 里，explore 可以把 AI agent 也放进反馈环，让它在 change 的有限上下文里反复核对自洽性、查矛盾、补漏的 scenario。**Agile 说"拥抱变化"；OpenSpec 说"把变化框进一个 change，用 explore 在围栏里反复打磨到自洽"**——同一套思想，只是 OpenSpec 多了 spec 做上下文锚点、多了 AI agent 做信息加工。
 
 区别也在这里：敏捷里"文档"是次要的、可选的（"working software over comprehensive documentation"）；OpenSpec 里 spec 是一等公民——因为 **AI agent 需要它做有限受控上下文**。没有 spec，AI 就是 Vibe Coding（随口说说→自由发挥→不知不觉失控）；有了 spec，AI 在围栏里探、改、验，每一步都在受控范围里。
-
-```mermaid
-graph TB    
-    subgraph OpenSpec 方式
-    E[explore 探现状] -.可反复穿插.-> B1
-    B1[形成 change] --> B2[写 artifacts]
-    B2 -.反复 explore 打磨.-> B2
-    B2 --> B3[开始实现]
-    B3 -.回头修正.-> B2
-    B3 --> B4[沉淀回基线]
-    B4 -.下一个 change.-> B1
-    end
-```
 
 | 维度 | 传统 SDLC（瀑布 / V 模式） | OpenSpec（敏捷思想的延续） |
 |------|--------------------------|--------------------------|

@@ -1,6 +1,9 @@
 # 99 · FAQ：常见问题
 
-> 这一篇汇总了新手与进阶用户在落地时最常问的问题，按主题分类速查（适用 openspec 2.3.0）。
+> 这一篇汇总了新手与进阶用户在落地时最常问的 45 个问题，按六大主题 30 秒速查（适用 openspec 2.4.2）。
+> **阅读分工**：本页负责**快速定性与跳回手册章节**；如需带源码锚点、43 张架构/流程 SVG 与生产踩坑深挖的专题解答，请直达 [`_faq_on_digested/README.md`](../_faq_on_digested/README.md)（19 个深度专题）。
+
+![99 · FAQ 45 问六区速查地图与深度专题路由](figures/99-faq-router-map.svg)
 
 ---
 
@@ -32,7 +35,7 @@
 
 ### Q5: `/openspec` 路由技能是做什么用的？
 
-**A**: 只要 profile 至少启用 1 个工作流，OpenSpec 就会自动安装统一入口技能 `openspec`（附 `references/answers.md` 与 `references/where-things-stand.md`；v2.4.1 起新增 `project-config.md`，专管 `openspec/config.yaml` 的写入与编辑）。当你不确定该用哪个工作流、想问“现在进行到哪一步”或一次下达多步请求（如“实现然后归档”）时，直接调用 `/openspec`（Codex 为 `$openspec`）即可。若请求所需的技能未安装，路由器会停在该步之前并引导你运行 `openspec config profile` 与 `openspec update` 补装，绝不用裸 CLI 硬替。详见 [01](01-初级-先把-openspec-用起来.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
+**A**: 只要 profile 至少启用 1 个工作流，OpenSpec 就会自动安装统一入口技能 `openspec`（附 `references/answers.md`、`references/where-things-stand.md` 与专管 `openspec/config.yaml` 写入/编辑的 `references/project-config.md`）。当你不确定该用哪个工作流、想问“现在进行到哪一步”或一次下达多步请求（如“实现然后归档”）时，直接调用 `/openspec`（Codex 为 `$openspec`）即可。若请求所需的技能未安装，路由器会停在该步之前并引导你运行 `openspec config profile` 与 `openspec update` 补装，绝不用裸 CLI 硬替。详见 [01](01-初级-先把-openspec-用起来.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
 
 ### Q6: 我必须按 propose → apply → archive 的死顺序走吗？
 
@@ -115,7 +118,7 @@
 
 ### Q20: `config.yaml` 和 schema 有什么区别？
 
-**A**: `openspec/config.yaml` 是项目级配置文件，共支持 **10 个顶层字段**（`schema`、`context`、`rules`、`operations`、`lifecycle`、`presets`、`references`、`store`、`skillsScope`、`githubCopilot`）；**schema** 则定义每个 change 包含哪些 artifact、输出路径与 DAG 依赖（默认 `spec-driven`）。若怀疑“写了 config 但 agent 没听”，按顺序查：生效 root → `config.yaml` 是否压过 `.yml` → `openspec validate --all` → `.openspec.yaml` → `openspec instructions <artifact> --change <name> --json`。详见 [21](21-高级-config-schema-与项目边界.md) 与 [23](23-高级-config-yaml-怎么写到真正好用.md)。
+**A**: `openspec/config.yaml` 是项目级配置文件，共支持 **10 个顶层字段**（`schema`、`context`、`rules`、`operations`、`lifecycle`、`presets`、`references`、`store`、`skillsScope`、`githubCopilot`）；**schema** 则定义每个 change 包含哪些 artifact、输出路径与 DAG 依赖（默认 `spec-driven`）。若怀疑“写了 config 但 agent 没听”，按顺序查：生效 root → `config.yaml` 是否压过 `.yml` → `openspec validate --all` → `.openspec.yaml` → `openspec instructions <artifact> --change <name> --json`。详见 [21](21-高级-config-schema-与项目边界.md)、[23](23-高级-config-yaml-怎么写到真正好用.md) 与 [`_faq_on_digested/13` · 10 顶层字段规格全览](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)。
 
 ### Q21: profile 和 schema 有什么区别？
 
@@ -127,7 +130,7 @@
 
 ### Q23: `.openspec.yaml` 是什么？能放自定义工单号等元数据吗？
 
-**A**: 每个 `changes/<name>/` 下的 change 元数据文件，记录 `schema`、`created` 以及受控标记 `skip_specs: true`、`retire_capabilities: true`（未知顶层键会触发告警并在 `--strict` 下失败）。需要记录工单号等自定义字段时，使用以**小写 `x-`** 开头且紧跟非空白字符的顶层键（如 `x-tracker: PROJ-12`），`validate --strict` 完全放行且归档时原样保留。详见 [10](10-中级-把核心概念真正串起来.md) 与 [52](52-实战-如何正确修改-artifacts.md)。
+**A**: 每个 `changes/<name>/` 下的 change 元数据文件，官方白名单共 **8 个顶层键**：`schema`、`preset`（二者**二选一必填且互斥**）、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（未知顶层键会触发告警并在 `--strict` 下失败）。需要记录工单号等自定义字段时，使用以**小写 `x-`** 开头且紧跟非空白字符的顶层键（如 `x-tracker: PROJ-12`），`validate --strict` 完全放行且归档时原样保留。详见 [10](10-中级-把核心概念真正串起来.md)、[21](21-高级-config-schema-与项目边界.md) 与 [52](52-实战-如何正确修改-artifacts.md)。
 
 ### Q24: 怎样让项目用中文或其他语言写 artifacts？
 
@@ -172,17 +175,18 @@
 
 ### Q31: OpenSpec 支持哪些 AI 工具？怎么分类？
 
-**A**: 底层通过 `skills@1.9.0` 从本地 npm 包内置模板离线安装，共支持 **87 个工具目标**：
-- **33 个通用目录工具（universal）**：原生直接读取 `.agents/skills/`，包括 Codex（`$openspec-*`）、Cursor、Cline、Zed、OpenCode、GitHub Copilot、Antigravity、Warp、Amp、GSD、DeepSeek Harness（`dsh`）、Veai 以及兜底目标 `agents`。
+**A**: 底层通过 `skills@1.10.1` 从本地 npm 包内置模板离线安装，共支持 **87 个工具目标**：
+- **33 个通用目录工具（universal）**：项目级原生直接读取 `.agents/skills/`，包括 Codex（`$openspec-*`）、Cursor、Cline、Zed、OpenCode、GitHub Copilot、Antigravity、Warp、Amp、GSD、DeepSeek Harness（`dsh`）、Veai 以及兜底目标 `agents`（全局作用域下各工具仍按自身 `globalSkillsDir` 存放，如 Cursor 用 `~/.cursor/skills/`、Gemini 用 `~/.gemini/skills/`）。
 - **54 个链接目录工具（skill-linked）**：在各自技能目录（如 Claude Code `.claude/skills/`、Kiro `.kiro/skills/`、Devin Desktop `.devin/skills/`）创建指向 `.agents/skills/` 真身的相对链接；`amazon-q` 已退役请改用 `kiro`，`windsurf` 自动映射到 `devin`。
 
 详见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
 
 ### Q32: 全局安装和 `--scope project` 怎么选？`openspec update` 会互串吗？
 
-**A**: 新项目 `openspec init` 默认采用 **`global` 作用域**（装在 `~/.agents/skills/`，本机所有项目共享、仓库保持干净）。当团队需要锁死仓库技能版本或使用云端托管 Copilot agent 时，使用 **`--scope project`**（可在 `openspec/config.yaml` 记入 `skillsScope: project`）。在已有项目级技能的仓库里运行 `openspec update` 严格只刷新本项目、绝不改动全局技能；刷新全局技能时切到项目目录外运行即可（升级后可先加 `--dry-run` 预演）。详见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md) 与 [55](55-实战-多人协作与Git工作流.md)。
+**A**: 新项目 `openspec init` 默认采用 **`global` 作用域**（装在 `~/.agents/skills/` 及各工具全局目录，本机所有项目共享、仓库保持干净）。当团队需要锁死仓库技能版本或使用云端托管 Copilot agent 时，使用 **`--scope project`**——在真实规划仓运行 `openspec init --scope project`（且安装至少一个工具、非 pointer-only 指针仓的 `integrationsOnly` 场景）会**自动将 `skillsScope: project` 写进项目 `openspec/config.yaml`**（fresh checkout 仅带这一行即可识别为 project scope，`update` 不再重复询问）。在已有项目级技能的仓库里运行 `openspec update` 严格只刷新本项目、绝不改动全局技能；刷新全局技能时切到项目目录外运行即可。此外：
 
-**v2.4.1/v2.4.2 起的两点变化**（`f3909b9`/`2f2ca62`）：① 显式 `openspec init --scope project` 会**自动**把 `skillsScope: project` 写进项目 `openspec/config.yaml`（保存失败不阻断、提示手改），fresh checkout 只带这个键也被识别为 project scope，`update` 读到记录就不再重复问；② `init`/`update` 替换或删除**被编辑过**的全局技能文件前会先问（默认 No，`--force` 才动；拒绝/无法交互→技能不变、exit 1），批量升级前先 `--dry-run --json` 看 `globalSkills` 段里有哪些 `edited` 文件。另外升级到 2.4.2 后跑一次 `openspec update` 刷新技能——Explore 技能已从约 3300 词瘦身到约 1400 词。
+- **全局技能编辑保护**：`init` / `update` 在覆盖或删除已被手改的全局技能文件前会先询问确认（默认 `No`，仅 `--force` 强制覆盖；拒绝或无法交互时保持原样并退出 `1`）；批量升级前可先跑 `openspec update --dry-run --json` 查看 `globalSkills` 段定位 `edited` 文件。
+- **升级后建议刷新技能**：例如 `openspec-explore` 的常驻 `SKILL.md` 已精简至约 **1,002 词**（两份按需 `references/` 合计 **437 词**，模板从 608 行收至 416 行），升级 CLI 后运行一次 `openspec update` 即可同步生效。详见 [50](50-实战-claude-code-里的-openspec-到底怎么落地.md)、[55](55-实战-多人协作与Git工作流.md) 与 [`_faq_on_digested/16` · CLI 升级指南](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)。
 
 ### Q33: 为什么除了 `openspec/` 还有 `.agents/skills/`？`.openspec-target` 是干什么的？
 
@@ -198,7 +202,7 @@
 
 ### Q36: AI 生成的 artifacts 太泛、贴不上项目实际怎么办？
 
-**A**: 90% 是因为 `openspec/config.yaml` 还是空壳。把技术栈与模块边界填进 `context`，把各产物硬性写作要求填进 `rules.<artifact>`，生成后配合 `explore` 与 `/openspec-update-change` 打磨一轮。配置写法见 [23 高级·config.yaml 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)。
+**A**: 90% 是因为 `openspec/config.yaml` 还是空壳。把领域定位、质量重心、兼容底线等代码里读不出的长期约束填进 `context`，把各产物硬性写作要求填进 `rules.<artifact>`，生成后配合 `explore` 与 `/openspec-update-change` 打磨一轮。配置写法见 [23 高级·config.yaml 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)。
 
 ---
 
@@ -216,7 +220,7 @@
 - **context**：当前项目的跨仓只读工作集查询（`openspec context`）。
 - **workset**：纯个人本地多目录编辑器打开视图（`openspec workset`），不进 Git、不从 `references:` 推导。
 
-详见 [24 高级·多仓协作](24-高级-多仓协作.md)。
+详见 [24 高级·多仓协作](24-高级-多仓协作.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
 
 ### Q39: 怎么三步开始使用 store？
 
@@ -234,7 +238,7 @@
 
 判据：**"我要共享的是规划，还是规矩？"** 规划 → store；规矩 → preset。两者不冲突：store 仓库自己的 `config.yaml` 也可以 link preset。
 
-详见 [24 高级·多仓协作](24-高级-多仓协作.md)。
+详见 [24 高级·多仓协作](24-高级-多仓协作.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
 
 ### Q41: 两个 agent 在两个 worktree 里并行，怎么不打架？
 
@@ -258,7 +262,7 @@ store:
 - 带 `preset`、没有 `schema` 的 change：`status` 与 instructions 报 "Invalid metadata" 停下，但 `list` 能列出来。
 - 更危险的是 `archive` 和 `validate --strict` 之外的路径：只警告"未识别的键"，然后**不带 preset 把活干完**。
 
-所以 **link preset 之前，项目里每个人和 CI 都必须先升级**。判断方法：`openspec --version` 低于 2.4.0 就先升。
+所以 **link preset 之前，项目里每个人和 CI 都必须先升级**。判断方法：`openspec --version` 低于 2.4.0 就先升。完整多仓排错与离线缓存预热见 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
 
 ---
 
@@ -274,7 +278,7 @@ store:
 
 ### Q45: 升级后 `openspec validate` 突然报错了，是回归吗？
 
-**A**: 多半不是回归，而是更严格的校验把原先静默漏检的问题显式拦住了：例如损坏的 `config.yaml` 或错误的 `lifecycle:` 块（`ERROR` 退出 `1`）、拼错的 delta 标题如 `## DEPRECATED Requirements`（`ERROR` 且 `archive` 拒绝）、`#### Scenario:` 缺少 `WHEN`/`GIVEN` 或 `THEN`（`WARNING`，`--strict` 失败），以及 `MODIFIED` requirement 正文超 500 字符且比主 spec 基线更长（`WARNING`，`--strict` 失败；delta 顶部 YAML frontmatter 已豁免）。规则全貌与修法见 [26 高级·治理边界与漂移维护](26-高级-治理边界与漂移维护.md) 与 [52 实战·如何正确修改 Artifacts](52-实战-如何正确修改-artifacts.md)。
+**A**: 多半不是回归，而是更严格的校验把原先静默漏检的问题显式拦住了：例如损坏的 `config.yaml` 或错误的 `lifecycle:` 块（`ERROR` 退出 `1`）、拼错的 delta 标题如 `## DEPRECATED Requirements`（`ERROR` 且 `archive` 拒绝）、`#### Scenario:` 缺少 `WHEN`/`GIVEN` 或 `THEN`（`WARNING`，`--strict` 失败），以及 `MODIFIED` requirement 正文超 500 字符且比主 spec 基线更长（`WARNING`，`--strict` 失败；delta 顶部 YAML frontmatter 已豁免）。详见 [26 高级·治理边界与漂移维护](26-高级-治理边界与漂移维护.md)、[52 实战·如何正确修改 Artifacts](52-实战-如何正确修改-artifacts.md) 与 [`_faq_on_digested/16` · CLI 与项目升级指南](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)（含 [`v2.2–v2.4` 发布变化](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)）。
 
 ---
 

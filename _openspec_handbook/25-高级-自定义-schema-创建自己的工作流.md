@@ -271,6 +271,8 @@ apply:                          # apply 阶段配置
 | 2 | `user` | `$XDG_DATA_HOME/openspec/schemas/<name>/`（未设 `XDG_DATA_HOME` 时，macOS/Linux 回退 `~/.local/share/openspec/schemas/<name>/`，Windows 回退 `%LOCALAPPDATA%\openspec\schemas\<name>\`；**绝不是 `~/.openspec/schemas/`**） | 当前用户所有项目——个人跨项目复用或覆盖同名内置 schema |
 | 3（兜底） | `package` | `<package>/schemas/<name>/`（standalone 单文件按需解包内置目录） | 上游包自带基线（如 `spec-driven`）——只读，定制请走 `fork` |
 
+> **跨多个代码仓分发自定义 schema？** 不要靠手工复制 `openspec/schemas/` 或要求每人同步本机 `user` 目录——把 schema 放进一个 **preset collection**（`presets:`，见 [24 · 多仓协作](24-高级-多仓协作.md)）。绑定了 preset 的 change 会直接从该 preset collection 的 `schemas/<name>/`（或内置基线）加载 schema，绕过上面的三层本地名称查找，由 Git commit SHA 统一钉死版本。
+
 ```bash
 # 项目级安装与验证
 cp -r schema-package/ openspec/schemas/my-schema/
@@ -287,7 +289,7 @@ openspec new change my-change --schema my-schema
 schema: my-schema
 ```
 
-**schema 名称解析优先级**：CLI `--schema` > change 的 `.openspec.yaml` > `config.yaml` 的 `schema` > 内置 `spec-driven`。
+**schema / preset 解析优先级**：CLI `--preset` / `--schema`（二者互斥）> change 的 `.openspec.yaml`（`preset` 或 `schema`）> `config.yaml` 的 `presets` 首项（作为默认 preset，优先于同文件的 `schema`）> `config.yaml` 的 `schema` > 内置 `spec-driven`。
 
 ### 改了 schema 之后与即时调试
 

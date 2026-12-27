@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="790" viewBox="0 0 1360 790" role="img" aria-labelledby="title desc">
   <title id="title">OpenSpec 双环 DevOps 架构：Agent 工作流软检查点 vs CI/CD 硬门禁流水线</title>
-  <desc id="desc">展示 OpenSpec v2.3.0 的双环 DevOps 架构：上方环路为 Agent 工作流检查点（Soft），串联 create（before/completed 于 artifact 生成前）、apply（before/completed 于 all_done）、archive（before/completed 于目录移档后）以及 custom.&lt;kebab&gt;，统一经 openspec lifecycle actions --at &lt;hook&gt; --json 查询并按 suggest 暂停或 auto 继续执行；下方环路为 CI/CD 硬门禁流水线（Hard），包含无 Node.js 独立二进制安装与 SHA256SUMS 校验、openspec validate --all --strict --json 全量门禁、openspec validate --archived --report findings --json 归档审计，以及 CI=true 与 OPENSPEC_NO_UPDATE_CHECK=1 自动化约束。</desc>
+  <desc id="desc">展示 OpenSpec v2.4.2 的双环 DevOps 架构：上方环路为 Agent 工作流检查点（Soft），串联 create（before/completed 于 artifact 生成前）、apply（before/completed 于 all_done，单任务重跑忽略 lifecycle）、archive（before 无论是否 sync 都触发，completed 于目录移档后；CLI archive 不执行 lifecycle）以及 custom.&lt;kebab&gt;，统一经 openspec lifecycle actions --at &lt;hook&gt; --json 查询并按 suggest 暂停或 auto 继续执行；下方环路为 CI/CD 硬门禁流水线（Hard），包含无 Node.js 独立二进制安装与 SHA256SUMS 校验、openspec validate --all --strict --json 全量门禁、openspec validate --archived --report findings --json 归档审计，以及 CI=true 与 OPENSPEC_NO_UPDATE_CHECK=1 自动化约束。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
@@ -71,7 +71,7 @@
   <text class="mono" x="712" y="198" fill="#78350f">change.archive.before</text>
   <rect x="700" y="212" width="246" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
   <text class="mono" x="712" y="230" fill="#78350f">change.archive.completed</text>
-  <text class="muted" x="700" y="260">同步归档前 &amp; 目录移入 archive/ 后</text>
+  <text class="muted" x="700" y="260">无论是否 sync 都触发；CLI 不执行</text>
 
   <!-- Separator dotted line -->
   <line x1="984" y1="150" x2="984" y2="268" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,4"/>
@@ -111,7 +111,7 @@
   <!-- CI Stage 1: Standalone Binary -->
   <rect x="52" y="506" width="274" height="164" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
   <text class="card-h" x="68" y="530" fill="#1e40af">Stage 1 · 独立二进制安装</text>
-  <text class="body" x="68" y="556">· 官方 Standalone Binary 发行包</text>
+  <text class="body" x="68" y="556">· 官方 Standalone（钉死 v2.4.2 tag）</text>
   <text class="body" x="68" y="580">· 零 Node.js / npm 运行时依赖</text>
   <text class="mono" x="68" y="608" fill="#1d4ed8">sha256sum -c SHA256SUMS</text>
   <text class="muted" x="68" y="636">校验完整哈希后赋权执行</text>
