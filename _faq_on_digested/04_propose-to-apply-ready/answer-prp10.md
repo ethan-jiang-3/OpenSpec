@@ -48,6 +48,8 @@ specs/auth/spec.md 存在 -> specs done
 
 ## applyRequires 怎么用
 
+![spec-driven DAG 与传递闭包 required set 反例](figures/spec-driven-dag-and-closure.svg)
+
 `status --json` 返回：
 
 ```json
@@ -59,7 +61,7 @@ specs/auth/spec.md 存在 -> specs done
 }
 ```
 
-propose skill（`propose.ts:130-139`，并在创建前先跑 `openspec context --json` 预检权威 `root.path` 与 `config.yaml`）的循环终止条件不是只看 `applyRequires` 本身，而是看**传递闭包 required set**：
+propose skill（`propose.ts:139-147`，并在创建前首选 `openspec instructions create --json` 预检权威 `root.path`、`lifecycle` 与 `config.yaml`，`context --json` 仅作旧 CLI 回退）的循环终止条件不是只看 `applyRequires` 本身，而是看**传递闭包 required set**：
 
 ```text
 required set = applyRequires ∪ 沿 status JSON 中每个 artifact 的 requires 边传递可达的全部上游 artifacts
@@ -193,7 +195,7 @@ Apply 层：
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

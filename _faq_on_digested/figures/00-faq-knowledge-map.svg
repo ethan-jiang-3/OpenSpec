@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 三层文档分工与 FAQ 五大主题域知识地图</title>
+  <desc id="desc">顶部展示三层资料分工（Handbook 学会用、FAQ 搞透难题、Digested 读源码），主体按五大主题域组织全部 19 个 FAQ 专题：核心工作流链路、配置与自定义 Schema、规模化与治理、多仓协作实战、安装升级与生态。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t-h { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .dom-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .pill { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+    .item { font: 600 12.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .muted { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .tag { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #475569; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="1278" height="678" rx="14"/>
+  <text class="h1" x="42" y="44">OpenSpec 知识地图：先选对资料层，再按主题域进 FAQ（共 19 个专题）</text>
+  <text class="sub" x="42" y="70">告别按创建编号 01–19 盲翻——这里按真实工程问题聚类成 5 大主题域，一眼找到你要看的那一篇</text>
+
+  <!-- 顶部三层分工 -->
+  <rect x="42" y="92" width="380" height="72" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="t-h" x="62" y="119" fill="#166534">1 · _openspec_handbook/（学会用）</text>
+  <text class="muted" x="62" y="142">20 篇体系化教程 · 14 张图 · 初级→高级→实战</text>
+
+  <rect x="450" y="92" width="380" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+  <text class="t-h" x="470" y="119" fill="#1d4ed8">2 · _faq_on_digested/（★ 你在这里）</text>
+  <text class="muted" x="470" y="142">19 个专题 · 跨源码直击难题 · 配决策图与范本</text>
+
+  <rect x="858" y="92" width="380" height="72" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text class="t-h" x="878" y="119" fill="#5b21b6">3 · _digested/（读透源码）</text>
+  <text class="muted" x="878" y="142">TS 源码机制剖析 · 覆盖矩阵 · 上游同步台账</text>
+
+  <!-- 域 A：核心工作流链路（顶部通栏） -->
+  <rect x="42" y="186" width="1196" height="114" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="62" y="202" width="176" height="22" rx="11" fill="#2563eb"/>
+  <text class="pill" x="150" y="217" text-anchor="middle">域 A · 核心工作流链路（5）</text>
+  <text class="muted" x="252" y="217">一次 change 从模糊想法走到正式归档的源码级 5 段拆解（6 SVG）</text>
+
+  <rect x="62" y="236" width="214" height="48" rx="8" fill="#fff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text class="item" x="76" y="257">03 · explore → propose</text>
+  <text class="muted" x="76" y="274">何时建 change / 提几个</text>
+
+  <rect x="296" y="236" width="214" height="48" rx="8" fill="#fff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text class="item" x="310" y="257">04 · propose → apply</text>
+  <text class="muted" x="310" y="274">生成 artifacts 到就绪</text>
+
+  <rect x="530" y="236" width="214" height="48" rx="8" fill="#fff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text class="item" x="544" y="257">05 · iterate 反复打磨</text>
+  <text class="muted" x="544" y="274">对代码查缺补漏再审</text>
+
+  <rect x="764" y="236" width="214" height="48" rx="8" fill="#fff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text class="item" x="778" y="257">06 · apply → archive</text>
+  <text class="muted" x="778" y="274">实施 tasks 与守卫</text>
+
+  <rect x="998" y="236" width="220" height="48" rx="8" fill="#fff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text class="item" x="1012" y="257">07 · archive → archived</text>
+  <text class="muted" x="1012" y="274">校验合并退役与移目录</text>
+
+  <!-- 箭头串联域 A -->
+  <text x="281" y="264" fill="#2563eb" font-weight="700" font-size="14">→</text>
+  <text x="515" y="264" fill="#2563eb" font-weight="700" font-size="14">→</text>
+  <text x="749" y="264" fill="#2563eb" font-weight="700" font-size="14">→</text>
+  <text x="983" y="264" fill="#2563eb" font-weight="700" font-size="14">→</text>
+
+  <!-- 中排左：域 B 配置与自定义 Schema -->
+  <rect x="42" y="320" width="386" height="260" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="62" y="338" width="186" height="22" rx="11" fill="#0d9488"/>
+  <text class="pill" x="155" y="353" text-anchor="middle">域 B · 配置与自定义 Schema（5）</text>
+
+  <rect x="62" y="372" width="346" height="36" rx="7" fill="#fff" stroke="#5eead4" stroke-width="1.1"/>
+  <text class="item" x="76" y="394">08 · 怎么上手养 config.yaml</text>
+  <text class="tag" x="342" y="394">1 SVG</text>
+
+  <rect x="62" y="415" width="346" height="40" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.3"/>
+  <text class="item" x="76" y="439">13 · 设计/诊断 + 03 全 10 字段范本</text>
+  <text class="tag" x="332" y="439">3 SVG</text>
+
+  <rect x="62" y="462" width="346" height="32" rx="7" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+  <text class="item" x="76" y="482">02 · article-driven（写文章）</text>
+  <text class="tag" x="342" y="482">1 SVG</text>
+
+  <rect x="62" y="500" width="346" height="32" rx="7" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+  <text class="item" x="76" y="520">09 · agent-dev（开发 AI Agent）</text>
+  <text class="tag" x="342" y="520">1 SVG</text>
+
+  <rect x="62" y="538" width="346" height="32" rx="7" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+  <text class="item" x="76" y="558">10 · requirement（PRD 需求工程）</text>
+  <text class="tag" x="342" y="558">1 SVG</text>
+
+  <!-- 中排中：域 C 规模化、校验与长期治理 -->
+  <rect x="448" y="320" width="386" height="260" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="468" y="338" width="186" height="22" rx="11" fill="#d97706"/>
+  <text class="pill" x="561" y="353" text-anchor="middle">域 C · 规模化与长期治理（5）</text>
+
+  <rect x="468" y="372" width="346" height="36" rx="7" fill="#fff" stroke="#fcd34d" stroke-width="1.1"/>
+  <text class="item" x="482" y="394">11 · 防漂移闭环与四招修法</text>
+  <text class="tag" x="740" y="394">1 SVG</text>
+
+  <rect x="468" y="414" width="346" height="36" rx="7" fill="#fff" stroke="#fcd34d" stroke-width="1.1"/>
+  <text class="item" x="482" y="436">14 · 主 specs 上下文缩放策略</text>
+  <text class="tag" x="740" y="436">1 SVG</text>
+
+  <rect x="468" y="456" width="346" height="36" rx="7" fill="#fff" stroke="#fcd34d" stroke-width="1.1"/>
+  <text class="item" x="482" y="478">15 · Flat → Nested 迁移指南</text>
+  <text class="tag" x="740" y="478">1 SVG</text>
+
+  <rect x="468" y="498" width="346" height="36" rx="7" fill="#fff" stroke="#fcd34d" stroke-width="1.1"/>
+  <text class="item" x="482" y="520">17 · 归档前审阅与校验工具面</text>
+  <text class="tag" x="740" y="520">1 SVG</text>
+
+  <rect x="468" y="540" width="346" height="32" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text class="item" x="482" y="560">18 · 上下文腐化与方向漂移边界</text>
+  <text class="tag" x="740" y="560">6 SVG</text>
+
+  <!-- 中排右：域 D + 域 E -->
+  <rect x="854" y="320" width="384" height="94" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="874" y="336" width="166" height="22" rx="11" fill="#7c3aed"/>
+  <text class="pill" x="957" y="351" text-anchor="middle">域 D · 多仓协作实战（1）</text>
+  <rect x="874" y="366" width="344" height="36" rx="7" fill="#fff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text class="item" x="888" y="388">19 · 多仓实战 27 问（store / presets）</text>
+  <text class="tag" x="1144" y="388">4 SVG</text>
+
+  <rect x="854" y="430" width="384" height="150" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="874" y="446" width="176" height="22" rx="11" fill="#dc2626"/>
+  <text class="pill" x="962" y="461" text-anchor="middle">域 E · 安装、升级与生态（3）</text>
+
+  <rect x="874" y="476" width="344" height="30" rx="6" fill="#fff" stroke="#fca5a5" stroke-width="1"/>
+  <text class="item" x="888" y="495">01 · npm vs standalone 启动链路</text>
+  <text class="tag" x="1144" y="495">1 SVG</text>
+
+  <rect x="874" y="511" width="344" height="30" rx="6" fill="#fff" stroke="#fca5a5" stroke-width="1"/>
+  <text class="item" x="888" y="530">16 · 两段式升级与全局技能保护</text>
+  <text class="tag" x="1144" y="530">1 SVG</text>
+
+  <rect x="874" y="546" width="344" height="26" rx="6" fill="#fff" stroke="#fca5a5" stroke-width="1"/>
+  <text class="item" x="888" y="563">12 · 上游路线图与版本演进表</text>
+  <text class="tag" x="1144" y="563">1 SVG</text>
+
+  <!-- 底部建议路线 -->
+  <rect x="42" y="598" width="1196" height="62" rx="10" fill="#0f172a"/>
+  <text x="64" y="625" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">新手推荐阅读顺序：</text>
+  <text x="206" y="625" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="13" fill="#e2e8f0">16（升到最新） → 13/03（把 config.yaml 配对） → 17（归档前怎么查） → 11（怎么不漂移） → 按需进 03–07 / 19</text>
+  <text x="64" y="646" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="11.8" fill="#94a3b8">当前全部 FAQ 基线统一对齐 _digested/README.md（SSOT）；本目录共 43 张 SVG（19/19 专题全覆盖）</text>
+</svg>

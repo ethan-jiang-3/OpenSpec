@@ -12,9 +12,7 @@ agent-dev-driven 已经证明了一件事：**spec-driven 的 4-artifact 框架�
 
 ## 核心设计：3 个 artifact + apply
 
-```text
-proposal → specs → tasks → apply
-```
+![requirement-driven PRD 工作流与避开 specs/ 前缀机制图](figures/01-requirement-driven-flow.svg)
 
 | artifact | 对应 OpenSpec 原生 | 在 requirement-driven 中的内容 |
 |----------|-------------------|-------------------------------|
@@ -65,12 +63,21 @@ apply instruction 明确告诉 agent：
 
 ### 5. 为什么 `id: specs` 保留，但 `generates` 必须避开 `specs/`（改用 `"requirements/**/*.md"`）
 
+先打个比方：OpenSpec 内置的归档合并器只盯着名叫 `specs/` 的“收发室”——凡是放进 `specs/` 的文件，都会被当成“增量变更单”（delta spec）做严格格式验收。而这份 schema 写的是自由格式 PRD，不是变更单；如果强行放进 `specs/`，`openspec validate` 会直接红灯拦截。
+
+所以这里用了一个小巧的解耦技巧：**保留大家熟悉的 `id: specs` 和 `template: spec.md`，但把输出目录改成 `"requirements/**/*.md"`**。这样既保住人脑里的工作流心智模型，又让 PRD 安全绕开 delta 合并器。
+
+<details>
+<summary>硬核依据（点击展开源码契约）</summary>
+
 `templates/spec.md` 是自由格式 PRD（`## Executive Summary` / `## Functional Requirements` / `### FR-1:`），不含 OpenSpec delta 段头（`## ADDED/MODIFIED/REMOVED/RENAMED Requirements` + `### Requirement:` + `#### Scenario:`）。如果沿用 `generates: "specs/**/*.md"`，`Validator.validateChangeDeltaSpecs()`（固定扫描 `<changeDir>/specs/`）和 `openspec archive` 会把生成的 PRD 当作 OpenSpec delta spec 强校验，直接报 **ERROR** 硬失败（`No delta sections found` / `Change must have at least one delta`）。
 
 把 `generates` 改为 **`"requirements/**/*.md"`**（同时保留 `id: specs` 与 `template: spec.md`）正是利用源码的精确契约：
 - `isSpecsArtifactPath(generates)`（`src/core/artifact-graph/outputs.ts:241-244`）只判断规范化后的 `generates` 是否以保留前缀 `specs/` 开头，不看 `artifact.id`；
-- 当 schema 中没有任何 artifact 的 `generates` 落在 `specs/` 下时，`createChange()`（`src/utils/change-utils.ts:171-173, 200`）创建 change 时会自动在 `.openspec.yaml` 写入 `skip_specs: true`；
-- 同时 `instruction-loader.ts:308` 只对 `isSpecsArtifactPath(artifact.generates)` 为真的 artifact 标记 `skipped`，因此 `id: specs`（`generates: "requirements/**/*.md"`）仍正常走 `ready → done`，支持按业务域拆分多份 PRD 文件，且 `openspec validate` 与 `openspec archive` 全程合法通过。
+- 当 schema 中没有任何 artifact 的 `generates` 落在 `specs/` 下时，`createChange()`（`src/utils/change-utils.ts:174-176, 212`）创建 change 时会自动在 `.openspec.yaml` 写入 `skip_specs: true`；
+- 同时 `instruction-loader.ts:326` 只对 `isSpecsArtifactPath(artifact.generates)` 为真的 artifact 标记 `skipped`，因此 `id: specs`（`generates: "requirements/**/*.md"`）仍正常走 `ready → done`，支持按业务域拆分多份 PRD 文件，且 `openspec validate` 与 `openspec archive` 全程合法通过。
+
+</details>
 
 ## 使用方式
 

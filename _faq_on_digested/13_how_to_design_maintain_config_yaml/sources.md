@@ -6,7 +6,12 @@
 
 | 来源 | 支撑的结论 |
 |---|---|
-| [`src/core/project-config.ts`](../../src/core/project-config.ts) | 解析的全部 8 个 `ProjectConfig` 顶层字段（`schema`、`context`、`rules`、`operations`、`references`、`store`、`githubCopilot`、`skillsScope`）；`config.yaml` 优先于 `.yml`；50 KiB context；逐字段 fail-open；未知顶层字段不会进入返回 config；`readConfigParseError()` 供 `openspec validate` 对不可读/非法 YAML 直接退出 1（#2127）。 |
+| [`src/core/project-config.ts`](../../src/core/project-config.ts) | 10 个顶层字段中的 8 个：`ProjectConfigSchema`（7 个：`schema`、`context`、`rules`、`operations`、`store`、`githubCopilot`、`skillsScope`）加独立手解析的 `references`；`config.yaml` 优先于 `.yml`；50 KiB context；逐字段 fail-open；未知顶层字段不会进入返回 config；`readConfigParseError()` 供 `openspec validate` 对不可读/非法 YAML 直接退出 1。 |
+| [`src/core/lifecycle.ts`](../../src/core/lifecycle.ts) | 顶层第 9 字段 `lifecycle`（v2.3.0）：独立严格解析（`uniqueKeys: false`），校验 action/trigger 并供 `apply-change` / `archive-change` / `lifecycle actions` 消费。 |
+| [`src/core/presets/links.ts`](../../src/core/presets/links.ts) | 顶层第 10 字段 `presets`（v2.4.0）：独立严格解析，定义项目级预设目录与别名映射，经 `create` 写入 change `.openspec.yaml` 的 `preset:`。 |
+| [`src/core/project-skills-scope.ts`](../../src/core/project-skills-scope.ts) | `skillsScope: project` 的 AST 保注释读写（`keepsProjectSkills` / `rememberProjectSkills` / `forgetProjectSkills`），供 `init` / `update` 维护项目级 skill 范围。 |
+| [`src/core/templates/workflows/project-config.ts`](../../src/core/templates/workflows/project-config.ts) | v2.4.1（`#2414`）router 参考页：规定显式请求即写持久规则、`store_id` 范围确认，以及 `context`/`rules`/`operations.*.guidance` 分流。 |
+| [`src/commands/doctor.ts`](../../src/commands/doctor.ts) | 诊断 `store` 指针与 `references` 关联健康度；仅对 `references` 推送 `pointer_declarations_inert`（由 `src/core/relationship-health.ts:99` 产出）。 |
 | [`src/core/artifact-graph/instruction-loader.ts`](../../src/core/artifact-graph/instruction-loader.ts) | `generateInstructions()` 读取 project config，只取全局 context 与当前 `rules[artifactId]`，并按全部可用 schema 的 artifact ID 并集校验 rules key。 |
 | [`src/commands/workflow/instructions.ts`](../../src/commands/workflow/instructions.ts) | artifact instructions 的渲染顺序；Apply/Archive instructions 使用 schema/artifacts 与 operation input：project context、`operations.apply/archive.guidance`；artifact rules 仍只属于 artifact instructions。 |
 | [`schemas/spec-driven/schema.yaml`](../../schemas/spec-driven/schema.yaml) | 默认 artifact DAG、artifact instruction、dependencies、template 与 `apply` 的结构。 |

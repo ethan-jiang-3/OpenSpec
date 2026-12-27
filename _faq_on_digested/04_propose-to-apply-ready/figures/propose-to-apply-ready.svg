@@ -37,19 +37,21 @@
   <text x="590" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Propose 如何走到 Apply-Ready</text>
   <text x="590" y="58" text-anchor="middle" class="small">agent 生成 artifacts；CLI 解释 schema 和文件状态；applyRequires gate 决定能否交给 apply</text>
 
-  <rect x="60" y="95" width="220" height="72" class="box" fill="url(#user)" stroke="#cbd5e1"/>
-  <text x="170" y="122" text-anchor="middle" class="label">PRP-01 change input</text>
-  <text x="170" y="146" text-anchor="middle" class="small">name / description</text>
+  <rect x="60" y="95" width="240" height="72" class="box" fill="url(#cli)" stroke="#86efac"/>
+  <text x="180" y="122" text-anchor="middle" class="label">PRP-01 预检 + 输入</text>
+  <text x="180" y="146" text-anchor="middle" class="small">instructions create --json</text>
+  <text x="180" y="160" text-anchor="middle" class="tiny">lifecycle 检查 + 导出 kebab 名</text>
 
   <rect x="350" y="95" width="220" height="72" class="box" fill="url(#agent)" stroke="#93c5fd"/>
   <text x="460" y="122" text-anchor="middle" class="label">PRP-02 new change</text>
   <text x="460" y="146" text-anchor="middle" class="small">openspec new change</text>
 
-  <rect x="640" y="95" width="220" height="72" class="box" fill="url(#fs)" stroke="#fdba74"/>
-  <text x="750" y="122" text-anchor="middle" class="label">PRP-03 metadata/schema</text>
-  <text x="750" y="146" text-anchor="middle" class="small">.openspec.yaml</text>
+  <rect x="640" y="95" width="240" height="72" class="box" fill="url(#fs)" stroke="#fdba74"/>
+  <text x="760" y="122" text-anchor="middle" class="label">PRP-03 metadata/schema</text>
+  <text x="760" y="146" text-anchor="middle" class="small">.openspec.yaml</text>
+  <text x="760" y="160" text-anchor="middle" class="tiny">preset: 或 schema: / skip_specs</text>
 
-  <path d="M280,131 L350,131" class="arrow"/>
+  <path d="M300,131 L350,131" class="arrow"/>
   <path d="M570,131 L640,131" class="arrow"/>
 
   <rect x="60" y="225" width="300" height="88" class="box" fill="url(#cli)" stroke="#86efac"/>

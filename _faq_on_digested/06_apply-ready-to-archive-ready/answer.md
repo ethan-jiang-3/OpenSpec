@@ -2,21 +2,7 @@
 
 ## 一句话
 
-宿主的 apply workflow 是从 planning artifacts 进入真实代码修改的阶段（当前仅分发 skill：Claude 等宿主写作 `/openspec-apply-change`，Codex 写作 `$openspec-apply-change`，装在 `.agents/skills/` 或工具专属 skills 目录）。它的核心循环是：
-
-```text
-选择 change
-  -> status --json 确认 schema / scope / actionContext
-  -> instructions apply --json 获取 contextFiles / operation inputs / tasks / state
-  -> 读取所有 contextFiles
-  -> 逐个执行 pending task
-  -> 改业务代码并运行 task 自带的 verification
-  -> 按 sourcePath + line 更新 tasks.md checkbox
-  -> 必跑 instructions apply --json 确认该 task 已 done 且 progress 递增
-  -> 直到所有 tasks done 或遇到暂停条件
-```
-
-CLI 不直接改业务代码。CLI 提供 apply gate、上下文文件列表、项目 `context`、`operations.apply.guidance`、task progress 和动态指令；agent 读取这些信息后实施代码并更新 checkbox。artifact `rules.*` 只用于生成 planning artifact，不能替代 Apply guidance。
+`apply`（Claude `/openspec-apply-change`、Codex `$openspec-apply-change`）是**从规划文档进入改代码**的阶段：**CLI 只提供 gate、`contextFiles`、项目 `context`、`operations.apply.guidance`、`lifecycle` 检查点与进度计算；改代码、跑验证、勾 checkbox 全由 agent 执行。**（注意：artifact 的 `rules.*` 不会注入 Apply。）
 
 ![Apply 到 archive-ready 的流程](figures/apply-ready-to-archive-ready.svg)
 
@@ -26,8 +12,8 @@ CLI 不直接改业务代码。CLI 提供 apply gate、上下文文件列表、�
 |---|---|---|
 | APP-01 | select change | 根据用户输入、对话上下文、唯一 active change 或用户选择确定 change。 |
 | APP-02 | status check | 运行 `openspec status --change "<name>" --json`，读取 schema、planningHome、changeRoot、actionContext。 |
-| APP-03 | apply instructions | 运行 `openspec instructions apply --change "<name>" --json`，获取 apply runtime 包（含 context 与 operation guidance）。 |
-| APP-04 | state branch | 根据 `state` 分支：`blocked` 停止修 planning，`all_done` 提示**复核/验证**该 change（v1.14.1 #1791 起**不再**直接建议 archive），`ready` 继续实施。 |
+| APP-03 | apply instructions | 运行 `openspec instructions apply --change "<name>" --json`，获取 apply runtime 包（含 `context`、`operationGuidance` 与可选 `lifecycle` / `lifecycleError`）。 |
+| APP-04 | state branch | 根据 `state` 分支：`blocked` 停止修 planning，`all_done` 提示先**复核/验证**该 change（不再直接催 archive），`ready` 继续实施。 |
 | APP-05 | read contextFiles | 读取 `contextFiles` 中所有 artifact 文件，不能凭记忆写代码。 |
 | APP-06 | show progress | 展示 schema、progress、remaining tasks 和 CLI 返回的 instruction。 |
 | APP-07 | pick pending task | 从 `tasks` 中选择下一个未完成 task。 |
@@ -106,7 +92,10 @@ openspec instructions apply --change "<name>" --json
 | `tasks` | 从 tracking file 解析出的 task 列表和 done 状态；v1.14.0 起每个 task 还带 `sourcePath` 和 1-based `line`，指向该 checkbox 在 tracking file 中的确切位置。 |
 | `missingArtifacts` | 缺 required artifact 时才出现。 |
 | `instruction` | schema apply 阶段的动态指导。 |
-| operation inputs | 项目 `context` 与 `operations.apply.guidance`（如配置）；这是 Apply 专属项目指引，不是 `rules.apply`。 |
+| `context` & `operationGuidance` | 项目 `context` 与 `operations.apply.guidance`（精确 JSON 键名为 `operationGuidance`，如配置）；这是 Apply 专属项目指引，不是 `rules.apply`。 |
+| `lifecycle` / `lifecycleError` | v2.3.0 起：`lifecycleError` 存在时立即停下报告 `issues`/`fix`；`lifecycle.before` 仅在首次 `state: "ready"` 执行一次，`lifecycle.completed` 仅在 `all_done` 执行一次（`pause` 不跑）；**每勾完一个 task 重跑 `instructions apply` 时忽略 `lifecycle`**（`apply-change.ts:105-106,127,141-142`）。 |
+
+`ready` 分支开始前，若返回了 `lifecycleError`，先报告 `issues` 与 `fix` 并立即停下；若返回了 `lifecycle.before`，按 `lifecycle.handling` 执行一次（后续每勾完一个 task 的重跑**忽略 `lifecycle`**）；`all_done` 且存在 `lifecycle.completed` 时执行一次（中途 `pause` 绝不触发 `completed`）。
 
 默认 `spec-driven` 的 context files 通常包括：
 
@@ -120,6 +109,8 @@ tasks.md
 不同 schema 可以返回完全不同的 `contextFiles`，所以 agent 不能硬编码文件名。
 
 ## Step 4：按 state 分支
+
+![Apply 三态门控与 Lifecycle 检查点](figures/apply-state-and-lifecycle.svg)
 
 `instructions apply` 可能返回三种主要状态：
 
@@ -144,7 +135,7 @@ design   -> technical decisions / constraints
 tasks    -> implementation checklist
 ```
 
-agent 不应该只靠聊天记忆或 change name 实施。除逐一读取 `contextFiles` 外，还应遵循 operation input 中的 project context/guidance。OpenSpec 的工程取舍就是让真实上下文落在文件里，再由 CLI 明确告诉 agent 读哪些文件。
+agent 不应该只靠聊天记忆或 change name 实施。除逐一读取 `contextFiles` 外，还应遵循返回的 `context` 与 `operationGuidance`。OpenSpec 的工程取舍就是让真实上下文落在文件里，再由 CLI 明确告诉 agent 读哪些文件。
 
 ## Step 6：展示进度，然后开始 task loop
 
@@ -299,33 +290,12 @@ Completed this session:
 | [`../../_digested/internal-spec-driven/03-apply-实施执行.md`](../../_digested/internal-spec-driven/03-apply-实施执行.md) | apply gate、checkbox、实施循环、暂停条件 |
 | [`../04_propose-to-apply-ready/answer.md`](../04_propose-to-apply-ready/answer.md) | apply-ready 的前置状态 |
 
+<details>
+<summary>硬核细节与源码依据（v1.13–v2.3 增量规则）</summary>
 
-## v1.13.0 补充：apply 遇到无 delta spec 的 change 会警告
+- **无 delta spec 警告（v1.13.0）**：`openspec instructions apply --change <name>` 遇到缺 spec delta 且未设 `skip_specs: true` 时，text 与 `--json` 均会在 `warnings` 里告警，提示补写 specs 或在 `.openspec.yaml` 显式写 `skip_specs: true`。
+- **任务源定位与折行续行（v1.14.0 `#1994` + v2.0.0 `#2228`）**：`tasks[]` 带 `sourcePath` 与 1-based `line`（`parseLocatedTaskLines`，`src/utils/task-progress.ts:126-150`）；同一 Markdown 段落内的折行续行（去掉尾 `\`）以单空格拼入 `description`，不增任务计数。归档进度判定亦通过 `findTrackedTasksArtifact()`（`src/utils/task-progress.ts:171-177`）认 `apply.tracks`。
+- **`all_done` ≠ 可直接归档（v1.14.1 `#1791`）**：`all_done` 改为提示 `All tracked tasks are complete. Review or verify the change as appropriate before archiving.`；仅归档后才做的步骤放入 `## Workflow follow-up` 纯 bullet 段（不计入进度）。
+- **`lifecycle` 检查点（v2.3.0，`src/core/templates/workflows/apply-change.ts`）**：`lifecycleError` 立即停下（`:105`）；`before` 仅在首次 `state: "ready"` 执行一次（`:73,76,106`）；`completed` 仅在 `all_done` 执行一次（`:76,141-142,214`）；每条任务完成后的重跑**忽略 `lifecycle` 与 `lifecycleError`**（`:127`）；中途 `pause` 不触发 `completed`。
 
-`openspec instructions apply --change <name>` 之前只要 tasks 存在就报 ready，哪怕完全没有 spec delta——而这正是 `openspec validate` 拒绝的状态（`8ba4ac1b`）。v1.13.0 起 text 与 `--json` 都会警告，并给出两条出路：补写 specs，或在 `.openspec.yaml` 显式声明 `skip_specs: true`。纯重构/文档类 change 如果确实无行为变化，走后者是合法路径。
-
-## v1.14.0 与 v2.0.0 补充：任务带源定位、折行续行拼接，且归档进度判定 schema-aware
-
-- **apply 任务源定位与折行续行解析**（v1.14.0 `#1994` + v2.0.0 `#2228`）：`instructions apply --json` 的每个 task 带 `sourcePath` + 1-based `line`（`parseLocatedTaskLines`，见 `src/utils/task-progress.ts:126-150`）；同一 Markdown 段落内未遇到空行、标题、围栏、块引用、HTML 声明或下一个列表项的折行续行（含去掉尾部硬换行 `\`）会以单空格拼接到 `description`，避免折行任务只剩半句话，同时 `line` 保持在复选框行、任务总数不变。apply workflow 每勾完一条都必须重跑 `instructions apply` 核对进度。
-- **归档前的任务进度改 schema-aware**（`fb1b876`）：`getTaskProgressForChange` 通过 `findTrackedTasksArtifact()`（`src/utils/task-progress.ts:171-177`）认 schema 的 `apply.tracks` 配置，不再硬编码 `tasks.md`。
-
-## v1.14.1 补充：`all_done` 只说明跟踪任务完成，不说明可以归档
-
-`instructions apply` 的 `all_done` 状态以前配的那句祝贺暗示"实施完了就该归档"。v1.14.1（#1791）把它改成分离的两件事：
-
-```text
-All tracked tasks are complete.
-Review or verify the change as appropriate before archiving.
-```
-
-配套的是 tasks.md 模板末尾新增的 `## Workflow follow-up` 段：**只有归档之后才能做的步骤**（部署验证、清理临时开关、回填指标之类）应该写成一串纯项目符号放在这里——它们不是 checkbox，因此不计入 `progress`，也就不会让 `all_done` 永远差一步。
-
-对「apply-ready → archive-ready」这条主线的意义：
-
-| 阶段 | 该看什么 |
-|---|---|
-| 实施中 | `progress.complete/remaining` + 每个 task 的 `sourcePath`/`line` |
-| 实施完（`all_done`） | 先复核或跑 verify，再看 follow-up 项是否需要在归档前处理 |
-| 归档 | `openspec archive` 自己的检查（任务、validate、spec 更新确认）——不因为 `all_done` 就跳过 |
-
-换句话说：**`all_done` 是 apply 的终点，不是 archive 的入口条件**。被放在 `## Workflow follow-up` 里的内容本来就不该拦住归档，而被误勾掉的 task 也不该因为 `all_done` 而免检。
+</details>

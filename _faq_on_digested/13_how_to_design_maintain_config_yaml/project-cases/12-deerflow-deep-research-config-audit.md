@@ -22,7 +22,11 @@ next_read:
 
 # 12 — DeerFlow Deep Research：程序/Graph 控制 Flow 的 config 归位审计
 
-来源：`/Users/bowhead/ai_deerflow_deep_research/openspec/config.yaml`。
+来源：`ai_deerflow_deep_research` 仓 `openspec/config.yaml`（本地审计样本）。
+
+> **先看最终结论**：本案例严格为 **additions-only（只添加）**——现有 `context` 6–54、`rules.proposal/specs/design/tasks` 全部原样保留，仅在 `rules.design` 追加一条 rule（因 `deep-research-agent-charter` spec 与 checker 锁定了现有触发词与路由）。
+>
+> **3 行术语速查**：`B2` = 程序/Graph（Python `StateGraph`）控制流程、模型只做受限 Node；`WriterRole` = 允许写特定状态字段的所有者；`mirror 边界` = 上游 `backend/`/`frontend/` 镜像目录默认不修改。
 
 ## 项目是什么
 
@@ -38,7 +42,7 @@ DeerFlow Deep Research 是建立在 DeerFlow 2.1 上的下游深度研究产品�
 
 > 目的不是压缩文字本身，而是让每段信息由正确的 owner 在正确阶段消费。对 B2 而言，尤其不能把 graph、state 或 node contract 的运行时权威误放进 `openspec/config.yaml`。
 
-> **先看这一结论：**前面的归位分析是未来 context-budget/governance change 的诊断材料，**不是当前配置的删除或搬迁清单**。本次建议严格是 additions-only：`context` 6–54、`rules.proposal` 58–62、`rules.specs` 64–65、现有 `rules.design` 67–68 和 `rules.tasks` 70–71 全部原样保留；只在 `rules.design` 数组追加后文的一条 rule。policy 名称、触发条件、`## Workflow Outcome Review`、`## Node Agent Review` 和 `Change Focus` 都不改。
+> **说明**：下表是未来 context-budget 变更的诊断材料，**不是本次要删除或搬迁的内容**。
 
 ## Context 归位
 

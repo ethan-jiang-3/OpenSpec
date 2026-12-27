@@ -21,7 +21,11 @@ next_read:
 
 # 10 — Deep Research Tool：MD/Agent 控制 Flow 的 config 归位审计
 
-来源：`/Users/bowhead/ai_tool_deepresearch/openspec/config.yaml`。
+来源：`ai_tool_deepresearch` 仓 `openspec/config.yaml`（本地审计样本）。
+
+> **先看最终结论（防前后撕裂）**：本案例最终建议为**极窄修改——仅替换 `rules.design` 第 183 行**，补齐三条 Evolution Directions 的精确路径；`context` 第 51–60 行**必须原样保留**（已被 accepted spec 与回归测试锁定，下文早期“建议移走”的分析已撤回）。
+>
+> **3 行术语速查**：`B1` = MD/Agent 控制流程、传统程序做确定性 Gate；`Source of Record` = 唯一权威事实源；`Evolution Directions` = 该项目的三条架构演进原则路由。
 
 ## 项目是什么
 

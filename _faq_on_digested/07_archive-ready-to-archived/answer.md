@@ -2,25 +2,20 @@
 
 ## 一句话
 
-`openspec archive` 是 change 生命周期的收束动作。它不实施业务代码，而是把已经完成的 change 从“增量工作区”吸收到“正式 capability 基线”：
-
-```text
-选择 active change（解析 store-aware root）
-  -> 验证 change 目录存在
-  -> 验证 proposal / delta specs
-  -> 按 schema apply.tracks 检查 tasks 进度并必要时确认
-  -> 预检 archive 目标目录可用，查找 change/specs 下的 delta specs
-  -> 在内存中预构建全部 rebuilt main specs（RENAMED → REMOVED → MODIFIED → ADDED）
-  -> 展示预演告警并请求确认（除非 --yes）
-  -> 在写任何文件前校验全部 rebuilt main specs
-  -> 复检并独占声明 archive 目标目录，捕获 captureSpecSnapshots
-  -> 写回或退役 openspec/specs/（失败走 restoreSpecSnapshots 回滚）
-  -> 移动 change 到 openspec/changes/archive/YYYY-MM-DD-<name>/
-```
-
-主角是 CLI。`ArchiveCommand.execute()` 负责验证、合并和移动；agent 或用户负责选择 change、确认 warnings，并理解是否跳过了 spec updates。capability 支持嵌套相对路径（如 `identity/session`），根级 `changes/<change>/specs/spec.md` 会被 validate/archive 拒绝。宿主侧仅投递 skill（Claude 等写作 `/openspec-archive-change`，Codex 写作 `$openspec-archive-change`），归档工作流会先尝试读取 `openspec instructions archive --change <name> --json` 注入的 project `context` 与 `operations.archive.guidance`。
+`archive` 是 change 生命周期的收束动作：把已完成的增量 change 校验、合并进正式主 `specs/`，并移到 `openspec/changes/archive/YYYY-MM-DD-<name>/`。**它有两条路径：AI agent 走 `/openspec-archive-change`（智能合并 + `change.archive.*` lifecycle 检查点 + `operations.archive.guidance`）；人类/脚本直接跑 `openspec archive`（确定性合并，自 v2.3.0 `#2326` 起 `--help` 已标为维护模式）。**
 
 ![Archive-ready 到 archived 的流程](figures/archive-ready-to-archived.svg)
+
+### 先选路径：你走哪一条归档？
+
+![OpenSpec 归档双路径对照](figures/archive-dual-paths.svg)
+
+| 你是谁 | 走哪条路径 | 核心特点 |
+|---|---|---|
+| **AI agent（日常推荐）** | `openspec-archive-change` skill（Claude `/openspec-archive-change`、Codex `$openspec-archive-change`） | **不调 `openspec archive` CLI**；消费 `context` + `operationGuidance` + `change.archive.{before,completed}` lifecycle 检查点；遇 `lifecycleError` 停下；inline 智能同步主 specs 后再 `mv` |
+| **人类 / CI 脚本** | `openspec archive [change-name]`（**v2.3.0 `#2326` 起 `--help` 标为维护模式 `#2033`**） | 纯 TypeScript 确定性合并（`RENAMED → REMOVED → MODIFIED → ADDED`）；无 `lifecycle` 钩子；带写前全量校验、快照与尽力回滚 |
+
+> **下文主讲 `ArchiveCommand.execute()` 的确定性合并与安全回滚机制**（这是理解“为什么归档不会半途损坏主 specs”的硬核底层）；skill 路径详见 [`answer-arc-opsx.md`](answer-arc-opsx.md)。capability 支持嵌套相对路径（如 `identity/session`），根级 `changes/<change>/specs/spec.md` 会被直接拒绝。
 
 图中编号说明：
 
@@ -181,9 +176,19 @@ exists  target 是否已存在
 
 如果没有 change specs，archive 仍然可以完成，只是不会更新主 specs。v1.7.0 还允许 metadata 明确声明 `skip_specs: true` 来表达“没有 spec-level 行为变化”；它不得与非隐藏 delta spec 文件共存，不能拿来跳过真实行为变更。
 
-## Step 6：确认是否更新主 specs
+## Step 6：内存预构建 rebuilt specs（先算完、收集告警，再提问！）
 
-如果找到 spec updates，CLI 会显示：
+在弹确认框**之前**，CLI 已经对所有 pending spec 调用了 `buildUpdatedSpec(update, changeName)` 完成内存预构建与丢弃内容告警收集（所以那些 `"not carried into the main spec"` 的告警会**先于**提问出现）：
+
+```text
+buildUpdatedSpec(update, changeName) -> { rebuilt content, operation counts, warnings }
+```
+
+只要其中任何一个 spec 在构建阶段失败，CLI 会输出 `Aborted. No files were changed.`，并且不会移动 change。这一步提供了关键安全边界：多 spec change 中，如果第二个 spec 合并失败，第一个 spec 不会先被写入。
+
+## Step 7：确认是否更新主 specs（默认值 Yes）
+
+预构建完成后，CLI 显示待更新清单与告警：
 
 ```text
 Specs to update:
@@ -191,44 +196,9 @@ Specs to update:
   billing: create
 ```
 
-没有 `--yes` 时会询问：
+没有 `--yes` 时询问 **`Proceed with spec updates? (Y/n)`**（默认值是 **Yes**，回车即继续，拒绝需显式输入 `n`）。确认后 CLI 会复核输入 fingerprint 未在等待期间变化。
 
-```text
-Proceed with spec updates? (Y/n)
-```
-
-如果用户拒绝，CLI 会打印：
-
-```text
-Skipping spec updates. Proceeding with archive.
-```
-
-然后仍然移动 change 到 archive。这个行为要记清楚：**archived 不必然意味着主 specs 被更新**，如果用户拒绝或使用 `--skip-specs`，delta specs 只会保留在 archived change 里。
-
-## Step 7：构建 rebuilt specs，先准备再写入
-
-**顺序容易记反**：CLI 不是"问完再算"，而是**先算完再问**。在弹确认之前，它已经对所有 pending spec 调用了 `buildUpdatedSpec(update, changeName)`（源码注释：`Build the proposed updates before asking permission to apply them … so the confirmation must come after this preview`）——所以那些 "not carried into the main spec" 的告警是**先于**提问出现的。用户答 `n` 只是跳过写入，前面这一轮预演不会撤回。即：
-
-```text
-buildUpdatedSpec(update, changeName)
-```
-
-得到：
-
-```text
-rebuilt content
-operation counts
-```
-
-只要其中任何一个 spec 在构建阶段失败，CLI 会输出：
-
-```text
-Aborted. No files were changed.
-```
-
-并且不会移动 change。
-
-这一步提供了一个重要安全边界：多 spec change 中，如果第二个 spec 合并失败，第一个 spec 不会先被写入。
+如果用户拒绝，CLI 打印 `Skipping spec updates. Proceeding with archive.` 后仍会移动 change 到 archive。**切记：archived 不必然意味着主 specs 被更新**——拒绝确认或使用 `--skip-specs` 时，delta specs 只会留在归档目录里。
 
 ## Step 8：合并 delta operations
 
@@ -286,7 +256,7 @@ YYYY-MM-DD-<changeName>
 
 例如 `2026-06-14-add-oauth-login`，目标路径为 `<changesDir>/archive/YYYY-MM-DD-<changeName>/`。
 
-注意执行时序：`ArchiveCommand.execute()` 在查找/合并 specs **之前**（`archive.ts:1677`）就先调用一次 `assertArchiveDestinationAvailable()`，并在全部 rebuilt specs 内存校验通过后、**写入任何主 spec 之前**（`archive.ts:1975-1977`）再次调用 `assertArchiveDestinationAvailable()` + `claimArchiveDestination()`，紧接着才执行 `captureSpecSnapshots()` 与主 spec 写入/退役。因此如果目标归档目录已存在，archive 会在**动任何主 spec 之前**直接中止：
+注意执行时序：`ArchiveCommand.execute()` 在查找/合并 specs **之前**（`archive.ts:1685`）就先调用一次 `assertArchiveDestinationAvailable()`，并在全部 rebuilt specs 内存校验通过后、**写入任何主 spec 之前**（`archive.ts:1983-1985`）再次调用 `assertArchiveDestinationAvailable()` + `claimArchiveDestination()`，紧接着才执行 `captureSpecSnapshots()`（`:2011`）与主 spec 写入/退役。因此如果目标归档目录已存在，archive 会在**动任何主 spec 之前**直接中止：
 
 ```text
 Archive 'YYYY-MM-DD-<changeName>' already exists.
@@ -316,21 +286,7 @@ Applying changes to openspec/specs/user-auth/spec.md:
 
 这一步之后，`openspec/specs/` 代表新的 formal baseline。对新 capability，delta 中可读的 `## Purpose` 会随 archive 写入新 main spec（v2.1.1 `#2267` 起 `buildSpecSkeleton()` 在 `## Purpose` 标题后固定输出一个空行，与标准 Markdown 排版一致）；只有缺失或不可读时才回退 TBD placeholder，既有 main spec 的 Purpose 不会被 delta 覆盖。
 
-**v1.11.0 起**：`openspec validate` 会检测这个 archive 写入的 placeholder（`TBD - created by archiving change ...`），默认给出 WARNING，`--strict` 下报 error。检测使用与 writer 相同的定义常量（`PURPOSE_PLACEHOLDER_PREFIX` + `PURPOSE_PLACEHOLDER_SUFFIX`），所以 spelling 不会漂移。fence 内的引用不计，`TBD`/`TODO` 在 Purpose 开头也匹配，在句子中间则视为有效 Purpose。后续 explore/propose 都应该以这里为当前 capability 基线。
-
-> **v1.8.0 归档/同步边界。** 完全一致的 early-synced ADDED、MODIFIED、REMOVED、RENAMED 会作为幂等 no-op 被接受；近似命中（大小写、空白或不同内容）仍是错误。archive JSON 也可返回 warnings。已有日期前缀的 change 不会被再次叠加日期。
->
-> **v1.8.0 追加。** ① 若 change 的 REMOVED 拿掉某 capability 最后一个 requirement，原本的 "Spec must have at least one requirement" 中止可在 `.openspec.yaml` 声明 `retire_capabilities: true`（与 `schema:` 并存）后变成**删除该 capability 的 main spec**；没有 marker 时行为不变，错误信息会指明这个出路。`--no-validate` 永不触发退役。② archive 在无法交互提问（agent 的 stdin closed）时，会给出需要哪个 flag 与携带原 flags 的可重跑命令（如 `openspec archive <name> --skip-specs --yes`）；不带 change 名时从旧版 exit 0 吞错改为 exit 1 请求 change 名。
->
-> **v1.9.0 追加。** 非 TTY（stdout 或 stdin 不是终端）时 confirm 走纯文本、不写 ANSI；无 change 名时要求先传入名字，不画交互菜单。重建 spec 保留 `## Requirements` 周围空行，文件末尾恰好一个 LF。
->
-> **v1.10.0 退役三分支（含 v2.1.1 `#2266` 精确判定）。** REMOVED 清空最后一个 requirement 时，不要把 “加 marker” 当万能修复：
->
-> 1. **仅缺授权 marker**：main spec 除可理解的 Purpose/Requirements 外没有残留内容，错误才建议在 `.openspec.yaml` 加 `retire_capabilities: true`。
-> 2. **存在 unaccounted content**：例如 `## Notes`、orphan text、真 HTML 块或残余 `###` heading（注：v2.1.1 `#2266` 起，requirement 正文或列表续行里以 `<` 开头的普通文本——如 `<50ms` 或 `<capability>` 占位符——只要 `mayBeRawHtml()` 判定不是 HTML 块起始或独立标签，均作为正常正文放行，不再误判为 unaccounted content 阻断退役）。archive 会列出真正无法归属的 blocking lines；必须先迁移、删除或归位这些内容。此时 marker 也无效，提示不会误导你去加 marker。
-> 3. **marker 存在但不可 honor**：YAML 形状、boolean 类型或 schema resolution 无效时，archive 同时报告具体 reason；不会把无效 metadata 当删除授权。
->
-> blocking content 输出会移除控制字符、每行最多展示 200 字符，只列前三行并报告剩余数量；marker reason 也会清理控制字符，避免终端注入。修好内容与 metadata 后再重跑，`--no-validate` 仍不会触发退役。
+**v1.11.0 起**：`openspec validate` 会检测 placeholder（`TBD - created by archiving change ...`），默认 WARNING、`--strict` 报 error。**v1.8.0–v2.1.1 关于退役、非 TTY 与幂等同步的细节见文末「硬核细节与源码依据」。**
 
 ## Step 12：移动 change 目录
 
@@ -375,21 +331,17 @@ Claude 的 `/openspec-archive-change`（Codex 写作 `$openspec-archive-change`�
 6. mkdir -p "<planningHome.changesDir>/archive" + 再次检查目标不存在 + mv "<changeRoot>" ...
 ```
 
-它还可能调用 `openspec-sync-specs` 做 agent-driven sync。这个 sync 路径和 CLI 的 programmatic `buildUpdatedSpec()` 不同：agent 会读 delta spec 和 main spec，然后智能合并。
-
-> **v1.6.0 变更**：OPSX archive template 有重要加固——① sync 必须 **inline** 执行（不等完成绝不 mv，防止 changeRoot 被移走后 sync 读不到文件）；② sync prompt 新增 **Cancel** 选项；③ sync 完成后必须对**全部 capability** 重新验证（ADDED 存在、MODIFIED 含变更且其他 scenario 完整、REMOVED 消失、RENAMED 用新名），任何 mismatch 都停止 archive。main spec 路径也改用 store-aware `planningHome.root`。
->
-> **v1.14.0 追加（`0ff63dba`）**：阻塞语义收紧——sync 报告任何 stop/blocking 条件时**视为 sync 失败，立即停止归档**：不做 post-sync 内容比对、不移动 `changeRoot`，一切未动，用户修复后可直接重跑。sync 成功后还有结构验证：主 spec 不得残留 `## ADDED/MODIFIED/REMOVED/RENAMED Requirements`；REMOVED 的 requirement 必须已删；retire 掉的 capability（最后一个 requirement 被移除、`## Requirements` 变空）其主 spec 被删除而非留空。模板同时明确 inline sync 的时序约束：不得把 sync 委托后台——否则 step 5 移走 `changeRoot` 会留下"已归档但主 specs 没更新"的状态。
+它还可能调用 `openspec-sync-specs` 做 agent-driven sync。v2.3.0 起该 skill 还在入口消费 `lifecycleError`（停下，`archive-change.ts:147`）、`lifecycle.before`（写前执行一次，`:22`），并在 `mv` 完成后执行 `lifecycle.completed`（`:219`）。sync 必须 **inline** 执行、遇 stop/blocking 立即停止且成功后全量校验主 spec 结构（严禁委托后台）。
 
 所以读源码时要分层：
 
 | 路径 | 负责什么 |
 |---|---|
-| `openspec archive` CLI | 程序化 validate、merge、move。 |
-| 宿主 archive 模板 | 指导 agent 做 archive instructions、status/sync assessment/user confirmation/move。 |
+| `openspec archive` CLI（维护模式 `#2033`） | 程序化 validate、merge、move（无 `lifecycle`）。 |
+| `openspec-archive-change` skill 模板 | 指导 agent 做 `lifecycle`、archive instructions、status/sync assessment/user confirmation/move。 |
 | `openspec-sync-specs` 模板 | agent-driven spec merge，可独立于 archive 调用。 |
 
-本 FAQ 的主线是 CLI；OPSX 差异见 [`answer-arc-opsx.md`](answer-arc-opsx.md)。
+本 FAQ 的主线是 CLI；skill 路径差异见 [`answer-arc-opsx.md`](answer-arc-opsx.md)。
 
 ## 三方分工
 
@@ -413,9 +365,9 @@ Claude 的 `/openspec-archive-change`（Codex 写作 `$openspec-archive-change`�
 
 不一定。`--skip-specs` 或用户拒绝 spec updates 时，change 仍会 archive，但主 `openspec/specs/` 不会吸收 delta。
 
-### 误区 4：CLI archive 和 `/openspec-archive-change` 是同一个东西
+### 误区 4：CLI archive 和 `openspec-archive-change` 是同一个东西
 
-不是。CLI 是程序执行路径；OPSX 是 agent 操作模板。它们目标相近，但内部步骤和合并方式不完全相同。
+不是。CLI 是程序执行路径（维护模式 `#2033`）；`openspec-archive-change` 是 agent 操作技能。它们目标相近，但内部步骤和合并方式不同。
 
 ### 误区 5：archive 是可逆操作
 
@@ -445,46 +397,18 @@ Claude 的 `/openspec-archive-change`（Codex 写作 `$openspec-archive-change`�
 | [`../../_digested/internal-spec-driven/04-archive-归档合并.md`](../../_digested/internal-spec-driven/04-archive-归档合并.md) | archive validate/merge/move 机制消化 |
 | [`../06_apply-ready-to-archive-ready/answer.md`](../06_apply-ready-to-archive-ready/answer.md) | archive-ready 的前置状态 |
 
+<details>
+<summary>硬核细节与源码依据（退役三分支、回滚边界、CRLF、frontmatter、symlink 与版本演进）</summary>
 
-## v1.13.0–v1.13.1 补充：archive 正确性大修
+- **维护模式声明（v2.3.0 `#2326` / `src/cli/index.ts:630`）**：`openspec archive` 的确定性合并处于维护模式（`#2033`），日常建议 AI agent 走 `openspec-archive-change`。
+- **幂等 sync 与非 TTY（v1.8.0–v1.9.0）**：完全一致的 early-synced `ADDED`/`MODIFIED`/`REMOVED`/`RENAMED` 视为幂等 no-op（大小写/空白近似命中仍报错）；无交互 TTY 时打印可重跑命令并以 exit 1 退出；重建 spec 保留 `## Requirements` 周围空行与单一末尾 LF；已有 `YYYY-MM-DD-` 前缀不重复叠加。
+- **退役三分支（v1.10.0 + v2.1.1 `#2266`）**：REMOVED 清空最后一个 requirement 时：① 仅缺授权 marker → 建议写 `retire_capabilities: true`；② 存在 `unaccounted content`（`## Notes` / orphan 文本 / 真 HTML 块 / 残余 `###` heading）→ marker 无效，必须先清理（`#2266` 放行普通文本中 `<50ms`、`<capability>` 续行）；③ marker 不可 honor → 报告 reason 且不授权删除。`--no-validate` 永不触发退役。
+- **parser 正确性大修（v1.13.0–v1.13.1）**：支持 `*`/`+` 列表标记与多段重复 delta section；拒绝仅大小写不同的 requirement 名、畸形 `RENAMED` 与不可读 delta；fence 内空行不再被改写。
+- **Windows 回退、CRLF 与剪裁（v1.13.2–v1.14.0）**：staging rename 遇 `EPERM`/`EXDEV` 改走 `copyThenRemoveDirectory`（fingerprint 防复制窗口并发写入）；回滚仅剪裁本次自建的 capability 目录；`matchLineEnding(rebuilt, previous)` 保留既有文件 CRLF。
+- **归档已成功但退役清理失败（v1.14.1 `#1792`）**：错误码 `archive_retirement_cleanup_failed`（`src/core/archive.ts:350`）——此时 `changeRoot` **已经移走**，切勿重跑 archive，应按诊断列出的所有 recovery path 逐一清理残留备份。
+- **delta 丢弃文本与顶部 YAML frontmatter（v1.14.2 `#2054` + v2.1.1 `#2273`）**：首个 `## ` 前正文、首个 requirement 前散文与额外 `## ` 段不会进主 spec（`validate` 告警，`--strict` 报错）；第 1 行顶部 YAML frontmatter 在 `validate --strict` 下豁免，`archive` 仅提示留在 change。
+- **symlink 边界（v1.14.2 `#2052` + v1.14.3）**：`openspec/`、`changes/`、`specs/` 本身与单条 `spec.md` 可为 symlink（`spec-path-containment.ts` 判定），但 `archive/` **不允许**是 symlink。
+- **默认确认 Yes**：`Proceed with spec updates? (Y/n)` 回车即继续，拒绝需显式输入 `n`。
+- **`openspec-archive-change` skill 加固（v1.6.0 / v1.14.0 / v2.1.1 / v2.3.0）**：写主 spec 前预检归档目标冲突（`#2277`）；sync 必须 inline（严禁后台），遇 stop/blocking 立即停止且成功后全量核验主 spec 结构；`lifecycleError` 停下（`:147`）、`lifecycle.before`（`:22`）、`mv` 后 `lifecycle.completed`（`:219`）。
 
-如果曾遇到「validate 通过、archive 报成功、但 main spec 没变」的情况，大概率是 v1.13.0 修掉的 parser bug：`*`/`+` 列表标记的 REMOVED/RENAMED 被静默忽略、重复 delta section 只应用一份。升级后这些写法全部生效。同时 archive 现在会：拒绝仅大小写不同的 requirement 名（`767d63c9`）、拒绝 merge path 读不到的 delta 文件（`e01ed070`）、fence 内空行不再被重写（`aedf4d0c`）。完整修复表见 `_digested/workflows/09-archive.md`。
-
-## v1.13.2–v1.14.0 补充：Windows 回退、CRLF 保持与 sync 阻塞语义
-
-- **Windows EPERM/EXDEV 回退重写**（`ba0f5087`）：`archive.ts` 的 staging rename 遇 EPERM/EXDEV 时改走 `copyThenRemoveDirectory`（源 → dest 复制后再删源）；fingerprint 检测复制窗口内的写入中断；`captureSpecSnapshots`/`restoreSpecSnapshots` 支持回滚。非 EPERM/EXDEV 的 staging 失败仍保持源目录不动。
-- **新建 spec 的回滚剪裁**（`f2812f6d`）：回滚只删本次自己创建的 capability 目录；已存在的空目录保留。
-- **CRLF 保持**（`1d35e908`）：新模块 `src/utils/line-endings.ts`，specs-apply 写回时 `matchLineEnding(rebuilt, previous)`——已有文件保持其行尾，只有新文件才写 LF。Windows 仓库升级后 archive 不再产生全文件行尾 diff。
-- **归档工作流的任务进度改 schema-aware**（`fb1b876`）：workflow 模板读 schema `apply.tracks` 的进度（含自定义任务文件/glob），不再误报"未完成"。
-- **OPSX 模板的 sync 阻塞语义与 sync 后结构验证**（v1.14.0，`0ff63dba`）：见 Step 14 的 v1.14.0 追加——sync 失败立即停止归档、不移 `changeRoot`，可修复后重跑。
-
-## v1.14.1–v1.14.3 补充：三类"归档看起来成功"的现实
-
-### 1. 归档成功、清理失败（v1.14.1，#1792）
-
-退役某 capability 之后要清理备份，这一步在**目录已移走之后**执行。它失败时以前报通用 `archive_error`，且文案说"每个列出的备份都被保留"——部分成功时这句话不成立。现在错误码是 `archive_retirement_cleanup_failed`，文案把两件事分开：
-
-| 事实 | 含义 |
-|---|---|
-| The change **was** archived | changeRoot 已经移走，重跑 archive 不会回到从前 |
-| retirement cleanup did not complete | 备份可能只删了一部分，要按诊断里列出的**所有** recovery path 逐个检查 |
-
-所以看到这个错误码不要"再 archive 一次"，去 `openspec/changes/archive/` 确认结果，再按 recovery path 处理残留。
-
-### 2. 文本被 delta 合并丢掉与顶部 YAML frontmatter（v1.14.2 `#2054`，v2.1.1 `#2273`）
-
-`openspec archive` 的 programmatic merge 只搬 delta 段里的 requirement。三类文本永远进不了主 spec：第一个 `## ` 之前的正文、`## ADDED/MODIFIED Requirements` 里第一个 requirement 之前的散文、Purpose 与四类 delta 段之外的任何 `##` 段（`## Notes` 之类）。它们在 `validate` 中触发 WARNING（`--strict` 失败），在 `archive` 中打印丢弃告警。
-
-**v2.1.1 `#2273` 例外**：位于 delta 文件第 1 行的顶部 **YAML frontmatter** 在 `openspec validate --strict` 下被豁免（不作为 `unappliedContent` 报错），方便团队在 delta 文件头挂自定义元数据；`openspec archive` 合入时仍不把 frontmatter 带入主 spec，仅输出一条明确提示（`<specName> - frontmatter (line 1) is not carried into the main spec. It stays with the change.`）。
-
-**搬运结果没变**，只是丢失不再无声。真想让内容进主 spec：挪进 requirement（或新 capability 的 `## Purpose`）；只服务本次变更的说明则留在 proposal/design 或 frontmatter。
-
-### 3. 归档时的 symlink 边界（v1.14.2，#2052）
-
-`openspec/`、`changes/`、`specs/` **本身**可以是 symlink（典型：整个 `openspec/` 指向共享文档仓库——注意它**不要求**目标在项目内，只要求链接的父目录合法、且目标真实存在；悬空链接报错），但 `archive/` 不允许是链接——它必须真的在所在 changes 目录里，否则归档会写到项目外。单条 spec 文件也可以是项目内链接（v1.14.3 起由 `spec-path-containment.ts` 统一判定）。
-
-配套修正：归档后校验 delta 时，相对路径基准从 changeDir 改为它的 canonical 形式——因为 `changes/` 自身可能是链接，旧算法会算出错误相对路径、报出"归档后内容比对失败"的假警报。
-
-### 顺带一条口径修正
-
-`archive` 的 spec 更新确认提示默认值是 **Yes**（`Proceed with spec updates? (Y/n)`，回车即继续；拒绝需显式输入 `n`）。v1.14.1 之前 spec 里写的是默认 No——那是 spec 落后于代码，不是行为变更。
+</details>

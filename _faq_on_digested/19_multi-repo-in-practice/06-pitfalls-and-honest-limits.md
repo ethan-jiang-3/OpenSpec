@@ -1,5 +1,7 @@
 # 06 · 真实红线、暗坑、排错与诚实边界（Q24–Q27）
 
+[← 返回总览](answer.md) ｜ 上一篇：[05 · References 与 Workset](05-references-and-worksets.md)
+
 > 把最容易踩的雷、最快的排查路径，以及 OpenSpec 多仓**明确不帮你做的事**全部摊在明面上。
 
 ---

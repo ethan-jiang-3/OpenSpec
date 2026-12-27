@@ -2,7 +2,7 @@
 
 ## 一句话
 
-`openspec archive` 的 CLI 主线在 `src/core/archive.ts` 的 `ArchiveCommand.execute()`。它做的是一个程序化收束：
+`openspec archive` 的 CLI 主线在 `src/core/archive.ts` 的 `ArchiveCommand.execute()`（**v2.3.0 `#2326` 起 `--help` 标为维护模式 `#2033`**，不包含 `lifecycle` 钩子）。它做的是一个程序化收束：
 
 ```text
 validate change
@@ -45,7 +45,7 @@ CLI 直接用它。
 
 如果没传 name，`selectChange()` 会读取 `openspec/changes/` 下的 active change 目录，排除 `archive/`，并用 inquirer 让用户选择。
 
-这和宿主 archive 模板不同。Claude 的 OPSX 模板在没有 name 时会用 `openspec list --json` 加 AskUserQuestion，由 agent 组织选择；Codex 使用对应 archive skill。
+这和宿主 `openspec-archive-change` 技能不同：后者在没有 name 时会用 `openspec list --json` 组织选择（Claude 示例 `/openspec-archive-change`，Codex `$openspec-archive-change`）。
 
 ## 目录验证
 
@@ -162,7 +162,7 @@ fallback 失败会清理不完整目标并恢复 active source；若 destination
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

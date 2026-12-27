@@ -2,23 +2,11 @@
 
 ## 一句话
 
-Propose 的 mechanical apply gate（tasks.md 存在）只是一个文件系统事实。真正能开始实施的 artifacts 需要经过一轮或多轮 Explore 审视——把 artifacts 当成 Explore 的调查对象，拿真实代码去校验，发现 gap 就修，修完再审，直到 artifacts 足够具体、一致、可实现。
-
-> **补充。** `skip_specs: true` 是“本 change 没有 spec-level 行为变化”的正式 metadata，不是漏写 specs 的容错；此时 status 的 specs 是 `skipped`，迭代审视应确认这一判断本身成立。下面 `/openspec-*` 仍是 Claude 示例；Codex 以对应 `$openspec-*` skill 运行（装在 `.agents/skills/`）。
-
-```text
-Propose 产出 artifacts（mechanical apply-ready）
-  → 切换 stance：从 produce 到 critique
-  → 批判性阅读 artifacts（proposal/specs/design/tasks）
-  → 真实代码校验（artifact 声称 ⇔ 代码事实）
-  → 发现 + 分类 gap
-  → 修 gap → 重审 → 循环
-  → 真正 apply-ready
-```
-
-这个迭代不是四条核心命令中的任何一条。工具上用的是 Explore 的 stance + Propose/Continue 的更新机制。它是 Explore 和 Propose 之间的迭代组合。
+Propose 刚产出的 `apply-ready` 只是“文件存在了”（mechanical gate）。**真正能开工的 artifacts 需要用 Explore 视角对着真实代码审视 1–3 轮**：发现 gap → 修补 → 重审，直到范围、specs、design、tasks 彼此自洽且可实现。
 
 ![Iterate 到真正 apply-ready 的流程](figures/iterate-to-apply-ready.svg)
+
+> **定位说明**：这一步不是独立命令，而是 `Explore`（critique 姿态）+ `/openspec-update-change` / `continue` 的迭代组合。若某 change 无行为变更，`.openspec.yaml` 的 `skip_specs: true` 是正式声明（`status` 显示 `skipped`），审视时应确认这一判断本身站得住脚。
 
 图中编号说明：
 
@@ -191,7 +179,7 @@ ITR-03 审视 → ITR-04 校验 → ITR-05 发现 gap
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

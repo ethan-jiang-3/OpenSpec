@@ -1,5 +1,7 @@
 # 05 · 只读跨仓上下文（`references:`）与多仓视图（`workset`）（Q21–Q23）
 
+[← 返回总览](answer.md) ｜ 上一篇：[04 · 多 Agent 并行](04-parallel-agents-and-worktrees.md) ｜ 下一篇：[06 · 红线与暗坑 →](06-pitfalls-and-honest-limits.md)
+
 > 很多团队其实**不需要**把规划集中到一个 store 仓，而是各仓自治规划，只希望 Agent 在改 A 仓时能读懂 B 仓已经定稿的行为合同。这就是 `references:` 的主场。
 
 ![references: 跨仓只读上下文的两段式数据流与 50KB 预算](figures/04-references-50kb-flow.svg)
@@ -27,7 +29,7 @@ references:
 - 可选 `--code-workspace ./related.code-workspace` 一键生成 VS Code / Cursor 多根工作区文件（文件已存在时需加 `--force`）。
 
 ### 层面 2：`openspec instructions`（给 Agent 的实时 50KB 摘要索引）
-- 当 Agent 生成 artifact（如 `proposal` / `specs` / `design` / `tasks`）或执行 `apply` 时，`openspec instructions` 会实时扫描每个可用 referenced store 的**正式 `openspec/specs/`**（**不包含**对方尚未归档的活跃 `changes/`！），在指令里注入一段结构化索引（`src/core/references.ts:46, 207, 514`）：
+- 当 Agent 生成 artifact（如 `proposal` / `specs` / `design` / `tasks`）或执行 `apply` 时，`openspec instructions` 会实时扫描每个可用 referenced store 的**正式 `openspec/specs/`**（**不包含**对方尚未归档的活跃 `changes/`！），在指令里注入一段结构化索引（`src/core/references.ts:46, 207, 513`）：
   ```xml
   <referenced_stores>
   <!-- Read-only upstream context. Fetch what you need; cite what you use. -->

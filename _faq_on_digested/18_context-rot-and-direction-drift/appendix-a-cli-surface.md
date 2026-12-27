@@ -14,7 +14,7 @@
 version       版本 + 更新可用性（--json｜--check）
 init [path]   初始化项目（--tools｜--language｜--force｜--profile｜--no-animation
                         ｜--copilot-cloud｜--no-copilot-cloud｜--scope global|project）
-update [path] 重新投递技能文件（--force｜--dry-run｜--json）
+update [path] 重新投递技能文件（--force｜--dry-run｜--json；v2.4.0 增 asks，v2.4.1 增 globalSkills）
 install       安装/切换 standalone 单文件（[version]）
 list          清单（--specs｜--changes｜--archived｜--all｜--sort recent|name｜--json｜--store）
 view          交互式 dashboard（--store）
@@ -54,6 +54,8 @@ preset        跨项目共享 OpenSpec 配置 [v2.4.0]
   add <preset...> <repo-or-path>  最后一参为来源，其余为 preset 名；repo 形态钉到默认分支 HEAD
   update [repo]                   前移到最新 commit 并打印 diff；path 形态不动
   extract <preset> <path>         把本项目配置搬成 preset 并 link 它（逐步可回滚）
+lifecycle     检查工作流钩子动作 [v2.3.0]
+  actions [--json]                列出已配置的 lifecycle actions 与 triggers（只读）
 doctor        根 / 仓 / 引用关系健康（--store｜--json）
 context       打印解析后的工作上下文（--store｜--json｜--code-workspace｜--force）
 workset       纯本地个人工作视图（隐藏组级 --json 用于错误契约）
@@ -111,7 +113,7 @@ openspec/config.yaml        （共 10 个顶层键：3 个散文投递面为软�
   context    每个 artifact + apply + archive 都注入；50 KB 硬上限，超限【整个字段丢弃】
   rules      按 artifact id 分流注入；内置 id 为 proposal/specs/design/tasks【实测】
              ⚠ 按全部可用 schema 的 artifact id 并集对账；错键 warning 只走 stderr、
-               只有 instructions 触发，validate --all 不报（instruction-loader.ts:385）【实测】
+               只有 instructions 触发，validate --all 不报（instruction-loader.ts:408）【实测】
              ⚠ 单条写错（如行首未加引号的 ## 被 YAML 当注释）会让该 artifact
                的整组 rules 失效并回落到「忽略」【实测】
   operations 除 context 外唯一进入 apply/archive 指令输出的专属操作指导【实测】
@@ -125,7 +127,11 @@ openspec/config.yaml        （共 10 个顶层键：3 个散文投递面为软�
   references                跨仓 store 索引，50 KB 二分截断
   store                     仅 config-only 根时用作默认 store 指针回退
   githubCopilot.cloudAgent  是否生成 GitHub Copilot 云代理文件的布尔开关
-  skillsScope               'project' | 'global'：记录项目技能保留在仓库内，供 openspec update 读取免重复询问
+  skillsScope               'project' | 'global'：记录项目技能保留在仓库内（v2.4.1 #2413 起 init --scope project 自动写入，config path/list/get 拆只读快路径 config-read.ts）
+
+  ── 独立严格解析键（分别由 lifecycle.ts 与 presets/links.ts 校验，指针仓直接报错）──
+  lifecycle                 v2.3.0：actions + triggers（suggest/auto），接入 create/apply/archive 检查点（verify 忽略）
+  presets                   v2.4.0：跨项目复用 schema + context/rules/operations/lifecycle 的来源与别名映射
 
 <change>/.openspec.yaml          （zod strict）
   schema              必填

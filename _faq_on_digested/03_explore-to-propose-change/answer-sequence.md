@@ -41,12 +41,12 @@ sequenceDiagram
 
     %% ===== Phase 1: OpenSpec 状态 =====
     rect rgb(255, 250, 240)
-        Note over User,FS: ══════ Phase 1 · OpenSpec 状态调查 ══════
+        Note over User,FS: ══════ Phase 1 · OpenSpec 状态调查（含 project-recovery） ══════
         MD->>TS: openspec list --json
         TS->>FS: resolveRootForCommand<br/>扫描 changes/ 目录
         FS-->>TS: active changes 列表
-        TS-->>MD: JSON: { changes: [...], root: {...} }<br/>（无 active change 时 changes: []）
-        MD->>MD: 解读：有没有 active change？<br/>用户话题是否命中某个？
+        TS-->>MD: JSON: { changes: [...], root: {...} }<br/>（root:null 或 recovery 时加载<br/>references/project-recovery.md）
+        MD->>MD: 解读：root 是否就绪？<br/>有没有命中相关 active change？
     end
 
     %% ===== Branch A: 有相关 change =====
@@ -66,8 +66,12 @@ sequenceDiagram
     %% ===== Phase 2: Spec 基线 =====
     rect rgb(255, 240, 255)
         Note over User,FS: ══════ Phase 2 · Spec 基线调查 ══════
-        MD->>FS: 读 openspec/specs/ 目录
-        FS-->>MD: capability spec 文件列表<br/>（或空目录）
+        MD->>TS: openspec list --specs
+        TS-->>MD: 既有 capability 清单（可加 --json）
+        MD->>TS: openspec show "<id>" --type spec --json --no-scenarios
+        TS-->>MD: Purpose + requirement 正文概览
+        MD->>FS: 选中要细看的 spec 再读全文<br/>并读 <root.path>/openspec/config.yaml
+        FS-->>MD: spec 全文 + context/rules
         MD->>MD: 判断：现有 specs 是否覆盖<br/>用户关心的能力？<br/>变化是 ADDED/MODIFIED/REMOVED？
     end
 
@@ -111,7 +115,7 @@ sequenceDiagram
         MD-->>User: "还不建议 propose。<br/>先查 X 和 Y，再决定。"
         Note right of MD: 回到 Phase 3 或 4
     else EXP-08 · 命中已有 change → 更新
-        MD-->>User: "这属于已有 change X。<br/>建议 /openspec-continue-change 补 artifacts。"
+        MD-->>User: "这属于已有 change X。<br/>建议补齐剩余规划产物（continue/update workflow）。"
     else EXP-09 · 一个清晰边界 → propose 一个
         MD->>MD: change name 候选、scope、<br/>impact、not-included、open questions
         MD-->>User: "建议 propose 一个 change：<br/>add-github-oauth-login<br/>Scope: … Not included: …"
@@ -123,10 +127,12 @@ sequenceDiagram
     end
 
     %% ===== Phase 6: 进入 Propose =====
-    opt 用户确认进入 propose
+    opt 用户确认进入 propose（create-change.md）
         rect rgb(240, 255, 240)
-            Note over User,FS: ══════ Phase 6 · 进入 Propose（机械层密集） ══════
+            Note over User,FS: ══════ Phase 6 · 确认创建与进入规划（机械层密集） ══════
             User->>MD: 确认边界
+            MD->>TS: openspec instructions create --json
+            TS-->>MD: lifecycle / lifecycleError（遇错误即停）
             MD->>TS: openspec new change "add-oauth-login"
             TS->>FS: 创建 change 目录<br/> scaffold 文件
             FS-->>TS: 创建完成
@@ -148,7 +154,7 @@ sequenceDiagram
                 TS-->>MD: 更新后的 artifact 状态
             end
 
-            MD-->>User: 全部 artifacts 生成完毕<br/>可以进入 /openspec-apply-change
+            MD-->>User: 确认过的规划产物已生成<br/>离开 Explore 后从 tasks 开始实施
         end
     end
 ```
@@ -242,7 +248,7 @@ MD 的职责：把 JSON + 用户意图 + 代码事实 → 工程判断 → artif
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

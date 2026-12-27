@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 升级爆炸半径与三层回滚边界</title>
+  <desc id="desc">区分仓库内（Git 可回滚）与仓库外（全局 CLI、全局技能目录、global config 与锁文件）的修改范围及各自回滚方式。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .code { font: 600 11.2px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <rect class="bg" x="1" y="1" width="1198" height="498" rx="14"/>
+  <text class="h1" x="40" y="42">升级出了问题怎么回滚？先分清“仓内”与“仓外”三层边界</text>
+  <text class="sub" x="40" y="66">git checkout 只能救回第 2 层；CLI 本体和全局技能目录都在仓库之外，必须分别处理</text>
+
+  <!-- Layer 1 -->
+  <rect x="40" y="96" width="356" height="310" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="60" y="114" width="132" height="24" rx="12" fill="#2563eb"/>
+  <text x="126" y="130" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11.5" font-weight="700" fill="#fff">第 1 层 · 仓外</text>
+  <text class="t" x="60" y="166" fill="#1e40af">全局 CLI 二进制</text>
+  <text class="b" x="60" y="194">• npm / pnpm / bun / yarn / volta</text>
+  <text class="b" x="60" y="218">• standalone 单文件二进制</text>
+  <text class="b" x="60" y="242">• Homebrew / Nix（包管理器托管）</text>
+  <line x1="60" y1="262" x2="376" y2="262" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text class="b" x="60" y="288" font-weight="700" fill="#1e40af">回滚方式：</text>
+  <text class="code" x="60" y="314">npm i -g @fission-ai/openspec@1.17.0</text>
+  <text class="code" x="60" y="336">openspec install 1.17.0</text>
+  <text class="m" x="60" y="374">Homebrew 默认不保旧版，需改 standalone</text>
+
+  <!-- Layer 2 -->
+  <rect x="422" y="96" width="356" height="310" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="442" y="114" width="132" height="24" rx="12" fill="#16a34a"/>
+  <text x="508" y="130" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11.5" font-weight="700" fill="#fff">第 2 层 · 仓内</text>
+  <text class="t" x="442" y="166" fill="#166534">当前项目仓库文件</text>
+  <text class="b" x="442" y="194">• .agents/skills/ 真身 + 各工具链接</text>
+  <text class="b" x="442" y="218">• 1.x 旧命令清理、skillsScope: project</text>
+  <text class="b" x="442" y="242">• Copilot Cloud 受管文件</text>
+  <line x1="442" y1="262" x2="758" y2="262" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text class="b" x="442" y="288" font-weight="700" fill="#166534">回滚方式（Git 兜底）：</text>
+  <text class="code" x="442" y="314">git checkout -- .</text>
+  <text class="code" x="442" y="336">git clean -nd   # 先预演再 -fd</text>
+  <text class="m" x="442" y="374">升级前务必 git commit，别用 git stash！</text>
+
+  <!-- Layer 3 -->
+  <rect x="804" y="96" width="356" height="310" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="824" y="114" width="132" height="24" rx="12" fill="#d97706"/>
+  <text x="890" y="130" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11.5" font-weight="700" fill="#fff">第 3 层 · 仓外</text>
+  <text class="t" x="824" y="166" fill="#92400e">用户级全局状态与技能</text>
+  <text class="b" x="824" y="194">• ~/.agents/skills/ &amp; 各工具全局目录</text>
+  <text class="b" x="824" y="218">• ~/.agents/.skill-lock.json 锁文件</text>
+  <text class="b" x="824" y="242">• ~/.config/openspec/config.json</text>
+  <line x1="824" y1="262" x2="1140" y2="262" stroke="#fde68a" stroke-width="1.2"/>
+  <text class="b" x="824" y="288" font-weight="700" fill="#92400e">回滚 / 清理方式：</text>
+  <text class="code" x="824" y="314">npx skills list -g</text>
+  <text class="code" x="824" y="336">npx skills remove -g openspec ...</text>
+  <text class="m" x="824" y="374">共 13 个技能；删技能不影响 openspec/</text>
+
+  <!-- Bottom note -->
+  <rect x="40" y="426" width="1120" height="54" rx="10" fill="#0f172a"/>
+  <text x="64" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#f8fafc"><tspan font-weight="700" fill="#fde047">不会被波及：</tspan>未跑 update 的其它仓库、无 openspec/ 的项目、projects.json（只写不读）——想彻底隔离就在新项目用 <tspan font-family="ui-monospace,Menlo,monospace" fill="#93c5fd">init --scope project</tspan>。</text>
+</svg>

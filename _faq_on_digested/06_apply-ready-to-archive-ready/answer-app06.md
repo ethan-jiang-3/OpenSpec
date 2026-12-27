@@ -101,7 +101,7 @@ Keep changes minimal and focused
 openspec instructions apply --change "<name>" --json
 ```
 
-这不是“可选刷新”，而是 apply workflow 每勾完一条任务都要求的核对步骤（确认该 task 已变成 `done: true` 且 `progress` 已递增）。不要等一批任务都做完再统一改，因为中途暂停时进度会丢失。
+这不是“可选刷新”，而是 apply workflow 每勾完一条任务都要求的核对步骤（确认该 task 已变成 `done: true` 且 `progress` 已递增；**重跑时忽略 `lifecycle` / `lifecycleError`**，见 `apply-change.ts:127`）。不要等一批任务都做完再统一改，因为中途暂停时进度会丢失。
 
 ## progress 如何变化
 
@@ -160,7 +160,7 @@ archive 仍然需要用户确认复核无误后显式触发。
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

@@ -103,7 +103,7 @@ v1.6.0 引入（PR #1278）。当你想修改 planning artifacts（proposal/spec
 **官方回答**：
 1. 暂停 apply
 2. 手动编辑 change 目录下的 artifact 文件（`proposal.md`、`specs/<capability>/spec.md`、`design.md`、`tasks.md`）
-3. 重新运行 `/openspec-apply-change`（它每次调用都会通过 `generateApplyInstructions()` 重新读取所有 `contextFiles` 并重算状态与警告——源码 `src/commands/workflow/instructions.ts:588-594, 666-698`）
+3. 重新运行 `/openspec-apply-change`（它每次调用都会通过 `generateApplyInstructions()` 重新读取所有 `contextFiles` 并重算状态与警告——源码 `src/commands/workflow/instructions.ts:546, 600-604, 717`）
 4. 或者用 `/openspec-update-change`（v1.6.0+）来自动调和关联产物
 
 **核心态度**：OpenSpec 是"fluid, not phase-locked"——没有阶段锁，随时可以编辑 artifacts 再重新 apply。哲学上是灵活的，但**实操上仍然是手工的**。#821 的 `/openspec-repair` 就是要把这个手工循环自动化。
@@ -120,7 +120,7 @@ v1.6.0 引入（PR #1278）。当你想修改 planning artifacts（proposal/spec
 
 我们自己总结的四招修复法（内容失准→propose 改再 archive、漏能力→ADDED 补、噪声 change→挪走、archive not found→grep 对齐）**本质上就是手工版 `/openspec-repair`**。Issue #821 想做的就是把"招一"（发现 spec 说错了→改 spec→改代码→改关联产物→验证）从**人工编排**变成**一条命令**。
 
-我们的 answer.md 第 54 行写的"修复原语"和 Issue #821 的 automated repair loop 描述的是**同一个工作流，只是自动化程度不同**。
+我们的 `answer.md` 里的"修复原语"（招一～招四）和 Issue #821 的 automated repair loop 描述的是**同一个工作流，只是自动化程度不同**。
 
 ### 4.2 `_digested/specs_truth/README.md` 的核心判断
 

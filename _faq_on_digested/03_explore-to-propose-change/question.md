@@ -12,7 +12,7 @@ Explore 到底是怎么一步步 figure out 是否应该 propose change 的？
 - 什么时候应该拆成多个 changes？
 - 什么时候根本不应该创建 OpenSpec change？
 
-# 背景
+## 背景
 
 前面的 `_digested/` 已经消化过 `explore` 和 `propose` 的机制：`explore` 是 stance，不是固定 workflow；`propose` 是创建 change 并生成 artifacts 的 workflow。
 

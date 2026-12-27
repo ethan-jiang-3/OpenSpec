@@ -17,7 +17,7 @@ sequenceDiagram
 
     %% ===== Path A: CLI 直调 =====
     rect rgb(255, 255, 250)
-        Note over User,FS: ══════ 路径 A · openspec archive（CLI 直调，TS 主导） ══════
+        Note over User,FS: ══════ 路径 A · openspec archive（CLI 直调，维护模式 #2033，TS 主导） ══════
 
         %% Phase 0
         rect rgb(240, 248, 255)
@@ -122,7 +122,7 @@ sequenceDiagram
             Note over User,FS: Step 1-3 · 上下文、工件与任务检查
             MD->>TS: openspec list --json（若需选 change）
             MD->>TS: openspec instructions archive --change "X" --json
-            TS-->>MD: context + operationGuidance（可选）
+            TS-->>MD: context + operationGuidance + lifecycle?/lifecycleError?（遇错即停；写前跑 before）
             MD->>TS: openspec status --change "X" --json
             TS-->>MD: schemaName, planningHome, changeRoot, artifactPaths, artifacts
             MD->>TS: openspec list --json（读取 schema-aware 的 totalTasks / completedTasks）
@@ -149,6 +149,7 @@ sequenceDiagram
             MD->>FS: mkdir -p "<planningHome.changesDir>/archive"
             MD->>FS: 移前最后复检 archive/<target-name> 不存在
             MD->>FS: mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"
+            MD->>MD: 若有 lifecycle.completed 则在 mv 后执行一次
             MD-->>User: 输出 Archive Complete 摘要
         end
     end
@@ -251,7 +252,7 @@ archive 的 guard 不是二元 "通过/不通过"。它有明确分层：
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

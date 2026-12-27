@@ -60,6 +60,8 @@ dist/cli/index.js         ← npm 安装到机器上的（JavaScript 编译产�
 
 一张图总结：
 
+![TypeScript 到 JavaScript 编译链与 main-guard 入口机制](figures/02-ts-build-and-main-guard.svg)
+
 ```
 仓库 (GitHub)                     npm 包                    你的机器
 ──────────────────────────────────────────────────────────────────
@@ -143,8 +145,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 
 这个文件有三个事实：
 
-1. **`program.parse()` 在 `runCli()` 函数体里**（`index.ts:905`），**不在模块顶层**。模块顶层只有命令注册 + 一个"被直接运行时才执行"的守卫（`:908-910`）
-2. **模块显式导出 `program` 和 `runCli`**（`:902`、`:904`），导入方解构使用
+1. **`program.parse()` 在 `runCli()` 函数体里**（`src/cli/index.ts:964`），**不在模块顶层**。模块顶层只有命令注册 + 一个“被直接运行时才执行”的守卫（`:967-969`）
+2. **模块显式导出 `program` 和 `runCli`**（`:961`、`:963`），导入方解构使用
 3. **`bin/openspec.js` 调它**：
 
 ```js

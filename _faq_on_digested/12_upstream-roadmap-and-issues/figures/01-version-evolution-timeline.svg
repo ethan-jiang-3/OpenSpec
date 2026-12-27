@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 从 v1.0 到 v2.4.2 的五个演进时代</title>
+  <desc id="desc">用时间轴概括 OpenSpec 从 v1.0 OPSX 时代、v1.5-v1.14 生态与校验加固、v1.15-v1.17 standalone 与迁移指纹、v2.0-v2.1 skills-only 与全局作用域，到 v2.2-v2.4.2 router、lifecycle、多仓与体验收敛五个关键时代。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .ver { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fff; }
+    .t { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .b { font: 400 11.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #334155; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="1278" height="428" rx="14"/>
+  <text class="h1" x="42" y="44">先看全局再翻表：OpenSpec 从 v1.0 到 v2.4.2 经历了哪 5 次跃迁？</text>
+  <text class="sub" x="42" y="70">下面 30 多行版本表读着累？先抓这 5 条主线，就能一眼看清今天的架构是怎么长出来的</text>
+
+  <!-- 主轴线 -->
+  <line x1="60" y1="138" x2="1220" y2="138" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Era 1 -->
+  <rect x="42" y="114" width="108" height="28" rx="14" fill="#64748b"/>
+  <text class="ver" x="96" y="132" text-anchor="middle">v1.0–1.4</text>
+  <rect x="42" y="160" width="222" height="190" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text class="t" x="58" y="188">① OPSX 工作流成形</text>
+  <text class="b" x="58" y="216">• project.md → config.yaml</text>
+  <text class="b" x="58" y="238">• 灵活 action 取代 phase-lock</text>
+  <text class="b" x="58" y="260">• Profile（core/custom）</text>
+  <text class="b" x="58" y="282">• verify / update-change</text>
+  <text class="m" x="58" y="330">奠定单仓核心抽象</text>
+
+  <!-- Era 2 -->
+  <rect x="284" y="114" width="118" height="28" rx="14" fill="#0d9488"/>
+  <text class="ver" x="343" y="132" text-anchor="middle">v1.5–1.14</text>
+  <rect x="284" y="160" width="224" height="190" rx="10" fill="#fff" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text class="t" x="300" y="188" fill="#0f766e">② 能力与校验加固</text>
+  <text class="b" x="300" y="216">• Store beta 与 nested specs</text>
+  <text class="b" x="300" y="238">• show --diff / status --all</text>
+  <text class="b" x="300" y="260">• validate --report findings</text>
+  <text class="b" x="300" y="282">• 解析保真 &amp; CLI 按需加载</text>
+  <text class="m" x="300" y="330">消灭静默失真与性能瓶颈</text>
+
+  <!-- Era 3 -->
+  <rect x="528" y="114" width="124" height="28" rx="14" fill="#d97706"/>
+  <text class="ver" x="590" y="132" text-anchor="middle">v1.15–1.17</text>
+  <rect x="528" y="160" width="224" height="190" rx="10" fill="#fff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text class="t" x="544" y="188" fill="#92400e">③ 独立分发与平滑迁移</text>
+  <text class="b" x="544" y="216">• Standalone 单文件（免 Node）</text>
+  <text class="b" x="544" y="238">• update --dry-run / --json</text>
+  <text class="b" x="544" y="260">• 2,867 个发布产物指纹库</text>
+  <text class="b" x="544" y="282">• 坏 config.yaml → exit 1</text>
+  <text class="m" x="544" y="330">为 2.0 大重构铺好安全网</text>
+
+  <!-- Era 4 -->
+  <rect x="772" y="114" width="114" height="28" rx="14" fill="#dc2626"/>
+  <text class="ver" x="829" y="132" text-anchor="middle">v2.0–2.1</text>
+  <rect x="772" y="160" width="224" height="190" rx="10" fill="#fff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text class="t" x="788" y="188" fill="#991b1b">④ Skills-Only 大收敛</text>
+  <text class="b" x="788" y="216">• 移除 command 文件与 delivery</text>
+  <text class="b" x="788" y="238">• .agents/skills/ 单真身+软链</text>
+  <text class="b" x="788" y="260">• 默认全局作用域 + 离线安装</text>
+  <text class="b" x="788" y="282">• Node ≥22.20.0 · 87 工具</text>
+  <text class="m" x="788" y="330">砍掉双轨投递包袱</text>
+
+  <!-- Era 5 -->
+  <rect x="1016" y="114" width="128" height="28" rx="14" fill="#2563eb"/>
+  <text class="ver" x="1080" y="132" text-anchor="middle">v2.2–2.4.2</text>
+  <rect x="1016" y="160" width="222" height="190" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text class="t" x="1032" y="188" fill="#1e40af">⑤ 统一入口与多仓成熟</text>
+  <text class="b" x="1032" y="216">• /openspec 路由器 + 配置指引</text>
+  <text class="b" x="1032" y="238">• lifecycle 检查点机制</text>
+  <text class="b" x="1032" y="260">• presets + dedicated checkout</text>
+  <text class="b" x="1032" y="282">• 全局编辑保护 &amp; Explore 瘦身</text>
+  <text class="m" x="1032" y="330">★ 当前所在位置（v2.4.2）</text>
+
+  <!-- 底部总结 -->
+  <rect x="42" y="368" width="1196" height="42" rx="8" fill="#0f172a"/>
+  <text x="64" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#f8fafc">一句话读懂趋势：OpenSpec 正从 <tspan fill="#94a3b8">「每个工具写一堆命令文件」</tspan> 收敛到 <tspan font-weight="700" fill="#38bdf8">「一套 CLI 真相源 + Skills 统一入口 + 可组合的多仓配置层」</tspan>。</text>
+</svg>

@@ -1,5 +1,7 @@
 # 02 · Store 端到端落地与 Git 协同（Q6–Q11）
 
+[← 返回总览](answer.md) ｜ 上一篇：[01 · 选型与架构](01-selection-and-architecture.md) ｜ 下一篇：[03 · Presets 治理 →](03-presets-rollout-and-governance.md)
+
 > 本篇把 `store` 从“建仓 → 全员接入 → 老仓迁移 → 跨仓 PR/Archive 节奏 → Agent 编辑边界”的完整操作链路说透。
 
 ---
@@ -108,12 +110,13 @@ openspec status
 | `store:` | ✅ 正常生效 | `src/core/root-selection.ts:555-585` | 留在指针仓 |
 | `presets:` | 🛑 **直接报错** `preset_link_invalid` | `src/core/presets/project.ts:90-108` | 搬进 store 的 `config.yaml` |
 | `lifecycle:` | 🛑 **直接报错** `lifecycleError` | `src/core/lifecycle.ts:196` | 搬进 store 的 `config.yaml` |
-| `references:` | ⚠️ 运行时不生效，`openspec doctor` 报 `pointer_declarations_inert` | `src/commands/doctor.ts:89-102` | 搬进 store 的 `config.yaml` |
+| `references:` | ⚠️ 运行时不生效，`openspec doctor` 报 `pointer_declarations_inert` | `src/commands/doctor.ts:89-102`、`src/core/relationship-health.ts:99` | 搬进 store 的 `config.yaml` |
 | `context` / `rules` / `operations` / `schema` | ⚪ **静默忽略**（既不报错也不合并） | `instructions.ts:101`、`instruction-loader.ts:392` | 搬进 store 的 `config.yaml` |
 
 > **如果不同业务代码仓确实需要各自不同的仓库级背景说明（`context`）怎么办？**
 > - 把代码仓自己的工程说明（目录结构、构建/测试命令、本地编码约定）写在代码仓的 **`AGENTS.md` / `CLAUDE.md`** 里（Agent 在该代码仓干活时天然会读）；
 > - 把**跨仓共享的产品背景、规划规则、工作流约束**写在 `store/openspec/config.yaml` 里（或由 store link 的 `preset` 提供）。
+> - **v2.4.1 `#2414` 补充**：用 `/openspec` 路由器显式修改配置时，`references/project-config.md` 会要求先确认目标是当前仓还是 `<store_id>` 对应的 store 仓，避免再把规则误写进指针仓。
 
 ---
 

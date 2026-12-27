@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+  <title id="title">direction-gate.sh 双闸门校验流程</title>
+  <desc id="desc">展示只用内置 schema 产物时，如何通过消费 openspec status --json 构建方向实质内容检查与新鲜度 mtime 双闸门。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .code { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .m { font: 400 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="1" y="1" width="1198" height="388" rx="14"/>
+  <text class="h1" x="40" y="42">外置硬补丁：direction-gate.sh 双闸门（不 fork schema）</text>
+  <text class="sub" x="40" y="66">消费 status --json 的真实路径，补上内置能力零检查的两项：空壳 Why 与上游改动后下游陈旧</text>
+
+  <rect x="40" y="106" width="250" height="190" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="t" x="60" y="140" fill="#1e40af">输入 · status --json</text>
+  <text class="code" x="60" y="172">artifactPaths.&lt;id&gt;</text>
+  <text class="b" x="60" y="200">• proposal.md 真实路径</text>
+  <text class="b" x="60" y="224">• specs 用 existingOutputPaths</text>
+  <text class="m" x="60" y="254">（绝不对 ** glob 做 -f 检查）</text>
+
+  <line x1="290" y1="201" x2="328" y2="201" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="332" y="106" width="268" height="190" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text class="t" x="352" y="140" fill="#92400e">闸门 1 · 实质方向内容</text>
+  <text class="b" x="352" y="172">剥离 HTML 注释与空行后：</text>
+  <text class="b" x="352" y="198">• ## Why ≥ 1 行实内容</text>
+  <text class="b" x="352" y="222">• ## What Changes ≥ 1 行</text>
+  <text class="m" x="352" y="258">拦截：只剩模板注释的空壳提案</text>
+
+  <line x1="600" y1="201" x2="638" y2="201" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="642" y="106" width="268" height="190" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text class="t" x="662" y="140" fill="#5b21b6">闸门 2 · 新鲜度比较</text>
+  <text class="b" x="662" y="172">mtime 严格小于（&lt;）判断：</text>
+  <text class="b" x="662" y="198">• specs / design / tasks</text>
+  <text class="b" x="662" y="222">  是否严格早于 proposal.md</text>
+  <text class="m" x="662" y="258">避误报：git clone 同秒不报警</text>
+
+  <line x1="910" y1="201" x2="948" y2="201" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="952" y="106" width="208" height="190" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="t" x="972" y="140" fill="#166534">输出 · CI 判定</text>
+  <text class="b" x="972" y="174">✓ 均通过 → exit 0</text>
+  <text class="b" x="972" y="204" fill="#dc2626">✕ 任一失败 → exit 1</text>
+  <text class="m" x="972" y="250">局限：不查语义矛盾、</text>
+  <text class="m" x="972" y="268">rebase 会打乱 mtime</text>
+
+  <rect x="40" y="320" width="1120" height="46" rx="8" fill="#0f172a"/>
+  <text x="64" y="348" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.2" fill="#f8fafc">标注：<tspan font-weight="700" fill="#fde047">[外置]</tspan> 脚本属于你自己的 CI 补丁，并非 OpenSpec 原生能力——但它零 schema fork，升级零成本。</text>
+</svg>

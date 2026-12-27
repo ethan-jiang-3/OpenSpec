@@ -37,25 +37,25 @@
 
 ### 域 A · 核心工作流链路（Explore → Archive 全周期）
 
-把一次 change 从模糊想法走到正式归档的 5 段式源码级拆解（配有 6 张流程/守卫 SVG）。
+把一次 change 从模糊想法走到正式归档的 5 段式源码级拆解（配有 11 张流程/守卫 SVG）。
 
 | # | 专题 | 类型 | 配图 | 一句话看点 |
 |---|---|---|---|---|
-| 03 | [`03_explore-to-propose-change/`](03_explore-to-propose-change/answer.md) | 深挖 | 2 SVG | Explore 如何依据意图、状态和代码决定要不要 propose、提一个还是多个 |
-| 04 | [`04_propose-to-apply-ready/`](04_propose-to-apply-ready/answer.md) | 深挖 | 1 SVG | Propose 如何建 change、生成 artifact 并走到 apply-ready |
+| 03 | [`03_explore-to-propose-change/`](03_explore-to-propose-change/answer.md) | 深挖 | 3 SVG | Explore 如何依据意图、状态和代码决定要不要 propose、提一个还是多个 |
+| 04 | [`04_propose-to-apply-ready/`](04_propose-to-apply-ready/answer.md) | 深挖 | 2 SVG | Propose 如何建 change、生成 artifact 并走到 apply-ready |
 | 05 | [`05_iterate-to-apply-ready/`](05_iterate-to-apply-ready/answer.md) | 深挖 | 1 SVG | 产出的 artifacts 如何用 Explore 审视、对代码校验、补缺再审 |
-| 06 | [`06_apply-ready-to-archive-ready/`](06_apply-ready-to-archive-ready/answer.md) | 深挖 | 1 SVG | `apply` 阶段如何读上下文、实施 tasks、更新进度并满足前置守卫 |
-| 07 | [`07_archive-ready-to-archived/`](07_archive-ready-to-archived/answer.md) | 深挖 | 1 SVG | `archive` 如何校验、合并 delta 到主 specs、处理退役并移动目录 |
+| 06 | [`06_apply-ready-to-archive-ready/`](06_apply-ready-to-archive-ready/answer.md) | 深挖 | 2 SVG | `apply` 阶段如何读上下文、实施 tasks、更新进度并满足前置守卫 |
+| 07 | [`07_archive-ready-to-archived/`](07_archive-ready-to-archived/answer.md) | 深挖 | 3 SVG | `archive` 如何校验、合并 delta 到主 specs、处理退役并移动目录 |
 
 ### 域 B · 配置与自定义 Schema（让 OpenSpec 贴合你的团队）
 
 | # | 专题 | 类型 | 配图 | 一句话看点 |
 |---|---|---|---|---|
-| 08 | [`08_config-yaml-growth/`](08_config-yaml-growth/answer.md) | 实操 | — | 按入门/中级/专家/架构师四档，讲清怎么逐步把 `config.yaml` 写起来 |
-| 13 | [`13_how_to_design_maintain_config_yaml/`](13_how_to_design_maintain_config_yaml/README.md) | 实操 | 3 SVG | 基线选型、信息归位、症状诊断，及 [**`03` 全 10 字段规格与组合范本**](13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md) |
-| 02 | [`02_schema-article-driven/`](02_schema-article-driven/answer.md) | PoC | — | 不改源码，用 7-artifact 自定义 schema 跑通文章内容生产流水线 |
-| 09 | [`09_schema-agent-dev/`](09_schema-agent-dev/answer.md) | PoC | — | 沿用 `spec-driven` 骨架、仅改指令，服务 AI Agent 开发 |
-| 10 | [`10_schema-requirement/`](10_schema-requirement/answer.md) | PoC | — | 用 `proposal → specs → tasks` 承载 PRD 需求工程与打磨循环 |
+| 08 | [`08_config-yaml-growth/`](08_config-yaml-growth/answer.md) | 实操 | 2 SVG | 按入门/中级/专家/架构师四档，讲清怎么逐步把 `config.yaml` 写起来 |
+| 13 | [`13_how_to_design_maintain_config_yaml/`](13_how_to_design_maintain_config_yaml/README.md) | 实操 | 4 SVG | 基线选型、信息归位、症状诊断，及 [**`03` 全 10 字段规格与组合范本**](13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md) |
+| 02 | [`02_schema-article-driven/`](02_schema-article-driven/answer.md) | PoC | 1 SVG | 不改源码，用 7-artifact 自定义 schema 跑通文章内容生产流水线 |
+| 09 | [`09_schema-agent-dev/`](09_schema-agent-dev/answer.md) | PoC | 1 SVG | 沿用 `spec-driven` 骨架、仅改指令，服务 AI Agent 开发 |
+| 10 | [`10_schema-requirement/`](10_schema-requirement/answer.md) | PoC | 1 SVG | 用 `proposal → specs → tasks` 承载 PRD 需求工程与打磨循环 |
 
 ### 域 C · 规模化、校验与长期治理（管得住大型项目）
 
@@ -63,23 +63,23 @@
 |---|---|---|---|---|
 | 11 | [`11_keep-specs-aligned/`](11_keep-specs-aligned/answer.md) | 实操 | 1 SVG | 防止 main specs 与代码越走越远的日常习惯、漂移信号与四招修法 |
 | 14 | [`14_main_specs_context_scaling/`](14_main_specs_context_scaling/answer.md) | 深挖 | 1 SVG | specs 堆积后怎么分级按需读取；OpenSpec 现有积木与尚缺的检索能力 |
-| 15 | [`15_nested_capability_migration/`](15_nested_capability_migration/answer.md) | 实操 | 1 SVG | 把 flat capability 迁到嵌套二级目录的四阶段受控流程与 8 个大坑 |
+| 15 | [`15_nested_capability_migration/`](15_nested_capability_migration/answer.md) | 实操 | 2 SVG | 把 flat capability 迁到嵌套二级目录的五阶段受控流程与 8 个大坑 |
 | 17 | [`17_review-and-validation-surface/`](17_review-and-validation-surface/answer.md) | 实操 | 1 SVG | 归档前用 `show --diff` / `status --all` / `validate --report findings` 早抓失真 |
-| 18 | [`18_context-rot-and-direction-drift/`](18_context-rot-and-direction-drift/answer.md) | 深挖 | 6 SVG | 区分硬能力（代码）与软能力（prompt），划清上下文腐化与方向漂移边界 |
+| 18 | [`18_context-rot-and-direction-drift/`](18_context-rot-and-direction-drift/answer.md) | 深挖 | 7 SVG | 区分硬能力（代码）与软能力（prompt），划清上下文腐化与方向漂移边界 |
 
 ### 域 D · 多仓协作实战
 
 | # | 专题 | 类型 | 配图 | 一句话看点 |
 |---|---|---|---|---|
-| 19 | [`19_multi-repo-in-practice/`](19_multi-repo-in-practice/answer.md) | 实操 | 4 SVG | 27 问讲透 `store`、`presets`、`dedicated checkout`、`references`、`workset` 与真实暗坑 |
+| 19 | [`19_multi-repo-in-practice/`](19_multi-repo-in-practice/answer.md) | 实操 | 5 SVG | 27 问讲透 `store`、`presets`、`dedicated checkout`、`references`、`workset` 与真实暗坑 |
 
 ### 域 E · 安装、升级与生态演进
 
 | # | 专题 | 类型 | 配图 | 一句话看点 |
 |---|---|---|---|---|
-| 01 | [`01_openspec-executable/`](01_openspec-executable/answer.md) | 运维 | 1 SVG | npm 全局 `bin` 链路与 standalone 单文件二进制的启动原理对比 |
-| 16 | [`16_upgrade-openspec-cli-and-projects/`](16_upgrade-openspec-cli-and-projects/answer.md) | 运维 | 1 SVG | 两段式升级（CLI → 项目）、全局技能编辑保护、`releases/` 逐版变更档案 |
-| 12 | [`12_upstream-roadmap-and-issues/`](12_upstream-roadmap-and-issues/answer.md) | 运维 | — | 上游路线图、关键版本演进表（至 v2.4.2）、结构性局限与社区高频问题 |
+| 01 | [`01_openspec-executable/`](01_openspec-executable/answer.md) | 运维 | 2 SVG | npm 全局 `bin` 链路与 standalone 单文件二进制的启动原理对比 |
+| 16 | [`16_upgrade-openspec-cli-and-projects/`](16_upgrade-openspec-cli-and-projects/answer.md) | 运维 | 2 SVG | 两段式升级（CLI → 项目）、全局技能编辑保护、`releases/` 逐版变更档案 |
+| 12 | [`12_upstream-roadmap-and-issues/`](12_upstream-roadmap-and-issues/answer.md) | 运维 | 1 SVG | 上游路线图、关键版本演进表（至 v2.4.2）、结构性局限与社区高频问题 |
 
 ---
 

@@ -11,7 +11,7 @@
 ## 5.1 证据边界：`src/`、`bin/`、`openspec/` 与上游基线 tag 逐字节一致
 
 ```bash
-# src/、bin/、openspec/、package.json 相对当前基线 tag（v2.1.1 = 0c737dc1）无任何改动（输出 0）
+# src/、bin/、openspec/、package.json 相对实测时基线 tag（v2.1.1 = 0c737dc1）无任何改动（输出 0；全仓现已升至 v2.4.2）
 git diff --name-only v2.1.1..HEAD -- src/ | wc -l
 # → 0
 git diff --name-only v2.1.1..HEAD -- src/ bin/ openspec/ package.json | wc -l
@@ -30,16 +30,16 @@ git -c core.quotepath=false diff --name-only v2.1.1..HEAD \
 ## 5.2 注入体 vs 规格树规模
 
 ```bash
-find openspec/specs -name '*.md' | wc -l                                   # 44
-cat openspec/specs/*/spec.md | wc -c                                       # 395059
-cat openspec/specs/*/spec.md | wc -l                                       # 7959
-grep -rhc '^### Requirement:' openspec/specs/*/spec.md | paste -sd+ - | bc # 318
-grep -rhc '^#### Scenario:'   openspec/specs/*/spec.md | paste -sd+ - | bc # 1040
+find openspec/specs -name '*.md' | wc -l                                   # 48
+cat openspec/specs/*/spec.md | wc -c                                       # 439193
+cat openspec/specs/*/spec.md | wc -l                                       # 8832
+grep -rhc '^### Requirement:' openspec/specs/*/spec.md | paste -sd+ - | bc # 353
+grep -rhc '^#### Scenario:'   openspec/specs/*/spec.md | paste -sd+ - | bc # 1169
 
 # 最大单文件
 for f in openspec/specs/*/spec.md; do printf "%8d %s\n" "$(wc -c < "$f")" "$f"; done | sort -rn | head -3
 # → 45506 openspec/specs/cli-validate/spec.md
-# → 21369 openspec/specs/cli-init/spec.md
+# → 24980 openspec/specs/cli-init/spec.md
 # → 20766 openspec/specs/cli-completion/spec.md
 
 # 单次注入总量（对活跃 change install-skills-globally）
@@ -50,7 +50,7 @@ node bin/openspec.js instructions apply --change install-skills-globally --json 
 node bin/openspec.js instructions specs --change install-skills-globally --json \
   | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);
       for(const k of Object.keys(j))console.log('  ',k,'=',(typeof j[k]==='string'?j[k].length:JSON.stringify(j[k]).length));})"
-# → instruction = 6765, context = 847, rules = 427, template = 374, …
+# → instruction = 6765, context = 847, rules = 431, template = 374, …
 ```
 
 ---
@@ -66,7 +66,7 @@ for s in artifact-graph instruction-loader cli-archive; do
 # → instruction-loader:   4208 -> 1189
 # → cli-archive:         22660 -> 4320
 
-node bin/openspec.js list --specs --json | wc -c      # 3289
+node bin/openspec.js list --specs --json | wc -c      # 3590
 node bin/openspec.js show --help                       # 确认 --no-scenarios / -r 存在
 ```
 
@@ -76,8 +76,8 @@ node bin/openspec.js show --help                       # 确认 --no-scenarios /
 
 ```bash
 grep -n 'MAX_CONTEXT_SIZE' src/core/project-config.ts src/core/references.ts
-# → project-config.ts:256:export const MAX_CONTEXT_SIZE = 50 * 1024; // 50KB hard limit…
-# → references.ts:25,46 引用同一常量；截断分支在 references.ts:510-517
+# → project-config.ts:311:export const MAX_CONTEXT_SIZE = 50 * 1024; // 50KB hard limit…
+# → references.ts:25,46 引用同一常量；截断分支在 references.ts:513
 
 node bin/openspec.js config get profile               # core
 grep -n 'CORE_WORKFLOWS\|ALL_WORKFLOWS' src/core/profiles.ts | head -3
@@ -105,19 +105,19 @@ for a in proposal specs design tasks; do printf "%-9s" "$a"; \
 
 ```bash
 node bin/openspec.js validate --specs ; echo "exit=$?"
-# → Totals: 44 passed, 0 failed (44 items)   exit=0
-
-node bin/openspec.js validate --specs --strict ; echo "exit=$?"
-# → Totals: 38 passed, 6 failed (44 items)   exit=1
-
-node bin/openspec.js validate --all ; echo "exit=$?"
 # → Totals: 48 passed, 0 failed (48 items)   exit=0
 
+node bin/openspec.js validate --specs --strict ; echo "exit=$?"
+# → Totals: 41 passed, 7 failed (48 items)   exit=1
+
+node bin/openspec.js validate --all ; echo "exit=$?"
+# → Totals: 54 passed, 0 failed (54 items)   exit=0
+
 node bin/openspec.js validate --all --strict ; echo "exit=$?"
-# → Totals: 42 passed, 6 failed (48 items)   exit=1
+# → Totals: 47 passed, 7 failed (54 items)   exit=1
 ```
 
-级别与种类分布（当前 44 份主 spec + 4 个活跃 change = 48 项）：
+级别与种类分布（当前 v2.4.2：48 份主 spec + 6 个活跃 change = 54 项）：
 
 ```bash
 node bin/openspec.js validate --all --json 2>/dev/null \
@@ -126,9 +126,9 @@ node bin/openspec.js validate --all --json 2>/dev/null \
     for(const it of j.items)for(const is of (it.issues||[])){
       L[is.level]=(L[is.level]||0)+1;
       if(/omits scenario\(s\)/.test(is.message)){loss++;items.add(it.id);}}
-    console.log('级别:',JSON.stringify(L));            // {"WARNING":12,"INFO":2}
+    console.log('级别:',JSON.stringify(L));            // {"WARNING":14,"INFO":2}
     console.log('scenario 丢失条数:',loss);            // 0（上游已在 PR #2128 重基线归档旧积压）
-    console.log('totals:',JSON.stringify(j.summary.totals));})" // {"items":48,"passed":48,"failed":0}
+    console.log('totals:',JSON.stringify(j.summary.totals));})" // {"items":54,"passed":54,"failed":0}
 ```
 
 **"零重叠检测"的精确验证**（只看 issues 文本，避免误命中 `requires` 等字段）：
@@ -147,12 +147,12 @@ node bin/openspec.js validate --all --json 2>/dev/null \
 ## 5.7 闸门的代码位置
 
 ```bash
-grep -n 'omits scenario' src/core/validation/validator.ts                    # :808 ERROR 级（804-813）
-grep -n 'Refresh the change spec before archiving' src/core/specs-apply.ts   # :567 硬拒绝（564-569）
-grep -n -A6 'findArchiveBlockers' src/core/validation/validator.ts | head -20 # :1000-1055 干跑
-grep -n 'new Validator(' src/core/archive.ts                                 # :73 :1458 :1879 均非严格
-sed -n '1062,1065p' src/core/validation/validator.ts                          # strict 语义
-grep -n 'file-existence only' src/core/templates/workflows/propose.ts         # :133 (:299) status 不是新鲜度
+grep -n 'omits scenario' src/core/validation/validator.ts                    # :803 ERROR 级
+grep -n 'Refresh the change spec before archiving' src/core/specs-apply.ts   # :571 硬拒绝
+grep -n -A6 'findArchiveBlockers' src/core/validation/validator.ts | head -20 # :995+ 干跑
+grep -n 'new Validator(' src/core/archive.ts                                 # :76 :1466 :1887 均非严格
+sed -n '1055,1060p' src/core/validation/validator.ts                         # :1057 strict 语义
+grep -n 'file-existence only' src/core/templates/workflows/propose.ts         # :143 status 不是新鲜度
 ```
 
 ---
@@ -177,7 +177,7 @@ node bin/openspec.js change --help
 
 > ⚠️ 初版这里写的是"全部 0"，**是错的**（`parent` 89 处）。但它们**没有一个**是 `add-change-stacking-awareness` 提案里的 change 元数据字段——`dependsOn` 才是该提案的核心，它是真 0（且提案目录本身已在 PR #2128 删除）。
 
-本仓 4 个活跃 change 的争用实测：
+本仓 6 个活跃 change 的争用实测（v2.4.2）：
 
 ```bash
 for d in openspec/changes/*/; do
@@ -185,7 +185,7 @@ for d in openspec/changes/*/; do
   [ "$name" = archive ] && continue
   ls "$d/specs" 2>/dev/null
 done | sort | uniq -c | sort -rn | awk '$1>1'
-# → 4 cli-update ／ 4 cli-init
+# → 4 cli-update ／ 4 cli-init ／ 2 cli-artifact-workflow
 ```
 
 ---

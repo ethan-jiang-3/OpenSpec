@@ -1,21 +1,22 @@
-# 答案：审阅/校验工具面——把“spec 失真”从归档后挪到归档前
+# 答案：归档前怎么审阅和校验，才不会把失真带进主 specs
 
-## 一句话
+## 一句话 + 30 秒速查
 
-这一组能力沿**两条线**补 specs_truth 的洞：**解析保真**（delta 到底有没有被读懂）和**报告面**（失真到底有没有被看见）。它们不改变"validate 只查结构、archive 只合并一次"的基本分工，但把检测点**前移**到 archive 之前，并把过去只能靠人肉 diff 的判断变成 CLI 的程序化输出。
+别等归档炸了才发现问题。记住三把尺子就够日常用：**`validate` 管“文件写得合不合规”，`show --diff` 管“人一眼看清改了哪几行”，`/openspec-verify-change` 管“代码和文档对不对得上”。**
 
-```text
-解析保真（delta 有没有被读懂）       报告面（失真有没有被看见）
-  ├─ CommonMark 列表标记 [-*+]        ├─ show --diff        逐 requirement 差异
-  ├─ 重复 section header 全应用        ├─ status --all       全量 change 状态
-  ├─ scenario 换行 bullet             ├─ validate --report findings
-  ├─ code fence 内空行保真             └─ advisory merge preflight
-  └─ rename 保序                          └─ Purpose 占位符检测
-```
+![归档前审阅与校验工具全景图（能查出 vs 查不出）](figures/01-validation-before-archive.svg)
 
-两条线缺一不可：解析保真让"写了但没生效"不再发生；报告面让"生效了但和预期不符"能被看见。
+| 你此刻想确认什么 | 直接跑这条命令 | 关键提醒 |
+|---|---|---|
+| 手上有好几个 change，分别卡在哪？ | `openspec status --all` | 单进程全扫；单个损坏不拖垮其余 |
+| `MODIFIED` 块太长，我只想知道到底改了哪几行？ | `openspec show <change> --diff` | 把整块变成绿增红删的 unified diff |
+| CI 批量校验，不想被一堆绿色“通过”刷屏？ | `openspec validate --all --report findings` | 只输出 error / warning / merge preflight |
+| 想把坏 `config.yaml`、`lifecycle` 错、缺 WHEN/THEN 全拦成红灯？ | `openspec validate --changes --strict` | 退出码非 0，适合接进 CI 门禁 |
+| 代码写完了，真和 specs/tasks 一致吗？ | `/openspec-verify-change`（需 `custom` profile） | 唯一会读源码做语义核验的入口 |
 
-## 一、解析保真：消灭“静默不生效”
+> **阅读提示**：如果你只是想立刻学会归档前检查，看上面的图和表就能出发；下面把**底层硬核机制**（为什么早期会出现“命令报绿但需求没生效”、各个报告面的精确契约与 blind spot）逐层拆开。
+
+## 一、解析保真（硬核）：先消灭“静默不生效”
 
 这是性质最严重的一类 bug——**命令报成功，需求没动**。现修了三处：
 
@@ -128,117 +129,43 @@
 
 ---
 
-## 六之二、v2.1.1 补充：MODIFIED 超长告警、frontmatter 放宽、退役 `<` 折行放行与 archive 两处修正
+## 附录：当前规则速查总表（v1.14 – v2.4.2 合并口径）
 
-- **MODIFIED 超长改为「超 500 字符且比基线更长」时告警**（#2265，`src/core/validation/validator.ts:789-801`）：校验条件是 `nextText.length > 500 && nextText.length > currentTextLength`——即 **MODIFIED requirement 正文总长度超过 500 字符，且比主 spec 里的基线正文更长（哪怕多 1 个字符）**时发出 WARNING，让 `validate <change> --strict` 在 archive 之前就能拦住（注意**不是**「比基线多出 500 字符才报」）。若主 spec 既有基线已超 500 字符，只要本次未继续拉长（保持原长或缩短），就不会误报，避免逼作者重写既有长需求。
-- **delta 顶部允许 YAML frontmatter**（#2273，`src/core/parsers/requirement-blocks.ts`）：以合法键值开头的首行闭合 `---` frontmatter 块不再算作归档丢失文本，`validate --strict` 正常通过（两条 `---` 之间若是普通散文仍告警）。archive 仍会把该块留在归档的 change 里，并**在结果里点名说明**——不是静默保留。
-- **能力退役放行 `<` 开头的折行散文**（#2266，`src/core/specs-apply.ts`）：`retire_capabilities` 删除 capability 时，requirement 正文或 scenario bullet 折行后若以 `<args>` 这类类标签词开头并继续成句，按 CommonMark 规则视为同一段落续行，不再误报为「requirement 之外的残留内容」而拒绝退役；真正的原始 HTML 块（如 `<div>`、`<!--`、`<script>`）以及非段落内独立成行的标签仍会被拦截。
-- **archive 的两处修正**：#2267 新建主 spec 时在 `## Purpose` 之后补一个空行，让输出直接通过 Prettier 与 markdownlint MD022，不需要再格式化；#2277 让 `openspec-archive-change` **在写任何主 spec 之前先找好既有归档目录**，避免写完主 spec 才因归档目录冲突中断。
+> 下面这张总表把散落在 v1.14–v2.4.2 各版的校验、verify、parser 与升级前检查规则合为一处，避免跨版本翻找。
 
-## 六、v1.14.0 补充：verify 按 status 契约重写、metadata 未知键告警、500 字符引导
+| 规则 / 能力 | 级别 / 行为 | 生效面与关键注意点 |
+|---|---|---|
+| `Scenario:` 缺 `WHEN`/`GIVEN` 或缺 `THEN`（`#2079`） | **WARNING** | `--strict` 失败；delta 与主 spec 同检 |
+| 像 delta 的误拼段头（如 `## DEPRECATED Requirements`、`#2207`） | **ERROR** | `validate` 报错且 `archive` 拒绝；散文段 `## Notes` 仍为 WARNING |
+| `openspec/config.yaml` 不可读或坏 YAML（`#2127`） | **exit 1**（`unreadable_config`/`unparseable_config`） | 仅 `validate` 硬失败；其他命令仍 warn 继续 |
+| requirement / ADDED >500 字符；MODIFIED >500 且比基线更长（`#2265`） | **WARNING** | `src/core/validation/validator.ts:788-789`；既有长块未继续拉长不误报 |
+| delta 丢弃文本 `unappliedContent`（`#2054`）与顶部 YAML frontmatter（`#2273`） | **WARNING** / frontmatter 豁免 | 首个 `##` 前正文、首个 requirement 前散文、额外 `##` 段会被丢弃；第 1 行闭合 YAML frontmatter `--strict` 豁免、`archive` 提示留在 change |
+| `.openspec.yaml` 未知顶层键 | **WARNING** / `--strict` 失败 | 小写 `x-` 扩展键豁免（但 `ChangeMetadataSchema` 会 strip `x-*`，重写时须保留） |
+| `retire_capabilities` 遇 `<` 开头折行散文（`#2266`） | 放行普通文本续行 | 真正 HTML 块（`<div>`/`<!--`/`<script>`）仍拦截 |
+| `archive_retirement_cleanup_failed`（`#1792`） | 独立错误码 | `changeRoot` **已归档**，切勿重跑 archive；按恢复路径逐一清理残留备份 |
+| 新建主 spec `## Purpose` 空行（`#2267`）& 写前目标预检（`#2277`） | 默认行为 | 直接过 markdownlint MD022；skill 写主 spec 前先检查归档目标目录未冲突 |
+| Parser 细节（`#2131`/`#2133`/`#2205`） | 已修复 | 行内三反引号不当围栏开头、无空格 `###Requirement:` 同步检测、空格/tab 前的闭合 `#` run 剥离（保留 `C#`） |
+| `verify-change` 契约（需 `custom` profile） | advisory | 读 **`instructions apply --json`**（非 `status --json`！）的 `tasks`/`progress`/`taskTrackingConfigured`/`unavailableTrackingFiles`；按 `outputPath` 发现工件；`REMOVED` 须先读精确匹配基线 |
+| `update --dry-run --json` 预演检查面（v2.4.0–v2.4.1） | `asks` + `globalSkills` | 升级前可提前看出是否需要人工确认及哪些全局技能被改（`edit: 'clean' \| 'edited' \| 'unknown'`）；另 `config path/list/get` 已拆只读快路径（`config-read.ts`），`init --scope project` 自动写 `skillsScope: project` |
+| 归档默认确认 | **Yes**（`(Y/n)`） | 回车即继续，拒绝须显式输入 `n` |
 
-### verify 模板重写（status 契约 + Not applicable + advisory）
+<details>
+<summary>展开硬核机制细节（verify 语义、unappliedContent 与 parser 边界说明）</summary>
 
-verify 不再自己解析 checkbox。它改读 **`openspec instructions apply --change <name> --json`** 的顶层 `tasks` / `progress`（已聚合 schema `apply.tracks` 匹配的所有可读任务文件）与 `taskTrackingConfigured`。
+- **verify 的 `Not applicable` / `Not verified`**：`skip_specs: true`、可选 design、仅含 `REMOVED`/`RENAMED` 的 delta 均标 `Not applicable`；`unavailableTrackingFiles` 非空或 `taskTrackingConfigured: true` 但 `tasks` 为空时标 `Not verified`。`REMOVED` 基线先查主 spec，再翻 `git log`，按精确规范化标题匹配（`#2114`）。
+- **`.openspec.yaml` 白名单**：`schema`、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（另接受小写 `x-` 扩展键）。
+- **归档前的最小审阅动作**：`validate <change>` → `show <change> --diff` → 处理超长/unapplied WARNING → `archive`（或 `openspec-archive-change`）。
+- **`config.yaml` 坏格式只在 `validate` 退出 1**：以免 `list`/`status` 因单个配置 typo 全线罢工，同时给 CI 留出硬门禁。
 
-> **注意别张冠李戴**：这些字段在 `instructions apply --json` 里，**不在 `status --json` 里**。实测 `status --change t1 --json` 不含 `taskTrackingConfigured` / `unavailableTrackingFiles`；`instructions apply --json` 才有（模板原文见 `verify-change.ts:53-54,75-80`）。
-
-- **Not applicable 语义**：schema 未定义的检查、status 报告为 intentional skip 的 artifact（`skip_specs: true`、可选 design、无任务追踪的 schema）→ 标 **Not applicable**，不算失败，也不计入 skipped-check 总数。只含 REMOVED/RENAMED 的 delta（无 ADDED/MODIFIED）时，Requirement Implementation Mapping 与 Scenario Coverage 也标 **Not applicable**——Spec Coverage 里的 REMOVED/RENAMED 检查就是这类 change 的证据。
-- **Not verified 的收敛**：`unavailableTrackingFiles` 非空 → Task Completion 记 not verified，并逐条列出不可读路径及原因；`taskTrackingConfigured: true` 但 `tasks` 为空 → 记 not verified 并引用 apply `state`/`instruction` 的原因。空 `tasks` 本身不再等于"缺证据"。
-- **advisory 语义**：apply 的 `state`/`instruction` 只是 context，不是 verdict；验证是 advisory 的，`Not verified` 描述的是本报告的边界，不是新的 archive 前置条件。archive 保留自己的检查与用户确认行为。
-- 提示列表显示**所有** active changes（含 `status: "no-tasks"`），不再只显示有 tasks artifact 的。
-
-### `.openspec.yaml` 未知键告警
-
-`CHANGE_METADATA_KNOWN_KEYS` 白名单（`schema`/`created`/`goal`/`affected_areas`/`initiative`/`skip_specs`/`retire_capabilities`）之外的顶层键，status/validate/archive 都会告警"未知键被忽略、无效果"，`validate --strict` 下直接失败。拼写漂移（如把 `skip_specs` 写成 `skipSpecs`）从静默 no-op 变成可见信号。
-
-**v1.14.2 起小写 `x-` 开头的顶层键是例外**：它们属于使用者，OpenSpec 不读不写不校验，`--strict` 照常通过（`X-Tracker`、裸 `x-`、`x- tracker` 仍报未知；`initiative:` 内部仍严格）。注意 `ChangeMetadataSchema` 会 strip 未知键**包括 `x-*`**，任何重写 `.openspec.yaml` 的调用方必须从原始 YAML 合并回来。
-
-`--strict` 对**超长 requirement** 直接失败：v1.14.1 起 requirement 正文 >500 字从 INFO 升为 WARNING（`--strict` 即失败），同一限制前移到 change 的 ADDED requirement；v2.1.1（#2265）进一步对总长 `>500` 字符**且**比主 spec 基线更长的 MODIFIED requirement 同样报 WARNING（未变长或缩短的既有超长块不报）。
-
-### requirements 500 字符引导口径
-
-500 字符上限（`MAX_REQUIREMENT_TEXT_LENGTH`）早就存在，v1.14.0 把"怎么写短"写进了 specs instruction 与 validate 提示：新 requirement 一条只写一个行为，示例和边界情况移进 scenario，覆盖多个行为的 requirement 拆成多个 `### Requirement:` 块；validate 对超长 requirement 的 flag 现在是 **WARNING**（v1.14.1 起，此前 INFO；`--strict` 会失败），仍不是 error；同一限制也作用于 change 里的 ADDED requirement，所以超长在 authoring 阶段就暴露。对于 MODIFIED，v1.14.x 曾完全豁免（避免逼人拆动既有长正文），v2.1.1（#2265）收紧为**正文总长 `>500` 字符且长于主 spec 基线（`nextText.length > 500 && nextText.length > currentTextLength`）时同样报 WARNING**；未继续拉长既有超长块时仍不告警，且应保持既有 requirement block 完整，**不为凑长度拆写、裁剪或重写已有文本**；确需拆分时按 specs instruction：保留 header 与全部 scenario，正文收敛到一个行为，被移除的行为各自作为新的 ADDED requirement。
-
-## 七、v1.14.1–v1.14.3 补充：归档前能看见的失真又多了两类
-
-### delta 里"归档不会带走"的文本（v1.14.2 #2054）
-
-归档按 delta 段合并，delta 里有三类文本**永远不会进主 spec**：
-
-| 位置 | 例子 |
-|---|---|
-| 第一个 `## ` 之前的正文 | 文件开头的说明、作者备注 |
-| `## ADDED/MODIFIED Requirements` 里第一个 requirement 之前的散文 | "这组改动是因为……" |
-| Purpose 与四类 delta 段之外的任何 `## ` 段 | `## Notes`、`## Migration` |
-
-以前它们静默消失。现在 `parseDeltaSpec` 返回 `unappliedContent`（`{section, line}[]`），`validate` 报 WARNING、`archive` 在重建主 spec 时 `warn()`，文案直接给出出路：挪进 requirement，或挪进 proposal/design。HTML 注释、顶部含真实键值的闭合 YAML frontmatter 块（v2.1.1 #2273；archive 保留在归档 change 中并点名提示）、`# ` 标题、Purpose 段、REMOVED/RENAMED 正文都不告警。
-
-**搬运行为不变**——这条只让丢失可见，不改变结果。
-
-### 退役备份清理失败有独立错误码（v1.14.1 #1792）
-
-`archive` 删掉某 capability 最后一个 requirement 之后要清理备份。它失败时以前报通用 `archive_error`，且文案断言"每个列出的备份都被保留"——部分成功时这句话是假的。现在：错误码 `archive_retirement_cleanup_failed`，文案拆成两件事——**change 已归档**（retry 回不去）、**清理未完成**（要按诊断里所有 recovery path 逐个检查）。
-
-### verify 的口径修正（v1.14.2–v1.15.0）
-
-- **按输出路径发现工件**（#2028/#2083）：spec 工件 = `artifactPaths.<id>.outputPath` 在 `specs/` 之下者；design 工件 = id 为 `design` **或** outputPath 命中 `design.md` 者。自定义 schema 下不再因为 id 起得不一样而漏检。
-- **REMOVED 必须先读基线**（#2083）：先从 `openspec/specs/<capability-path>/spec.md` 读该 requirement 的基线；读不到就翻文件历史（`git log -p -- <path>` / `show <commit>^:./<path>`）。基线只是标题重述（没有 scenario）视同缺失；两者都没有就把 Spec Coverage 记 not verified 并**跳过搜索**，而不是空手去代码里猜。只有行为确实仍在时才判 CRITICAL。
-- **精确规范化名称匹配**（#2114，v1.15.0）：匹配规则收紧为 OpenSpec 应用 REMOVED 时的同一条规则——取 `Requirement:` 后的标题文本、trim，只在结尾 `#` 串前有空格/tab 时去掉这段 `#`（所以 `C#` 保留自己的 `#`），大小写敏感比较。相似措辞的标题**不算**匹配；改名属于 RENAMED。此前按近似名字扫描，一个在 sync 后顶替了被移除条目的相似 ADDED requirement 会被当成基线，从而把"仍然实现"误报成"已移除"。
-
-### 归档前的最小审阅动作（更新版）
-
-```text
-validate <change>            # 结构 + merge 预检 + unapplied 文本 WARNING
-  → show <change> --diff     # 差异是否符合预期
-  → 超长 requirement / 超长 ADDED：按 specs instruction 拆分
-  → archive                  # 确认提示默认是 Yes（回车即继续）
-```
-
-`archive` 的 spec 更新确认提示默认值是 **Yes**（`Proceed with spec updates? (Y/n)`，回车即继续；拒绝要显式输入 `n`）。这是 v1.14.1 起被 spec 追认的既有行为——旧 spec 写的是默认 No。
-
----
-
-## 八、v1.16.0–v1.16.1 补充：三条收紧，方向都是“不许静默”
-
-这一批和前七节是同一个项目：**“解析保真”线又推进了一段**。区别在于它开始对**写错的 spec** 报错，而不只是对**读不懂的 spec** 报警。
-
-| 变化 | PR | 级别 | 谁受影响 |
-|---|---|---|---|
-| `Scenario:` 没有 WHEN/GIVEN 触发步、或没有 THEN 结果步 | #2079（1.16.0） | **WARNING** | 普通 `validate` 与 `archive` 不变；只有 `--strict` 失败 |
-| requirement 落在 `## DEPRECATED Requirements` / `## Add Requirements` 这类“像 delta 操作但不是四个合法段”的标题下 | #2207（1.16.1） | **ERROR** | `validate` 报错；`archive` 拒绝 |
-| `openspec/config.yaml` 读不了或 YAML 解析失败 | #2127（1.16.0） | **退出 1** | 只有 `validate` 硬失败；其他命令仍警告继续 |
-
-**为什么第三个只让 `validate` 硬失败**：坏 config 会让所有规则被静默忽略，等于“校验通过但其实什么都没查”。但别的命令（`list`、`status`）没有理由因为配置文件坏了就罢工。CI 需要一个地方拦住它——`validate` 就是那个地方。JSON 输出的 code 是 `unreadable_config` / `unparseable_config`。
-
-**第二个以前是「警告 + 静默丢掉那条 requirement」**，这是本批唯一改级别的一处。判断边界很细：`## Notes`、`## Behavior` 这类**散文段**下的孤立 requirement 仍然是 WARNING——区别在于标题是否读起来像一个 delta 操作。少写一个 `A` 的 `## ADDED Requirements` 会被当成真 ERROR，因为作者显然想表达一次 delta。
-
-**第一个覆盖 delta 与主 spec 同一套检查**：两者走同一批 `#### ` 块，所以“什么都不断言”的 scenario 在哪个位置都会被报出来。只写 AND 行、或纯散文仍然算“有场景”，但会被标警告——它至少没说 WHEN 之外还发生了什么。
-
-### 配套的解析器修正（同批）
-
-- **闭合 `#` run**（#2205，1.16.1）：`## Purpose ##` 与 `## Purpose` 等价，`### Requirement: Foo ###` 的 requirement 名是 `Foo`。只在 `#` 前有空格/制表符时才剥——所以 `C#` 保留 `#`；用 `[ \t]` 而非 `\s` 是为了不让 NBSP 分隔的 run 被剥掉。
-- **无空格 `###Requirement:`**（#2133，1.16.0）：主 spec 结构检查现在按 `archive` 的读法匹配它，能报重复或位置错误。以前 `archive` 读得到、`validate` 看不见——正是“解析保真”线要消灭的那类不一致。
-- **行内三反引号**（#2131，1.16.0）：```` ```npm test``` ```` 不再被当成代码围栏开头。这个 bug 很恶性——它会把**这一行之后所有 requirement 都藏起来**，而文件本身看起来完全正常。
-- **围栏内与 HTML 注释被 mask**（#2207 配套）：注释掉的草稿不会被报成“丢了一个 requirement”。
-
-### 对写作者的新要求
-
-```text
-#### Scenario: 名称
-- **WHEN** 触发条件        ← 没有就是 WARNING（--strict 失败）
-- **THEN** 可观察结果      ← 没有就是 WARNING
-```
-
-`#### Scenario:` 的标题要落在四个合法段标题之下：`## ADDED Requirements` / `## MODIFIED Requirements` / `## REMOVED Requirements` / `## RENAMED Requirements`。想写“以后再说”的段落，用 `## Notes`、`## Behavior` 这类**不含 Requirements** 的标题，否则会被当成写错的 delta。
+</details>
 
 ---
 
 ## 参考来源
 
-- 变更史：[`../../_digested/_change_log/0008-v1.10.0-to-v1.11.0.md`](../../_digested/_change_log/0008-v1.10.0-to-v1.11.0.md)、[`0009`](../../_digested/_change_log/0009-v1.11.0-to-v1.13.1.md)、[`0011-v1.13.1-to-v1.14.0.md`](../../_digested/_change_log/0011-v1.13.1-to-v1.14.0.md)、[`0012-v1.14.0-to-v1.14.3.md`](../../_digested/_change_log/0012-v1.14.0-to-v1.14.3.md)、[`0013-v1.14.3-to-v1.15.0.md`](../../_digested/_change_log/0013-v1.14.3-to-v1.15.0.md)、[`0014-v1.15.0-to-v1.17.0.md`](../../_digested/_change_log/0014-v1.15.0-to-v1.17.0.md)、[`0015-v1.17.0-to-v2.1.1.md`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)
+- 变更史：[`../../_digested/_change_log/0008-v1.10.0-to-v1.11.0.md`](../../_digested/_change_log/0008-v1.10.0-to-v1.11.0.md)、[`0009`](../../_digested/_change_log/0009-v1.11.0-to-v1.13.1.md)、[`0011-v1.13.1-to-v1.14.0.md`](../../_digested/_change_log/0011-v1.13.1-to-v1.14.0.md)、[`0012-v1.14.0-to-v1.14.3.md`](../../_digested/_change_log/0012-v1.14.0-to-v1.14.3.md)、[`0013-v1.14.3-to-v1.15.0.md`](../../_digested/_change_log/0013-v1.14.3-to-v1.15.0.md)、[`0014-v1.15.0-to-v1.17.0.md`](../../_digested/_change_log/0014-v1.15.0-to-v1.17.0.md)、[`0015-v1.17.0-to-v2.1.1.md`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)、[`0016-v2.1.1-to-v2.3.0.md`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)、[`0017-v2.3.0-to-v2.4.0.md`](../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)、[`0018-v2.4.0-to-v2.4.2.md`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)
 - 机制：[`../../_digested/mechanisms/03-spec-model.md`](../../_digested/mechanisms/03-spec-model.md)（parser/validator 分工、Purpose 占位符、advisory preflight）
 - 命令面：[`../../_digested/spec_cli/01-human-facing-cli.md`](../../_digested/spec_cli/01-human-facing-cli.md)、[`02-machine-facing-cli.md`](../../_digested/spec_cli/02-machine-facing-cli.md)
 - 失真治理：[`../../_digested/specs_truth/00-map.md`](../../_digested/specs_truth/00-map.md)
-- 源码：`src/utils/requirement-diff.ts`、`src/core/validation/purpose-placeholder.ts`、`src/core/validation/constants.ts`（`MAX_REQUIREMENT_TEXT_LENGTH`）、`src/core/parsers/requirement-blocks.ts`、`src/core/specs-apply.ts`、`src/commands/validate.ts`、`src/utils/change-metadata.ts`（未知键白名单）、`src/core/templates/workflows/verify-change.ts`（status 契约）
+- 源码：`src/utils/requirement-diff.ts`、`src/core/validation/purpose-placeholder.ts`、`src/core/validation/constants.ts`（`MAX_REQUIREMENT_TEXT_LENGTH`）、`src/core/validation/validator.ts:788-789`、`src/core/parsers/requirement-blocks.ts`、`src/core/specs-apply.ts`、`src/commands/validate.ts`、`src/commands/config-read.ts`、`src/core/global-skill-changes.ts`、`src/utils/change-metadata.ts`（未知键白名单）、`src/core/templates/workflows/verify-change.ts`（status 契约）
 - 手册：[`../../_openspec_handbook/52-实战-如何正确修改-artifacts.md`](../../_openspec_handbook/52-实战-如何正确修改-artifacts.md)、[`90-附录-给机器看的-agent-协议.md`](../../_openspec_handbook/90-附录-给机器看的-agent-协议.md)

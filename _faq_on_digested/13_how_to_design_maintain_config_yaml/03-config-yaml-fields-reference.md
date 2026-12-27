@@ -40,7 +40,7 @@ next_read:
 ### 两条必须先记住的全局硬规则
 
 1. **文件优先级：`openspec/config.yaml` > `openspec/config.yml`（不合并）**。两者并存时 `resolveConfigFilePath()` 只读 `.yaml`，改 `.yml` 没有任何效果。整个文件 YAML 语法损坏或不可读时，普通命令会告警忽略，但 **`openspec validate` 会直接退出 `1`**（诊断码 `unreadable_config` / `unparseable_config`）。
-2. **Pointer-only 仓库红线**：当仓库 `openspec/` 里**没有 `specs/` 和 `changes/`**、只靠 `store:` 指向外部 Store 时，Store 自己的 `openspec/config.yaml` 是唯一权威——指针仓本地写的 `schema`/`context`/`rules`/`references` 会被忽略（`openspec doctor` 报 `pointer_declarations_inert`），本地写 `lifecycle:` 或 `presets:` 会**直接报错**。另外 `presets` 禁止套娃（preset 文件里不能再写 `presets`、`store`、`references`、`githubCopilot`、`skillsScope`）。
+2. **Pointer-only 仓库红线**：当仓库 `openspec/` 里**没有 `specs/` 和 `changes/`**、只靠 `store:` 指向外部 Store 时，Store 自己的 `openspec/config.yaml` 是唯一权威——指针仓本地写的 `schema`/`context`/`rules`/`references` 都会被忽略（其中 **`openspec doctor` 目前只对 `references` 报 `pointer_declarations_inert`**，其余三个静默失效），本地写 `lifecycle:` 或 `presets:` 会**直接报错**。另外 `presets` 禁止套娃（preset 文件里不能再写 `presets`、`store`、`references`、`githubCopilot`、`skillsScope`）。
 
 ---
 
@@ -52,7 +52,7 @@ next_read:
 
 - **Apply 和 Archive 不读 `rules`**——`rules.tasks` 写得再细，实施阶段也不会注入，必须放到 `operations.apply.guidance` 或 `tasks.md`。
 - **Verify 显式忽略 `lifecycle`**——验证阶段只核对实现与 specs/artifacts 一致性，不会运行 `change.apply.*` 检查点。
-- **Explore 不读 `presets` 里的规则**——进入 `/openspec-explore` 时还没选 change，只读项目 `config.yaml` 的 `context`/`rules`（且 Explore 严禁修改 `config.yaml`）。
+- **Explore 不读 `presets` 里的规则**——进入 `/openspec-explore` 时还没选定 change，直接读项目 `config.yaml` 的 `context`/`rules`（且 Explore 严禁修改 `config.yaml`）。
 
 ---
 
@@ -181,7 +181,7 @@ references:
 ```
 
 > **易错对照**：
-> - ✕ 在 pointer-only 仓的 `config.yaml` 里写 `references:` — 会被忽略并被 `doctor` 报 `pointer_declarations_inert`；请写到 Store 自己的 `config.yaml` 里。
+> - ✕ 在 pointer-only 仓的 `config.yaml` 里写 `references:` — 会被忽略并被 `openspec doctor` 报 `pointer_declarations_inert`（`src/commands/doctor.ts:93`、`src/core/relationship-health.ts:99`）；请写到 Store 自己的 `config.yaml` 里。
 > - ✕ 以为写完 `references:` 会自动 `git pull` 或自动把对方全文塞进窗口 — 都不会，它始终读本机注册表 checkout，先给单行摘要索引，再由 agent 按需 `openspec show <spec> --type spec --store <id>` 深读。
 
 ---

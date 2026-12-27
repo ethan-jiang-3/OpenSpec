@@ -2,7 +2,7 @@
 
 ## 一句话
 
-Iterate 是四个阶段里 MD 比重最高、TS 参与最少的。和 Propose 的密集 MD↔TS 交替不同，本阶段的大部分工作是 MD 的内循环：读 artifact → 读代码 → 对照 → 发现 gap → 修 artifact → 再审。TS 只在需要确认 artifact 状态或补 artifact 时才被调用。
+Iterate 是五个阶段（Explore → Propose → Iterate → Apply → Archive）里 MD 比重最高、TS 参与最少的。和 Propose 的密集 MD↔TS 交替不同，本阶段的大部分工作是 MD 的内循环：读 artifact → 读代码 → 对照 → 发现 gap → 修 artifact → 再审。TS 只在需要确认 artifact 状态或补 artifact 时才被调用。
 
 ```text
 MD 读 artifacts（FS）→ MD 读代码（FS + TS/rg）→ MD 对照 
@@ -138,7 +138,7 @@ MD 判断：proposal impact 不准确 → 更新 proposal.md
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

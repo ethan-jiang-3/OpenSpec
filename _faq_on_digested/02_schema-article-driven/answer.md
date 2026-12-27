@@ -12,48 +12,21 @@
 
 ## 核心设计：7 个 artifact 的 DAG
 
-```text
-                ┌──→ outline ──┐
-brief ──────────┤              ├──→ tasks ──┐
-                └──→ research ─┘            ├──→ apply（写稿执行）
-                                  └──→ draft ──→ edit ──→ publish
-```
+![article-driven 自定义 schema 的 7-artifact DAG 与 Apply 门槛](figures/01-article-driven-dag.svg)
 
-依赖是**收敛再分叉**，不是一条链（`schema-package/schema.yaml` 实测）：
+每个 artifact 的职责、前置依赖（`requires`）与对应角色：
 
-| artifact | `requires` |
-|----------|-----------|
-| `brief` | —（根） |
-| `outline` | `brief` |
-| `research` | `brief` |
-| `tasks` | `outline`, `research` |
-| `draft` | `outline`, `research` |
-| `edit` | `draft` |
-| `publish` | `edit` |
+| artifact | `requires` | 在 article-driven 中做什么 | 对应 spec-driven 中的什么 |
+|----------|-----------|--------------------------|--------------------------|
+| `brief` | —（根） | 定受众、目标、范围、约束 | proposal（但更短，只定边界不定方案） |
+| `outline` | `brief` | 核心论点 + 章节流 + 每节证据 | design（结构骨架） |
+| `research` | `brief` | 来源包、关键事实、证据缺口 | 没有直接对应，代码实现在这个阶段看源码就够了 |
+| `tasks` | `outline`, `research` | 可追踪的写稿/编辑/发布清单 | tasks（同名，职责一致） |
+| `draft` | `outline`, `research` | 完整初稿 | 没有直接对应，代码实现的"产物"是源码文件 |
+| `edit` | `draft` | 编辑审读 + 修改记录 | 无内置对应；内置 spec-driven 只有 proposal/specs/design/tasks，不定义 review artifact |
+| `publish` | `edit` | CMS-ready 发布包（终稿 + 元数据 + 分发清单） | archive 的部分职责 |
 
 要点：`outline` 与 `research` 是**兄弟**（都只依赖 `brief`）；`tasks` 与 `draft` 也是**兄弟**（都依赖 `outline`+`research`）——所以 `tasks` 并不是 `draft` 的前置，`draft` 也不是 `tasks` 的下游。`apply` 的门槛同时要 `tasks` 和 `draft` 两个（`apply.requires: [tasks, draft]`），`tracks: tasks.md`。
-
-每个 artifact 的职责和它对应代码工作流中的哪个角色：
-
-| artifact | 在 article-driven 中做什么 | 对应 spec-driven 中的什么 |
-|----------|--------------------------|--------------------------|
-| `brief` | 定受众、目标、范围、约束 | proposal（但更短，只定边界不定方案） |
-| `outline` | 核心论点 + 章节流 + 每节证据 | design（结构骨架） |
-| `research` | 来源包、关键事实、证据缺口 | 没有直接对应，代码实现在这个阶段看源码就够了 |
-| `tasks` | 可追踪的写稿/编辑/发布清单 | tasks（同名，职责一致） |
-| `draft` | 完整初稿 | 没有直接对应，代码实现的"产物"是源码文件 |
-| `edit` | 编辑审读 + 修改记录 | 无内置对应；内置 spec-driven 只有 proposal/specs/design/tasks，不定义 review artifact |
-| `publish` | CMS-ready 发布包（终稿 + 元数据 + 分发清单） | archive 的部分职责 |
-
-依赖关系写在 `schema.yaml` 的 `requires` 字段里：
-
-- `brief` 无依赖（起点）
-- `outline` 依赖 brief
-- `research` 依赖 brief（需要知道查什么方向）
-- `draft` 依赖 outline + research（先有结构再动笔）
-- `edit` 依赖 draft（改完了才能审）
-- `tasks` 依赖 outline + research（知道做什么才能列清单）
-- `publish` 依赖 edit（终审后才能打包）
 
 ## 关键设计决策
 
@@ -118,3 +91,12 @@ agent 会像处理代码 change 一样走完 brief → outline → research → 
 
 - **`apply.tracks` 需精确匹配 `generates`**：`archive` / `list` / `status` 通过 `getTaskProgressForChange()` → `findTrackedTasksArtifact()`（`src/utils/task-progress.ts:171-177`）读取 `schema.apply.tracks`，已不是硬编码 `tasks.md`；但 `apply.tracks` 必须与某个 artifact 的 `generates` 字符串完全相等（写成 glob 或子文件未精确命中时会告警并退回顶层 `tasks.md`）。本示例直接沿用 `tasks.md` 省去额外映射。
 - **不是通用 CMS 替代品**：这个 schema 适合个人或小团队的结构化写作流程，不适合需要审批流、多级编辑、发布调度等 CMS 级功能。它验证的是"OpenSpec 协议可以泛化"这个命题，不是"OpenSpec 可以替代 CMS"。
+
+<details>
+<summary>硬核依据与验证锚点</summary>
+
+- `schema-package/schema.yaml`：7 个 artifact 实测定义与 `apply.requires: [tasks, draft]`、`tracks: tasks.md`。
+- `src/utils/task-progress.ts:171-177`：`findTrackedTasksArtifact()` 按 `apply.tracks` 精确匹配 `generates`。
+- `src/core/artifact-graph/schema.ts:122-133`：`apply.tracks` 未精确匹配任意 artifact `generates` 时输出 warning 并退回顶层 `tasks.md`。
+
+</details>

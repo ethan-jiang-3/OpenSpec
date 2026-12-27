@@ -70,7 +70,7 @@ This tells you:
 openspec list --json
 ```
 
-紧接着，同一个 skill 还要求盘点项目持久的 capability 基线（两步法）：先跑 `openspec list --specs` 看清既有 capability 清单，对可能相关的 spec 先用 `openspec show "<spec-id>" --type spec --json --no-scenarios` 取 `## Purpose` 与 requirement 文本概览（不把整份 scenarios 拉进上下文），确认要细看或准备修改前再用 `openspec show "<spec-id>" --type spec` 读完整内容；随后读取解析出的 `<root.path>/openspec/config.yaml`（`context` 与 `rules`）。
+紧接着，同一个 skill 还要求盘点项目持久的 capability 基线（两步法）：先跑 `openspec list --specs` 看清既有 capability 清单，对可能相关的 spec 先用 `openspec show "<spec-id>" --type spec --json --no-scenarios` 取 `## Purpose` 与 requirement 文本概览（不把整份 scenarios 拉进上下文），确认要细看或准备修改前再用 `openspec show "<spec-id>" --type spec` 读完整内容；随后读取解析出的 `<root.path>/openspec/config.yaml`（`context` 与 `rules`）。v2.4.2 起，遇 `root: null` / `recovery` 会按需加载 `references/project-recovery.md`，确认捕获新 change 时按需加载 `references/create-change.md`（与仍保留在 `explore.ts:198-416` 的旧 `getOpsxExploreCommandTemplate()` 分离）。
 
 同一个 skill 还规定了已有 change 场景：
 
@@ -121,7 +121,7 @@ If the user mentions a change or you detect one is relevant:
 openspec status --change "<name>" --json
 ```
 
-源码里对应的是 `src/commands/workflow/status.ts`（现代支持 `--store` 的 CLI 命令走 `resolveRootForCommand(...)` + `toPlanningHome(root)`，见 `src/core/root-selection.ts:576`；而纯本地同步 helper `resolveCurrentPlanningHomeSync()` 仍保留在 `src/core/planning-home.ts:74` 并由 `src/core/index.ts` 重导出）：
+源码里对应的是 `src/commands/workflow/status.ts`（现代支持 `--store` 的 CLI 命令走 `resolveRootForCommand(...)` + `toPlanningHome(root)`，见 `src/core/root-selection.ts:873` / `:836`；而纯本地同步 helper `resolveCurrentPlanningHomeSync()` 仍保留在 `src/core/planning-home.ts:74` 并由 `src/core/index.ts` 重导出）：
 
 ```text
 statusCommand()
@@ -222,6 +222,7 @@ context
 rules
 template
 unlocks
+preset?          # 使用 preset 时返回 preset 名（instruction-loader.ts:437）
 ```
 
 其中 `dependencies` 是另一个“告诉 agent 读什么”的机制。人类模式下打印出来甚至直接写成：
@@ -309,7 +310,7 @@ skill prompt 规定动作
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

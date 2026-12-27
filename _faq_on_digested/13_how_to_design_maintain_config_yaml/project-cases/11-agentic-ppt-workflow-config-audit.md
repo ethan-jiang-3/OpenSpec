@@ -22,7 +22,11 @@ next_read:
 
 # 11 — Agentic PPT workflow：MD/Agent 控制 Flow 的 config 归位审计
 
-来源：`/Users/bowhead/ai_tool_ppt_maker/openspec/config.yaml`。
+来源：`ai_tool_ppt_maker` 仓 `openspec/config.yaml`（本地审计样本）。
+
+> **先看最终结论**：本案例为**混合修改**——保留三份 policy 文件与 `rules.proposal` 235–246；仅删除 `context` 91–125 中重复的三段 policy 摘要，并收敛 `rules.proposal` 228–233 与 `rules.design` 294–302（明确 OpenSpec 只管 framework maintenance，具体 deck 生产不建 change）。
+>
+> **3 行术语速查**：`B1` = MD/Agent 控制流程、JS/CLI 做校验与 Gate；`framework maintenance` = 维护框架本身；`run-bundle production` = 用框架生产具体 PPT（数据与流程由 playbook 管，不走 OpenSpec）。
 
 ## 项目是什么
 
@@ -38,7 +42,7 @@ Agentic PPT workflow 是一个 AI 驱动的演示文稿生产系统：Agent 阅�
 
 > 目的不是批评配置“写得太长”，而是识别每段信息的正确 owner、消费时机和验证方式。建议去处是设计方向，最终仍应以项目实际文件结构为准。
 
-> **先看这一结论：**本文前两张“归位”表是诊断与未来整理候选，**不是当前要把整份 context 批量移动的清单**。当前可直接执行的是一次范围明确的混合修改：保留三份 policy 文件和 `rules.proposal` 235–246；只删除 `context` 91–125 中复制的三段 policy 摘要；替换 `rules.design` 294–302；修改 `rules.proposal` 228–233，使其只描述 framework maintenance 及对 run-bundle contract 的影响。除此之外的 context/rules 本次不动。
+> **说明**：前两张“归位”表仅作诊断与后续治理候选，本次可执行范围以上方“先看最终结论”为准。
 
 ## Context 归位
 

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+  <title id="title">spec-driven DAG 与传递闭包 required set 反例</title>
+  <desc id="desc">解释为什么 propose 终止条件必须沿 requires 边取传递闭包，而不是只看 applyRequires=[tasks]，防止提前写了 tasks.md 漏掉 specs。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="1" y="1" width="1198" height="428" rx="14"/>
+  <text class="h1" x="40" y="42">为什么不能只看 applyRequires = [tasks]？（传递闭包反例）</text>
+  <text class="sub" x="40" y="66">status 只检查文件是否存在——提前写了 tasks.md 会直接把 tasks 标成 done，漏掉 upstream specs</text>
+
+  <!-- Left: DAG -->
+  <rect x="40" y="96" width="600" height="294" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text class="t" x="64" y="128" fill="#0f172a">spec-driven 默认 DAG（required set = 4 个节点闭包）</text>
+
+  <rect x="64" y="206" width="126" height="66" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="t" x="127" y="236" text-anchor="middle" fill="#166534">proposal</text>
+  <text class="m" x="127" y="258" text-anchor="middle">done ✓</text>
+
+  <rect x="266" y="150" width="144" height="68" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text class="t" x="338" y="180" text-anchor="middle" fill="#991b1b">specs</text>
+  <text class="m" x="338" y="202" text-anchor="middle" fill="#991b1b">缺失！未写 ✗</text>
+
+  <rect x="266" y="262" width="144" height="68" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="t" x="338" y="292" text-anchor="middle" fill="#1e40af">design</text>
+  <text class="m" x="338" y="314" text-anchor="middle">可选 / 条件跳过</text>
+
+  <rect x="486" y="206" width="126" height="66" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text class="t" x="549" y="236" text-anchor="middle" fill="#92400e">tasks</text>
+  <text class="m" x="549" y="258" text-anchor="middle">提前写 → done?</text>
+
+  <path d="M190,226 L262,184" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M190,252 L262,294" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M410,184 L482,226" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M410,296 L482,252" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+  <!-- Right: comparison -->
+  <rect x="668" y="96" width="492" height="136" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="t" x="692" y="128" fill="#991b1b">✕ 错误判据：只看 applyRequires = ["tasks"]</text>
+  <text class="b" x="692" y="158">一旦 agent 提前写了 tasks.md，status 立刻</text>
+  <text class="b" x="692" y="182">把 tasks 判为 done → 误以为 propose 结束，</text>
+  <text class="b" x="692" y="206">结果 specs/ 目录根本没建（validate 报错）！</text>
+
+  <rect x="668" y="252" width="492" height="138" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="t" x="692" y="284" fill="#166534">✓ 正确判据：沿 requires 取传递闭包</text>
+  <text class="b" x="692" y="314">required set = {proposal, specs, design, tasks}</text>
+  <text class="b" x="692" y="338">必须每一项都满足其一：</text>
+  <text class="m" x="692" y="364">done / skipped (skip_specs: true) / 按 instruction 条件跳过</text>
+</svg>

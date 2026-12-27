@@ -66,5 +66,5 @@ openspec lifecycle actions --json
 - 对象、路径、CLI 与错误码速查：[`../../_digested/multi-repo/appendix-对象与命令速查.md`](../../_digested/multi-repo/appendix-对象与命令速查.md)
 - 用户手册操作章：[`../../_openspec_handbook/24-高级-多仓协作.md`](../../_openspec_handbook/24-高级-多仓协作.md)
 - 升级门控与跨版本升级清单：[`../16_upgrade-openspec-cli-and-projects/answer.md`](../16_upgrade-openspec-cli-and-projects/answer.md)
-- 上游行为变更记录（含 `presets` 与 `dedicated checkout`）：[`../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md`](../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)
-- 源码验证锚点：全部 `src/` 引用均核对于同步提交 `4a0c7f0d`（对应上游 tag `v2.4.0`）。
+- 上游行为变更记录（含 `presets`、`dedicated checkout`、v2.4.1–v2.4.2 补丁）：[`../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md`](../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)、[`0018-v2.4.0-to-v2.4.2.md`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)
+- 源码验证锚点：以 [`../../_digested/README.md`](../../_digested/README.md) 基线（当前 `v2.4.2` / `4f28a56a`）为准；本专题核心多仓机制落于 `v2.4.0`，v2.4.1–v2.4.2 增量（`project-config.md` 对 `store_id` 的确认提醒、`globalSkills` 编辑保护、Explore `project-recovery.md`）已补注于各节。

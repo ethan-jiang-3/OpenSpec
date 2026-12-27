@@ -87,7 +87,7 @@
   <text class="body" x="86" y="554" font-weight="700" fill="#991b1b">若有人仍停在老版本 CLI（&lt; v2.4.0）：</text>
   <text class="body" x="86" y="578">• config.yaml 里的 presets: 段会被静默忽略，零警告</text>
   <text class="body" x="86" y="600">• archive 与非严格 validate 只打一条警告，然后不带 preset 跑完</text>
-  <text class="body" x="86" y="622">• 升级前可用 openspec update --dry-run --json 检查 asks 字段</text>
+  <text class="body" x="86" y="622">• 升级前用 dry-run --json 检查 asks 与 globalSkills</text>
 
   <rect x="642" y="528" width="550" height="114" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.2"/>
   <text class="body" x="660" y="554" font-weight="700" fill="#991b1b">两条容易忽略的真实边界（design.md）：</text>

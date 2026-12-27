@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="420" viewBox="0 0 1240 420" role="img" aria-labelledby="title desc">
+  <title id="title">article-driven 自定义 schema 的 7-artifact DAG 与 Apply 门槛</title>
+  <desc id="desc">展示不修改 OpenSpec 源码定义的 article-driven schema：brief 分叉出 outline 与 research，两者汇聚出兄弟节点 tasks 与 draft，draft 流向 edit 和 publish，apply 同时依赖 tasks 和 draft。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .name { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .role { font: 400 11.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .map { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0d9488; }
+    .pill { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-p" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="418" rx="14"/>
+  <text class="h1" x="42" y="44">不改一行源码，OpenSpec 也能管文章生产（7-Artifact DAG）</text>
+  <text class="sub" x="42" y="70">依赖是“分叉 → 汇聚 → 再分叉”：tasks 与 draft 是兄弟节点，apply 同时要求两者就绪</text>
+
+  <!-- brief -->
+  <rect x="46" y="176" width="150" height="82" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="name" x="121" y="206" text-anchor="middle">brief</text>
+  <text class="role" x="121" y="227" text-anchor="middle">受众 · 目标 · 范围</text>
+  <text class="map" x="121" y="246" text-anchor="middle">≈ proposal</text>
+
+  <!-- 分叉箭头 -->
+  <path d="M196,204 L232,204 L232,148 L266,148" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M196,230 L232,230 L232,284 L266,284" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- outline -->
+  <rect x="270" y="108" width="166" height="82" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+  <text class="name" x="353" y="138" text-anchor="middle">outline</text>
+  <text class="role" x="353" y="159" text-anchor="middle">论点 · 章节骨架</text>
+  <text class="map" x="353" y="178" text-anchor="middle">≈ design</text>
+
+  <!-- research -->
+  <rect x="270" y="244" width="166" height="82" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+  <text class="name" x="353" y="274" text-anchor="middle">research</text>
+  <text class="role" x="353" y="295" text-anchor="middle">来源包 · 事实缺口</text>
+  <text class="map" x="353" y="314" text-anchor="middle">（新增节点）</text>
+
+  <!-- 汇聚再分叉箭头到 tasks & draft -->
+  <path d="M436,148 L472,148 L472,216 L496,216" fill="none" stroke="#0d9488" stroke-width="2"/>
+  <path d="M436,284 L472,284 L472,216" fill="none" stroke="#0d9488" stroke-width="2"/>
+  <path d="M496,216 L496,148 L528,148" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M496,216 L496,284 L528,284" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- tasks -->
+  <rect x="532" y="108" width="166" height="82" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="name" x="615" y="138" text-anchor="middle">tasks</text>
+  <text class="role" x="615" y="159" text-anchor="middle">写稿/审校/发布清单</text>
+  <text class="map" x="615" y="178" text-anchor="middle" fill="#2563eb">apply.tracks: tasks.md</text>
+
+  <!-- draft -->
+  <rect x="532" y="244" width="166" height="82" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+  <text class="name" x="615" y="274" text-anchor="middle">draft</text>
+  <text class="role" x="615" y="295" text-anchor="middle">完整初稿</text>
+  <text class="map" x="615" y="314" text-anchor="middle">（新增节点）</text>
+
+  <!-- apply 门槛虚线框（同时 requires tasks + draft） -->
+  <rect x="734" y="108" width="128" height="82" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text class="name" x="798" y="138" text-anchor="middle" fill="#5b21b6">apply</text>
+  <text class="role" x="798" y="159" text-anchor="middle">写稿执行阶段</text>
+  <text class="map" x="798" y="178" text-anchor="middle" fill="#7c3aed">requires: both</text>
+  <line x1="698" y1="148" x2="730" y2="148" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-p)"/>
+  <path d="M698,270 L718,270 L718,166 L730,166" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-p)"/>
+
+  <!-- draft -> edit -> publish -->
+  <line x1="698" y1="285" x2="778" y2="285" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="782" y="244" width="170" height="82" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+  <text class="name" x="867" y="274" text-anchor="middle">edit</text>
+  <text class="role" x="867" y="295" text-anchor="middle">编辑审读 · 修订记录</text>
+  <text class="map" x="867" y="314" text-anchor="middle">（人工审校门）</text>
+
+  <line x1="952" y1="285" x2="994" y2="285" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="998" y="244" width="196" height="82" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text class="name" x="1096" y="274" text-anchor="middle">publish</text>
+  <text class="role" x="1096" y="295" text-anchor="middle">终稿 · 元数据 · 分发包</text>
+  <text class="map" x="1096" y="314" text-anchor="middle" fill="#92400e">≈ archive 部分职责</text>
+
+  <!-- 底部说明 -->
+  <rect x="42" y="356" width="1156" height="44" rx="8" fill="#0f172a"/>
+  <text x="64" y="383" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#f8fafc">这证明了什么：OpenSpec 的内核是 <tspan font-weight="700" fill="#5eead4">通用的「Artifact DAG + 模板 + 状态机」</tspan>——代码只是它内置的第一个场景（spec-driven）。</text>
+</svg>

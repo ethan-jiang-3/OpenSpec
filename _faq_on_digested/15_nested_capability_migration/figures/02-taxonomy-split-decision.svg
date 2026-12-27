@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+  <title id="title">Capability Taxonomy 拆分 / 合并 / 复用决策树</title>
+  <desc id="desc">在画 old→new 映射表时，针对每个旧 capability 追问三句来决定是合并、拆分、复用 MODIFIED 还是保留。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <rect class="bg" x="1" y="1" width="1198" height="428" rx="14"/>
+  <text class="h1" x="40" y="42">画 old → new 映射表时，对每个旧 capability 追问这三句</text>
+  <text class="sub" x="40" y="66">按“独立演化与验证的行为合同”做决策，不要为了树看起来对称而强行拆分</text>
+
+  <rect x="40" y="102" width="268" height="248" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="t" x="60" y="134" fill="#1e40af">问 1：和邻居共享同一组需求？</text>
+  <text class="b" x="60" y="164">只是不同人起了近义名字</text>
+  <text class="b" x="60" y="188">（如 auth 与 user-auth）</text>
+  <line x1="60" y1="210" x2="288" y2="210" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text class="t" x="60" y="242" fill="#1e40af">→ 合并成一个 path</text>
+  <text class="m" x="60" y="270">不要保留两份近义合同；</text>
+  <text class="m" x="60" y="290">映射表里注明合并归宿，</text>
+  <text class="m" x="60" y="310">同步迁移所有 active deltas</text>
+
+  <rect x="328" y="102" width="268" height="248" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text class="t" x="348" y="134" fill="#92400e">问 2：内部含两组独立演进？</text>
+  <text class="b" x="348" y="164">长期各自变更、各自验证</text>
+  <text class="b" x="348" y="188">（如 login vs permission）</text>
+  <line x1="348" y1="210" x2="576" y2="210" stroke="#fde68a" stroke-width="1.2"/>
+  <text class="t" x="348" y="242" fill="#92400e">→ 拆分成两个新 path</text>
+  <text class="m" x="348" y="270">用 cp + git rm（blame 会断），</text>
+  <text class="m" x="348" y="290">各自写清 ## Purpose，并在</text>
+  <text class="m" x="348" y="310">design 里留存旧 → 新映射</text>
+
+  <rect x="616" y="102" width="268" height="248" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="t" x="636" y="134" fill="#166534">问 3：能被已有合同自然覆盖？</text>
+  <text class="b" x="636" y="164">不是新行为边界，只是</text>
+  <text class="b" x="636" y="188">已有 capability 的小扩充</text>
+  <line x1="636" y1="210" x2="864" y2="210" stroke="#bbf7d0" stroke-width="1.2"/>
+  <text class="t" x="636" y="242" fill="#166534">→ MODIFIED 已有 path</text>
+  <text class="m" x="636" y="270">绝不新建近义目录；</text>
+  <text class="m" x="636" y="290">避免把一次功能改动变成</text>
+  <text class="m" x="636" y="310">多份碎片小 spec</text>
+
+  <rect x="904" y="102" width="256" height="248" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text class="t" x="924" y="134" fill="#334155">均否：没有明显 domain？</text>
+  <text class="b" x="924" y="164">孤立稳定能力</text>
+  <text class="b" x="924" y="188">（如 data-export）</text>
+  <line x1="924" y1="210" x2="1140" y2="210" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="t" x="924" y="242" fill="#334155">→ 留在根一级即可</text>
+  <text class="m" x="924" y="270">mixed flat + nested 完全合法，</text>
+  <text class="m" x="924" y="290">禁用 common / misc / utils</text>
+  <text class="m" x="924" y="310">这类垃圾桶目录名</text>
+
+  <rect x="40" y="370" width="1120" height="40" rx="8" fill="#0f172a"/>
+  <text x="64" y="395" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.2" fill="#f8fafc">黄金法则：<tspan font-weight="700" fill="#fde047">默认 1 层 domain + 1 层 capability</tspan>；只有当它已经独立演进一段时间时才拆，否则每次改都要多读一份 spec。</text>
+</svg>

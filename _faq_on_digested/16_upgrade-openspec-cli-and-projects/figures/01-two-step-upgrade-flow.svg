@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="530" viewBox="0 0 1240 530" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 两段式安全升级决策流程</title>
+  <desc id="desc">展示安全升级 OpenSpec 的四步流程：先 commit（禁 stash）、查安装方式升级全局 CLI、对项目先 dry-run 检查 asks 与 globalSkills 中有无 edited/unknown 文件、最后交互或带 --force 跑 openspec update 刷新技能。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .pill { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+    .card-t { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11.3px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="528" rx="14"/>
+  <text class="h1" x="42" y="44">安全升级 OpenSpec：顺序不能反，先升 CLI，再刷新项目技能</text>
+  <text class="sub" x="42" y="70">没有 openspec upgrade 命令；v2.4.1 起全局技能有编辑保护，v2.4.2 瘦身 Explore 后必须跑 update 刷新</text>
+
+  <!-- Step 0 -->
+  <rect x="42" y="106" width="260" height="250" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="62" y="124" width="102" height="22" rx="11" fill="#d97706"/>
+  <text class="pill" x="113" y="139" text-anchor="middle">Step 0 · 备份</text>
+  <text class="card-t" x="62" y="172" fill="#92400e">留好回滚后路</text>
+  <text class="code" x="62" y="200">openspec version --json</text>
+  <text class="m" x="62" y="220">记下 install.scope</text>
+  <text class="code" x="62" y="250">git status --short</text>
+  <text class="b" x="62" y="272" font-weight="700" fill="#991b1b">必须 commit，别 stash！</text>
+  <text class="m" x="62" y="294">变成 symlink 后 stash</text>
+  <text class="m" x="62" y="310">会报 beyond symlink 失败</text>
+
+  <line x1="302" y1="230" x2="332" y2="230" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <!-- Step 1 -->
+  <rect x="336" y="106" width="276" height="250" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="356" y="124" width="124" height="22" rx="11" fill="#2563eb"/>
+  <text class="pill" x="418" y="139" text-anchor="middle">Step 1 · 升全局 CLI</text>
+  <text class="card-t" x="356" y="172" fill="#1e40af">按原安装方式升级</text>
+  <text class="code" x="356" y="200">npm i -g @fission-ai/openspec</text>
+  <text class="code" x="356" y="224">brew upgrade openspec</text>
+  <text class="code" x="356" y="248">openspec install (standalone)</text>
+  <text class="m" x="356" y="278">Nix 由 flake 管理</text>
+  <text class="m" x="356" y="298">想主动查新版不受遥测拦截：</text>
+  <text class="code" x="356" y="318">openspec version --check</text>
+
+  <line x1="612" y1="230" x2="642" y2="230" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <rect x="646" y="106" width="268" height="250" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="666" y="124" width="118" height="22" rx="11" fill="#7c3aed"/>
+  <text class="pill" x="725" y="139" text-anchor="middle">Step 2 · 预演检查</text>
+  <text class="card-t" x="666" y="172" fill="#5b21b6">先 dry-run 看风险</text>
+  <text class="code" x="666" y="200">openspec update \</text>
+  <text class="code" x="666" y="218">  --dry-run --json</text>
+  <text class="b" x="666" y="250">重点看两个顶层字段：</text>
+  <text class="code" x="666" y="274">asks: true | false</text>
+  <text class="m" x="666" y="292">是否需要人坐在终端前确认</text>
+  <text class="code" x="666" y="316">globalSkills.changes[]</text>
+  <text class="m" x="666" y="334">标 edited / unknown 的文件</text>
+
+  <line x1="914" y1="230" x2="944" y2="230" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <!-- Step 3 -->
+  <rect x="948" y="106" width="250" height="250" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="968" y="124" width="116" height="22" rx="11" fill="#16a34a"/>
+  <text class="pill" x="1026" y="139" text-anchor="middle">Step 3 · 执行刷新</text>
+  <text class="card-t" x="968" y="172" fill="#166534">更新技能与清扫旧档</text>
+  <text class="code" x="968" y="200">openspec update</text>
+  <text class="b" x="968" y="228">• 项目级严格隔离，</text>
+  <text class="m" x="978" y="246">不碰个人全局技能</text>
+  <text class="b" x="968" y="270">• 全局有 edited 文件时</text>
+  <text class="m" x="978" y="288">默认 No 询问（拒绝=exit 1）</text>
+  <text class="b" x="968" y="312">• 确认可丢弃才加 --force</text>
+  <text class="m" x="978" y="330">（--tools 单独传不算批准）</text>
+
+  <!-- 底部团队升级硬门控提醒 -->
+  <rect x="42" y="382" width="1156" height="122" rx="12" fill="#0f172a"/>
+  <text x="64" y="414" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#fde047">团队协作升级 3 条关键边界（v2.4.0 – v2.4.2）</text>
+  <text x="64" y="442" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#e2e8f0">① <tspan font-weight="700" fill="#fff">启用 presets 前必须全员先升到 ≥2.4.0</tspan>：老 CLI 会静默忽略 presets:，造成同一仓不同成员看到不同规则。</text>
+  <text x="64" y="466" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#e2e8f0">② <tspan font-weight="700" fill="#fff">v2.4.1 init --scope project 会自动把 skillsScope: project 写进 config.yaml</tspan>：提交后新队友 pull 下来不再被重复问。</text>
+  <text x="64" y="490" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#e2e8f0">③ <tspan font-weight="700" fill="#fff">升到 2.4.2 后必须跑 openspec update</tspan>：否则本机会话里跑的还是瘦身前的旧版 3,323 词 Explore 长文。</text>
+</svg>

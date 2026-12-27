@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="596" viewBox="0 0 1240 596" role="img" aria-labelledby="title desc">
+  <title id="title">Flat 到 Nested Capability 五阶段受控迁移流程与红线</title>
+  <desc id="desc">展示将扁平 capability 目录迁移为嵌套二级目录的五阶段安全流程（设计 taxonomy、盘点冻结 active changes、执行搬迁与同步引用、校验与提交、迁移后日常纪律），以及迁移最容易踩的 4 条核心红线。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .pill { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+    .card-t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .b { font: 400 12.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11.3px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="594" rx="14"/>
+  <text class="h1" x="42" y="44">Flat → Nested 目录迁移：不是一次 git mv，而是五阶段受控 rebaseline</text>
+  <text class="sub" x="42" y="70">因为 capability ID = 相对 specs/ 的完整路径，且没有 rename 操作——搬家后漏改任意引用，下次 archive 就会整批失败</text>
+
+  <!-- 4 个阶段卡片 -->
+  <rect x="42" y="106" width="266" height="236" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="62" y="124" width="102" height="22" rx="11" fill="#2563eb"/>
+  <text class="pill" x="113" y="139" text-anchor="middle">Phase 1 · 设计</text>
+  <text class="card-t" x="62" y="172" fill="#1e40af">设计目标 Taxonomy</text>
+  <text class="b" x="62" y="200">• 按“独立演化行为合同”切</text>
+  <text class="b" x="72" y="220">不是按代码文件夹照搬</text>
+  <text class="b" x="62" y="246">• 写下 旧 → 新 映射表</text>
+  <text class="b" x="62" y="272">• 仅当语义已分叉才拆分</text>
+  <text class="m" x="62" y="316">产物：迁移映射设计稿</text>
+
+  <line x1="308" y1="224" x2="338" y2="224" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="342" y="106" width="266" height="236" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="362" y="124" width="120" height="22" rx="11" fill="#d97706"/>
+  <text class="pill" x="422" y="139" text-anchor="middle">Phase 2 · 最关键</text>
+  <text class="card-t" x="362" y="172" fill="#92400e">清点并冻结 Active</text>
+  <text class="b" x="362" y="200">• 逐个清查所有 active changes</text>
+  <text class="b" x="362" y="226">• 决定每个旧 delta 的命运：</text>
+  <text class="b" x="372" y="246">先 archive / 迁路径 / 废弃</text>
+  <text class="b" x="362" y="272">• 暂停新建基于旧路径的提案</text>
+  <text class="m" x="362" y="316">产物：active-change 清册</text>
+
+  <line x1="608" y1="224" x2="638" y2="224" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="642" y="106" width="266" height="236" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="662" y="124" width="102" height="22" rx="11" fill="#0d9488"/>
+  <text class="pill" x="713" y="139" text-anchor="middle">Phase 3 · 执行</text>
+  <text class="card-t" x="662" y="172" fill="#115e59">搬 specs 并改全引用</text>
+  <text class="b" x="662" y="200">• 迁移 openspec/specs/</text>
+  <text class="b" x="662" y="226">• 同步更新所有 active delta</text>
+  <text class="b" x="662" y="252">• 更新 catalog / 文档 /</text>
+  <text class="b" x="672" y="272">AGENTS.md 路径约定</text>
+  <text class="m" x="662" y="316">拆分需保留旧→新溯源记录</text>
+
+  <line x1="908" y1="224" x2="938" y2="224" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="942" y="106" width="256" height="236" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="962" y="124" width="102" height="22" rx="11" fill="#16a34a"/>
+  <text class="pill" x="1013" y="139" text-anchor="middle">Phase 4 · 验证</text>
+  <text class="card-t" x="962" y="172" fill="#166534">校验、抽查并解冻</text>
+  <text class="code" x="962" y="200">validate --specs --strict</text>
+  <text class="b" x="962" y="226">• grep 残留旧 capability ID</text>
+  <text class="b" x="962" y="252">• 逐个 show 人工抽查</text>
+  <text class="b" x="962" y="278">• 恢复团队日常 propose</text>
+  <text class="m" x="962" y="316">validate 绿 ≠ 语义对齐</text>
+
+  <!-- Phase 5 长期纪律条 -->
+  <rect x="42" y="358" width="1156" height="52" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="58" y="373" width="112" height="22" rx="11" fill="#4f46e5"/>
+  <text class="pill" x="114" y="388" text-anchor="middle">Phase 5 · 纪律</text>
+  <text class="b" x="184" y="388" fill="#312e81">迁移后日常护栏：propose/explore 走 catalog → list → show 发现协议；今后拆分 / 合并 / 改名 / 退役仍走同样 rebaseline，绝不混进功能 change。</text>
+
+  <!-- 底部 4 大红线 -->
+  <rect x="42" y="426" width="1156" height="142" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="card-t" x="64" y="456" fill="#991b1b">迁移前必须刻在脑子里的 4 条铁律（违反任意一条都会在 archive 集中爆炸）</text>
+
+  <rect x="64" y="472" width="268" height="78" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.1"/>
+  <text class="b" x="80" y="496" font-weight="700" fill="#991b1b">1 · 搬目录 = 换身份</text>
+  <text class="m" x="80" y="518">auth → identity/login 后，旧 ID</text>
+  <text class="m" x="80" y="534">立即死亡，无 RENAMED 操作</text>
+
+  <rect x="348" y="472" width="268" height="78" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.1"/>
+  <text class="b" x="364" y="496" font-weight="700" fill="#991b1b">2 · 孤儿 delta 整批中止</text>
+  <text class="m" x="364" y="518">一个旧 delta 报 not found，</text>
+  <text class="m" x="364" y="534">整批 archive 写前全部不落地</text>
+
+  <rect x="632" y="472" width="268" height="78" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.1"/>
+  <text class="b" x="648" y="496" font-weight="700" fill="#991b1b">3 · 别为整齐提前拆分</text>
+  <text class="m" x="648" y="518">仍在共同演进的行为拆两份，</text>
+  <text class="m" x="648" y="534">每次改都要多读一份 spec</text>
+
+  <rect x="916" y="472" width="260" height="78" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.1"/>
+  <text class="b" x="932" y="496" font-weight="700" fill="#991b1b">4 · 别塞进 config.context</text>
+  <text class="m" x="932" y="518">整个 taxonomy/catalog 塞进去</text>
+  <text class="m" x="932" y="534">会快速过期并挤爆 50KB 预算</text>
+</svg>

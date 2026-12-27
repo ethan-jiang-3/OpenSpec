@@ -1,4 +1,6 @@
-# 答案 ARC OPSX：`/openspec-archive-change` 和 CLI archive 为什么不一样
+# 答案：`/openspec-archive-change` 和 CLI archive 为什么不一样
+
+> **v2.3.0 起**：`openspec archive` 的确定性合并已标为**维护模式（`#2033` / `#2326`）**，AI agent 推荐统一走 `openspec-archive-change` skill。
 
 ## 一句话
 
@@ -42,9 +44,9 @@ src/core/specs-apply.ts
 
 CLI 不需要 agent 读 `status --json`，也不需要 `openspec-sync-specs`。
 
-## `/openspec-archive-change` 模板主线
+## `openspec-archive-change` 模板主线
 
-OPSX 模板在：
+skill 模板在：
 
 ```text
 src/core/templates/workflows/archive-change.ts
@@ -52,13 +54,13 @@ src/core/templates/workflows/archive-change.ts
 
 它指导 agent 做（全程**不调用 `openspec archive` CLI**）：
 
-1. 选择 change（未显式传入且有歧义时，运行 `openspec list --json` 让用户选择），并运行 `openspec instructions archive --change "<name>" --json` 读取可选的 `context` 与 `operationGuidance`。
+1. 选择 change（未显式传入且有歧义时，运行 `openspec list --json` 让用户选择），并运行 `openspec instructions archive --change "<name>" --json` 读取可选的 `context`、`operationGuidance` 与 `lifecycle`（遇 `lifecycleError` 立即停下报告 `issues`/`fix`，`:147`；遇 `lifecycle.before` 在写前执行一次，`:22`）。
 2. 运行 `openspec status --change "<name>" --json`，检查所有 artifacts 是否均为 `done` 或 `skipped`（有未完成项时警告并请用户确认）。
 3. 运行 `openspec list --json`，从匹配该 change 的条目读取 schema-aware 的 `totalTasks` 与 `completedTasks`（不直接假设顶层 `tasks.md`）；存在未完成任务时警告并请用户确认。
 4. **先预检归档目标路径** `<planningHome.changesDir>/archive/<target-name>` 是否已存在（v2.1.1 `#2277`，在写任何主 spec 前硬拦目标冲突！）。
 5. 用 `artifactPaths.specs.existingOutputPaths` 找 delta specs，与 `<planningHome.root>/openspec/specs/<capability-path>/spec.md` 做 delta sync assessment 并向用户询问。
 6. 若用户选择同步：再次确认归档目标未占用，运行 `openspec instructions specs --change "<name>" --json` 获取 rules 快照，随后同步内联执行 `openspec-sync-specs`（或内联智能合并）并校验主 specs。
-7. 创建 `<planningHome.changesDir>/archive` 目录（`mkdir -p`），移动前最后复检目标不存在，执行 `mv` 移动 `changeRoot` 并输出摘要。
+7. 创建 `<planningHome.changesDir>/archive` 目录（`mkdir -p`），移动前最后复检目标不存在，执行 `mv` 移动 `changeRoot`；若存在 `lifecycle.completed` 则在 `mv` 之后执行一次（`:219`）并输出摘要。
 
 这条路径是独立的 agent 操作手册，不是 `ArchiveCommand.execute()` 的 wrapper。
 
@@ -99,7 +101,7 @@ if delta specs exist:
 
 这和 CLI archive 的 programmatic merge 不同：
 
-| 维度 | CLI archive | OPSX sync |
+| 维度 | CLI archive（维护模式） | `openspec-sync-specs` skill |
 |---|---|---|
 | 执行者 | TypeScript 程序 | coding agent |
 | 入口 | `ArchiveCommand.execute()` | `openspec-sync-specs` skill/template |
@@ -136,7 +138,7 @@ CLI archive 则调用 `moveDirectory()`，优先 `fs.rename()`；EPERM/EXDEV 时
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

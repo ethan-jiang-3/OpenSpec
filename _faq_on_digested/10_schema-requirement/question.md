@@ -4,7 +4,7 @@ OpenSpec 的 schema 系统能不能用来做**需求工程**——产出物不�
 
 如果可以，怎么用 OpenSpec 原生概念（proposal、specs、tasks）来建模，而不是发明一套新的 artifact 名字？
 
-# 背景
+## 背景
 
 FAQ 里已有三个 schema 示例覆盖三种产出物（只有 `spec-driven` 是 OpenSpec 内置，其余两个是本 FAQ 的项目级副本）：
 - `spec-driven`：代码实现（delta specs → 源码文件）——**上游内置**
@@ -17,7 +17,7 @@ FAQ 里已有三个 schema 示例覆盖三种产出物（只有 `spec-driven` �
 
 这个问题的关键是：能不能不发明新 artifact 名，用 OpenSpec 用户已经认识的 `proposal → specs → tasks` 来承载需求工程流程，把"反复沟通、不断打磨"编码进 instruction 和 template 里？
 
-# 答案摘要
+## 答案摘要
 
 可以。本目录就是概念验证：用 OpenSpec 原生框架承载需求工程。
 

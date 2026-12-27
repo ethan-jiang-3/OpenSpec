@@ -81,7 +81,7 @@
 
   <text class="body" x="896" y="362">3. 在本仓 web-app 里正常写代码与</text>
   <text class="body" x="910" y="382">本仓 change，引用上游行为合同</text>
-  <text class="muted" x="896" y="418">源码：src/core/references.ts:46, 207, 514</text>
+  <text class="muted" x="896" y="418">源码：src/core/references.ts:46, 207, 513</text>
 
   <!-- 底部提醒 -->
   <rect x="44" y="464" width="1152" height="82" rx="10" fill="#0f172a"/>

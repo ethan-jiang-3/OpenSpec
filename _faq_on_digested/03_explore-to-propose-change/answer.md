@@ -2,20 +2,22 @@
 
 ## 一句话
 
-`Explore` 不会自动“算出”一个 change。它是一种 agent stance：先基于用户意图探索，再读取 OpenSpec 状态和真实代码，把“想法”收敛成一个或多个可以被 `propose` 承载的增量边界。
+`Explore` 不会自动“算出”一个 change。它是一种只读思考姿态：先接住用户意图，再读取 OpenSpec 状态和真实代码，由 agent 把“想法”收敛成一个或多个可以被 `propose` 承载的增量边界。**CLI 只提供状态和路径，不提供产品判断。**
 
-OpenSpec CLI 在这里提供的是状态和路径，不提供产品判断：
+![Explore 到 propose 的总览流程](figures/explore-to-propose-overview.svg)
 
-```text
-用户意图
-  + openspec 当前状态
-  + 既有 specs / changes
-  + 真实代码事实
-  + agent 工程判断
-  = 是否 propose，以及 propose 什么 change
-```
+> **关键边界**：Explore 会读取 `<root.path>/openspec/config.yaml`（或 `.yml`）的 `context` 与 `rules` 作约束（没有 `operations.explore`），且**严禁在 Explore 内改业务代码、schemas、templates 或 `openspec/config.yaml`**（哪怕配了 Create lifecycle action）。v2.4.2 起 `openspec-explore` 已瘦身为 1,002 词核心正文，“创建 change”和“项目未初始化恢复”按需加载 `references/create-change.md` / `references/project-recovery.md`。
 
-所以关键不是“Explore 调了哪个命令就得到 change name”，而是 agent 在 Explore 中完成了一次 scoped discovery。Explore 还会从解析出的 `<root.path>/openspec/config.yaml`（或 `config.yml`）读取项目 `context` 与按 artifact id 索引的 `rules`，作为探索和捕获工件时的背景与约束；配置里没有 `operations.explore`，因此不会注入 Apply/Archive 专属 guidance。当前宿主侧唯一投递形态是 skill（装在 `.agents/skills/` 或工具专属 skills 目录；Claude 等宿主调用写作 `/openspec-*`，Codex 写作 `$openspec-*`）。
+### 遇到 `root: null` 或创建新 change 怎么走？（v2.4.2 `references/` 速查）
+
+| 触发条件（来自 `openspec-explore` 按需加载） | 动作 |
+|---|---|
+| JSON 错误含 `recovery: agent` | 按 `fix` 自愈并告知用户，重试失败命令；失败或无权限则停下报告 |
+| JSON 错误含 `recovery: user` | 停下，原样展示错误与 `fix` |
+| `root: null` 且报错含 `Declared in` / `Invalid store declaration in` | 已声明的 store 不可解析：停下展示 `message` 与 `fix`，绝不走未初始化分支 |
+| `root: null`（无声明 store）· **agent 自行选中** | 安静退回普通回答，不提 OpenSpec 初始化 |
+| `root: null`（无声明 store）· **用户点名调用** | 停下询问：`openspec init` / `--store <id>` / 不用 OpenSpec；严禁手建 `openspec/` |
+| 用户要求或确认捕获新 change（`create-change.md`） | ① `openspec instructions create --json`（遇 `lifecycleError` 停下，遇 `lifecycle` 按 `handling` 执行）→ ② `openspec new change "<name>"` → ③ 按依赖序跑 `instructions` 并安全写入（glob 需解析 symlink 后仍在 `changeRoot` 内）→ ④ 只创建用户确认过的产物 |
 
 ## 先分清两件事
 
@@ -32,10 +34,6 @@ OpenSpec CLI 在这里提供的是状态和路径，不提供产品判断：
 这意味着：**判断“要不要 propose、propose 几个”主要发生在 Explore 阶段，而不是 Propose 阶段。**
 
 宿主的 propose workflow 只要求理解用户想 build/fix 什么，然后导出 change name、`openspec new change`、按 `status` 和 `instructions` 创建 artifact。Claude 的调用可写作 `/openspec-propose`；它不是用来做长时间问题发现的。
-
-![Explore 到 propose 的总览流程](figures/explore-to-propose-overview.svg)
-
-这张图的重点是：`openspec list/status` 只提供 OpenSpec 状态；真实代码调查提供工程事实；agent 把两者合成问题地图后，才进入分流判断。
 
 图中编号说明：
 
@@ -390,6 +388,8 @@ OpenSpec 的设计是：CLI 保证状态可解释，agent 负责工程判断，�
 
 ## 一个更完整的实际流程
 
+![Explore 五路分流决策树](figures/explore-routing-tree.svg)
+
 可以把 Explore 到 Propose 理解成下面这个循环：
 
 ```text
@@ -463,13 +463,13 @@ Explore 能 figure out 要 propose 什么 change，不是因为 OpenSpec 有一�
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
-| `src/core/templates/workflows/explore.ts` | Explore 是 stance；可以读代码但不实施；启动时检查 `openspec list --json` 与 `openspec list --specs`；相关 change 用 `status --json` 读取 artifacts，并读取 `<root.path>/openspec/config.yaml` 的 context/rules |
-| `src/core/templates/workflows/propose.ts` | Propose 从 change name/description 开始，创建 change，并按 `status` / `instructions` 循环生成 artifacts |
-| `src/commands/workflow/status.ts` | `status --json` 经 `resolveRootForCommand` + `toPlanningHome` 解析 root、change、schema 后输出结构化 status JSON |
+| `src/core/templates/workflows/explore.ts` | Explore 是 stance；可按需加载 `references/create-change.md` 与 `references/project-recovery.md`；启动时检查 `openspec list --json` 与 `openspec list --specs`；相关 change 用 `status --json` 读取 artifacts，并读取 `<root.path>/openspec/config.yaml` 的 context/rules |
+| `src/core/templates/workflows/propose.ts` | Propose 从 change name/description 开始，先跑 `openspec instructions create --json`，再创建 change 并按 `status` / `instructions` 循环生成 artifacts |
+| `src/commands/workflow/status.ts` | `status --json` 经 `resolveRootForCommand`（`root-selection.ts:873`）+ `toPlanningHome`（`:836`）解析 root、change、schema 后输出结构化 status JSON |
 | `src/commands/workflow/instructions.ts` | `instructions <artifact> --json` 输出依赖文件、输出路径、template、rules、instruction 等 agent 操作包 |
 | `src/core/artifact-graph/instruction-loader.ts` | `formatChangeStatus()` 组装 `artifactPaths`、`actionContext`、`nextSteps`；`generateInstructions()` 组装 artifact instructions |
 | `src/core/change-status-policy.ts` | `actionContext` 和 `nextSteps` 的语义 |
@@ -478,27 +478,12 @@ Explore 能 figure out 要 propose 什么 change，不是因为 OpenSpec 有一�
 | [`../../_digested/system/07-OpenSpec-工程思想.md`](../../_digested/system/07-OpenSpec-工程思想.md) | 文件状态优先、CLI 解释状态、agent 负责推理 |
 | [`../../_digested/system/08-对照常见-SDD-与-AI-Coding.md`](../../_digested/system/08-对照常见-SDD-与-AI-Coding.md) | `specs/` 是capability 基线，`changes/` 是增量协议 |
 
+<details>
+<summary>硬核细节与源码依据（确认语义、耐久命名、symlink 安全写入与旧版差异）</summary>
 
-## v1.13.1 起补充：capture 即确认，且 handoff 保持工作流中立
+- **确认语义与工作流中立 handoff（v1.13.1 起，v2.4.2 精简保留）**：用户自己明确要求将探索结果 capture 为新 change，该请求本身即确认创建该 change 及点名 artifacts；若由 agent 主动提议 capture 或扩大范围，仍需点名产物、问单独的 yes/no 并等待确认。回答澄清问题或认可建议**绝不等于**允许写文件。`explore.ts:35-47` 保持工作流中立措辞（不硬编码点名 `/openspec-propose` 或 `/openspec-apply-change`）。
+- **只读配置护栏**：当前 skill 版 `explore.ts:90`（`IMPORTANT` 块）明确禁止写入业务代码或修改 workflow 配置（schemas、templates、`openspec/config.yaml`），即使触发 Create lifecycle action 也不例外。旧 1.x command 模板仍留在 `explore.ts:198-416`（含旧 `/opsx:explore`、capture 表 `:362` 和旧 Guardrails `:404-414`），**不应与 v2.4.2 skill 混淆**。
+- **耐久行为型 capability 命名（v1.14.0）**：`proposal` 的 instruction 引导按耐久系统行为命名（如 `user-auth`），而不是本次工作项（如 `add-login-endpoint`）；change name 可任务式，capability path 必须描述行为边界。
+- **schema 决定产物 + symlink 安全写入（v1.14.2–v1.14.3）**：`create-change.md` 只创建当前 schema 定义且被用户确认的 artifact；对于 glob 产物，必须选定 `changeRoot` 内的具体路径，且解析 symlink 后仍留在 `changeRoot` 内，否则立即停止并告知用户。
 
-v1.11.0 要求写入前「命名 artifacts + 直接问 + 单独等确认」。v1.13.1（`4c369e02`）起演进：**用户自己明确要求将探索结果 capture 为新 change，该请求本身即视为创建该 change 及其点名 artifacts 的确认**，不再要求额外一轮 yes/no；若是由 agent 主动提议 capture 或扩大写入范围，仍需明确列出目标并单独等待确认。注意 Explore 的护栏（v2.4.2 skill 版位于 `explore.ts:90` `IMPORTANT` 块；1.x command 版位于 `:404-414` Guardrails）明确规定**创建或编辑 schemas、templates 或 `openspec/config.yaml` 属于改动而非思考，在 Explore 模式下禁止执行**。同时 `explore.ts:35-47` 的交接措辞采用**工作流中立的自然语言**（如 `offer to capture the discussion as a change`、`To finish planning, complete the remaining planning artifacts from the change`、`To implement, start from the tasks after leaving explore mode`），**不硬编码点名** `/openspec-propose` 或 `/openspec-apply-change`。
-
-## v1.14.0 补充：propose 引导耐久的行为型 capability 命名
-
-propose 的 proposal artifact instruction 与模板（`e70dcc7`）新增命名引导：每个 capability 以**耐久的系统行为**命名（如 `user-auth`），而不是本次 change 的工作（如 `add-login-endpoint`）；边界要选能随系统演化持续容纳相关 requirements 的内聚范围，避免 broad catch-all。kebab-case 与沿用项目既有 spec 组织的规则不变。
-
-这直接服务本文的「propose 一个 / propose 多个」分流：change name 可以是任务式的（`add-oauth-login`），但 capability path 描述的是行为基线的归属，两者不是一回事。Explore 阶段判断"specs 主要落在哪个 capability"时，应按行为边界想，而不是按本次工作项想。
-
-## v1.14.2–v1.14.3 补充：capture 表认的是 schema，不是固定文件名
-
-explore 的「捕获到哪里」表（New requirement → `specs/<capability-path>/spec.md`、Design decision → `design.md`、New work → `tasks.md`……）和示例 offer（"That's a design decision. Capture it in design.md?"）都是**默认 spec-driven schema** 的产物。v1.14.2（#2086）把这一点写明，并给了换 schema 时的规则：
-
-| 情形 | 行为 |
-|---|---|
-| 默认 schema | 按表与示例 offer 直接用 |
-| 自定义 schema | 从 `artifactPaths` 里选该 schema **定义了**、且适合这条洞察的工件，并在 offer 里点名它 |
-| 兜底 | 绝不创建 schema 未定义的文件——没有 `design` 工件时就不去建 `design.md` |
-
-工作流收尾的示例措辞也改成 `"Updated the design with these decisions"`，同一个句子里不再假设文件名。对本文的意义：**capture 的目标由 change 绑定的 schema 决定，不由 explore 内置的表决定**；表只是默认 schema 下的具体化。
-
-同时 v1.14.3（#2104）统一了 capture 的写入顺序：先定输出路径（glob 工件要选一个落在 change 目录内、resolve symlink 后仍在其中的具体路径，不合格就停下告知用户），再创建；instruction 把创建委托给某个 skill/command 时，只有它能写到该路径才调用，写完确认文件确实在那里。
+</details>

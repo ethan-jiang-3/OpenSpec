@@ -31,7 +31,7 @@
 
   <rect x="0" y="0" width="1180" height="940" fill="#ffffff"/>
   <text x="590" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Archive-Ready 如何走到 Archived</text>
-  <text x="590" y="58" text-anchor="middle" class="small">CLI 主线：validate / precheck &amp; build / confirm / validate all rebuilt / snapshot &amp; write / move</text>
+  <text x="590" y="58" text-anchor="middle" class="small">CLI 主线（维护模式 #2033）：validate / precheck &amp; build / confirm / validate all rebuilt / snapshot &amp; write / move</text>
 
   <rect x="60" y="95" width="230" height="72" class="box" fill="url(#agent)" stroke="#93c5fd"/>
   <text x="175" y="122" text-anchor="middle" class="label">ARC-01 select change</text>
@@ -107,9 +107,9 @@
   <path d="M815,609 L870,609" class="arrow"/>
 
   <rect x="100" y="735" width="980" height="112" class="box" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="590" y="765" text-anchor="middle" class="label">openspec-archive-change skill layer</text>
-  <text x="590" y="790" text-anchor="middle" class="small">instructions archive -&gt; status --json -&gt; list --json -&gt; check target (#2277) -&gt; inline sync -&gt; mkdir + mv</text>
-  <text x="590" y="814" text-anchor="middle" class="tiny">这是宿主 skill 独立路径（不调 openspec archive CLI），非 ArchiveCommand.execute() 内部步骤</text>
+  <text x="590" y="765" text-anchor="middle" class="label">openspec-archive-change skill layer（AI agent 推荐路径）</text>
+  <text x="590" y="790" text-anchor="middle" class="small">instructions archive (lifecycle) -&gt; status -&gt; list -&gt; check target (#2277) -&gt; inline sync -&gt; mkdir + mv -&gt; completed</text>
+  <text x="590" y="814" text-anchor="middle" class="tiny">独立路径（不调 openspec archive CLI）；遇 lifecycleError 立即停下，CLI 维护模式不跑 lifecycle</text>
 
   <path d="M930,648 C930,700 590,700 590,735" class="side"/>
 

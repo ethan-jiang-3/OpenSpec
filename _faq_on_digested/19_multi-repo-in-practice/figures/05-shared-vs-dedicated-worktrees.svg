@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450" role="img" aria-labelledby="title desc">
+  <title id="title">多 Agent 并行 Worktree：Shared 撞车 vs Dedicated 隔离</title>
+  <desc id="desc">对比共享 store checkout 在多 worktree 下互相覆盖分支与 tasks.md 的风险，以及 dedicated checkout 每工作树独立绑定并提示 worktree remove 的爆炸半径。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .code { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <rect class="bg" x="1" y="1" width="1198" height="448" rx="14"/>
+  <text class="h1" x="40" y="42">多 Agent + git worktree 并行：为什么必须用 checkout: dedicated？</text>
+  <text class="sub" x="40" y="66">共享副本会让两个 Agent 同时切分支和改同一份 tasks.md；dedicated 给每个 worktree 绑定独立 store 副本</text>
+
+  <!-- Left: Shared collision -->
+  <rect x="40" y="98" width="546" height="270" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text class="t" x="62" y="132" fill="#991b1b">✕ 默认 shared 模式（并行撞车）</text>
+
+  <rect x="62" y="156" width="214" height="62" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.4"/>
+  <text class="b" x="78" y="182" font-weight="700">Worktree A (Agent 1)</text>
+  <text class="m" x="78" y="204">feat/discounts · 改 tasks.md</text>
+
+  <rect x="62" y="236" width="214" height="62" rx="8" fill="#fff" stroke="#fca5a5" stroke-width="1.4"/>
+  <text class="b" x="78" y="262" font-weight="700">Worktree B (Agent 2)</text>
+  <text class="m" x="78" y="284">feat/refunds · 切分支!</text>
+
+  <rect x="318" y="186" width="244" height="84" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text class="b" x="336" y="216" font-weight="700" fill="#991b1b">同一个共享 store 副本</text>
+  <text class="m" x="336" y="240">branch 互切、勾选互相覆盖、</text>
+  <text class="m" x="336" y="258">archive 误扫对方改动</text>
+
+  <line x1="276" y1="187" x2="318" y2="216" stroke="#dc2626" stroke-width="2"/>
+  <line x1="276" y1="267" x2="318" y2="238" stroke="#dc2626" stroke-width="2"/>
+  <text class="m" x="62" y="338" fill="#991b1b">适合：单人串行；不适合：多 worktree 并行 Agent</text>
+
+  <!-- Right: Dedicated isolation -->
+  <rect x="614" y="98" width="546" height="270" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="t" x="636" y="132" fill="#166534">✓ dedicated 模式（v2.4.0 #2392）</text>
+
+  <rect x="636" y="156" width="222" height="62" rx="8" fill="#fff" stroke="#86efac" stroke-width="1.4"/>
+  <text class="b" x="652" y="182" font-weight="700">Worktree A (Agent 1)</text>
+  <text class="code" x="652" y="204">openspec store bind &lt;A&gt;</text>
+
+  <rect x="886" y="156" width="250" height="62" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+  <text class="b" x="902" y="182" font-weight="700" fill="#166534">Store 副本 A（独立）</text>
+  <text class="m" x="902" y="204">独立分支 · 永不回退共享</text>
+
+  <rect x="636" y="236" width="222" height="62" rx="8" fill="#fff" stroke="#86efac" stroke-width="1.4"/>
+  <text class="b" x="652" y="262" font-weight="700">Worktree B (Agent 2)</text>
+  <text class="code" x="652" y="284">openspec store bind &lt;B&gt;</text>
+
+  <rect x="886" y="236" width="250" height="62" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+  <text class="b" x="902" y="262" font-weight="700" fill="#166534">Store 副本 B（独立）</text>
+  <text class="m" x="902" y="284">独立工作区 · 互不干扰</text>
+
+  <line x1="858" y1="187" x2="886" y2="187" stroke="#16a34a" stroke-width="2"/>
+  <line x1="858" y1="267" x2="886" y2="267" stroke="#16a34a" stroke-width="2"/>
+  <text class="m" x="636" y="338" fill="#166534">未绑定 → recovery: agent 自愈；绑定损坏 → recovery: user 停手</text>
+
+  <rect x="40" y="388" width="1120" height="44" rx="8" fill="#0f172a"/>
+  <text x="64" y="415" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.2" fill="#f8fafc"><tspan font-weight="700" fill="#fde047">爆炸半径提醒：</tspan>删除 worktree 前务必确认内部绑定 checkout 已 commit &amp; push；<tspan font-family="ui-monospace,Menlo,monospace" fill="#93c5fd">store remove</tspan> 不会检查 dedicated 绑定！</text>
+</svg>

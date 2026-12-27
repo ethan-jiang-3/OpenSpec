@@ -46,7 +46,7 @@ specs 最常见的 gap：**只有 requirement 描述，没有 scenario，或者 
 
 ## design：假设是审视重点
 
-design 不是必选项（spec-driven DAG 允许 proposal→specs→tasks 跳过 design）。但如果存在，审视重点是它的技术假设在真实代码里是否成立：
+design 不是必选项（spec-driven 的 instruction 允许按需条件跳过；而 `specs` 则是靠 `.openspec.yaml` 的 `skip_specs: true` 显式标记 `skipped`）。但如果存在，审视重点是它的技术假设在真实代码里是否成立：
 
 | 审视点 | 具体问题 | 红灯信号 |
 |---|---|---|
@@ -102,7 +102,7 @@ tasks: ⚠ 2.1 太粗（"Implement OAuth login"），建议拆成 3-4 步
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

@@ -4,6 +4,10 @@
 
 把 `config.yaml` 当成**项目 profile + artifact-specific / operation-specific guidance**，不要当成项目百科或运行时控制器。真正的阶段化上下文主要由 schema 的 artifact DAG 和 change artifacts 承担：proposal 记录分类和决定，specs/design 直接读取 proposal 并分别细化行为与技术后果，tasks 再读取 specs/design，Apply 最后读取当前已有的实际 artifacts；再把 project context 与 Apply/Archive guidance 明确路由到两个 operation。
 
+![openspec/config.yaml 10 个顶级字段全景与三大解析器分流图](figures/01-config-ten-fields-map.svg)
+
+> **想直接抄全部 10 个顶级字段的格式、最小例与组合范本？** 去 [`03-config-yaml-fields-reference.md`](03-config-yaml-fields-reference.md)（含 3 张全景/路由/合并 SVG）；本篇聚焦「为什么阶段化路由很重要、怎么决定一段信息该放哪」。
+
 ## 先拆掉一个错误前提
 
 当前原生机制不是“每个阶段都读 config”：
@@ -87,11 +91,11 @@ Archive 的稳定项目步骤              -> config.operations.archive.guidance
 
 在内置 `spec-driven` 中，specs/design 会直接收到 proposal；tasks 只直接收到 specs/design，不会自动收到 proposal；Apply 的 `contextFiles` 则包含当前已有的各类 artifacts。因此必须让 specs/design 把分类落实成各自负责的合同、决定和证据要求，再让 tasks 具体化，而不是期待 Context Card 自动穿透整个 DAG，或让每一步重新从全局 context 猜测。
 
-## 三个项目特定案例（非通用结论）
+## 四个项目特定案例（非通用结论）
 
-[`project-cases/`](project-cases/README.md) 保存的是对 Deep Research Tool、Agentic PPT workflow 与 DeerFlow Deep Research 三个具体项目的审计，不是三套通用基线。以下判断只描述这些项目当时呈现的配置与 runtime boundary；其他项目只能借鉴“识别 consumer、owner、阶段和 evidence，再决定归位”的方法，不能复制其路径、policy、Gate、命令、capability 或结论。
+[`project-cases/`](project-cases/README.md) 保存的是对 Deep Research Tool、Agentic PPT workflow、DeerFlow Deep Research 与 Agentic Business Simulation 四个具体项目的审计，不是通用基线。以下判断只描述这些项目当时呈现的配置与 runtime boundary；其他项目只能借鉴“识别 consumer、owner、阶段和 evidence，再决定归位”的方法，不能复制其路径、policy、Gate、命令、capability 或结论。
 
-在这三份特定配置中，rules 已经包含很多高质量、artifact-specific 的约束；共同需要审查的是长 `context` 是否混入了：
+在这些特定配置中，rules 已经包含很多高质量、artifact-specific 的约束；共同需要审查的是长 `context` 是否混入了：
 
 - proposal/design 才适用的长政策；
 - 单次 change 应记录的分类与决定；
@@ -99,7 +103,7 @@ Archive 的稳定项目步骤              -> config.operations.archive.guidance
 - 应由 registry/checker/CI 保证的硬规则；
 - 完整目录树和 capability 索引等按需才需读取的资料。
 
-处理方式不是删掉治理意图，而是将其改为：短 profile、artifact rule、canonical policy 指针、change context card、schema/playbook 或确定性检查。对这三个项目的源码边界复核结果是：Deep Research Tool 与 Agentic PPT workflow 属于 B1，DeerFlow Deep Research 属于 B2；这是案例结论，不代表其他 research、PPT、DeerFlow、LangGraph 或 Agentic 项目具有相同控制边界。
+处理方式不是删掉治理意图，而是将其改为：短 profile、artifact rule、canonical policy 指针、change context card、schema/playbook 或确定性检查。其中 Deep Research Tool、Agentic PPT workflow 与 Agentic Business Simulation 属于 B1（MD/Agent 主导 Flow），DeerFlow Deep Research 属于 B2（Graph/Code 主导 Flow）；详见 [`project-cases/README.md`](project-cases/README.md)。
 
 ## 何时不该继续改 config
 

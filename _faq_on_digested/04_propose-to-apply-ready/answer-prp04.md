@@ -15,7 +15,7 @@ agent 接下来应该怎么行动
 
 ## 调用链
 
-源码主线（`status.ts` 走 store-aware 的 `resolveRootForCommand()` + `toPlanningHome(root)`，见 `src/core/root-selection.ts:576`；`resolveCurrentPlanningHomeSync()` 仍保留在 `src/core/planning-home.ts:74` 供纯本地同步调用方使用）：
+源码主线（`status.ts` 走 store-aware 的 `resolveRootForCommand()` + `toPlanningHome(root)`，见 `src/core/root-selection.ts:873` / `:836`；`resolveCurrentPlanningHomeSync()` 仍保留在 `src/core/planning-home.ts:74` 供纯本地同步调用方使用）：
 
 ```text
 src/commands/workflow/status.ts
@@ -155,8 +155,8 @@ agent 从 status JSON 得到：
 
 ```text
 当前 change 根目录
-当前 schema
-每个 artifact 的状态
+当前 schema（及可选 preset）
+每个 artifact 的状态（done / ready / blocked / skipped）
 当前 ready artifact
 artifact 输出路径
 applyRequires
@@ -167,7 +167,7 @@ actionContext 约束
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

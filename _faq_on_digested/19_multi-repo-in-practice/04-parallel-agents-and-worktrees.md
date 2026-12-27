@@ -1,5 +1,7 @@
 # 04 · 多 Agent + Git Worktree 并行实战（Q17–Q20）
 
+[← 返回总览](answer.md) ｜ 上一篇：[03 · Presets 治理](03-presets-rollout-and-governance.md) ｜ 下一篇：[05 · References 与 Workset →](05-references-and-worksets.md)
+
 > 本篇专门面向现代 AI Coding 高频工作流：**同时开多个 `git worktree`、并行跑多个 Claude Code / Codex 会话时，怎么让 `store` 不撞车、不丢改动。**
 
 ![并行 Agent 下的 recovery 协议闭环：缺可自动补，坏必问人](../../_digested/multi-repo/figures/04b-recovery-agent-loop.svg)
@@ -7,6 +9,8 @@
 ---
 
 ## Q17：在多个 `git worktree` 并行跑 Agent，不配 `dedicated` 到底会撞什么车？
+
+![多 Agent 并行 Worktree：Shared 撞车 vs Dedicated 隔离](figures/05-shared-vs-dedicated-worktrees.svg)
 
 默认模式下，`store: team-plans` 等价于 `checkout: shared`——整台机器不管开多少个 `web-app` 的 worktree 或 clone，全都会指到注册表里的**同一份** `~/openspec/team-plans/`：
 
@@ -89,6 +93,6 @@ openspec store unbind
 |---|---|---|---|
 | **`store_checkout_unbound`** | 声明了 `checkout: dedicated`，但当前目录还没有 `openspec/.local/store-checkout.yaml` | **`agent`** | 让 Agent 按 `fix` 自动建新 checkout + `openspec store bind`，或按 Q18 路径 B 手动绑 |
 | **`store_checkout_binding_invalid`** | 绑定文件存在但失效，常见原因有 4 个：① 绑定的 checkout 目录被删/移走了；② 整个代码目录被 `cp -r` 复制过，导致记录的 `project` 路径和当前目录不符；③ 绑定文件 YAML 损坏；④ 绑定的目录缺 `.openspec-store/store.yaml` 或 `store` ID 不符 | **`user`**（Agent 必停手） | **先检查旧路径里还有没有未提交的规划文件！** 若是 `cp -r` 复制目录造成，在新目录跑 `openspec store unbind` 后再绑定一份**新** checkout（不要和原目录混用）；若是旧路径挪位置了，先确认数据完好再 `unbind` + `bind <新位置>` |
-| **`store_checkout_project_mismatch`** | 你正站在一个嵌套 Git checkout（submodule / 嵌套 clone / 没带 `openspec/` 的内层 worktree）里，CLI 往上找 `openspec/` 跨过了 `.git` 边界（`src/core/store/binding.ts:126-139`） | **`user`**（Agent 必停手） | 切回真正拥有该 `openspec/config.yaml` 的外层/同级项目目录；或者把该分支应有的 `openspec/config.yaml` 同步进当前分支 |
+| **`store_checkout_project_mismatch`** | 你正站在一个嵌套 Git checkout（submodule / 嵌套 clone / 没带 `openspec/` 的内层 worktree）里，CLI 往上找 `openspec/` 跨过了 `.git` 边界（检测：`src/core/store/binding.ts:126-139`；抛错码：`src/core/root-selection.ts:373`） | **`user`**（Agent 必停手） | 切回真正拥有该 `openspec/config.yaml` 的外层/同级项目目录；或者把该分支应有的 `openspec/config.yaml` 同步进当前分支 |
 
 > **排错小贴士**：`openspec store unbind` 刻意设计得非常**宽容**——哪怕项目已经改回 `shared`、或者绑定文件已经损坏，跑 `openspec store unbind` 都会干净删掉绑定文件且**绝不触碰 checkout 目录里的任何文件**。

@@ -31,7 +31,7 @@ openspec init                → 不动 config（schema: spec-driven 一行够�
                               手补最痛的 1 条 rule 进对应 artifact
 ```
 
-为什么能这样边用边补：`config.yaml` 每次 `openspec instructions` 都重读、即时生效；字段级类型错误在 `status` / `instructions` 里逐字段 warn 降级（`src/core/artifact-graph/instruction-loader.ts:369-402` + `src/core/project-config.ts:325-390`），同时自 v1.16.0 `#2127` 起，不可读或语法损坏的 YAML 会被 `openspec validate`（`readConfigParseError()`，`project-config.ts:477-498`）退出码 1 拦住。所以你不需要开局就写满——靠真实使用收敛。
+为什么能这样边用边补：`config.yaml` 每次 `openspec instructions` 都重读、即时生效；字段级类型错误在 `status` / `instructions` 里逐字段 warn 降级（`src/core/artifact-graph/instruction-loader.ts:392` 读配置），同时不可读或语法损坏的 YAML 会被 `openspec validate`（`readConfigParseError()`，`project-config.ts:549`）退出码 1 拦住。所以你不需要开局就写满——靠真实使用收敛。
 
 ## context 怎么手写好
 
@@ -40,7 +40,7 @@ openspec init                → 不动 config（schema: spec-driven 一行够�
 - 放：领域边界、质量优先级、跨平台/向后兼容硬红线、产物语言规范。
 - 不放：通用项目文档、读代码库就能发现的常规事实、PRD、本次 change 的目标、容易变的东西（它注入所有 artifact，冗余或临时内容会反复干扰）。
 
-`context` 有 **50KB 硬上限**，超了整段被忽略并 warning（`src/core/project-config.ts:256` `MAX_CONTEXT_SIZE`，超限 warn 并丢弃在 `:357-363`）。实践上控制在半屏以内。
+`context` 有 **50KB 硬上限**，超了整段被忽略并 warning（`src/core/project-config.ts:311` `MAX_CONTEXT_SIZE`，超限 warn 并丢弃在 `:391-395`）。实践上控制在半屏以内。
 
 写得好不好，套 handbook 23 的三个特质（见 [`../../_openspec_handbook/23-高级-config-yaml-怎么写到真正好用.md`](../../_openspec_handbook/23-高级-config-yaml-怎么写到真正好用.md)）：**高杠杆**（一条影响很多 change）、**可判断**（有对象和方向）、**长期稳定**（不是一次性的）。6 个 bad smell（太 PRD / 太口号 / 太一次性 / 太像能力清单 / 太像 schema 定义 / 又长又稀）也都在那。
 
@@ -68,7 +68,7 @@ Do not <危险行为> unless <例外>.
 
 砍掉一切口号（`clean` / `proper` / `best practice`）——它们没判断力，白占每个 artifact 的 token。4 类规则（结构 / artifact / 测试 / 风险）的完整展开见 handbook 23。
 
-**key 必须合法**。写成 `all` / `general` → 每次生成指令 warning 且规则永不注入（`src/core/project-config.ts:514-531` 的 `validateConfigRules`，由 `instruction-loader.ts:381-394` 用**所有已安装 schema 的 artifact ID 并集**校对）。
+**key 必须合法**。写成 `all` / `general` → 每次生成指令 warning 且规则永不注入（`src/core/project-config.ts:586` 的 `validateConfigRules`，由 `instruction-loader.ts:403-408` 用**所有已安装 schema 的 artifact ID 并集**校对）。
 
 ## 回响 schema 的术语
 

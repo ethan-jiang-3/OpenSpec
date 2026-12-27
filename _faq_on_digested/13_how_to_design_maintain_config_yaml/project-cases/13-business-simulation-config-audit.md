@@ -22,7 +22,11 @@ next_read:
 
 # 13 — Agentic Business Simulation：MD/Agent 协作 Flow 的 config 归位审计
 
-来源：`/Users/bowhead/ai_tool_bsimulation/openspec/config.yaml`。
+来源：`ai_tool_bsimulation` 仓 `openspec/config.yaml`（本地审计样本）。
+
+> **先看最终结论**：本案例为**混合修改**——四份 `openspec/policies/*.md` 文件原样保留；将 `context` 82–122 的长解释压缩为仍含四个精确路径与固定顺序的短 policy map；修改对应 `rules.proposal`/`rules.design`，删除重复的规划 capability 表，其余基本保留。
+>
+> **3 行术语速查**：`B1` = MD/Agent 按协作图推进、Node checker 只读诊断；`H/A/T node` = Human / Agent / Tool 协作节点；`RUN_STATE.md` = 唯一可变运行时状态权威。
 
 ## 项目是什么
 
@@ -38,7 +42,7 @@ Agentic Business Simulation 是商业决策模拟 framework。运行时由 Agent
 
 因此，config 应保留这张稳定 authority map 和四份 maintenance policy 的短入口；它不应把完整 node graph、runtime vocabulary、Gate procedure、repair catalog、capability planning table 或 simulation 操作手册重复注入 proposal、specs、design、tasks。
 
-> **先看这一结论：**本案例的当前建议是**混合修改**，不是“只添加”、不是“删掉四份 policy”，也不是整份 config replacement。四个 `openspec/policies/*.md` 文件必须原样保留；`context` 中四份 policy 的长解释要替换成仍列出四个精确路径与固定顺序的短 map；其他 context 只压缩重复的运行时说明，不能删除 authority profile、maintenance/runtime 边界或 policy injection。随后修改既有 proposal/design rule，让它们在触发时记录结论；`rules.specs` 与 `rules.tasks` 基本保留。下面的表会逐项列明范围。
+> **说明**：下表逐项说明替换与保留范围，可执行结论以上方“先看最终结论”为准。
 
 ## Context 归位
 

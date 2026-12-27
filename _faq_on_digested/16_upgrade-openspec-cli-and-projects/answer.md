@@ -1,12 +1,14 @@
-# 升级与迁移：CLI 与项目（答案）
-
-# 答案：两段式升级——先升全局 CLI，再对每个项目跑 `openspec update`
-
-> **源码基线**：以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准。核心逻辑在 `src/core/version-check.ts`（升级命令选择 + 自升级判定）、`src/cli/index.ts` 的 `update` 命令（版本检查触发点）、`src/core/update.ts`（`UpdateCommand` 的项目内重投递）。
+# 升级与迁移：先升全局 CLI，再刷新每个项目技能
 
 ## 一句话结论
 
-**OpenSpec 没有 `openspec upgrade` 命令。升级是两步：① 用你当初的安装方式升级全局 CLI（交互式 npm 全局、默认 registry 下 `openspec update` 可以替你升级并重跑；standalone 用 `openspec install`）；② 对每个项目先 `openspec update --dry-run` 预演，再跑 `openspec update`，让新 CLI 用自己的模板重新生成该项目的 skills、迁移旧目录、清理 1.x 遗留的命令文件与旧托管文件。顺序不能反——先升 CLI，再 update 项目；用旧 CLI 跑 update 只会重新生成旧的投递文件。**
+**OpenSpec 没有 `openspec upgrade` 命令。安全升级永远分两步，顺序不能反：① 按当初的安装方式升级全局 CLI；② 对每个项目先 `openspec update --dry-run --json` 预演风险，再跑 `openspec update` 刷新技能与清理旧文件。**
+
+![OpenSpec 两段式安全升级决策流程](figures/01-two-step-upgrade-flow.svg)
+
+> **先记三条底线**：升级前**必须 `git commit`（别 `git stash`）**；v2.4.1 起覆盖手工改过的全局技能会先询问（拒绝则保持不变并 `exit 1`）；升到 v2.4.2 后**必须跑一次 `openspec update`**，否则本机跑的还是瘦身前的旧版 Explore 长文。
+>
+> **源码基线**：统一对齐 [`../../_digested/README.md`](../../_digested/README.md)（核心实现：`src/core/version-check.ts`、`src/cli/index.ts`、`src/core/update.ts`）。
 
 ---
 
@@ -82,7 +84,7 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 
 ### 交互式 npm 全局：`openspec update` 可以替你升级
 
-在**npm 全局安装 + 交互终端（stdout 是 TTY）**下，`openspec update` 检测到新版本时会直接**询问是否先升级**，确认后它替你跑 `npm install -g @fission-ai/openspec@latest`，成功后**用新 CLI 重跑 update**（`rerunUpdateWithUpgradedCli`，见 `src/core/version-check.ts:1029`；调用点在 `src/cli/index.ts:415`）。这样本轮生成的投递文件就是新 CLI 的，不用你手工分两步。非 npm 全局（pnpm/bun/yarn/volta/homebrew/nix）、项目本地依赖（`project`）、npx 缓存（`temporary`）、源码 clone（`source`）都不会触发；**`npm_config_registry` 指向非官方源时也不会**（`canSelfUpgrade()` 里的 `isDefaultRegistry()` 检查）——企业私有镜像/npmrc 场景下不会触发交互自升级，只打印命令。
+在**npm 全局安装 + 交互终端（stdout 是 TTY）**下，`openspec update` 检测到新版本时会直接**询问是否先升级**，确认后它替你跑 `npm install -g @fission-ai/openspec@latest`，成功后**用新 CLI 重跑 update**（`rerunUpdateWithUpgradedCli`，见 `src/core/version-check.ts:1029`；调用点在 `src/cli/index.ts:429`）。这样本轮生成的投递文件就是新 CLI 的，不用你手工分两步。非 npm 全局（pnpm/bun/yarn/volta/homebrew/nix）、项目本地依赖（`project`）、npx 缓存（`temporary`）、源码 clone（`source`）都不会触发；**`npm_config_registry` 指向非官方源时也不会**（`canSelfUpgrade()` 里的 `isDefaultRegistry()` 检查）——企业私有镜像/npmrc 场景下不会触发交互自升级，只打印命令。
 
 ---
 
@@ -110,14 +112,22 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 
 **升到 2.4.2 后这一步不是可选的**：v2.4.2（`328b4e8` #2454）把 Explore 技能从约 3300 词砍到约 1400 词，并把“创建 change / 项目恢复”移入 `references/` 按需加载——上游 CHANGELOG 明确要求升级后跑 `openspec update` 刷新已装技能；不刷新的话，本机所有会话里跑的还是旧版长文。
 
-### `openspec update` 做了什么（`src/core/update.ts` 的 `UpdateCommand`）
+### `openspec update` 做了什么（四阶段速览）
 
-1. **先查 CLI 更新**（`src/cli/index.ts:386-423`，见上；`--dry-run` 跳过网络检查）。
+1. **检查与作用域决定**：先查 CLI 更新（`--dry-run` 跳过）；登记 `projects.json` 并读取本机全局技能；按 `skillsScope: project` / 环境变量 / 交互询问决定留在项目内还是切全局。
+2. **迁移与退役清理**：迁移旧工具目录（如 `.kimi`→`.kimi-code`、`.codex`→`.agents/skills/`）并清理已退役工具（如 `amazon-q`）未改动的文件。
+3. **重投递 Skills 并清扫旧产物**：检测过期或正文漂移的技能；通过本地 npm 包离线安装 skills（`.agents/skills/` 单份真身 + 链接/拷贝）；按内容指纹清掉未改动的 1.x 命令文件与历史残留（改过的保留，symlink 永不碰）。
+4. **Copilot Cloud 与作用域隔离**：仅维护已启用或已有 managed 文件的 Copilot Cloud；项目保留自有技能时**绝不改动本机全局技能**（`#2332`）。
+
+<details>
+<summary>硬核解剖：展开 UpdateCommand 完整 12 步源码流程</summary>
+
+1. **先查 CLI 更新**（`src/cli/index.ts:386-429`，见上；`--dry-run` 跳过网络检查）。
 2. **记录已知项目与检查本机全局技能**：非 `--dry-run` 时把当前项目绝对路径记入 `<globalDataDir>/projects.json`（`rememberProject`，`src/core/known-projects.ts`；写失败静默忽略）；同时用 `readGlobalSkills()` 检查本机是否已装有全局技能（若有，在**没有 `openspec/` 的目录**直接跑 `openspec update` 也合法，会走第 12 步刷新全局技能）。
-3. **交互式技能作用域询问**（v2.1.0，`src/core/update.ts:220-253`，仅交互终端、非 `--dry-run`、非 `--force`）：
+3. **交互式技能作用域询问**（v2.1.0，`src/core/update.ts:222-283`，仅交互终端、非 `--dry-run`、非 `--force`）：
    - 若项目自己装有技能（`projectHasOwnSkills`）且未在 `openspec/config.yaml` 记录 `skillsScope: project`，询问 `"Where should OpenSpec keep this project’s skills?"`：选 **`Keep in this project`** 会把 `skillsScope: project` 写入 `openspec/config.yaml`（提交后全队不再被问），继续项目内更新；选 **`Switch to global`**（若开启了 Copilot cloud 会先确认是否关闭）直接委派给 `InitCommand({ scope: 'global', ... })` 安装本机全局技能并移除仓库内的旧技能/命令文件后返回。
    - 若项目内和本机都没有技能、且 `OPENSPEC_SKILLS_SCOPE !== 'project'`，询问 `"Set up OpenSpec skills for your coding tools on this machine?"`，确认后同样委派 `InitCommand({ scope: 'global' })`。
-   - **v2.4.1 起（`f3909b9` #2413）这个询问大幅变少**：`init --scope project` 会自动把 `skillsScope: project` 写入项目 `openspec/config.yaml`（保存失败不阻断，提示手改；成功提示 commit），fresh checkout 只带这个键就被识别为 project scope——「提交后全队不再被问」从口头建议变成 CLI 自动行为；`update` 读到已有记录就直接沿用，不再重复弹问。
+   - **v2.4.1 起（`f3909b9` #2413）** `init --scope project` 会自动写入 `skillsScope: project`（详情见 [`releases/v2.2-v2.4.md`](releases/v2.2-v2.4.md)）。
 4. **迁移 legacy 工具目录与一次性 profile 迁移**：`migrateLegacyToolDirs`（如 `.kimi` → `.kimi-code`）+ `migrateIfNeededShared`（如 1.8.0 把 **Codex 的 `.codex` skill 树迁到共享 `.agents/skills/`**，保留用户定制文件；并按已装工作流做一次性全局 `config.json` profile 迁移）。
 5. **清理已退役工具**（`cleanUpRetiredTools`，`src/core/retired-tools.ts`）：对 `RETIRED_TOOLS` 中的 **Amazon Q Developer（`amazon-q` / `.amazonq`）** 移除早期版本生成的未改动文件，用户改过的文件保留并列出，提示改用 Kiro。
 6. **检测哪些工具过期或正文漂移**：`getToolVersionStatus()` 对 0.x/1.x 技能读 `extractGeneratedByVersion()`，对无 `generatedBy:` 的共享技能比对归一化文本与 `expectedSkillFiles(currentVersion)`（含 `SKILL.md` 及 `metadata.references` 哈希；1.x 纯命令安装永远视为过期）；同时 `findToolsWithDriftedSkills()`（`src/core/update.ts`）逐文件比对 `SKILL.md` 正文与当前模板，揪出版本号没变但正文被外部篡改的技能。全部一致且无遗留清理项时输出「All tools are up to date」。
@@ -127,6 +137,8 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 10. **清扫旧版本残留路径**（`released-output-sweep.ts`）：清掉当前版本不再写入路径上未改动的历史产物并回收空父目录，使 `update` 能从 **0.12 以来任意版本一次跑完**。（1.17.0 短暂存在过的命令弃用提示已在 2.0 删除。）
 11. **Copilot cloud 文件**：`openspec update` 从不弹窗询问它——只刷新「`openspec/config.yaml` 已 `githubCopilot.cloudAgent: true`」或「旧项目已存在 managed cloud 文件」的 Copilot 项目；用户改过的文件永不覆盖/删除；显式 opt-out 只删 managed 文件。
 12. **作用域隔离刷新（v2.3.0 `#2332`）**：项目内跑 `openspec update` 时，若该项目通过自有技能、`skillsScope: project` 或待迁移的旧工具目录保留本地技能（`keepsOwnSkills`），`update` **只更新项目内技能，绝不改动本机全局技能**（若同时发现全局 `universal` 技能过期，只提示到项目外再跑 `openspec update`）；只有在不保留项目级技能且本机已装全局技能时，才会把 `~/.agents/skills/`、各工具全局技能目录及 `.skill-lock.json` 刷新到当前 CLI 版本与生效 profile（即使在没有 `openspec/` 的目录运行也合法）。
+
+</details>
 
 ### 先预演：`openspec update --dry-run`
 
@@ -188,7 +200,7 @@ git diff --stat                          # 跑完再核对一遍
 出问题：
 
 ```bash
-git checkout -- .                        # 先回退项目（不要用 git stash，会失败，原因见下）
+git checkout -- .                        # 先回退项目（不要用 git stash，会失败，原因见上）
 openspec install 1.17.0                  # 再决定要不要回退 CLI（按安装方式换命令）
 ```
 
@@ -197,6 +209,8 @@ openspec install 1.17.0                  # 再决定要不要回退 CLI（按安
 `openspec update` 是从「当前这个 CLI」的模板生成文件的。**先跑 update、后升 CLI** = 用旧 CLI 生成旧文件，等于白做，升完还得再跑一遍。所以正确姿势是：先升全局 CLI（或让 `openspec update` 的交互提示替你升），**升完再对每个项目跑一次 `openspec update`**。
 
 ## 出了问题怎么回滚
+
+![OpenSpec 升级爆炸半径与三层回滚边界](figures/02-blast-radius-and-rollback-layers.svg)
 
 分三层看：**CLI、项目、全局技能**。三层要分别处理，因为它们不在同一个地方。
 
@@ -238,8 +252,8 @@ git clean -fd                   # 确认无误后再删
 全局技能与锁文件都在仓库之外，git 完全管不到。优先用 `skills` 包一次清干净（会同步更新全局目录、各 agent 专属全局目录以及 `.skill-lock.json`）：
 
 ```bash
-npx skills list -g                                 # 查看已注册的全局技能
-npx skills remove -g openspec-explore openspec-propose openspec-apply-change \
+npx skills list -g                                 # 查看已注册的全局技能（共 13 个，含 openspec 路由器）
+npx skills remove -g openspec openspec-explore openspec-propose openspec-apply-change \
   openspec-update-change openspec-sync-specs openspec-archive-change \
   openspec-new-change openspec-continue-change openspec-ff-change \
   openspec-verify-change openspec-bulk-archive-change openspec-onboard
@@ -295,7 +309,7 @@ npx skills remove -g openspec-explore openspec-propose openspec-apply-change \
 
 ### 想彻底隔离就选项目作用域
 
-注意 `openspec init` 与 `openspec update` 读取的作用域配置位置**不同**（`src/core/init.ts:373-396` vs `src/core/project-skills-scope.ts:15`）：
+注意 `openspec init` 与 `openspec update` 读取的作用域配置位置（`src/core/init.ts:385-408` 与 `src/core/project-skills-scope.ts:30`）：
 
 ```bash
 # 新建/初始化项目时写入仓库内技能（三选一）：
@@ -309,8 +323,8 @@ openspec config set skillsScope project              # 3) 全局 config.json 的
 # v2.4.1 起 openspec init --scope project 会自动写入此键（保存失败会提示手改）
 ```
 
-- **~~`openspec init` 不读 `openspec/config.yaml` 的 `skillsScope`~~（v2.4.1 起过时）**：v2.4.1 起 `InitCommand.resolveSkillScope()` 多了 `keepsProjectSkills(projectPath)` 分支——项目 config 里已有 `skillsScope: project` 时直接采用 project scope（fresh checkout 只带这个键、没有任何已装技能也识别），优先于机器默认；显式 `--scope` 仍然最高。其余输入不变：`--tools none`、项目是否已有仓库内技能（`projectHasOwnSkills`）、`OPENSPEC_SKILLS_SCOPE`、**全局 `config.json` 的 `skillsScope`**，以及 `--copilot-cloud` 或不支持全局技能的工具（`eve`、`promptscript`）。
-- **`openspec/config.yaml` 的 `skillsScope: project` 由 `init`/`update` 共读**（`keepsProjectSkills`）：`update` 用它跳过“切全局”询问（v2.1.0 起），v2.4.1 起 `init` 也用它记住团队选择；显式 `--scope project` 会自动写入（无配置则创建含 `schema: spec-driven` 的最小 config；`skillsScope` 用了 YAML 锚点/别名时拒绝自动编辑；config 指向外部 store 时跳过保存）。切回全局时 CLI 先清这个键，清失败则保留项目技能（fail-closed）。
+- **`openspec/config.yaml` 的 `skillsScope: project` 由 `init` 与 `update` 共读**（`keepsProjectSkills()`）：`update` 用它跳过“切全局”询问，`init` 也用它记住团队选择——即使 fresh checkout 上尚无已装技能目录，也会优先于机器级默认（显式 `--scope` 仍最高）。其余输入顺序为：`--tools none`、`projectHasOwnSkills`、`OPENSPEC_SKILLS_SCOPE`、全局 `config.json` 的 `skillsScope`，以及 `--copilot-cloud` 或不支持全局技能的工具（`eve`、`promptscript`）。
+- **自动写回与 fail-closed 清除**：显式 `openspec init --scope project`（装入 ≥1 个工具、非外部 store 指针）会自动原子写入 `skillsScope: project`（若使用 YAML 锚点/别名则拒绝自动编辑，保存失败不阻断并提示手改）。切回全局时 CLI 先清这个键，清失败则保留项目技能。
 - **注意新项目默认值**：在还没有项目内技能的新仓库里跑 `openspec init`，**无论交互还是非交互（CI、agent 调用），默认作用域都是 `global`**（除非命中上述 `eve` / `promptscript` 或 `--copilot-cloud`）。想让新仓库把技能装进项目目录，必须显式传 `--scope project`（或设 `OPENSPEC_SKILLS_SCOPE=project` / 全局 `config.json` `skillsScope`）。
 
 项目作用域的技能只在这个仓库生效，别处看不见，也不会因为别处跑 `update` 而被改。
@@ -321,6 +335,7 @@ openspec config set skillsScope project              # 3) 全局 config.json 的
 
 | 版本 | 文件 | 关键内容 |
 |---|---|---|
+| v2.2.0 – v2.4.2 | [`releases/v2.2-v2.4.md`](releases/v2.2-v2.4.md) | `/openspec` router、`lifecycle`、作用域隔离、`presets`/`asks`、全局技能编辑保护、`skillsScope` 记忆、Explore 瘦身 |
 | v2.0.0 – v2.1.1 | [`releases/v2.0-v2.1.md`](releases/v2.0-v2.1.md) | 命令文件移除、skills 单份共享、delivery 退役、Amazon Q 退役、全局技能 |
 | v1.16.0 – v1.17.0 | [`releases/v1.16-v1.17.md`](releases/v1.16-v1.17.md) | 指纹库与旧文件清扫、`--force` 不再必需、validate 三条收紧 |
 | v1.15.0 | [`releases/v1.15.md`](releases/v1.15.md) | standalone 安装、`update --dry-run` |

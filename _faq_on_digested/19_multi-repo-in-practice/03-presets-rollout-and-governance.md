@@ -1,5 +1,7 @@
 # 03 · Presets 跨项目配置复用与治理（Q12–Q16）
 
+[← 返回总览](answer.md) ｜ 上一篇：[02 · Store 端到端落地](02-store-git-and-team-workflow.md) ｜ 下一篇：[04 · 多 Agent 并行 →](04-parallel-agents-and-worktrees.md)
+
 > 本篇解决：**12 个项目怎么安全共用同一套 schema / rules / operations / lifecycle，同时不踩私有仓、沙盒无网 Agent 和老 CLI 静默忽略的坑。**
 >
 > 再次强调：**`presets` 完全独立于 `store`**——单仓项目照样能用；若你同时用了 `store-only`，`presets:` 必须写在 store 仓的 `openspec/config.yaml` 里。
@@ -76,7 +78,7 @@ openspec preset add strict-tdd https://github.com/acme/openspec-presets
 老版本 CLI（`< v2.4.0`）完全不认识 `presets:` 段，且**不会报错**——它静默忽略 `presets:`；更危险的是，在含 `preset:`、无 `schema:` 的 change 上，老版本的 `openspec archive` 和非严格 `openspec validate` 只打一句“未识别键”警告，然后**不带 preset 规则把活干完**！
 
 ### 2. 安全灰度四步法
-1. **先升级工具链**：全员本机升级 `@fission-ai/openspec` 到 `>= 2.4.0` + 跑 `openspec update` 刷新技能（自动化/CI 脚本升级前可用 v2.4.0 新增的 `openspec update --dry-run --json` 检查 `asks` 布尔值，判断本次更新是否会弹窗交互；详表见 [`16_upgrade-openspec-cli-and-projects`](../16_upgrade-openspec-cli-and-projects/answer.md)），同时把 CI 镜像/锁定的 CLI 版本升到 `>= 2.4.0`；
+1. **先升级工具链**：全员本机升级 `@fission-ai/openspec` 到 `>= 2.4.0` + 跑 `openspec update` 刷新技能（自动化/CI 升级前用 `openspec update --dry-run --json` 同时看 v2.4.0 的 `asks` 布尔值与 **v2.4.1 的 `globalSkills`** 编辑保护明细；详表见 [`16_upgrade-openspec-cli-and-projects`](../16_upgrade-openspec-cli-and-projects/answer.md)），同时把 CI 镜像/锁定的 CLI 版本升到 `>= 2.4.0`；
 2. **先拿 1 个试点仓试跑**：link preset 后确认团队成员和 CI 都能正常 `openspec list` 和 `openspec validate --all`；
 3. **像审代码一样审 preset 仓库的 PR**：切记 preset 里允许带 `mode: auto` 的 `lifecycle` action，Agent 会不经询问自动执行——**preset 仓库的写权限应等同于核心代码仓的权限级别**；
 4. **受控推进各业务仓升级**：

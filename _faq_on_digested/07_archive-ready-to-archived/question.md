@@ -13,7 +13,7 @@ Implementation 已经完成，`tasks.md` 里的 checkbox 也都完成了。接�
 - `/openspec-archive-change` 为什么看起来会先做 status 和 sync assessment？
 - 最终 archived 的文件系统状态是什么？
 
-# 背景
+## 背景
 
 `apply-ready-to-archive-ready/` 已经回答了：`/openspec-apply-change` 如何读取 planning artifacts、实施 pending tasks、更新 checkbox，并走到 archive-ready。
 

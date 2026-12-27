@@ -9,7 +9,11 @@ state
 contextFiles
 progress
 tasks
-missingArtifacts
+context
+operationGuidance
+missingArtifacts / missingPrerequisites
+warnings
+lifecycle / lifecycleError
 instruction
 ```
 
@@ -17,7 +21,7 @@ agent 不是靠猜测进入实施，而是先消费这个 JSON。
 
 ## 调用链
 
-源码主线在 `src/commands/workflow/instructions.ts`（CLI 入口 `applyInstructionsCommand()` 走 store-aware 的 `resolveRootForCommand()` + `toPlanningHome(root)`，见 `src/core/root-selection.ts:576`；`generateApplyInstructions()` 仅在未传入 `options.planningHome` 时才回退到 `src/core/planning-home.ts:74` 的 `resolveCurrentPlanningHomeSync()`）：
+源码主线在 `src/commands/workflow/instructions.ts`（CLI 入口 `applyInstructionsCommand()` 走 store-aware 的 `resolveRootForCommand()` + `toPlanningHome(root)`，见 `src/core/root-selection.ts:873` / `:836`；`generateApplyInstructions()` 仅在未传入 `options.planningHome` 时才回退到 `src/core/planning-home.ts:74` 的 `resolveCurrentPlanningHomeSync()`）：
 
 ```text
 applyInstructionsCommand()
@@ -109,19 +113,28 @@ remaining = 0
 
 `sourcePath` + 1-based `line`（v1.14.0 起）定位该 checkbox 在 tracking file 中的确切行，供 apply workflow 勾选时使用；v2.0.0（`#2228`）起 `parseLocatedTaskLines()`（`src/utils/task-progress.ts:126-150`）还会把同一 Markdown 段落内的折行续行（遇到空行、ATX 标题、代码围栏、块引用、`<!`/`<?`、分隔线或下一个列表项前，去掉硬换行尾 `\`）用单空格拼回 `description`，避免折行任务被截成半句，同时 `line` 仍指复选框所在行且不改变任务计数。
 
-解析规则来自共享常量 `TASK_LINE_PATTERN`（`src/utils/task-progress.ts:55`）：
+checkbox 识别规则一眼看懂（4 个例子）：
+
+| 写法 | 是否计入任务 | 状态 |
+|---|---|---|
+| `- [x] 1.1 登录` / `* [X] 1.2 登出` | 计入 | `done: true` |
+| `- [ ] 1.3 刷新` / `1. [~] 1.4 审计` / `- [] 1.5 补测` | 计入 | `done: false`（只有 `x`/`X` 算完成） |
+| `- [A](url)` / `- [WIP] 草稿` | 不计入 | 链接或非单字符标签，不误当任务 |
+| `- 归档后验证生产日志` | 不计入 | 纯 bullet（如 `## Workflow follow-up`） |
+
+<details>
+<summary>硬核依据：共享正则 TASK_LINE_PATTERN（src/utils/task-progress.ts:55）</summary>
 
 ```text
 /^\s*(?:[-*+]|\d{1,9}[.)])\s*\[(?:\s*([^\]\s]?)\s*\](?![([])|\s+\])\s*(.*)/
 ```
 
-也就是说：
-
 - 支持全部 CommonMark 列表标记：`-`、`*`、`+` 以及最多 9 位有序编号 `1.` / `1)`，并允许前导缩进（如 `  - [ ] 1.1.1 子任务`）。
 - 只有 `[x]` 或 `[X]`（允许空格如 `- [ x]`）算已完成（`done: true`）。
-- **其余所有单字符或空复选框标记都计为未完成（`done: false`）**：包括 `- [ ] Task`、`- [?] Task`、`- [~] Task`、`- [-] Task`、`- [] Task`、`- [1] Task`（防止把 `[~]`/`[?]` 静默漏算成“已完成”）。
-- 多字符括号（如 `- [WIP] Task`）以及 `]` 后紧跟 `(` 或 `[` 的 Markdown 链接（如 `- [A](url)`、`- [1][ref]`）不匹配为 checkbox，避免普通链接列表变成幽灵任务。
-- 不带复选框的列表项（如 `- Task`，或 `## Workflow follow-up` 下的纯 bullet）不计入进度。
+- **其余所有单字符或空复选框标记都计为未完成（`done: false`）**：防止把 `[~]`/`[?]` 静默漏算成“已完成”。
+- 多字符括号及 `]` 后紧跟 `(` 或 `[` 的 Markdown 链接不匹配为 checkbox，避免普通链接列表变成幽灵任务。
+
+</details>
 
 ## `state`
 
@@ -164,7 +177,7 @@ all_done -> 提示归档前先复核或验证（review/verify），确认后再�
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

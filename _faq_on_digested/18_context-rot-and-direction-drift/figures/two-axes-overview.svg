@@ -37,15 +37,15 @@
 
   <text x="482" y="156" font-size="12.5" font-weight="700" fill="#1a7f37">机制 · 硬</text>
   <rect x="482" y="166" width="368" height="26" rx="6" fill="#dafbe1"/>
-  <text x="494" y="183" font-size="12" fill="#1f2328">B1　归档五道闸门（见 fig5）</text>
+  <text x="494" y="183" font-size="12" fill="#1f2328">B1　归档五道闸门（见 archive-gate-pipeline）</text>
   <rect x="482" y="197" width="368" height="26" rx="6" fill="#dafbe1"/>
-  <text x="494" y="214" font-size="12" fill="#1f2328">B2　自定义 schema 可建方向门控（见 fig6）</text>
+  <text x="494" y="214" font-size="12" fill="#1f2328">B4　自定义 schema 可建方向门控（见 custom-direction）</text>
 
   <text x="482" y="246" font-size="12.5" font-weight="700" fill="#9a6700">机制 · 软</text>
   <rect x="482" y="256" width="368" height="26" rx="6" fill="#fff8c5"/>
-  <text x="494" y="273" font-size="12" fill="#1f2328">B3　update-change 双向一致性复核</text>
+  <text x="494" y="273" font-size="12" fill="#1f2328">B2　update-change 双向一致性复核</text>
   <rect x="482" y="287" width="368" height="26" rx="6" fill="#fff8c5"/>
-  <text x="494" y="304" font-size="12" fill="#1f2328">B4　verify 三维检查（需 custom profile）</text>
+  <text x="494" y="304" font-size="12" fill="#1f2328">B3　verify 三维检查（需 custom profile）</text>
 
   <text x="482" y="344" font-size="12.5" font-weight="700" fill="#cf222e">缺口</text>
   <rect x="482" y="354" width="368" height="70" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="4 3"/>

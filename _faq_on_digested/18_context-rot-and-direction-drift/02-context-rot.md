@@ -16,7 +16,7 @@
 |---|---|---|
 | `instruction` | 该 artifact 的写作指令（来自 schema） | 6,765 B |
 | `context` | `config.yaml` 的 `context:` 全文 | 847 B |
-| `rules` | `config.yaml` 的 `rules.specs` | 5 条（JSON 427 B） |
+| `rules` | `config.yaml` 的 `rules.specs` | 5 条（JSON 431 B） |
 | `template` | 模板 | 374 B |
 | `contextFiles` | **本 change 的文件绝对路径**（非内容，`instructions apply` 返回） | — |
 | `dependencies` | 上游 artifact + `done` 标志 | — |
@@ -43,11 +43,11 @@ contextFiles = {
 **只指本 change 的文件，完全不指 `openspec/specs/`。** 对比规模【实测】：
 
 ```text
-本仓 specs 树   44 个 spec.md │ 7,959 行 │ 395,059 B
-                318 条 requirement │ 1,040 个 scenario
-最大单文件      cli-validate/spec.md = 752 行 / 45,506 B / 20 条
+本仓 specs 树   48 个 spec.md │ 8,832 行 │ 439,193 B
+                353 条 requirement │ 1,169 个 scenario
+最大单文件      cli-validate/spec.md = 45,506 B（其次 cli-init 24,980 B、cli-completion 20,766 B）
 ──────────────────────────────────────────────────────────
-单次注入        9,729 B（占规格树 2.5%）
+单次注入        9,729 B（占规格树 2.2%）
 ```
 
 > **机理上，注入体不随规格树增长。** agent 拿到的是"去哪读、什么规则、门开没开"，规格内容靠它自己按需取。这是防腐的结构性前提——**堆积的是磁盘，不是上下文**。
@@ -60,7 +60,7 @@ contextFiles = {
 
 | 层级 | 命令 | 实测 |
 |---|---|---|
-| 全库盘点 | `openspec list --specs --json` | **3,289 B** 覆盖 44 个 capability 的 id + requirement 数【实测】 |
+| 全库盘点 | `openspec list --specs --json` | **3,590 B** 覆盖 48 个 capability 的 id + requirement 数【实测】 |
 | 过滤读 | `show <id> --type spec --json --no-scenarios` | cli-archive **22,660 → 4,320（−81%）**；artifact-graph 12,209 → 2,573（−79%）；instruction-loader 4,208 → 1,189（−72%）【实测】 |
 | 单条直取 | `show <id> --type spec --json -r <n>` | "Show specific requirement by ID (1-based)"【实测：读 `show --help`】 |
 | 全文 | `show <id> --type spec` | 全量 |
@@ -83,7 +83,7 @@ contextFiles = {
 
 ## A3 · 50 KB 硬预算 ★唯一的字节闸门
 
-`src/core/project-config.ts:256`【代码】：
+`src/core/project-config.ts:311`【代码】：
 
 ```ts
 export const MAX_CONTEXT_SIZE = 50 * 1024; // 50KB hard limit, shared with the references index
@@ -93,11 +93,11 @@ export const MAX_CONTEXT_SIZE = 50 * 1024; // 50KB hard limit, shared with the r
 
 ```text
 config.yaml 的 context: 超限
-  → 警告 + 【整个字段丢弃】（不是截断）        project-config.ts:358-363  【代码】
+  → 警告 + 【整个字段丢弃】（不是截断）        project-config.ts:391-395  【代码】
 
 跨仓 references 索引超限
   → 二分查找截断 + 诊断码 reference_index_truncated
-  → 并告知补救命令                            references.ts:510-517     【代码】
+  → 并告知补救命令                            references.ts:513         【代码】
 ```
 
 截断时的原话【代码】：
@@ -130,9 +130,9 @@ config.yaml 的 context: 超限
 
 > ⚠️ **一个容易踩的坑**：`rules:` 是 YAML **列表**，单条写错会让**该 artifact 的整组规则失效**。最常见的诱因是行首的 `##` 被 YAML 当注释、整条变 `null`。规则里出现 `##` 或 `": "` 时，**整条加引号**【实测】。
 
-还有防"配错静默失效"的校验【代码】（`validateConfigRules`，`src/core/project-config.ts:514-531`）：规则键拿去跟**所有可用 schema 的 artifact id 并集**对账，不属于任何可用 schema 时才 **warning 并列出合法 id**。
+还有防"配错静默失效"的校验【代码】（`validateConfigRules`，`src/core/project-config.ts:586`）：规则键拿去跟**所有可用 schema 的 artifact id 并集**对账，不属于任何可用 schema 时才 **warning 并列出合法 id**。
 
-> ⚠️ **但这道校验很弱，本节初稿低估了它的边界**（本次复核修正）：`validateConfigRules` 的唯一调用点是 `src/core/artifact-graph/instruction-loader.ts:385`，所以——
+> ⚠️ **但这道校验很弱，本节初稿低估了它的边界**（本次复核修正）：`validateConfigRules` 的唯一调用点是 `src/core/artifact-graph/instruction-loader.ts:408`，所以——
 >
 > ```text
 > ✓ warning 会出现在 `openspec instructions` 的 stderr
@@ -172,8 +172,8 @@ apply     requires: [tasks]   tracks: tasks.md
 | **无「新鲜度」失效机制** | `status` 是**文件存在性**不是新旧。`src/core/templates/workflows/propose.ts:133` 原话：*"`status` is file-existence only, so an `applyRequires` artifact reading `done` does NOT mean its dependencies exist - writing `tasks.md` early marks `tasks` done while `specs` was never written. Use each artifact's `requires` edges, not its `status`"*【文档】；同见 `docs/agent-contract.md:61`【文档】 |
 | **glob artifact 假 done** | `specs/**/*.md` 只要匹配到一个文件就 `done`，中断后仍读 `done` 而文件不全【文档：`continue-change.ts` 的 `PARTIAL_ARTIFACT_CHECK`，issue #2034】 |
 | **改了上游 artifact 不会让下游失效** | 无任何机制把 `tasks.md` 标记为"因 `proposal.md` 变更而陈旧"【代码：不存在】 |
-| **specs 无陈旧信号** | `src/core/list.ts:275-285`：specs 模式完全忽略 mtime；changes 模式的 `lastModified` 见 `:66-100`【代码】。另实测：把 `direction.md` 的 mtime 回退到 2020 年，`openspec list --changes` 仍显示 `just now`、`status` 仍显示下游 `[x]`【实测】——**连 change 级的 mtime 也不用于陈旧判定** |
-| `archive --no-validate` 跳过重建校验 | `src/core/archive.ts:1454-1457` —— 校验整个不跑，空 `## Requirements` 也能写进去【代码】 |
+| **specs 无陈旧信号** | `src/core/list.ts:275-285`：specs 模式完全忽略 mtime（另见 `src/core/list.ts` Changes 路径）；另实测：把 `direction.md` 的 mtime 回退到 2020 年，`openspec list --changes` 仍显示 `just now`、`status` 仍显示下游 `[x]`【实测】——**连 change 级的 mtime 也不用于陈旧判定** |
+| `archive --no-validate` 跳过重建校验 | `src/core/archive.ts:1466` —— 校验整个不跑，空 `## Requirements` 也能写进去【代码】 |
 | `rules:` 写错静默失效 | 错键 warning 只走 stderr 且只由 `instructions` 触发；`validate --all` 不报（见 §A4）【实测】 |
 
 > **实操含义**：`status` 告诉你"文件在不在"，**不告诉你"还算不算数"**。方向变了之后，你必须自己判断哪些下游 artifact 已陈旧——工具不会提醒你。

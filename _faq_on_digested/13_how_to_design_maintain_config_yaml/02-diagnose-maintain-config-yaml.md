@@ -61,14 +61,14 @@ next_read:
 | `openspec schema init --default` 后默认 schema 没变 | 此前命令写入的 `defaultSchema` 没有被 project config 消费者读取；升级后项目里可能仍残留该字段 | 升级后重跑命令（会写有效 `schema` 并删除 `defaultSchema`），或以新 change 的 `.openspec.yaml` 验证。 |
 | `store:` 指向外部 store，但本地 guidance 仍被使用 | 本地 planning shape 让 local root 胜出 | 移除歧义：使用 config-only pointer，或把 guidance 放到真正选中的 local/store root。 |
 | 新增 `guidance:`、`apply_rules:`、`operations.explore:` 等字段后没有效果 | 未支持的顶层 key/operation 被静默忽略（`readProjectConfig` 识别 `schema`、`context`、`rules`、`operations`、`references`、`store`、`githubCopilot`、`skillsScope` 共 8 个普通顶层字段，`operations` 仅支持 `apply`/`archive`；另 v2.3.0 `lifecycle` 与 v2.4.0 `presets` 分别由 `src/core/lifecycle.ts` 与 `src/core/presets/` 独立严格解析——**合计 10 个顶层键**） | 使用 `operations.apply/archive.guidance`、`lifecycle.{actions,triggers}`、`presets` 或现有 placement，或先实现可验证的 OpenSpec feature。 |
-| `lifecycle:` 配置了却没触发，或被静默忽略 | 指针仓库内写了 `lifecycle:`（应写在 Store 的 `config.yaml`），或存在未知键 / 非 kebab-case id / 无效 hook 名 | 运行 `openspec lifecycle actions` 或 `openspec validate --all` 查看严格报错；`lifecycle:` 错误不会阻塞普通命令。 |
+| `lifecycle:` 配置了却没触发，或被报错阻断 | 指针仓库内写了 `lifecycle:`（应写在 Store 的 `config.yaml`），或存在未知键 / 非 kebab-case id / 无效 hook 名 | 运行 `openspec lifecycle actions` 或 `openspec validate --all` 查看严格报错；在 `apply`/`archive` workflow 中 `lifecycleError` 会要求先报告并停下修复（见 [`03-config-yaml-fields-reference.md`](03-config-yaml-fields-reference.md)）。 |
 
 ## schema 与多 schema 的维护规则
 
 1. `config.schema` 决定新 change 的默认 schema 名称；已有 change 的 `.openspec.yaml` 中的名称优先。它不是 schema 内容、hash 或 version 的快照。
 2. `schema` 缺失或无效时，合法的 `context`/`rules` 仍可能被保留，schema 消费者则回退到默认值。能运行不等于显式选中了预期 workflow；应始终写有效 `schema: <name>`。
 3. `openspec schema init --default` 写入有效 `schema` 键并删除遗留 `defaultSchema`，失败时回滚两个文件；此前写入的 `defaultSchema` 是静默无效字段，升级后应确认已迁移。
-4. `generateInstructions()` 按**全部可用 schema 的 artifact ID 并集**（内置 + `openspec/schemas/`）校验 `rules` 的 key（`instruction-loader.ts:379-385`）：另一个已安装 schema 的专属 artifact key **不会**触发 warning，只是不会注入不含该 artifact ID 的 change；只有不属于任何可用 schema 的 key 才会在 `instructions` 的 stderr 告警 `Unknown artifact ID in rules`。
+4. `generateInstructions()` 按**全部可用 schema 的 artifact ID 并集**（内置 + `openspec/schemas/`）校验 `rules` 的 key（`src/core/artifact-graph/instruction-loader.ts:403-408`）：另一个已安装 schema 的专属 artifact key **不会**触发 warning，只是不会注入不含该 artifact ID 的 change；只有不属于任何可用 schema 的 key 才会在 `instructions` 的 stderr 告警 `Unknown artifact ID in rules`。
 5. 切换默认 schema 前先盘点 active changes；要么让旧 change 完结，要么为它们制定可验证的显式迁移。若两套并行 schema 复用了同名 artifact ID（如 `proposal`），同一组 `rules.<id>` 会同时注入两者，需确认规则语义兼容。
 
 ## 维护循环

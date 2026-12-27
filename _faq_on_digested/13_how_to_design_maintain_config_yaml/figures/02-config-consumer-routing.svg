@@ -96,7 +96,7 @@
   <text class="no" x="284" y="305" text-anchor="middle">—</text>
   <text class="no" x="396" y="305" text-anchor="middle">—</text>
   <text class="no" x="508" y="305" text-anchor="middle">—</text>
-  <rect x="570" y="288" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="620" y="304" text-anchor="middle">✓ apply.guidance</text>
+  <rect x="570" y="288" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="620" y="304" text-anchor="middle">✓ apply guid.</text>
   <rect x="682" y="288" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="732" y="304" text-anchor="middle">✓ archive.guid.</text>
   <text class="no" x="844" y="305" text-anchor="middle">—</text>
   <text class="no" x="956" y="305" text-anchor="middle">—</text>

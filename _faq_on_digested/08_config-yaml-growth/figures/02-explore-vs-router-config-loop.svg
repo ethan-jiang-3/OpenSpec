@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="title desc">
+  <title id="title">安全更新 config.yaml 的闭环：Explore 梳理 → Router 落盘 → Validate 验收</title>
+  <desc id="desc">展示为什么不能在 Explore 会话内直接修改 config.yaml，而应先在 Explore 梳理约束，退出后由 /openspec router（project-config.md）落盘写入，最后用 validate 与 instructions 验收。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .code { font: 600 11.2px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="1" y="1" width="1198" height="408" rx="14"/>
+  <text class="h1" x="40" y="42">怎么让 Agent 帮你补 config.yaml？分清“想清楚”与“落盘写”</text>
+  <text class="sub" x="40" y="66">Explore 只读不改 config.yaml；v2.4.1 起退出 Explore 后由 /openspec 路由器承接显式写入</text>
+
+  <rect x="40" y="102" width="340" height="226" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="t" x="60" y="136" fill="#1e40af">1 · Explore 模式（只读梳理）</text>
+  <text class="b" x="60" y="168">✓ 读取当前 config.yaml 与代码</text>
+  <text class="b" x="60" y="192">✓ 筛出读代码看不出来的硬约束</text>
+  <text class="b" x="60" y="216">✓ 按三分法列清单等你拍板</text>
+  <line x1="60" y1="238" x2="360" y2="238" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text class="b" x="60" y="266" font-weight="700" fill="#dc2626">✕ 严禁直接修改 config.yaml</text>
+  <text class="m" x="60" y="294">explore.ts:90 护栏（含 lifecycle）</text>
+
+  <line x1="380" y1="215" x2="424" y2="215" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="428" y="102" width="344" height="226" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text class="t" x="448" y="136" fill="#92400e">2 · 退出 Explore → /openspec 落盘</text>
+  <text class="b" x="448" y="168">• 走 references/project-config.md</text>
+  <text class="b" x="448" y="192">• 显式请求即写（不再二次确认）</text>
+  <text class="b" x="448" y="216">• store 模式先确认 &lt;store_id&gt;</text>
+  <line x1="448" y1="238" x2="752" y2="238" stroke="#fde68a" stroke-width="1.2"/>
+  <text class="code" x="448" y="268">context / rules / operations.*</text>
+  <text class="m" x="448" y="294">保注释写入，不静默重写整文件</text>
+
+  <line x1="772" y1="215" x2="816" y2="215" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="820" y="102" width="340" height="226" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="t" x="840" y="136" fill="#166534">3 · 双命令即时验收</text>
+  <text class="code" x="840" y="170">openspec validate --all</text>
+  <text class="m" x="840" y="192">拦住坏 YAML / 语法错（exit 1）</text>
+  <text class="code" x="840" y="226">openspec instructions &lt;id&gt; --json</text>
+  <text class="m" x="840" y="248">检查 stderr 无 unknown key 告警</text>
+  <text class="m" x="840" y="294">实时重读，不用重启、不用 re-init</text>
+
+  <rect x="40" y="348" width="1120" height="40" rx="8" fill="#0f172a"/>
+  <text x="64" y="373" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.2" fill="#f8fafc">提醒：若 rules 行首出现 <tspan font-family="ui-monospace,Menlo,monospace" fill="#fde047">##</tspan> 或包含 <tspan font-family="ui-monospace,Menlo,monospace" fill="#fde047">": "</tspan>，务必整条加引号，否则整组 rules 会被 YAML 读坏并丢弃。</text>
+</svg>

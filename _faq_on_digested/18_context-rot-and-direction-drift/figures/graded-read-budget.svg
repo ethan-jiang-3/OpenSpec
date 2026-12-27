@@ -34,6 +34,6 @@
   <rect x="32" y="348" width="836" height="54" rx="9" fill="#f6f8fa" stroke="#d0d7de"/>
   <text x="50" y="371" font-size="12.5" font-weight="700" fill="#1f2328">更便宜的一层：全库盘点</text>
   <text x="50" y="391" font-size="12" fill="#59636e">openspec list --specs --json →</text>
-  <text x="252" y="391" font-size="12" font-weight="700" fill="#1a7f37">3,289 B</text>
-  <text x="322" y="391" font-size="12" fill="#59636e">覆盖全部 44 个 capability 的 id 与 requirement 数 —— 先盘点，再决定读哪几份全文。</text>
+  <text x="252" y="391" font-size="12" font-weight="700" fill="#1a7f37">3,590 B</text>
+  <text x="322" y="391" font-size="12" fill="#59636e">覆盖全部 48 个 capability 的 id 与 requirement 数 —— 先盘点，再决定读哪几份全文。</text>
 </svg>

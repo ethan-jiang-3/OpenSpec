@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="440" viewBox="0 0 1240 440" role="img" aria-labelledby="title desc">
+  <title id="title">requirement-driven PRD 工作流与避开 specs/ 前缀机制图</title>
+  <desc id="desc">展示 requirement-driven 自定义 schema 去掉 design 后形成 proposal 到 specs（落盘 requirements/**/*.md）再到 tasks 与 apply 迭代沟通签收的三步骨架，并标出避开 specs/ 保留前缀以触发 skip_specs: true 的源码契约。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .name { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .pill { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f766e; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-loop" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="438" rx="14"/>
+  <text class="h1" x="42" y="44">requirement-driven：用 3 个 Artifact 承载 PRD 需求工程与打磨循环</text>
+  <text class="sub" x="42" y="70">去掉 design（需求只定“做什么”），把循环沟通放进 apply 指令，并用 requirements/**/*.md 避开 delta 校验器</text>
+
+  <!-- 4 个节点 -->
+  <rect x="44" y="114" width="246" height="196" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="64" y="132" width="108" height="22" rx="11" fill="#2563eb"/>
+  <text class="pill" x="118" y="147" text-anchor="middle">1 · 合并获取</text>
+  <text class="name" x="64" y="182">proposal</text>
+  <text class="b" x="64" y="210">• 利益相关者与用户画像</text>
+  <text class="b" x="64" y="232">• 原始用户故事与边缘场景</text>
+  <text class="b" x="64" y="254">• 问答审计追踪</text>
+  <text class="m" x="64" y="288">≈ discovery + needs</text>
+
+  <line x1="290" y1="212" x2="326" y2="212" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="330" y="114" width="276" height="196" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.2"/>
+  <rect x="350" y="132" width="118" height="22" rx="11" fill="#0d9488"/>
+  <text class="pill" x="409" y="147" text-anchor="middle">2 · PRD 本体 ★</text>
+  <text class="name" x="350" y="182" fill="#115e59">id: specs</text>
+  <text class="code" x="350" y="206">requirements/**/*.md</text>
+  <text class="b" x="350" y="232">• FR-N (MoSCoW) + NFR</text>
+  <text class="b" x="350" y="254">• Approval 签收 + Handoff</text>
+  <text class="m" x="350" y="288">避开 specs/ → 自动 skip_specs: true</text>
+
+  <line x1="606" y1="212" x2="642" y2="212" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="646" y="114" width="246" height="196" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="666" y="132" width="102" height="22" rx="11" fill="#2563eb"/>
+  <text class="pill" x="717" y="147" text-anchor="middle">3 · 推进清单</text>
+  <text class="name" x="666" y="182">tasks</text>
+  <text class="b" x="666" y="210">• Proposal → Specs</text>
+  <text class="b" x="666" y="232">• Review &amp; Validation</text>
+  <text class="b" x="666" y="254">• Approval &amp; Handoff</text>
+  <text class="m" x="666" y="288">去掉 design（不做实现方案）</text>
+
+  <line x1="892" y1="212" x2="928" y2="212" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="932" y="114" width="264" height="196" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="952" y="132" width="114" height="22" rx="11" fill="#7c3aed"/>
+  <text class="pill" x="1009" y="147" text-anchor="middle">4 · 迭代引擎</text>
+  <text class="name" x="952" y="182" fill="#5b21b6">apply</text>
+  <text class="b" x="952" y="210">• 审查完整度/歧义/可行性</text>
+  <text class="b" x="952" y="232">• 跟利益相关者沟通并回修</text>
+  <text class="b" x="952" y="254">• 推动签收与开发交接</text>
+  <text class="m" x="952" y="288">DAG 无环，循环写在 instruction</text>
+
+  <!-- 底部回修反馈弧线 -->
+  <path d="M1064,310 L1064,336 L468,336 L468,314" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-loop)"/>
+  <text x="766" y="331" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#6d28d9">审查发现缺口 / 利益相关者改主意 → 回修 PRD 与 proposal</text>
+
+  <!-- 底部权衡条 -->
+  <rect x="44" y="362" width="1152" height="52" rx="10" fill="#0f172a"/>
+  <text class="b" x="66" y="393" fill="#f8fafc" font-size="12.5">关键取舍：放进 <tspan font-family="ui-monospace, monospace" fill="#5eead4">requirements/**/*.md</tspan> 避免了 delta parser 报错，但代价是 <tspan font-weight="700" fill="#fde047">validate 不再检查 PRD 正文结构/长度</tspan>——质量纪律靠 apply review checklist 与人工审查。</text>
+</svg>

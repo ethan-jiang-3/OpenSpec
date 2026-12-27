@@ -123,9 +123,10 @@ schema: spec-driven
   其他情况 init 给你 stub（context/rules 注释掉）
     + customization.md 一页例子
     + 写错了才有 warning
-    - 没有一般项目 context/rules 的交互式引导
-    - 没有项目级 config 命令
-    - agent 没被指示帮你建
+    - 没有一般项目 context/rules 的交互式 CLI 向导
+    - 没有项目级 config 命令（openspec config 只管全局 JSON）
+    + v2.4.1 起 /openspec router（references/project-config.md）承接“显式要求保存规则”时的写入
+    - 仍无“发现 context 为空后主动问你补齐”的引导
 ```
 
 语言以外的部分仍是 OpenSpec 当前的产品缺口。
@@ -148,7 +149,7 @@ schema: spec-driven
 
 ## 那 agent 能不能帮上忙？
 
-直接回答"是靠语言指令还是什么"——**现状两者都不算 OpenSpec 正式支持的功能**，但 agent 是当下唯一可行的"辅助"：它能读项目、看 stub 注释、照 `customization.md` 格式帮你补 config.yaml。不过这靠 agent 自己的聪明，**OpenSpec 没有 skill 引导它做这事**。
+直接回答"是靠语言指令还是什么"——**显式保存一条持久规则已由 `/openspec` 路由器（`references/project-config.md`，v2.4.1 起）正式承接**；但“主动扫描你的项目并引导补齐整份 `config.yaml`”仍没有内置向导。不过 agent 本身能读项目、看 stub 注释、照着格式帮你逐块整理。
 
 **怎么把这件"可行但没引导"的事做扎实**——按 config 的每个部分用对的话术让 agent 逐块补录——展开在 [`answer-intermediate.md`](answer-intermediate.md)（能人路径，agent 当作者）。如果你是 SDD 专家、想自己掌控每一条，看 [`answer-expert.md`](answer-expert.md)。
 
@@ -160,22 +161,25 @@ schema: spec-driven
 
 ### 误区 1：用 `openspec config set` 改项目 config.yaml
 
-不行。`openspec config` 只管全局 JSON，对项目 yaml 是硬编码拒绝（`src/cli/commands/config.ts:16`）。这个名字是最大的误导。
+不行。`openspec config` 只管全局 JSON（`~/.config/openspec/config.json`），对项目 `config.yaml` 是硬编码拒绝（`src/cli/commands/config.ts:16`）。这个名字是最大的误导。要查项目 `config.yaml` 的 10 个顶层字段格式，直接看 [`../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md`](../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)。
 
-既然是全局的，顺手把它的**完整命令面**列清楚——资料里通常只出现 `set`/`list`/`profile`/`edit`，但实际还有 4 个子命令和 2 个选项：
+<details>
+<summary>顺手速查：全局 openspec config 的全部 8 个子命令</summary>
 
 | 命令 | 作用 | 备注 |
 |------|------|------|
-| `openspec config path` | 打印全局配置文件真实路径 | 别猜路径，直接问它（形如 `~/.config/openspec/config.json`） |
-| `openspec config list` | 列出当前全部 key/value | |
-| `openspec config get <key>` | 读单个 key | key 不存在时**退出码 1 且无输出**，不是打印空串 |
-| `openspec config set <key> <value>` | 写单个 key | `--string` 强制按字符串存（绕开类型推断）；`--allow-unknown` 允许未知 key（原型污染检查仍生效） |
-| `openspec config unset <key>` | 删单个 key | 未设置时报 `Key "<key>" was not set`，退出码 0 |
-| `openspec config reset --all [-y]` | 重置为默认值 | `--all` 是**必填**的，光 `reset` 不算 |
-| `openspec config edit` | 用 `$EDITOR` 打开 | 没配编辑器时报 `No editor configured` |
-| `openspec config profile [name]` | 看/切 profile（v2.4.0 起参数由 `[preset]` 改名 `[name]`，避免与 preset 撞车） | 无参时需要交互式终端，非 TTY 下报错并提示用 `openspec config profile core` |
+| `openspec config path` | 打印全局配置文件真实路径 | 形如 `~/.config/openspec/config.json` |
+| `openspec config list` | 列出当前全部 key/value | v2.4.1 起走只读快路径（`config-read.ts`） |
+| `openspec config get <key>` | 读单个 key | key 不存在时退出码 1 且无输出 |
+| `openspec config set <key> <value>` | 写单个 key | 支持 `--string` 与 `--allow-unknown` |
+| `openspec config unset <key>` | 删单个 key | 未设置时退出码 0 |
+| `openspec config reset --all [-y]` | 重置为默认值 | `--all` 必填 |
+| `openspec config edit` | 用 `$EDITOR` 打开 | 未配编辑器报 `No editor configured` |
+| `openspec config profile [name]` | 看/切 profile（v2.4.0 起由 `[preset]` 改名 `[name]`） | 无参需 TTY |
 
-顶层还有两个跟观感有关的开关：`--no-color`（关彩色输出）和 `openspec init --no-animation`（用静态欢迎屏代替动画）。
+顶层还有 `--no-color`（关彩色输出）和 `openspec init --no-animation`（静态欢迎屏）。
+
+</details>
 
 ### 误区 2：以为 `openspec init` 会交互式引导你填完整 config
 
@@ -185,7 +189,7 @@ schema: spec-driven
 
 ```text
 1. config.yaml 是项目全局层：定义 context（所有 artifact 共享，也给 Apply/Archive）+ rules（按 artifact）+ operations guidance（仅 Apply/Archive）。
-2. 新项目可用 init --language 种入语言 context；一般 context/rules 仍缺少向导（config 陷阱 / agent 没引导）。
+2. 新项目可用 init --language 种入语言 context；显式保存规则可交由 /openspec（project-config.md）；仍缺交互式 CLI 向导和“空 context 主动提醒”。
 3. 最省力的路：别从零写，抄一个有经验的人的 config.yaml（dogfood 范本 / 同事的 / handbook 23 的 sample），改改技术栈和领域先用着。
 4. config 基本为空也能跑；撞墙了（要精确控制 / agent 老犯同类错）再升级 intermediate（agent 帮你建）或 expert（自己写）。
 5. 怎么从产品源头补这个缺口（给 skill 加引导 / 加 CLI 命令）是 contributor 级的事，见 answer-expert.md。

@@ -10,7 +10,7 @@ Specs 越堆越多之后，喂给 agent 的上下文会**腐化**（无关/陈�
 - **严格排除三类**：① 上游团队管理自己项目的仓库约定；② 已提案但未落地的能力；③ OpenSpec 维护自己源码用的内部测试与台账。
 - 结论必须能在 CLI 实测复现，或能落到 `src/` 的具体行。
 
-# 背景
+## 背景
 
 `_digested/specs_truth/` 与 [`../14_main_specs_context_scaling/`](../14_main_specs_context_scaling/question.md) 已经建立了"主 specs 增长 → 按需读取"的视角，[`../11_keep-specs-aligned/`](../11_keep-specs-aligned/question.md) 讲了"怎么别让 main specs 和代码对不上"，[`../17_review-and-validation-surface/`](../17_review-and-validation-surface/question.md) 拆了"归档前的审阅/校验面"。
 
@@ -32,7 +32,7 @@ Specs 越堆越多之后，喂给 agent 的上下文会**腐化**（无关/陈�
 
 另一个背景是**默认 profile**：开箱拿到的是 `core`，不是全部工作流。这直接决定了"自带能力"的清单有多长。
 
-# 答案摘要
+## 答案摘要
 
 见 [`answer.md`](answer.md)（索引 + 结论）。正文分五章 + 附录：
 

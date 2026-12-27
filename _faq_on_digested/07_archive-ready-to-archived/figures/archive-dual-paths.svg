@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 归档双路径对照</title>
+  <desc id="desc">对比日常 AI agent 使用的 openspec-archive-change skill 路径与人类/脚本使用的 openspec archive CLI 维护模式路径。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .code { font: 600 11.2px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .pill { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+  </style>
+  <rect class="bg" x="1" y="1" width="1198" height="438" rx="14"/>
+  <text class="h1" x="40" y="42">归档有两条独立路径，别把它们当成同一个东西</text>
+  <text class="sub" x="40" y="66">openspec-archive-change 技能绝不调用 openspec archive CLI；选择哪条取决于谁在操作</text>
+
+  <!-- Left: Skill -->
+  <rect x="40" y="96" width="548" height="270" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="60" y="114" width="144" height="24" rx="12" fill="#2563eb"/>
+  <text class="pill" x="132" y="130" text-anchor="middle">推荐 · AI Agent</text>
+  <text class="t" x="60" y="166" fill="#1e40af">openspec-archive-change 技能</text>
+  <text class="b" x="60" y="196">1. instructions archive → 读 context / operationGuidance</text>
+  <text class="b" x="60" y="220">2. lifecycleError 即停；写前执行 lifecycle.before</text>
+  <text class="b" x="60" y="244">3. status + list 查完成度，先预检归档目标冲突（#2277）</text>
+  <text class="b" x="60" y="268">4. inline 智能同步主 specs（严禁后台）并全量核验</text>
+  <text class="b" x="60" y="292">5. mkdir -p + 复检目标 + mv changeRoot → 跑 completed</text>
+  <text class="code" x="60" y="334" fill="#1e40af">Claude: /openspec-archive-change   Codex: $openspec-archive-change</text>
+
+  <!-- Right: CLI -->
+  <rect x="612" y="96" width="548" height="270" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="632" y="114" width="166" height="24" rx="12" fill="#d97706"/>
+  <text class="pill" x="715" y="130" text-anchor="middle">维护模式 #2033 · 脚本</text>
+  <text class="t" x="632" y="166" fill="#92400e">openspec archive [change-name]</text>
+  <text class="b" x="632" y="196">1. 校验 proposal（警告）与 delta specs（错误即停）</text>
+  <text class="b" x="632" y="220">2. 按 apply.tracks 统计未完 tasks（警告可确认继续）</text>
+  <text class="b" x="632" y="244">3. 先在内存预构建全部 rebuilt specs 并收集告警，再提问</text>
+  <text class="b" x="632" y="268">4. 全量校验 → 独占声明目标 → 快照 → 写回/退役</text>
+  <text class="b" x="632" y="292">5. rename 或 copy+remove 移目录（不跑 lifecycle 钩子）</text>
+  <text class="code" x="632" y="334" fill="#92400e">openspec archive &lt;name&gt; [-y] [--skip-specs] [--json]</text>
+
+  <!-- Bottom takeaway -->
+  <rect x="40" y="382" width="1120" height="42" rx="8" fill="#0f172a"/>
+  <text x="64" y="408" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#f8fafc">底线：两种路径均<tspan font-weight="700" fill="#fde047">没有内置 unarchive</tspan>；跳过同步或答 n 仍会移走目录，因此“已归档”≠“主 specs 已更新”。</text>
+</svg>

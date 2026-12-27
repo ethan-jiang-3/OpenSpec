@@ -1,7 +1,7 @@
 ## 1. Skills
 
 - [ ] 1.1 Write `skills/<name>.md` per design Skill definitions — verify: inspect the file against the skill contract
-- [ ] 1.2 Write `skills/<name>.md` per design Skill definitions — verify: run its normal and refusal eval prompts
+- [ ] 1.2 Validate normal and refusal prompts for `skills/<name>.md` — verify: run its normal and refusal eval prompts
 
 ## 2. Commands
 
@@ -28,8 +28,7 @@
 ## 6. Harness Integration
 
 - [ ] 6.1 Copy skill files to target harness skill directory (e.g., `.claude/skills/<name>/SKILL.md` or `.agents/skills/openspec-<name>/SKILL.md`) — verify: the harness lists the skill
-- [ ] 6.2 Copy cross-tool skill or command files to target harness directory (e.g., `.agents/skills/openspec-<name>/SKILL.md`) — verify: the harness lists the entry
-- [ ] 6.3 Run all eval cases — verify: all expected assertions pass
+- [ ] 6.2 Run all eval cases — verify: all expected assertions pass
 
 ## 7. End-to-End
 

@@ -34,6 +34,22 @@ tasks     generates: tasks.md           requires: [specs, design]
 
 **没有 `direction`，没有 `decision`，没有任何"意图层" artifact。** 方向不在任何独立的文件里。
 
+### 一眼总览：缺口 → 最便宜补法 → 硬度
+
+| 缺口（来自 §02 A6 / §03 B5-B6） | 只用内置 schema 的补法 | 硬度 | 落点 |
+|---|---|---|---|
+| 方向没有独立 artifact | **不需要**——方向在 `proposal.md` 的 `## Why`/`## What Changes` | — | 内置 |
+| `## Why` 空着也能过 | `direction-gate.sh` 内容判定（见 §6.5 与文末附录） | **硬** | `[外置]` CI |
+| 改了 proposal，下游不失效 | 同一脚本的 mtime 比较 | **硬（近似）** | `[外置]` CI |
+| specs 无陈旧信号 | 用 `existingOutputPaths` 纳入比较 | **硬（近似）** | `[外置]` CI |
+| 方向与 specs 语义矛盾 | 无自动解；靠 `update` 双向复核 | 软 | `[软]` prompt |
+| `rules:` 写错整组失效 | 整条加引号；CI 里查 `instructions` 的 stderr | 手工 | `[外置]` |
+| 跨 change 重叠 | 手工能力矩阵 / 消费 `show --json` | 手工或 `[外置]` | 脚本 |
+| 跨 change 语义漂移 | **无解**（delta 不记 base） | — | 等上游 #1387 |
+| 规则被模型忽略 | 无解（全是 prompt） | — | — |
+
+![direction-gate.sh 双闸门校验流程](figures/direction-gate-flow.svg)
+
 ---
 
 ## 6.2 那么「方向」到底存在哪？——`proposal.md`
@@ -207,76 +223,9 @@ operations:
 
 **脚本必须用 `existingOutputPaths`**，不能对 `resolvedOutputPath` 做 `-f` 判断。
 
-### `direction-gate.sh`（只用内置产物）
+### `direction-gate.sh`（只用内置产物，完整脚本见文末附录）
 
-判据两条：**proposal 的 `## Why` / `## What Changes` 有实质内容**（不是只剩模板注释），且 **`specs`/`design`/`tasks` 都不严格早于 `proposal.md`**。
-
-```bash
-#!/usr/bin/env bash
-# direction-gate.sh —— 只用内置 spec-driven 产物，把「方向」钉在 proposal.md 上
-# 通过 exit 0；失败 exit 1。用法: ./direction-gate.sh <change-name>
-set -uo pipefail
-change="${1:?usage: direction-gate.sh <change>}"
-info=$(openspec status --change "$change" --json) || { echo "GATE FAIL: 取不到 status"; exit 1; }
-exec python3 - "$info" <<'PY'
-import json, sys, os, re, glob
-
-arts = json.loads(sys.argv[1])['artifactPaths']
-
-def files(aid):
-    """内置 schema 的 specs 是 glob，resolvedOutputPath 会保留 ** 字面量；
-    existingOutputPaths 才是真实文件列表。"""
-    v = arts.get(aid) or {}
-    ex = v.get('existingOutputPaths') or []
-    if ex:
-        return ex
-    r = v.get('resolvedOutputPath')
-    if not r:
-        return []
-    return sorted(glob.glob(r)) if any(c in r for c in '*?') else [r]
-
-fails = []
-
-prop = next((p for p in files('proposal') if p.endswith('proposal.md')), None)
-if not prop or not os.path.exists(prop):
-    print('GATE FAIL: proposal.md 不存在')
-    sys.exit(1)
-
-text = open(prop, encoding='utf-8').read()
-
-def section(name):
-    m = re.search(rf'^##\s*{name}\s*$(.*?)(?=^##\s|\Z)', text, re.M | re.S | re.I)
-    return m.group(1) if m else ''
-
-def substance(body):
-    """去掉模板注释和空行后还剩几行实内容。"""
-    body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
-    return [l for l in (x.strip() for x in body.splitlines())
-            if l and not l.startswith('#') and not set(l) <= set('-*_ ')]
-
-# ① 方向闸门：Why / What Changes 必须有实质内容，不能只剩模板注释
-for sec in ('Why', 'What Changes'):
-    if len(substance(section(sec))) < 1:
-        fails.append(f'proposal 的 ## {sec} 是空的（只有注释或占位）')
-
-# ② 新鲜度闸门：specs/design/tasks 不许严格早于 proposal
-#    用严格 < 而不是 <=：git clone 后所有文件 mtime 相同，<= 会误报。
-pm = os.path.getmtime(prop)
-for aid in ('specs', 'design', 'tasks'):
-    for p in files(aid):
-        if not os.path.exists(p) or not p.endswith('.md'):
-            continue
-        if os.path.getmtime(p) < pm:
-            fails.append(f'{aid} 比 proposal.md 旧 —— 方向变了，{aid} 没跟上'
-                         f'（{os.path.relpath(p)}）')
-
-for f in fails:
-    print('GATE FAIL:', f)
-if not fails:
-    print('GATE PASS: proposal 有实质方向，且 specs/design/tasks 都不旧于它')
-sys.exit(1 if fails else 0)
-PY
-```
+判据两条：**proposal 的 `## Why` / `## What Changes` 有实质内容**（不是只剩模板注释），且 **`specs`/`design`/`tasks` 都不严格早于 `proposal.md`**。完整可复制的 bash + python3 脚本已收进文末 `<details>` 附录，这里先看四种状态的实测结果：
 
 ### 四种状态实测
 
@@ -372,25 +321,81 @@ References:
 
 ---
 
-## 6.8 一张表：缺口 → 最便宜的补法 → 硬度
+## 6.8 附录：`direction-gate.sh` 完整脚本与维护取舍
 
-| 缺口（来自 §02 A6 / §03 B5-B6） | 只用内置 schema 的补法 | 硬度 | 落点 |
-|---|---|---|---|
-| 方向没有独立 artifact | **不需要**——方向在 `proposal.md` 的 `## Why`/`## What Changes` | — | 内置 |
-| `## Why` 空着也能过 | `direction-gate.sh` 内容判定 | **硬** | `[外置]` CI |
-| 改了 proposal，下游不失效 | 同一脚本的 mtime 比较 | **硬（近似）** | `[外置]` CI |
-| specs 无陈旧信号 | 用 `existingOutputPaths` 纳入比较 | **硬（近似）** | `[外置]` CI |
-| 方向与 specs 语义矛盾 | 无自动解；靠 `update` 双向复核 | 软 | `[软]` prompt |
-| `rules:` 写错整组失效 | 整条加引号；CI 里查 `instructions` 的 stderr | 手工 | `[外置]` |
-| 跨 change 重叠 | 手工能力矩阵 / 消费 `show --json` | 手工或 `[外置]` | 脚本 |
-| 跨 change 语义漂移 | **无解**（delta 不记 base） | — | 等上游 #1387 |
-| 规则被模型忽略 | 无解（全是 prompt） | — | — |
+> 缺口对照总表已前置到 §6.1。整张表**没有一项需要自定义 schema**——内置 schema 已经够用，代价只是一个脚本 + 几条 `rules`。如果你确实想要"方向是一等 artifact"的门控，[03 · §B4](03-direction-drift.md) 的自定义 schema 依然成立，但 OpenSpec 升级时得自行跟进维护。
 
-**读这张表的方式**：左列是"自带能力做不到"的，中列是"你能补的"。**标 `[外置]` 的都不是 OpenSpec。**
+<details>
+<summary>点击展开完整可复制脚本：direction-gate.sh（75 行，只用内置产物）</summary>
 
-而且整张表**没有一项需要自定义 schema**——这是本章相比初版最重要的修正：**内置 schema 已经够用，代价是需要一个脚本 + 几条 `rules`。**
+```bash
+#!/usr/bin/env bash
+# direction-gate.sh —— 只用内置 spec-driven 产物，把「方向」钉在 proposal.md 上
+# 通过 exit 0；失败 exit 1。用法: ./direction-gate.sh <change-name>
+set -uo pipefail
+change="${1:?usage: direction-gate.sh <change>}"
+info=$(openspec status --change "$change" --json) || { echo "GATE FAIL: 取不到 status"; exit 1; }
+exec python3 - "$info" <<'PY'
+import json, sys, os, re, glob
 
-> 如果你确实想要"方向是一等 artifact"的门控，[03 · §B4](03-direction-drift.md) 那条自定义 schema 的路依然成立。但要有心理准备：**你 fork 的 schema 会成为你的维护负担**，OpenSpec 升级时得核对 artifact 语义有没有变。本章给的是不用付这笔账的做法。
+arts = json.loads(sys.argv[1])['artifactPaths']
+
+def files(aid):
+    """内置 schema 的 specs 是 glob，resolvedOutputPath 会保留 ** 字面量；
+    existingOutputPaths 才是真实文件列表。"""
+    v = arts.get(aid) or {}
+    ex = v.get('existingOutputPaths') or []
+    if ex:
+        return ex
+    r = v.get('resolvedOutputPath')
+    if not r:
+        return []
+    return sorted(glob.glob(r)) if any(c in r for c in '*?') else [r]
+
+fails = []
+
+prop = next((p for p in files('proposal') if p.endswith('proposal.md')), None)
+if not prop or not os.path.exists(prop):
+    print('GATE FAIL: proposal.md 不存在')
+    sys.exit(1)
+
+text = open(prop, encoding='utf-8').read()
+
+def section(name):
+    m = re.search(rf'^##\s*{name}\s*$(.*?)(?=^##\s|\Z)', text, re.M | re.S | re.I)
+    return m.group(1) if m else ''
+
+def substance(body):
+    """去掉模板注释和空行后还剩几行实内容。"""
+    body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
+    return [l for l in (x.strip() for x in body.splitlines())
+            if l and not l.startswith('#') and not set(l) <= set('-*_ ')]
+
+# ① 方向闸门：Why / What Changes 必须有实质内容，不能只剩模板注释
+for sec in ('Why', 'What Changes'):
+    if len(substance(section(sec))) < 1:
+        fails.append(f'proposal 的 ## {sec} 是空的（只有注释或占位）')
+
+# ② 新鲜度闸门：specs/design/tasks 不许严格早于 proposal
+#    用严格 < 而不是 <=：git clone 后所有文件 mtime 相同，<= 会误报。
+pm = os.path.getmtime(prop)
+for aid in ('specs', 'design', 'tasks'):
+    for p in files(aid):
+        if not os.path.exists(p) or not p.endswith('.md'):
+            continue
+        if os.path.getmtime(p) < pm:
+            fails.append(f'{aid} 比 proposal.md 旧 —— 方向变了，{aid} 没跟上'
+                         f'（{os.path.relpath(p)}）')
+
+for f in fails:
+    print('GATE FAIL:', f)
+if not fails:
+    print('GATE PASS: proposal 有实质方向，且 specs/design/tasks 都不旧于它')
+sys.exit(1 if fails else 0)
+PY
+```
+
+</details>
 
 ---
 

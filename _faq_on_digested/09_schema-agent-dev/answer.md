@@ -15,6 +15,8 @@ agent-dev-driven   同一套框架，翻译提前做好了，直接用
 
 ## 和 spec-driven 差在哪
 
+![agent-dev-driven 与内置 spec-driven 的精确差异对照图](figures/01-agent-dev-vs-spec-driven.svg)
+
 四个 artifact，两个不改，两个微调。requires 关系完全一样（`proposal → specs → design → tasks → apply`）：
 
 | artifact | 和 spec-driven 比 |
@@ -56,8 +58,8 @@ openspec new change build-my-agent --schema agent-dev-driven
 ## 已知限制
 
 - OpenSpec 没有模型 eval——evals 只能断言产物形状（grep、文件存在），不能判断 agent 输出质量。
-- `openspec list` / `status` / `archive` 以及 `openspec change list --long`（**已弃用的名词优先别名**；`--long` 只存在于这个别名上，推荐路径 `openspec list` 没有它，支持 `--sort`）的进度计数走 `getTaskProgressForChange()` → `findTrackedTasksArtifact()`（`src/utils/task-progress.ts:171-177`）的 `apply.tracks` → artifact `generates` 映射，**不认死文件名**；但 `apply.tracks` 必须与某个 `generates` 字符串完全相等，写成 glob/目录会退回按 `tasks.md` 计数并 warning（`src/core/artifact-graph/schema.ts:122-133`）。
-- **fork 不会自动继承上游 instruction 更新。** 本示例已手工对齐：每条 checkbox task 自带 verification，MODIFIED 主 spec 从 `planningHome.root` 解析，parser 接受全部 CommonMark 列表标记（`-`、`*`、`+`、`1.`、`1)`）并把非 `x`/`X` 复选框（如 `[~]`、`[-]`、`[]`）计为未完成，specs 对齐 `## Purpose` ≥50 字符、`skip_specs`、requirement 正文 ≤500 字符与 scenario `WHEN`/`THEN` 约束，tasks instruction 采用 v1.14.1 的「跟踪任务 / `## Workflow follow-up`」口径（归档之后才能做的步骤不再是 checkbox，否则完成度永远卡在 N-1）。以后升级 OpenSpec 仍需把内置 `schemas/spec-driven/schema.yaml` 与这个 fork 做语义 diff；`openspec update` 不会重写项目 schema。
+- `openspec list` / `status` / `archive` 进度计数按 `apply.tracks` 精确匹配 artifact `generates`（**不认死文件名**，写成 glob/目录会 warning 并退回顶层 `tasks.md`）。（详：`findTrackedTasksArtifact()` `src/utils/task-progress.ts:171-177`，`schema.ts:122-133`；弃用别名 `openspec change list --long` 同样走此路径。）
+- **fork 不会自动继承上游 instruction 更新**：升级 OpenSpec 后需把内置 `schemas/spec-driven/schema.yaml` 与此 fork 做语义 diff（`openspec update` 不会重写项目 schema）。本示例已手工对齐：每条 task 自带 verification、`planningHome.root` 解析、CommonMark 复选框（仅 `x`/`X` 算完成）、`## Purpose` ≥50 字符、`skip_specs`、requirement ≤500 字符、`WHEN`/`THEN` 与 `## Workflow follow-up` 口径。
 - **它从来不是 OpenSpec 内置 schema。** 内置 `schemas/` 从 v1.6.0 至今只有 `spec-driven`（`git ls-tree <tag>:schemas` 可验），本目录的 [`schema-package/`](schema-package/) 是唯一维护源；安装后它是项目级自定义 schema，与上游解耦。
 
 ---

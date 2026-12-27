@@ -42,7 +42,7 @@ fork 优先——它落到 `openspec/schemas/my-driven/`，跟代码一起版本
 
 ## 关键契约：config 与 schema 是 key-coupled 的
 
-你改了 artifact 集合（比如换成 `brief` / `outline` / `draft`），config.yaml 里 `rules` 的 key **必须跟着改**——`validateConfigRules`（`src/core/project-config.ts:514-531`，由 `instruction-loader.ts:381-394` 调用）会报 warning，且该条规则永不注入。真实文案是：
+你改了 artifact 集合（比如换成 `brief` / `outline` / `draft`），config.yaml 里 `rules` 的 key **必须跟着改**——`validateConfigRules`（`src/core/project-config.ts:586`，由 `instruction-loader.ts:403-408` 调用）会报 warning，且该条规则永不注入。真实文案是：
 
 ```text
 Unknown artifact ID in rules: "proposal". It matches no artifact in any available schema. Known artifact IDs: brief, design, draft, outline, proposal, specs, tasks
@@ -92,7 +92,7 @@ openspec config rule add proposal "Include rollback plan"
 
 - **fork，不改 package 内置。** 直接改内置 spec-driven，升级会被覆盖。fork 落 `openspec/schemas/` 跟代码一起版本控制。
 - **改完先 `schema validate` 再用。** `openspec schema validate <name>` 查语法 / 模板存在 / 循环依赖 / 合法 ID——结构层写错会直接阻断 `status` / `instructions`（而 `config.yaml` 在指令侧是逐字段降级，只在 `openspec validate` 下对坏 YAML 语法退出 1）。
-- **结构层一动，`rules` key 跟着对齐。** artifact 集合改了，config.yaml 里 `rules` 的 key 必须匹配新 schema 的 artifact ID（否则 `validateConfigRules` 报 warning 且规则永不注入）。
+- **结构层一动，`rules` key 跟着对齐。** artifact 集合改了，config.yaml 里 `rules` 的 key 必须匹配新 schema 的 artifact ID；否则只要其他已安装 schema 仍含旧 ID（如 `spec-driven` 的 `proposal`），`validateConfigRules` **不会报警**，旧规则会静默不对新 schema 生效。
 - **per-change pin 优先于项目级切换。** 大多数 change 还用默认 spec-driven；只有特殊工作流的 change 在 `.openspec.yaml` pin 自定义 schema。
 - **三层一起调。** template（结构）+ instruction（框架）+ rules（内容约束）配合，而不是只改一层。
 

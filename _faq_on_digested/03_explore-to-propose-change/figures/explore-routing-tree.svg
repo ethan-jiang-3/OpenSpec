@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">Explore 五路分流决策树</title>
+  <desc id="desc">展示 Explore 调查完状态与代码后如何分流到继续探索、更新已有 change、propose 一个、propose 多个或不创建 change。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <rect class="bg" x="1" y="1" width="1198" height="438" rx="14"/>
+  <text class="h1" x="40" y="42">Explore 调查完怎么收尾？按这 4 个问题分到 5 条路</text>
+  <text class="sub" x="40" y="66">顺序不能倒：先看事实够不够，再看已有 change，最后才决定开 0 / 1 / 多个新 change</text>
+
+  <!-- 5 lane cards -->
+  <rect x="40" y="106" width="210" height="252" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text class="t" x="58" y="138" fill="#0369a1">1 · 继续 Explore</text>
+  <text class="b" x="58" y="168">触发：关键未知未定</text>
+  <text class="b" x="58" y="192">• 持久化策略未拍板</text>
+  <text class="b" x="58" y="214">• 边界还很模糊</text>
+  <text class="m" x="58" y="264">动作：继续读代码/</text>
+  <text class="m" x="58" y="282">问 focused 问题，</text>
+  <text class="m" x="58" y="300">绝不提前写文件</text>
+
+  <rect x="268" y="106" width="210" height="252" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="t" x="286" y="138" fill="#166534">2 · 更新已有 change</text>
+  <text class="b" x="286" y="168">触发：命中 active</text>
+  <text class="b" x="286" y="192">• 属同一交付目标</text>
+  <text class="b" x="286" y="214">• 避免规划分叉</text>
+  <text class="m" x="286" y="264">动作：回到该 change</text>
+  <text class="m" x="286" y="282">补齐或修订规划产物</text>
+  <text class="m" x="286" y="300">（不新开同名提案）</text>
+
+  <rect x="496" y="106" width="210" height="252" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text class="t" x="514" y="138" fill="#92400e">3 · propose 一个</text>
+  <text class="b" x="514" y="168">触发：单个清晰增量</text>
+  <text class="b" x="514" y="192">• 可命名、可验证</text>
+  <text class="b" x="514" y="214">• 同一风险与发布节奏</text>
+  <text class="m" x="514" y="264">动作：确认后按</text>
+  <text class="m" x="514" y="282">create-change.md</text>
+  <text class="m" x="514" y="300">创建并只写确认产物</text>
+
+  <rect x="724" y="106" width="210" height="252" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6"/>
+  <text class="t" x="742" y="138" fill="#9a3412">4 · propose 多个</text>
+  <text class="b" x="742" y="168">触发：多条独立边界</text>
+  <text class="b" x="742" y="192">• 能力/风险不同</text>
+  <text class="b" x="742" y="214">• 可独立验收交付</text>
+  <text class="m" x="742" y="264">动作：按行为边界拆</text>
+  <text class="m" x="742" y="282">（不是按文件数拆！）</text>
+  <text class="m" x="742" y="300">逐个确认优先级</text>
+
+  <rect x="952" y="106" width="208" height="252" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text class="t" x="970" y="138" fill="#334155">5 · 不创建 change</text>
+  <text class="b" x="970" y="168">触发：无需 formalize</text>
+  <text class="b" x="970" y="192">• 只是理解现状</text>
+  <text class="b" x="970" y="214">• 改动极小/一次性</text>
+  <text class="m" x="970" y="264">动作：给出清晰结论</text>
+  <text class="m" x="970" y="282">直接结束探索，</text>
+  <text class="m" x="970" y="300">不给仓里添噪声</text>
+
+  <!-- Bottom guardrail -->
+  <rect x="40" y="378" width="1120" height="42" rx="8" fill="#0f172a"/>
+  <text x="64" y="404" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.2" fill="#f8fafc">只读护栏：<tspan font-weight="700" fill="#fde047">回答澄清问题 ≠ 允许写文件</tspan>——主动提议 capture 须等单独 yes/no；且 Explore 内绝不改业务代码或 <tspan font-family="ui-monospace,Menlo,monospace" fill="#93c5fd">openspec/config.yaml</tspan>。</text>
+</svg>

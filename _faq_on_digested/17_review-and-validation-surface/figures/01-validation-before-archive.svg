@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="540" viewBox="0 0 1240 540" role="img" aria-labelledby="title desc">
+  <title id="title">归档前审阅与校验工具全景图（能查出 vs 查不出）</title>
+  <desc id="desc">按“我想确认什么？”映射 OpenSpec 的 5 个归档前审阅与校验入口（status --all、show --diff、validate --report findings、validate --strict、verify-change 技能），并在右侧明确划出它们各自能抓到与抓不到的盲区。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .card-t { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .b { font: 400 12.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1e40af; }
+    .pill { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="1238" height="538" rx="14"/>
+  <text class="h1" x="42" y="44">归档前该跑哪个命令？一张图看清 5 把尺子各自的职责与盲区</text>
+  <text class="sub" x="42" y="70">把“发现 spec 失真”从归档后挪到归档前——先用 CLI 查结构，再用 verify 查实现一致性</text>
+
+  <!-- 左侧 5 行工具映射 -->
+  <rect x="42" y="102" width="764" height="68" rx="9" fill="#fff" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="58" y="118" width="56" height="22" rx="6" fill="#2563eb"/>
+  <text class="pill" x="86" y="133" text-anchor="middle">CLI</text>
+  <text class="card-t" x="128" y="134">多个 change 各自卡在哪？</text>
+  <text class="code" x="128" y="156">openspec status --all [--json]</text>
+  <text class="m" x="468" y="156">单进程全扫；单个损坏不拖垮其余（exit 1 标出）</text>
+
+  <rect x="42" y="182" width="764" height="68" rx="9" fill="#fff" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="58" y="198" width="56" height="22" rx="6" fill="#2563eb"/>
+  <text class="pill" x="86" y="213" text-anchor="middle">CLI</text>
+  <text class="card-t" x="128" y="214">MODIFIED 到底改了哪几行？</text>
+  <text class="code" x="128" y="236">openspec show &lt;change&gt; --diff</text>
+  <text class="m" x="468" y="236">把完整块变成 unified diff，ADDED 全文 / REMOVED 理由</text>
+
+  <rect x="42" y="262" width="764" height="68" rx="9" fill="#fff" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="58" y="278" width="56" height="22" rx="6" fill="#2563eb"/>
+  <text class="pill" x="86" y="293" text-anchor="middle">CLI</text>
+  <text class="card-t" x="128" y="294">CI 批量扫，只想看有问题项？</text>
+  <text class="code" x="128" y="316">openspec validate --all --report findings</text>
+  <text class="m" x="468" y="316">过滤掉绿色通过噪音，聚焦 error/warning/merge preflight</text>
+
+  <rect x="42" y="342" width="764" height="68" rx="9" fill="#fff" stroke="#d97706" stroke-width="1.6"/>
+  <rect x="58" y="358" width="56" height="22" rx="6" fill="#d97706"/>
+  <text class="pill" x="86" y="373" text-anchor="middle">闸门</text>
+  <text class="card-t" x="128" y="374">坏 config / 格式瑕疵要直接红灯？</text>
+  <text class="code" x="128" y="396" fill="#92400e">openspec validate --changes --strict</text>
+  <text class="m" x="468" y="396">坏 YAML、lifecycle 错、缺 WHEN/THEN、未识别段均拦</text>
+
+  <rect x="42" y="422" width="764" height="68" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="58" y="438" width="56" height="22" rx="6" fill="#16a34a"/>
+  <text class="pill" x="86" y="453" text-anchor="middle">Agent</text>
+  <text class="card-t" x="128" y="454" fill="#166534">代码实现和 specs/tasks 真一致吗？</text>
+  <text class="code" x="128" y="476" fill="#166534">/openspec-verify-change（需 custom profile）</text>
+  <text class="m" x="468" y="476">唯一会打开源码与测试做语义核验的入口（忽略 lifecycle）</text>
+
+  <!-- 右侧：补上了什么 vs 盲区 -->
+  <rect x="832" y="102" width="366" height="388" rx="12" fill="#fff" stroke="#64748b" stroke-width="1.6"/>
+  <text class="card-t" x="856" y="136">它们补上了什么 vs 没补上什么？</text>
+
+  <text class="b" x="856" y="168" font-weight="700" fill="#166534">✓ CLI 硬校验能抓到</text>
+  <text class="b" x="856" y="192">• 解析器读得懂 [-*+] 与重复段</text>
+  <text class="b" x="856" y="214">• 坏 config.yaml / lifecycle 错</text>
+  <text class="b" x="856" y="236">• 未识别的 ## ... Requirements 段</text>
+  <text class="b" x="856" y="258">• 坏 store 指针 / 坏 preset 链</text>
+  <text class="b" x="856" y="280">• 归档前合并冲突预检 &amp; 占位符</text>
+
+  <line x1="856" y1="302" x2="1174" y2="302" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text class="b" x="856" y="330" font-weight="700" fill="#991b1b">✕ CLI 永远查不出的盲区</text>
+  <text class="b" x="856" y="354">• 代码是否真的实现了那条需求</text>
+  <text class="b" x="856" y="376">• 需求方向本身值不值得做</text>
+  <text class="b" x="856" y="398">• rules 里写给 AI 的软约束遵守度</text>
+  <text class="b" x="856" y="420">• 长期未动的老 specs 语义漂移</text>
+  <text class="m" x="856" y="458">→ 这些靠 verify、测试/CI 和人工 review 兜底</text>
+
+  <text x="42" y="514" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12" fill="#475569">口诀：<tspan font-weight="700" fill="#0f172a">validate 管“文件写得合不合规”，show --diff 管“人一眼看清改了啥”，verify 管“代码和文档对不对得上”。</tspan></text>
+</svg>

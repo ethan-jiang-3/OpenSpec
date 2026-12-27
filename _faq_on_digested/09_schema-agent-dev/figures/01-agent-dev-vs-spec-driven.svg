@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="430" viewBox="0 0 1240 430" role="img" aria-labelledby="title desc">
+  <title id="title">agent-dev-driven 与内置 spec-driven 的精确差异对照图</title>
+  <desc id="desc">展示 agent-dev-driven 沿用 spec-driven 相同的四步 DAG（proposal、specs、design、tasks 到 apply），仅调整 design 和 tasks 的模板与指令以贴合 skills、commands、tools、evals 与 harness 开发。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .name { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .pill { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #fff; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1238" height="428" rx="14"/>
+  <text class="h1" x="42" y="44">agent-dev-driven：同一个 4-Artifact 骨架，把“代码味”换成“Agent 味”</text>
+  <text class="sub" x="42" y="70">不发明新 artifact 名，DAG 完全不变——proposal 与 specs 几乎不动，重点改造 design 与 tasks</text>
+
+  <!-- 4 个节点 -->
+  <rect x="44" y="114" width="206" height="214" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="62" y="132" width="76" height="22" rx="11" fill="#64748b"/>
+  <text class="pill" x="100" y="147" text-anchor="middle">基本不改</text>
+  <text class="name" x="62" y="182">proposal</text>
+  <text class="b" x="62" y="210">• Why / What Changes</text>
+  <text class="b" x="62" y="232">• Impact 术语替换：</text>
+  <text class="m" x="72" y="252">code/API → skills/</text>
+  <text class="m" x="72" y="268">commands/tools/harness</text>
+  <text class="m" x="62" y="308">骨架与 spec-driven 一致</text>
+
+  <line x1="250" y1="220" x2="278" y2="220" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="282" y="114" width="206" height="214" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="300" y="132" width="76" height="22" rx="11" fill="#64748b"/>
+  <text class="pill" x="338" y="147" text-anchor="middle">完全不改</text>
+  <text class="name" x="300" y="182">specs</text>
+  <text class="b" x="300" y="210">• delta ops 完全一致</text>
+  <text class="b" x="300" y="232">• Requirement + Scenario</text>
+  <text class="m" x="300" y="258">agent 能力合同与软件</text>
+  <text class="m" x="300" y="274">能力合同语法完全相同</text>
+  <text class="m" x="300" y="308">仍走 specs/ 归档校验</text>
+
+  <line x1="488" y1="220" x2="516" y2="220" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="520" y="114" width="222" height="214" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.2"/>
+  <rect x="538" y="132" width="108" height="22" rx="11" fill="#0d9488"/>
+  <text class="pill" x="592" y="147" text-anchor="middle">★ 改动最大</text>
+  <text class="name" x="538" y="182" fill="#115e59">design（必写）</text>
+  <text class="b" x="538" y="210">• skills / commands 设计</text>
+  <text class="b" x="538" y="232">• tools 接口与边界</text>
+  <text class="b" x="538" y="254">• evals 与 CLI 规划</text>
+  <text class="b" x="538" y="276">• 设为必写（非可选）</text>
+  <text class="m" x="538" y="308">预先搭好 Agent 设计段</text>
+
+  <line x1="742" y1="220" x2="770" y2="220" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="774" y="114" width="222" height="214" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="792" y="132" width="94" height="22" rx="11" fill="#2563eb"/>
+  <text class="pill" x="839" y="147" text-anchor="middle">模板预置</text>
+  <text class="name" x="792" y="182" fill="#1e40af">tasks</text>
+  <text class="b" x="792" y="210">• 预置 7 组推荐清单：</text>
+  <text class="m" x="792" y="232">Skills → Commands → Tools</text>
+  <text class="m" x="792" y="250">→ Evals → CLI → Harness</text>
+  <text class="m" x="792" y="268">→ End-to-End</text>
+  <text class="m" x="792" y="308">每条 task 自带 verification</text>
+
+  <line x1="996" y1="220" x2="1024" y2="220" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="1028" y="114" width="168" height="214" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <rect x="1046" y="132" width="76" height="22" rx="11" fill="#d97706"/>
+  <text class="pill" x="1084" y="147" text-anchor="middle">执行阶段</text>
+  <text class="name" x="1046" y="182" fill="#92400e">apply</text>
+  <text class="b" x="1046" y="210">• 按 tasks 构建组件</text>
+  <text class="b" x="1046" y="232">• 仅可断言产物形状</text>
+  <text class="m" x="1046" y="258">（OpenSpec 无内置</text>
+  <text class="m" x="1046" y="274">LLM 质量 eval）</text>
+  <text class="m" x="1046" y="308">tracks: tasks.md</text>
+
+  <!-- 底部提醒 -->
+  <rect x="44" y="352" width="1152" height="52" rx="10" fill="#0f172a"/>
+  <text x="66" y="383" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="12.5" fill="#f8fafc">安装提示：本 schema <tspan font-weight="700" fill="#fde047">从来不是内置 schema</tspan>，从 <tspan font-family="ui-monospace, monospace" fill="#5eead4">schema-package/</tspan> 拷到 <tspan font-family="ui-monospace, monospace" fill="#5eead4">openspec/schemas/agent-dev-driven/</tspan>；升级 OpenSpec 后需自行与内置 spec-driven 做语义 diff。</text>
+</svg>

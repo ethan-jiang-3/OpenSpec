@@ -11,7 +11,7 @@ Explore 已经把一个想法收敛成了明确 change，接下来触发 propose
 - 什么情况下算 propose 完整完成？
 - 完成后为什么就可以进入 `/openspec-apply-change`？
 
-# 背景
+## 背景
 
 `explore-to-propose-change/` 已经回答了“什么时候应该 propose 什么 change”。这个问题从下一秒开始：**已经决定 propose 了，怎么从一个 change name 走到 apply-ready？**
 

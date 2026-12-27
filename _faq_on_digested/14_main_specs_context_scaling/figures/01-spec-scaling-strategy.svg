@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="540" viewBox="0 0 1240 540" role="img" aria-labelledby="title desc">
+  <title id="title">主 Specs 膨胀时的分级按需读取金字塔</title>
+  <desc id="desc">展示在 OpenSpec 尚无本仓自动语义检索的前提下，如何把信息分成四层按需加载（config 全局约束、轻量 catalog 与 list --specs、--no-scenarios 概览、选定 spec 全文），并区分已有的外部 references 50KB 索引。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11.4px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .code { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="1238" height="538" rx="14"/>
+  <text class="h1" x="42" y="44">主 specs 变多了怎么办？分层按需读，绝不整库塞进上下文</text>
+  <text class="sub" x="42" y="70">OpenSpec 没有本仓自动语义检索开关——把 specs 当“事实库”查表，而不是每次必读的长 prompt</text>
+
+  <!-- 四层分级读取（从顶到底：越常读越轻） -->
+  <!-- L1 -->
+  <rect x="64" y="102" width="760" height="74" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text class="t" x="88" y="130" fill="#1e40af">第 1 层 · 每次必带：小而稳定的全局约束</text>
+  <text class="code" x="88" y="156">openspec/config.yaml → context / rules</text>
+  <text class="m" x="466" y="156">上限 50 KiB · 绝不把 specs 目录/百科塞进来</text>
+
+  <!-- L2 -->
+  <rect x="64" y="190" width="760" height="74" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="t" x="88" y="218" fill="#166534">第 2 层 · 先看目录：轻量 capability 清单</text>
+  <text class="code" x="88" y="244">openspec list --specs --json</text>
+  <text class="m" x="466" y="244">只返回 id 与条数；可配项目自建轻量 catalog</text>
+
+  <!-- L3 -->
+  <rect x="64" y="278" width="760" height="74" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text class="t" x="88" y="306" fill="#92400e">第 3 层 · 缩小目标：Purpose + requirement 正文（去掉 scenarios）</text>
+  <text class="code" x="88" y="332">openspec show &lt;id&gt; --type spec --json --no-scenarios</text>
+  <text class="m" x="515" y="332">只要标题列表时改用 --requirements</text>
+
+  <!-- L4 -->
+  <rect x="64" y="366" width="760" height="74" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text class="t" x="88" y="394" fill="#5b21b6">第 4 层 · 真正决策前：拉取选中 spec 全文</text>
+  <text class="code" x="88" y="420">openspec show &lt;id&gt; --type spec（含全部 scenarios）</text>
+  <text class="m" x="530" y="420">archive 历史仅在追“为什么这么改”时按需查</text>
+
+  <!-- 右侧：现状与缺口对照卡片 -->
+  <rect x="852" y="102" width="346" height="338" rx="12" fill="#fff" stroke="#64748b" stroke-width="1.6"/>
+  <text class="t" x="876" y="136" fill="#0f172a">哪些已有 vs 哪些还没有？</text>
+
+  <text class="b" x="876" y="170" font-weight="700" fill="#166534">✓ 现在已经有的积木</text>
+  <text class="b" x="876" y="194">• 一个 capability 一个 spec 文件</text>
+  <text class="b" x="876" y="216">• 嵌套目录路径（namespace）</text>
+  <text class="b" x="876" y="238">• show --no-scenarios / --requirements</text>
+  <text class="b" x="876" y="260">• 外部 references 50KB 摘要索引</text>
+
+  <line x1="876" y1="280" x2="1174" y2="280" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text class="b" x="876" y="308" font-weight="700" fill="#b91c1c">✕ 目前还没有的能力</text>
+  <text class="b" x="876" y="332">• 本仓 specs 自动语义检索 / 召回</text>
+  <text class="b" x="876" y="354">• list --specs --detail（PR #700 未合）</text>
+  <text class="b" x="876" y="376">• 嵌套父目录自动聚合/继承子 spec</text>
+  <text class="m" x="876" y="408">跟踪：Issue #901 / #872 / PR #700 / #902</text>
+
+  <!-- 底部红线 -->
+  <rect x="42" y="464" width="1156" height="54" rx="10" fill="#0f172a"/>
+  <text x="64" y="496" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="13" fill="#f8fafc">一句话原则：<tspan font-weight="700" fill="#fde047">不要用 config.context 代替检索</tspan>——它每轮都注入、永不随 archive 自动更新，塞进去越多，Agent 越容易读到过期事实。</text>
+</svg>

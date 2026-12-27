@@ -45,7 +45,7 @@ custom（可选）    通过交互式选择器自由勾选（最多全部 12 项
 ## 2 · 用分级读控制上下文，别整树读 `[硬]`
 
 ```text
-openspec list --specs                    # 3,289 B JSON 盘点 44 个 capability
+openspec list --specs                    # 3,590 B JSON 盘点 48 个 capability
 openspec show <id> --type spec --json --no-scenarios    # 省 81%
 openspec show <id> --type spec           # 只对真正相关的读全文
 ```
@@ -91,7 +91,7 @@ openspec validate --strict          # 让 WARNING 也失败（500 字符、占�
 openspec validate --all             # 顺带读 INFO：Archive would refuse this delta（免费预检）
 ```
 
-本仓实测【实测】：非严格 **48 passed / 0 failed**；严格 **42 passed / 6 failed**——`--strict` 多翻 6 项。**归档用的是非严格校验器，所以不跑 `--strict` 就永远看不到那 6 项。**
+本仓实测（v2.4.2，48 specs + 6 changes = 54 项）【实测】：非严格 **54 passed / 0 failed**；严格 **47 passed / 7 failed**——`--strict` 多翻 7 项。**归档用的是非严格校验器，所以不跑 `--strict` 就永远看不到那 7 项。**
 
 ---
 

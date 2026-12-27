@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">Delta 合并顺序与能力退役三分支</title>
+  <desc id="desc">展示 buildUpdatedSpec 固定的 RENAMED→REMOVED→MODIFIED→ADDED 合并顺序，以及清空最后一个 requirement 时的退役三分支判定。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .t { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    .b { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1e293b; }
+    .m { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="1" y="1" width="1198" height="458" rx="14"/>
+  <text class="h1" x="40" y="42">Delta 合并顺序（固定）与清空最后一个 Requirement 的退役三分支</text>
+  <text class="sub" x="40" y="66">顺序不是实现细节，而是语义保证；MODIFIED 是整块替换而非补丁</text>
+
+  <!-- 4 merge steps -->
+  <rect x="40" y="96" width="248" height="114" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="t" x="60" y="128" fill="#1e40af">1 · RENAMED</text>
+  <text class="b" x="60" y="156">先把旧标题键改为新名</text>
+  <text class="m" x="60" y="182">后续 MODIFIED 用新名命中</text>
+  <line x1="288" y1="153" x2="320" y2="153" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="324" y="96" width="248" height="114" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="t" x="344" y="128" fill="#991b1b">2 · REMOVED</text>
+  <text class="b" x="344" y="156">删掉不再存在的条目</text>
+  <text class="m" x="344" y="182">大小写/空格 typo 报错拦截</text>
+  <line x1="572" y1="153" x2="604" y2="153" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="608" y="96" width="248" height="114" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text class="t" x="628" y="128" fill="#92400e">3 · MODIFIED</text>
+  <text class="b" x="628" y="156">整块替换完整 requirement</text>
+  <text class="m" x="628" y="182">漏抄旧 scenario → 硬拒绝</text>
+  <line x1="856" y1="153" x2="888" y2="153" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr)"/>
+
+  <rect x="892" y="96" width="268" height="114" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="t" x="912" y="128" fill="#166534">4 · ADDED</text>
+  <text class="b" x="912" y="156">最后追加到 ## Requirements 尾</text>
+  <text class="m" x="912" y="182">避免与 RENAMED TO 撞名</text>
+
+  <!-- Retirement 3 branches -->
+  <rect x="40" y="242" width="1120" height="190" rx="12" fill="#fff" stroke="#64748b" stroke-width="1.6"/>
+  <text class="t" x="64" y="274" fill="#0f172a">如果 REMOVED 清空了某 capability 最后一个 requirement → 三分支判定（绝不是“加 marker 就万事大吉”）</text>
+
+  <rect x="64" y="294" width="340" height="118" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.4"/>
+  <text class="t" x="82" y="324" fill="#166534">分支 A · 仅缺授权 marker</text>
+  <text class="b" x="82" y="352">文件干净无残留内容</text>
+  <text class="m" x="82" y="378">→ .openspec.yaml 加</text>
+  <text class="m" x="82" y="395">retire_capabilities: true 后删除</text>
+
+  <rect x="424" y="294" width="352" height="118" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+  <text class="t" x="442" y="324" fill="#991b1b">分支 B · 有 unaccounted content</text>
+  <text class="b" x="442" y="352">## Notes / 孤立散文 / 真 HTML 块</text>
+  <text class="m" x="442" y="378">→ marker 也无效！必须先清理残留行</text>
+  <text class="m" x="442" y="395">（#2266 已放行 &lt;50ms 等普通续行）</text>
+
+  <rect x="796" y="294" width="340" height="118" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text class="t" x="814" y="324" fill="#92400e">分支 C · marker 不可 honor</text>
+  <text class="b" x="814" y="352">YAML 错型 / 非布尔 / schema 异常</text>
+  <text class="m" x="814" y="378">→ 报告具体 reason，拒绝删除</text>
+  <text class="m" x="814" y="395">注：--no-validate 永不触发退役</text>
+</svg>

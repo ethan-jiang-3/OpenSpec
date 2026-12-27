@@ -2,15 +2,9 @@
 
 ## 一句话结论
 
-**当前 OpenSpec 没有“为本仓库自动建立 main-spec 目录索引、按语义选出相关 spec、再按 token budget 注入片段”的正式能力。** 因此，不能靠一个开关解决“主 specs 变大”。正确的工作方式是：
+**别把全量 `openspec/specs/` 塞进每次对话。** OpenSpec 目前没有“自动语义检索本仓 specs”的开关，正确的做法是**把 specs 当事实库按四层查表**：先看 `config.yaml` 极简约束 → `list --specs` 看目录 → `show --no-scenarios` 缩小目标（去掉 scenarios；只要标题可用 `--requirements`）→ 最后只读选中那几篇全文。
 
-```text
-小而稳定的全局约束       -> config.yaml
-轻量、可搜索的 capability 目录 -> catalog / Purpose / 路径
-本次真正相关的行为合同     -> 按需读选中的 main specs
-本次实施的直接上下文       -> change artifacts
-历史原因                   -> changes/archive/，仅按需追溯
-```
+![主 Specs 膨胀时的分级按需读取金字塔](figures/01-spec-scaling-strategy.svg)
 
 也就是说，`openspec/specs/` 是**事实库**，不是每次都应整库注入的 prompt。若一个动作真的必须理解所有 capability，问题本身就是一次全局变更或全局审查，不能假装成普通局部 propose 后靠摘要“无损压缩”掉。
 
@@ -22,37 +16,6 @@
 - 单 capability 增长：长期把不相干行为放在同一 `<capability>/spec.md`，该文件会变成难以局部理解的“大 spec”。
 
 这不意味着每次都必须读完整个目录。默认 schema 的真实意图一直是：proposal 先确定哪些 capability 是 New / Modified，修改某个 requirement 时再定位该 capability 的主 spec 和完整 requirement block。它没有要求 agent 先读取所有 main specs；问题在于它也没有把“发现哪些 spec 相关”做成一个可靠、受预算约束的 runtime 步骤。
-
-## 已有能力与缺口
-
-本 FAQ 以 [`README.md`](../README.md) 声明的当前基线为准；nested-path 结论未变——**自动 retrieval 仍未解决**。这里修复的是 MODIFIED delta instruction 的根：agent 应从 status/instructions JSON 取 `planningHome.root`，再读 `<planningHome.root>/openspec/specs/<capability-path>/spec.md`；它没有自动选择相关 capability。新增的 `show --diff`、`status --all`、`validate --report findings` 只是审阅手段，仍不提供自动检索。
-
-| 能力 | 当前行为 | 它解决什么 / 没解决什么 |
-|---|---|---|
-| 一个 capability 一个 main spec | 有；flat layout 仍兼容 | 天然避免“整个项目一个 spec”；但不会自动控制单 capability 的膨胀。 |
-| 嵌套 capability 路径 | **有完整生命周期支持**：递归发现 `specs/identity/session/spec.md`，同路径 delta 可 list / show / validate / apply / archive（早期引入，至今不变） | 可以按领域再拆分 capability；路径是 namespace，不是父子 spec 的继承模型。 |
-| 浏览指定 spec / requirement | `openspec show <id> --type spec --json --requirements`，或 `--requirement <n>` | 已知目标后可以缩小读取量；`n` 是位置，不是稳定 requirement ID。 |
-| 本仓库 specs 的轻量语义 catalog | 只有 id / requirement count；#901 / PR #700 的 `--detail` 尚未合入 | agent 仍要自己浏览、grep 或使用项目自建 catalog。 |
-| 自动选择并加载“本次相关 main specs” | 没有；#901 / #902 仍 open | 这是本题真正缺失的能力。 |
-| `references:` 的 spec 索引 | 有 | 仅针对**外部 store**：id + `Purpose` 首行 + fetch recipe，正文不内联，且共享 50KB budget；不会索引当前 root 自己的 specs。 |
-| `config.yaml` 的 context | 50KB 上限；context / operation guidance 进入 apply、archive instructions | 适合很小的全局“宪法”；不是 main specs 的替身或检索器。 |
-| store-aware MODIFIED instruction | 使用 `planningHome.root` 定位已选中的 main spec | 修复 cwd/repo-local 假设；不负责 catalog、语义选择或自动 retrieval。 |
-
-当前行为基线的 CLI 可以创建和 archive nested path，并在生成 instructions 时返回 resolved planning home。源码 checkout 与全局 npm CLI 仍是两条独立更新路径；完整版本演进见 [`_change_log/README.md`](../../_digested/_change_log/README.md)（[`0004`](../../_digested/_change_log/0004-v1.6.0-to-v1.7.0.md)–[`0015`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)）。
-
-## 官方现状：问题已被明确提出，但还没有落地
-
-这不是我们凭源码臆测出来的缺口。
-
-- [Issue #802](https://github.com/Fission-AI/OpenSpec/issues/802) 在 2026-07-27 被上游 collaborator 关闭为“已回答”：现有 capability 的权威来源是 main spec，不是 archive；proposal 时 agent 应读取它触及的 main spec。该关闭说明同时把“结构化自动发现”指向仍然 open 的 #901。
-- [Issue #901](https://github.com/Fission-AI/OpenSpec/issues/901) 精确描述了同一个规模问题：当前“检查 `openspec/specs/`”只是 schema 中的一句弱提示，agent 往往跳过；若全读则在 20+ capability 时浪费上下文。它提议先取一个轻量 catalog，再选相关 spec。
-- [PR #700](https://github.com/Fission-AI/OpenSpec/pull/700) 是 #901 所提 `--detail` 的实现，拟把 title / overview 加入 `openspec list --specs --json`；截至查询时仍为 open，官方 `main` 的 `ListCommand` 只输出 id 与 requirement count。
-- [PR #902](https://github.com/Fission-AI/OpenSpec/pull/902) 进一步提议在 propose/continue/ff 中显式运行 catalog discovery，并在宿主支持时交给 sub-agent。它报告的 100/500 spec benchmark 是贡献者实验，不是已经进入 OpenSpec 的保证。
-- [Issue #872](https://github.com/Fission-AI/OpenSpec/issues/872) 也仍在询问官方是否会提供专门的 summarization 能力。
-
-#901 中的 TabishB 认可 sub-agent 优化值得做，但明确提到还需重构和 evals，并对更结构化的流程持保留态度；这不是排期或交付承诺。
-
-所以答案不是“完全没路可走”，而是：**现有框架已经有 capability 分片、手动选择读取、跨 repo index-then-fetch 这些积木；针对本仓库 main specs 的可靠发现和检索闭环仍是公开未完成工作。**
 
 ## 现在应该怎么做
 
@@ -70,7 +33,7 @@ catalog：有哪些 capability、各自负责什么
 候选 capability：为何相关、是否是 New / Modified
         |
         v
-目标 spec 的 requirement 标题和简短正文
+目标 spec 的 requirement 正文（--no-scenarios，或只要标题用 --requirements）
         |
         v
 仅对要修改或明显相互约束的 requirement 读完整 block + scenarios
@@ -80,7 +43,7 @@ catalog：有哪些 capability、各自负责什么
 
 1. 先读 `openspec/config.yaml` 的短全局 context，明确不可违反的项目级约束。
 2. 用 `openspec list --specs --json`、目录树、`rg`，或项目自建 catalog 找候选 capability；不要先读正文。
-3. 对候选使用 `openspec show <id> --type spec --json --requirements`，先看 requirement 列表，不带 scenarios。
+3. 对候选使用 `openspec show <id> --type spec --json --no-scenarios` 看 Purpose 与 requirement 正文（去掉 scenarios）；若只想快速扫标题列表，改用 `--requirements`。
 4. 只有确定要 `MODIFIED` / `REMOVED` / `RENAMED` 时，才读目标 requirement 的完整 block。delta 的 `MODIFIED` 必须保留完整 block，这一步不能省。
 5. 在 `proposal.md` 的 Modified Capabilities 中明确记录：选中了哪些 capability、为什么；不确定的边界要写成问题或先 Explore，不要悄悄新建一个近义 capability。
 6. 实施时以当前 change 的 proposal / delta specs / design / tasks 为直接上下文。若发现还需要另一份 main spec，暂停并更新 planning artifacts，而不是让 apply 临时猜测。
@@ -156,6 +119,37 @@ rules:
 | fulfillment | 无调用关系 | 无 | excluded，说明理由 |
 
 如果范围确实超过一个 context window，可以按 domain 并行调查，再由主 agent 或人类 review 合并“已读的原文证据、冲突、未决问题”。这只是把检索工作分散，不会把全局正确性魔法化；最终的跨域决策仍必须显式 review。
+
+## 已有能力与缺口（背景核查）
+
+本 FAQ 以 [`README.md`](../README.md) 声明的当前基线为准；nested-path 结论未变——**自动 retrieval 仍未解决**。这里修复的是 MODIFIED delta instruction 的根：agent 应从 status/instructions JSON 取 `planningHome.root`，再读 `<planningHome.root>/openspec/specs/<capability-path>/spec.md`；它没有自动选择相关 capability。新增的 `show --diff`、`status --all`、`validate --report findings` 只是审阅手段，仍不提供自动检索。
+
+| 能力 | 当前行为 | 它解决什么 / 没解决什么 |
+|---|---|---|
+| 一个 capability 一个 main spec | 有；flat layout 仍兼容 | 天然避免“整个项目一个 spec”；但不会自动控制单 capability 的膨胀。 |
+| 嵌套 capability 路径 | **有完整生命周期支持**：递归发现 `specs/identity/session/spec.md`，同路径 delta 可 list / show / validate / apply / archive（早期引入，至今不变） | 可以按领域再拆分 capability；路径是 namespace，不是父子 spec 的继承模型。 |
+| 浏览指定 spec / requirement | `openspec show <id> --type spec --json --no-scenarios`（Purpose + requirement 正文，去掉 scenarios）或 `--requirements`（仅标题），以及 `--requirement <n>` | 已知目标后可以缩小读取量；`n` 是位置，不是稳定 requirement ID。 |
+| 本仓库 specs 的轻量语义 catalog | 只有 id / requirement count；#901 / PR #700 的 `--detail` 尚未合入 | agent 仍要自己浏览、grep 或使用项目自建 catalog。 |
+| 自动选择并加载“本次相关 main specs” | 没有；#901 / #902 仍 open | 这是本题真正缺失的能力。 |
+| `references:` 的 spec 索引 | 有 | 仅针对**外部 store**：id + `Purpose` 首行 + fetch recipe，正文不内联，且共享 50KB budget；不会索引当前 root 自己的 specs。 |
+| `config.yaml` 的 context | 50KB 上限；context / operation guidance 进入 apply、archive instructions | 适合很小的全局“宪法”；不是 main specs 的替身或检索器。 |
+| store-aware MODIFIED instruction | 使用 `planningHome.root` 定位已选中的 main spec | 修复 cwd/repo-local 假设；不负责 catalog、语义选择或自动 retrieval。 |
+
+当前行为基线的 CLI 可以创建和 archive nested path，并在生成 instructions 时返回 resolved planning home。源码 checkout 与全局 npm CLI 仍是两条独立更新路径；完整版本演进见 [`_change_log/README.md`](../../_digested/_change_log/README.md)（[`0004`](../../_digested/_change_log/0004-v1.6.0-to-v1.7.0.md)–[`0018`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)）。
+
+## 官方现状：问题已被明确提出，但还没有落地
+
+这不是我们凭源码臆测出来的缺口。
+
+- [Issue #802](https://github.com/Fission-AI/OpenSpec/issues/802) 在 2026-07-27 被上游 collaborator 关闭为“已回答”：现有 capability 的权威来源是 main spec，不是 archive；proposal 时 agent 应读取它触及的 main spec。该关闭说明同时把“结构化自动发现”指向仍然 open 的 #901。
+- [Issue #901](https://github.com/Fission-AI/OpenSpec/issues/901) 精确描述了同一个规模问题：当前“检查 `openspec/specs/`”只是 schema 中的一句弱提示，agent 往往跳过；若全读则在 20+ capability 时浪费上下文。它提议先取一个轻量 catalog，再选相关 spec。
+- [PR #700](https://github.com/Fission-AI/OpenSpec/pull/700) 是 #901 所提 `--detail` 的实现，拟把 title / overview 加入 `openspec list --specs --json`；截至查询时仍为 open，官方 `main` 的 `ListCommand` 只输出 id 与 requirement count。
+- [PR #902](https://github.com/Fission-AI/OpenSpec/pull/902) 进一步提议在 propose/continue/ff 中显式运行 catalog discovery，并在宿主支持时交给 sub-agent。它报告的 100/500 spec benchmark 是贡献者实验，不是已经进入 OpenSpec 的保证。
+- [Issue #872](https://github.com/Fission-AI/OpenSpec/issues/872) 也仍在询问官方是否会提供专门的 summarization 能力。
+
+#901 中的 TabishB 认可 sub-agent 优化值得做，但明确提到还需重构和 evals，并对更结构化的流程持保留态度；这不是排期或交付承诺。
+
+所以答案不是“完全没路可走”，而是：**现有框架已经有 capability 分片、手动选择读取、跨 repo index-then-fetch 这些积木；针对本仓库 main specs 的可靠发现和检索闭环仍是公开未完成工作。**
 
 ## 不推荐的做法
 

@@ -4,6 +4,12 @@
 
 `/openspec-apply-change` 不是”无论如何把 tasks 全部做完”。它有明确 guardrails：如果 planning 不完整、task 不清楚、设计被代码事实推翻、实施出错或用户中断，agent 应该暂停，而不是猜。
 
+## lifecycle 检查点护栏（v2.3.0）
+
+- 若 `instructions apply --json` 返回 `lifecycleError`，**立即停下**并报告 `issues` 与 `fix`，不要继续实施（`apply-change.ts:105`）。
+- `lifecycle.before` 仅在首次进入 `state: "ready"` 执行一次（`:73,76,106`）；`lifecycle.completed` 仅在 `all_done` 执行一次（`:76,141-142,214`），中途 `pause` 不触发。
+- 每完成一个 task 后的重跑**忽略 `lifecycle` 与 `lifecycleError`**（`:127`），避免重复跑钩子。
+
 ## blocked：不能开始实施
 
 `openspec instructions apply --change <name> --json` 返回 `state: "blocked"` 时，agent 不能写业务代码。
@@ -106,7 +112,7 @@ Options:
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

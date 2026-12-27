@@ -41,6 +41,8 @@ next_read:
 
 ## 逐条做归位判断
 
+![信息归位决策树：这句话到底该放哪里？](figures/04-config-placement-decision-tree.svg)
+
 对准备写进 config 的每一句话，按这个顺序判断：
 
 ```text

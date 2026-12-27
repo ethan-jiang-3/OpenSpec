@@ -6,14 +6,14 @@
   <!-- disk bar -->
   <text x="32" y="104" font-size="13" font-weight="600" fill="#1f2328">磁盘上的规格树</text>
   <rect x="32" y="114" width="700" height="34" rx="5" fill="#ddf4ff" stroke="#0969da" stroke-width="1.4"/>
-  <text x="44" y="136" font-size="12.5" font-weight="600" fill="#0969da">44 个 spec.md ｜ 7,959 行 ｜ 318 条 requirement ｜ 1,040 个 scenario</text>
-  <text x="744" y="136" font-size="13" font-weight="700" fill="#0969da">395,059 B</text>
+  <text x="44" y="136" font-size="12.5" font-weight="600" fill="#0969da">48 个 spec.md ｜ 8,832 行 ｜ 353 条 requirement ｜ 1,169 个 scenario</text>
+  <text x="744" y="136" font-size="13" font-weight="700" fill="#0969da">439,193 B</text>
 
   <!-- injected bar -->
   <text x="32" y="196" font-size="13" font-weight="600" fill="#1f2328">单次注入（openspec instructions specs --json）</text>
   <rect x="32" y="206" width="18" height="34" rx="4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.4"/>
   <text x="60" y="219" font-size="12.5" font-weight="700" fill="#1a7f37">9,729 B</text>
-  <text x="60" y="236" font-size="11.5" fill="#59636e">占规格树 2.5%</text>
+  <text x="60" y="236" font-size="11.5" fill="#59636e">占规格树 2.2%</text>
   <line x1="50" y1="148" x2="50" y2="206" stroke="#d0d7de" stroke-width="1.2" stroke-dasharray="4 3"/>
 
   <!-- breakdown -->

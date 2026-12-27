@@ -46,10 +46,10 @@ sequenceDiagram
         Note over User,FS: ══════ Phase 2 · apply instructions gate ══════
         MD->>TS: openspec instructions apply --change "X" --json
         TS->>TS: 检查 apply.requires 是否满足<br/>收集所有 artifact → contextFiles<br/>读 apply.tracks → parseLocatedTaskLines<br/>（TASK_LINE_PATTERN 匹配 -/*/+ 和 1./1)，<br/>仅 x/X 算 done，[?]/[~]/[-]/[] 均计未完成，<br/>并拼接同段落折行续行）<br/>计算 progress
-        TS-->>MD: state, contextFiles,<br/>progress{total, complete, remaining},<br/>tasks[{description, done, sourcePath, line}],<br/>instruction, [missingArtifacts]
+        TS-->>MD: state, contextFiles, context, operationGuidance,<br/>progress{total, complete, remaining},<br/>tasks[{description, done, sourcePath, line}],<br/>instruction, lifecycle?/lifecycleError?, [missingArtifacts]
     end
 
-    %% ===== Branch: state =====
+            %% ===== Branch: state =====
     alt state = "blocked"
         rect rgb(255, 240, 240)
             Note over User,FS: ══════ blocked · 不能实施 ══════
@@ -59,11 +59,13 @@ sequenceDiagram
     else state = "all_done"
         rect rgb(240, 255, 240)
             Note over User,FS: ══════ all_done · 无需实施 ══════
+            MD->>MD: 若有 lifecycle.completed 则执行一次
             MD-->>User: "所有跟踪任务已完成。<br/>归档前请先复核或验证（review/verify），<br/>确认后再请求归档。"
         end
     else state = "ready"
         rect rgb(245, 255, 245)
             Note over User,FS: ══════ ready · 开始实施 ══════
+            MD->>MD: 若有 lifecycleError 立即停下；<br/>若有 lifecycle.before 则执行一次
 
             %% ===== Phase 3: 读上下文 =====
             rect rgb(250, 250, 250)
@@ -100,7 +102,7 @@ sequenceDiagram
                     %% 更新 checkbox 并必跑重查进度
                     MD->>FS: 按 task 的 sourcePath + line 定位<br/>确认描述仍匹配后 - [ ] → - [x]<br/>（不符时先重跑 apply instructions 刷新定位）
                     FS-->>MD: 写入完成
-                    MD->>TS: openspec instructions apply --change "X" --json（必跑核对）
+                    MD->>TS: openspec instructions apply --change "X" --json（必跑核对，忽略 lifecycle）
                     TS->>FS: 重新解析 tracking file checkbox
                     FS-->>TS: 更新后的 checkbox 状态
                     TS-->>MD: 确认该 task 已 done 且 progress 递增
@@ -205,7 +207,7 @@ apply 不是 "phase lock"。发现 planning 问题时回写 artifacts 是允许�
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

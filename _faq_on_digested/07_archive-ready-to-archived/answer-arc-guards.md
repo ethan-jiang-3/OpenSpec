@@ -27,6 +27,8 @@ risk zone       -> 已进入 I/O 写入或移动，可能没有事务回滚
 | retirement 会丢弃无法归属的 `## Notes`、orphan text 或残余 heading | 列出 blocking lines；marker 不能绕过。 |
 | `retire_capabilities` 被写出但 metadata 无法 honor | 报告具体 reason，不授权删除。 |
 | archive target 已存在 | 抛错，不覆盖。 |
+| `archive_retirement_cleanup_failed`（退役备份清理失败，v1.14.1 `#1792`） | **`changeRoot` 已经归档移走**——切勿重跑 archive；按诊断列出的所有 recovery path 逐个检查并手工清理残留备份。 |
+| `lifecycleError`（仅 `openspec-archive-change` skill 路径） | 立即停下报告 `issues` 与 `fix`，不写主 spec、不移目录（CLI `openspec archive` 不跑 `lifecycle`）。 |
 
 这些都是“不能安全完成 archive”的状态。
 
@@ -176,9 +178,9 @@ delta specs 与 main specs 同步语义清楚
 archive 没有跳过关键 validation
 ```
 
-## workflow 模板侧的 sync 阻塞（v1.14.0）
+## skill 模板侧的 sync 阻塞（v1.14.0）
 
-上面大部分 guard 是 CLI `openspec archive` 的。OPSX archive workflow 模板（`archive-change.ts`/`bulk-archive-change.ts`）在 v1.14.0（`0ff63dba`）新增了同等强度的模板层 guard：
+上面大部分 guard 是 CLI `openspec archive`（维护模式 `#2033`）的。`openspec-archive-change` / `openspec-bulk-archive-change` 模板（`archive-change.ts`/`bulk-archive-change.ts`）在 v1.14.0（`0ff63dba`）新增了同等强度的模板层 guard：
 
 - inline sync 报告任何 stop/blocking 条件 → **视为 sync 失败，立即停止归档**：不做 post-sync 内容比对，不移动 `changeRoot`。一切未动，修复后可直接重跑。
 - sync 成功后还要结构验证：主 spec 不得残留 `## ADDED/MODIFIED/REMOVED/RENAMED Requirements`；REMOVED 的 requirement 必须已删；被 retire 的 capability 主 spec 已删除而非留空。任何 mismatch 都停止归档。
@@ -186,7 +188,7 @@ archive 没有跳过关键 validation
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

@@ -41,7 +41,7 @@
 
 ### ① `openspec validate` 规则集
 
-`--strict` 的语义【代码：`src/core/validation/validator.ts:1062-1064`】：
+`--strict` 的语义【代码：`src/core/validation/validator.ts:1057`】：
 
 ```ts
 const valid = this.strictMode
@@ -61,14 +61,14 @@ const valid = this.strictMode
 
 ```text
 写作期  openspec validate
-        → level: ERROR（validator.ts:804-813）【代码】，直接 exit 1
+        → level: ERROR（validator.ts:803）【代码】，直接 exit 1
         → "MODIFIED \"X\" omits scenario(s) the current spec still has: \"…\".
            … Copy the omitted scenarios into the MODIFIED block
            (a MODIFIED requirement replaces the whole block,
             so archive refuses to drop them)."
 
 归档期  openspec archive
-        → 硬抛错拒绝合并（specs-apply.ts:564-569）【代码】
+        → 硬抛错拒绝合并（specs-apply.ts:571）【代码】
         → "… current spec contains scenario(s) not present in the modified block:
            \"…\". … Refresh the change spec before archiving to avoid dropping
            scenarios."
@@ -79,11 +79,11 @@ const valid = this.strictMode
 而且是**多重集感知**的【代码：`diffScenarioNames`，`requirement-blocks.ts:687-717`】：同名 scenario 出现 N 次 vs M 次，会算 `max(0, N−M)`，不会因为"名字出现过"就误判为已覆盖。
 
 > **这一条直接命中"隔一阵子换方向"的场景**：主 spec 已经往前走了，你手里陈旧的 change 想合并——**工具不让你静默覆盖，它让你先 refresh**。
-> **本仓实证**：上游在 PR #2128（`ebdd9a53`）集中归档历史积压 change 时，正是被这道闸门拦下了 4 份陈旧 delta（清理前曾有 10 条 scenario 丢失 ERROR），被迫逐一重基线补齐后才得以归档；当前工作树保留的 4 个活跃 change 已清零此项 ERROR【实测】。
+> **本仓实证**：上游在 PR #2128（`ebdd9a53`）集中归档历史积压 change 时，正是被这道闸门拦下了 4 份陈旧 delta（清理前曾有 10 条 scenario 丢失 ERROR），被迫逐一重基线补齐后才得以归档；当前 v2.4.2 工作树保留的 6 个活跃 change 已清零此项 ERROR【实测】。
 
 ### ③ 归档合并干跑预检（免费，INFO）
 
-`findArchiveBlockers`【代码：`src/core/validation/validator.ts:1000-1055`】对每个 delta **真的调一次** `buildUpdatedSpec(update, changeName, {silent:true})`，合并若抛错则报【实测】：
+`findArchiveBlockers`【代码：`src/core/validation/validator.ts:995+`】对每个 delta **真的调一次** `buildUpdatedSpec(update, changeName, {silent:true})`，合并若抛错则报【实测】：
 
 ```text
 INFO  Archive would refuse this delta: cli-init MODIFIED failed for header
@@ -103,11 +103,11 @@ INFO  Archive would refuse this delta: cli-init MODIFIED failed for header
 
 `archive` 合并期【代码】：每个重建的 spec 在**任何文件被写之前**先过校验（`archive.ts:1872-1968`）；零计数的合并**跳过写入**（`archive.ts:2018-2022`，注释 *"Every operation was already synced: rewriting the file would only churn normalization differences into it."*）；输入做指纹（`1724-1736`）。**不可能半应用或覆盖并发编辑。**
 
-> ⚠️ 注意：归档用的是**非严格**校验器（`archive.ts:73`、`1458`、`1879` 均为 `new Validator()`）【代码】，**所以 WARNING 永远不挡归档**。500 字符那条 WARNING 会一路穿过归档。
+> ⚠️ 注意：归档用的是**非严格**校验器（`archive.ts:76`、`1466`、`1887` 均为 `new Validator()`）【代码】，**所以 WARNING 永远不挡归档**。500 字符那条 WARNING 会一路穿过归档。
 
 ### ⑤ `retire_capabilities` 退场门控
 
-capability 的**唯一退场通道**。当 delta 的 REMOVED 拿走某 capability 最后一条 requirement 时，归档**删除该 capability 的主 spec**——但前提是作者显式声明【代码：`src/core/change-metadata/schema.ts:55-61`】：
+capability 的**唯一退场通道**。当 delta 的 REMOVED 拿走某 capability 最后一条 requirement 时，归档**删除该 capability 的主 spec**——但前提是作者显式声明【代码：`src/core/change-metadata/schema.ts:59,66`】：
 
 ```yaml
 # .openspec.yaml
@@ -252,18 +252,12 @@ openspec change --help → 只有 show / list / validate，无 graph
 
 > ⚠️ 初版这里写成"五个字段全部 0 命中"，**不准确**——`parent` 是个常见英文词，命中很多但与 change 元数据无关。正确说法是：**这些字段作为 change 元数据一个都没落地**。
 
-### 本仓实测：4 个活跃 change 全部撞在同一对核心 capability 上
+### 本仓实测（v2.4.2）：6 个活跃 change 的 capability 争用
 
 ```text
-cli-init              被 4 个活跃 change 全部同时改   ← 4 路 100% 争用
-cli-update            被 4 个活跃 change 全部同时改   ← 4 路 100% 争用
-ai-tool-paths         被 1 个
-cli-artifact-workflow 被 1 个
-cli-config            被 1 个
-profiles              被 1 个
-propose-workflow      被 1 个
-────────────────────────────────────────────
-7 个目标里 5 个是【已存在的主 spec】→ 走 MODIFIED → 漂移风险区
+cli-init              被 4 个活跃 change 同时改   ← 4 路争用
+cli-update            被 4 个活跃 change 同时改   ← 4 路争用
+cli-artifact-workflow 被 2 个活跃 change 同时改   ← 2 路争用
 ```
 
 而 `openspec validate --all --json` 的 issues 里，**命中 `overlap|conflict|stack|depend` 的条数是 0**【实测】。

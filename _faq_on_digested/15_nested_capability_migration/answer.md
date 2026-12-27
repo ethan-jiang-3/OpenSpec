@@ -4,7 +4,21 @@
 
 ## 一句话结论
 
-**从 flat 迁移到 nested 可行，已完整支持（仍如此）。但这不是一次普通 archive——capability path 就是它的身份，没有 rename 操作。迁移是一次受控 rebaseline：先冻结 active changes，再搬 main specs，再逐一更新所有指向旧 path 的引用（delta、catalog、config、文档），最后验证并恢复。**
+**可以把 flat capability 迁成嵌套二级目录，但它不是一次普通的 `git mv`，而是一次五阶段受控 rebaseline**：定目标目录 → 清点/冻结 active changes → 搬迁并更新引用 → 校验提交 → 长期维护纪律。因为 capability path 就是身份、没有 `RENAMED` 操作，漏改一个旧 delta，下次 archive 就会整批中止。
+
+![Flat 到 Nested Capability 五阶段受控迁移流程与红线](figures/01-flat-to-nested-migration.svg)
+
+## 一屏检查清单（Phase 1 → Phase 5）
+
+| 阶段 | 核心动作 | 完成判据 |
+|---|---|---|
+| **Phase 1 · 设计** | 按「行为合同独立演化」画 `old → new` 映射表（默认 `<domain>/<capability>`） | 团队 review 通过，含拆分/合并理由 |
+| **Phase 2 · 准备** | 确认无进行中 archive；清点 `changes/*/specs/` 里的所有旧 path 与 `config.yaml`/`AGENTS.md` 硬编码 | 每个 active delta 都有明确归宿（完成/取消/暂停迁移） |
+| **Phase 3 · 执行** | 冻结新 propose → `git mv`（拆分用 `cp`+`git rm`）→ 更新 active deltas → 更新 catalog / `config.yaml` / `AGENTS.md` | 旧 path 无悬空引用，catalog 与目录一致 |
+| **Phase 4 · 验证** | `openspec list --specs --json` → `validate --specs --strict` → `validate <change> --strict` → 抽查 `show` → commit | 全部绿灯且 `git status` 无遗留旧目录 |
+| **Phase 5 · 纪律** | 把发现协议写进 `AGENTS.md`；今后拆分/合并/改名仍走同样的 rebaseline，不混进功能 change | 新 change 不再创建近义 flat path |
+
+> **Store 模式提示**：如果项目使用外部 store（`openspec/config.yaml` 只写 `store:`），主 specs 和 active changes 都在 **`<planningHome.root>/openspec/`** 下，而不是当前代码仓目录；迁移前先从 `openspec list --json` 读出 `root.path`。
 
 ---
 
@@ -40,7 +54,8 @@ list、show、validate、change parser、apply、archive 全部使用同一条�
 
 这些不是设计缺陷——它们是 identity 模型的直接推论。理解这些约束，下面的步骤就都是必然的。
 
-### 如果不按约束来，具体会炸在什么地方
+<details>
+<summary>硬核速查：如果不按约束来，具体会炸在什么地方（8 条真实失败模式）</summary>
 
 上面那六条约束不是"最好遵守"的软建议。每一条背后都有一个具体的、被真实项目验证过的失败模式。按严重程度排列：
 
@@ -59,6 +74,8 @@ list、show、validate、change parser、apply、archive 全部使用同一条�
 **风险 7：为了整齐提前拆分。** 树形目录看起来很漂亮，容易诱惑你把还在共同演进的两个 requirement 拆成两个 capability。结果 agent 每次改它们都**必须同时读两份 spec**——上下文浪费反而增加了。拆分的唯一信号是"它们已经独立演进、独立验证了一段时间"，不是"树看起来不对称"。等行为真正分叉了再拆，比提前拆然后每天多读一份 spec 划算得多。
 
 **风险 8：config.context 膨胀。** 迁移完成很有成就感，容易想把整个 taxonomy、catalog、path convention 全塞进 `config.context`，让 agent 每次都"全知道"。但这东西每次 prompt 都注入、受 50KB 硬上限、而且**不会随 archive 自动更新**——很快就会变成一份过期的、无人维护的、却每次都在消耗 token 的第二份 baseline。
+
+</details>
 
 ---
 
@@ -122,6 +139,8 @@ domain 不承担：继承、默认 requirement、自动聚合、自动加载所�
 **第三层**：只有在该层也代表长期稳定、可独立导航的 namespace 时才加深。例如 `platform/observability/audit-events`。不要为了复刻代码目录或组织架构而加深。
 
 ### 实操：画一张 old→new 映射表
+
+![Capability Taxonomy 拆分 / 合并 / 复用决策树](figures/02-taxonomy-split-decision.svg)
 
 拿出一页纸（或一个 markdown 表格），列出每一个现有 flat capability 的目标 path：
 
@@ -379,9 +398,7 @@ Old path -> New path:
   billing -> billing/invoices
   subscriptions -> billing/subscriptions
 
-Active deltas, catalog, config.yaml, and AGENTS.md updated to match.
-
-Co-Authored-By: Claude <noreply@anthropic.com>"
+Active deltas, catalog, config.yaml, and AGENTS.md updated to match."
 ```
 
 ---
@@ -468,5 +485,5 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 
 ### 上游
 - [Issue #1459](https://github.com/Fission-AI/OpenSpec/issues/1459) — nested path 的 agent-facing guidance 仍为 open
-- [`discoverSpecFiles()` 源码（`0c737dc1`）](https://github.com/Fission-AI/OpenSpec/blob/0c737dc1b543249b38b0f4716816fcf493d894dd/src/utils/spec-discovery.ts) — 递归发现、ID 规范化、边界处理
-- [`spec-discovery.test.ts`（`0c737dc1`）](https://github.com/Fission-AI/OpenSpec/blob/0c737dc1b543249b38b0f4716816fcf493d894dd/test/utils/spec-discovery.test.ts) — flat、nested、正斜杠 ID、root-file exclusion、symlink 测试覆盖
+- [`discoverSpecFiles()` 源码（`4f28a56a` / v2.4.2）](https://github.com/Fission-AI/OpenSpec/blob/4f28a56a/src/utils/spec-discovery.ts) — 递归发现、ID 规范化、边界处理
+- [`spec-discovery.test.ts`（`4f28a56a` / v2.4.2）](https://github.com/Fission-AI/OpenSpec/blob/4f28a56a/test/utils/spec-discovery.test.ts) — flat、nested、正斜杠 ID、root-file exclusion、symlink 测试覆盖

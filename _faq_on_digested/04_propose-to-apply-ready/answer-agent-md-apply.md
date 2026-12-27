@@ -24,7 +24,7 @@ OpenSpec 的 apply runtime 可以借给 agent、Markdown、skill、command 这�
 
 证据在 `src/commands/workflow/instructions.ts` 的 `generateApplyInstructions()`：apply runtime 从 schema 读取 `apply.requires`、`apply.tracks`、`apply.instruction`，再把已有 artifact 输出整理成 `contextFiles`。也就是说，CLI 不硬编码“只能改程序代码”。
 
-限制在 `src/core/templates/workflows/apply-change.ts`：默认 `/openspec-apply-change` / `openspec-apply-change` 模板仍带有代码实现措辞，例如 “Make the code changes required”。这属于 tool delivery 文案偏置，不是 runtime 硬限制。
+限制在 `src/core/templates/workflows/apply-change.ts`：默认 `/openspec-apply-change` / `openspec-apply-change` 模板仍带有代码实现措辞，例如 “Make the code changes required”。这属于默认模板的文案偏置（并非已退役的 `delivery` 配置项），不是 runtime 硬限制。
 
 所以问题不是“能不能用”，而是“你愿意在哪一层做多少适配”：
 

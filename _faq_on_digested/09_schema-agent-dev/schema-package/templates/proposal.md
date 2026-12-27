@@ -9,8 +9,8 @@
 ## Capabilities
 
 ### New Capabilities
-<!-- Capabilities being introduced. Replace <name> with kebab-case identifier (e.g., data-export, refund-handling). Each creates specs/<name>/spec.md -->
-- `<name>`: <brief description of what this capability covers>
+<!-- Capabilities being introduced. Replace <capability-path> with kebab-case path (e.g., data-export, identity/login). Each creates specs/<capability-path>/spec.md -->
+- `<capability-path>`: <brief description of what this capability covers>
 
 ### Modified Capabilities
 <!-- Existing capabilities whose REQUIREMENTS are changing (not just implementation).

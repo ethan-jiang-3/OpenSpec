@@ -83,7 +83,7 @@ delta 的 `## Purpose` 可位于 requirements 之前；会把可读 Purpose 写�
 
 如果目标主 spec 存在，CLI 读取它。
 
-如果不存在，CLI 调用 `buildSpecSkeleton()`（`src/core/specs-apply.ts:1458-1464`）创建 skeleton；可读的 delta Purpose 会代替占位文字，且 **v2.1.1 `#2267` 起 `## Purpose` 标题后固定带一个空行**：
+如果不存在，CLI 调用 `buildSpecSkeleton()`（`src/core/specs-apply.ts:1462`）创建 skeleton；可读的 delta Purpose 会代替占位文字，且 **v2.1.1 `#2267` 起 `## Purpose` 标题后固定带一个空行**：
 
 ```markdown
 # <capability> Specification
@@ -113,6 +113,8 @@ findMainSpecStructureIssues(targetContent)
 原因是 archive 只在主 `## Requirements` section 内解析 requirement。如果 requirement 藏在别的 section，合并会误判。
 
 ## 操作顺序
+
+![Delta 合并顺序与能力退役三分支](figures/delta-merge-and-retirement.svg)
 
 核心顺序固定：
 
@@ -208,7 +210,7 @@ CLI archive 的 merge 是 programmatic merge：
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」（`0c737dc1`）为准：
+源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

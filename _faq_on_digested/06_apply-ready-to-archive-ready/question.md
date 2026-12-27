@@ -13,7 +13,7 @@
 - 什么时候暂停，什么时候继续，什么时候算所有 tasks 完成？
 - 为什么所有 tasks 完成后还不是 archive，而只是 archive-ready？
 
-# 背景
+## 背景
 
 `propose-to-apply-ready/` 已经回答了：propose 如何创建 change、生成 proposal/specs/design/tasks，并让 apply 可以开始。
 

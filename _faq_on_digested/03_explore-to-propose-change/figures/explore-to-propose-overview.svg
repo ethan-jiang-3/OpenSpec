@@ -57,10 +57,11 @@
 
   <rect x="60" y="230" width="470" height="168" class="box" fill="url(#cli)" stroke="#86efac"/>
   <text x="295" y="260" text-anchor="middle" class="label">EXP-04 OpenSpec 状态调查</text>
-  <text x="92" y="292" class="small">1. openspec list --json</text>
-  <text x="112" y="316" class="tiny">看 active changes 是否存在，避免重复或错过已有上下文</text>
-  <text x="92" y="348" class="small">2. 如命中已有 change：status --change X --json</text>
-  <text x="112" y="372" class="tiny">读取 changeRoot / artifactPaths / actionContext / artifacts</text>
+  <text x="92" y="286" class="small">1. openspec list --json（含 root / recovery 检查）</text>
+  <text x="112" y="308" class="tiny">root:null 时加载 references/project-recovery.md</text>
+  <text x="92" y="334" class="small">2. openspec list --specs &amp; show --no-scenarios</text>
+  <text x="112" y="356" class="tiny">先盘点能力概览，决定改什么前再读完整 spec</text>
+  <text x="92" y="380" class="small">3. 命中已有 change → status --change X --json</text>
 
   <rect x="590" y="230" width="470" height="168" class="box" fill="url(#code)" stroke="#fdba74"/>
   <text x="825" y="260" text-anchor="middle" class="label">EXP-05 真实项目调查</text>
@@ -91,7 +92,7 @@
 
   <rect x="470" y="660" width="170" height="54" class="box" fill="#fef3c7" stroke="#fbbf24"/>
   <text x="555" y="684" text-anchor="middle" class="label">EXP-09 propose 一个</text>
-  <text x="555" y="704" text-anchor="middle" class="tiny">一个清晰增量</text>
+  <text x="555" y="704" text-anchor="middle" class="tiny">references/create-change.md</text>
 
   <rect x="670" y="660" width="170" height="54" class="box" fill="#ffedd5" stroke="#fb923c"/>
   <text x="755" y="684" text-anchor="middle" class="label">EXP-10 propose 多个</text>

@@ -4,7 +4,7 @@
 
 这条是给**能人**的——你懂自己的项目、会指挥 agent，但不是 SDD 专家。你让 **agent 当作者**（它读项目、起草、写 YAML），你给判断信息和拍板。和 [`answer-expert.md`](answer-expert.md) 的区别：那里 agent 是助手、你是作者；这里**反过来**。
 
-为什么这是当下可行的路径：OpenSpec 没有 config 编辑工具（见 [`answer.md`](answer.md)），但 agent 能读项目、能看到 stub 注释和 `customization.md` 的格式、还能在 `openspec instructions` 的输出里看到当前 context/rules。OpenSpec 没引导它做这事，所以**引导它的任务落到你的话术上**。
+为什么这是当下可行的路径：OpenSpec 没有交互式 config 编辑 CLI，也还没有“context 为空就主动追问”的向导（见 [`answer.md`](answer.md)）；但 agent 能读项目、能看到 stub 注释和 `customization.md` 的格式、也能在 `openspec instructions` 的输出里看到当前 context/rules。v2.4.1 起 `/openspec` 路由器还会在你**明确要求**保存持久规则时走 `references/project-config.md` 落盘，但**主动发起梳理**的任务仍落到你的话术上。
 
 还应让 agent 单独识别 `operations.apply.guidance` / `operations.archive.guidance`：前者放跨 change 的实施步骤，后者放归档前稳定检查；不要把它们误写成 artifact `rules`。
 
@@ -14,11 +14,13 @@
 
 - **agent 能读你的项目来区分“可推断事实”与“需写入约束”**——它是 coding agent，有文件读取工具，能读 `package.json`、源码树、`README`、已有的 `openspec/specs/`。读代码就能看出来的客观事实不用抄进 `context`（`src/core/config-prompts.ts:25-27` 明确提醒把通用项目文档和可从代码库发现的事实留在 `context` 之外），agent 真正帮你的地方是结合项目现状帮你把**读代码推断不出来的硬约束**整理成规范 YAML。
 - **agent 能看到 config 的格式**——`openspec init` 写的 stub（`src/core/config-prompts.ts:9-61`）里，`context`、`rules` 和 `operations` 虽是注释，但格式例子就在那；`docs/customization.md:29-46` 也有完整例子。agent 照着填不会跑偏。
-- **agent 能看到当前 config 的状态**——它跑 `openspec instructions <artifact> --change <name> --json` 时，返回里带 `context` 和 `rules` 字段（`src/core/artifact-graph/instruction-loader.ts:415-416`）。空的就是 `undefined`，agent 能据此判断"项目还没配背景"。
+- **agent 能看到当前 config 的状态**——它跑 `openspec instructions <artifact> --change <name> --json` 时，返回里带 `context` 和 `rules` 字段（`src/core/artifact-graph/instruction-loader.ts:445-446`）。空的就是 `undefined`，agent 能据此判断"项目还没配背景"。
 
-缺的只有一样：**OpenSpec 没有 skill 提示 agent "context 空就去问用户、然后改 config.yaml"**（`onboard` skill 全文不提 config）。所以这个引导得你给——而且必须注意 **Explore 的只读护栏边界**（见下）。
+缺的只有一样：**OpenSpec 还没有“主动盘点空 `context` 并引导补录”的向导或 CLI 编辑器**（`onboard` skill 全文不提 config；v2.4.1 的 `/openspec` 路由器新增了 `references/project-config.md`，只在你**明确要求**保存持久规则时帮你落盘）。所以“发起梳理、决定写什么”仍落到你身上——而且必须注意 **Explore 的只读护栏边界**（见下）。
 
 ## 最佳入口：在 Explore 里梳理全局约束，退出 Explore 后再落盘写 config
+
+![安全更新 config.yaml 的闭环：Explore 梳理 → Router 落盘 → Validate 验收](figures/02-explore-vs-router-config-loop.svg)
 
 最顺的做法是分清「思考阶段」与「编辑阶段」：
 
@@ -40,7 +42,7 @@
 **为什么“先梳理、退出 Explore 写入、再进 propose”这条链路通（源码落地）：**
 
 1. **Explore 擅长暴露跨模块边界与反复踩的坑，但它严守只读配置护栏。** `explore.ts:90-145` 让 agent 梳理既有架构、集成点与潜在风险并读取当前 `config.yaml`，但严禁在 Explore 内改 `config.yaml`（v2.4.2 瘦身后 capture 表仅留于 command 版 `:364-372`，收尾在 `:169-183` / `:391-403`）。因此 Explore 负责“想清楚要补哪几条”，退出后交由 `/openspec`（`references/project-config.md`）落盘。
-2. **退出 Explore 写完即刻对后续 propose 生效。** `config.yaml` 在 `propose` 的 `openspec context --json` 预检后（`propose.ts:60-65`）以及每次 `openspec instructions` 调用时（`instruction-loader.ts:369-402`）都会实时重读，不用重启、不用 re-init。
+2. **退出 Explore 写完即刻对后续 propose 生效。** `config.yaml` 在 `propose` 的 `openspec instructions create --json` 预检后（`propose.ts:59-65`）以及每次 `openspec instructions` 调用时（`instruction-loader.ts:392`）都会实时重读，不用重启、不用 re-init。
 
 ## 通用补录循环（在普通 coding agent 对话中执行，不在 Explore 内）
 
@@ -100,7 +102,7 @@ openspec init --language "Japanese (ja-JP)"
 
 要让 agent **避开**：通用项目文档、读源码就能发现的目录/依赖清单、PRD 级的详细功能、本次 change 的目标、容易变的东西——这些塞进 `context` 只会浪费并稀释每个 artifact 的指令。详细需求放 `openspec/specs/`。
 
-长度红线：`context` 有 **50KB 硬上限**，超了整段被忽略并 warning（`src/core/project-config.ts:256` `MAX_CONTEXT_SIZE`，超限 warn 并丢弃在 `:357-363`）。实践上保持在半屏以内。
+长度红线：`context` 有 **50KB 硬上限**，超了整段被忽略并 warning（`src/core/project-config.ts:311` `MAX_CONTEXT_SIZE`，超限 warn 并丢弃在 `:391-395`）。实践上保持在半屏以内。
 
 ## 补 `rules`（按 artifact）
 
@@ -136,7 +138,7 @@ reactive 比 proactive 靠谱——因为它是真实使用反馈沉淀的，不
 | `design` | 技术决策质量 | `Design decisions must note the rejected alternative and why.` |
 | `tasks` | 可追踪性 | `Each task group must reference the spec requirement it implements.` |
 
-**key 必须是合法 artifact ID。** 让 agent 补完 `rules` 后，对照 schema 检查 key——写成 `all` / `general` 这类，每次生成指令会 warning 且规则永不注入（`src/core/project-config.ts:514-531` 的 `validateConfigRules`，由 `instruction-loader.ts:381-394` 用**所有已安装 schema 的 artifact ID 并集**校对）。
+**key 必须是合法 artifact ID。** 让 agent 补完 `rules` 后，对照 schema 检查 key——写成 `all` / `general` 这类，每次生成指令会 warning 且规则永不注入（`src/core/project-config.ts:586` 的 `validateConfigRules`，由 `instruction-loader.ts:403-408` 用**所有已安装 schema 的 artifact ID 并集**校对）。
 
 ## 让 agent 用 schema 的术语
 

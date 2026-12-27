@@ -2,72 +2,34 @@
 
 ## 一句话
 
-npm 安装走的是 **npm 的 `bin` 字段 + `#!/usr/bin/env node` shebang + Node.js ESM 入口**；没有自定义安装脚本，也没有为 npm 包编译二进制。v1.15.0 起官方另发 **standalone 单文件**（不依赖 Node.js），是独立于 npm 的第二条路径，见文末。npm 这条路的 Node 门槛在 v1.16.0 抬到了 22.12.0+（v1.16.0–v2.0.0），**v2.1.0 起（`#2241`）是 22.20.0+**（现值）——所以“要不要装 Node”这个问题的答案取决于你走哪条路。
+敲下 `openspec` 后，电脑里只有两条互不干扰的路：**npm 全局安装**（靠 `bin` 软链 + `#!/usr/bin/env node` 跑编译后的 JS，需 Node.js **`≥22.20.0`**）或 **standalone 单文件二进制**（自带运行时，免装 Node，启动时把内嵌 `schemas` 解压到磁盘）。
 
-## 完整链路
+![openspec 两条安装与启动链路对比：npm 全局 vs standalone 单文件](figures/01-two-install-paths.svg)
 
-```
-npm install -g @fission-ai/openspec
-│
-├─1─ npm 读取 package.json "bin" 字段
-│     package.json:30:
-│       "bin": { "openspec": "./bin/openspec.js" }
-│
-├─2─ npm 创建符号链接（非拷贝）
-│     /usr/local/bin/openspec
-│       → ../lib/node_modules/@fission-ai/openspec/bin/openspec.js
-│
-│     本机实际路径（nvm 环境下）：
-│     /Users/bowhead/.nvm/versions/node/v20.19.6/bin/openspec
-│       → ../lib/node_modules/@fission-ai/openspec/bin/openspec.js
-│
-▼ 用户执行 openspec
-│
-├─3─ 内核读取 shebang
-│     bin/openspec.js:1: #!/usr/bin/env node
-│     └─> 内核调用 node 执行此文件
-│
-├─4─ 入口文件四行代码
-│     bin/openspec.js 完整内容：
-│       #!/usr/bin/env node
-│
-│       import { runCli } from '../dist/cli/index.js';
-│
-│       runCli();
-│
-│     这是 npm 包的 "bin" 入口。真正的 CLI 在 dist/cli/index.js
-│
-├─5─ TypeScript 编译产物
-│     src/cli/index.ts ──tsc──> dist/cli/index.js
-│
-│     build.js → execFileSync(tsc) → 编译所有 src/**/*.ts
-│     tsconfig.json: rootDir=./src, outDir=./dist
-│
-│     编译时从不打包成二进制，只是 .ts → .js
-│
-├─6─ dist/cli/index.js 才是真正的 CLI
-      commander 构建：
-        program.name('openspec')
-        ├── version
-        ├── init、update、install（v1.15.0；另有隐藏别名 experimental）
-        ├── list、view
-        ├── change (show/list/validate，已弃用名词组)
-        ├── archive
-        ├── spec (show/list/validate：registerSpecCommand，已弃用名词组，无 rename)
-        ├── config、schema、store、doctor、context、workset
-        ├── validate、show
-        ├── feedback
-        ├── completion (generate/install/uninstall；另有隐藏 __complete)
-        ├── status、instructions、templates、schemas
-        └── new (change)
-│     runCli(argv) 内调用同步的 program.parse(argv)（src/cli/index.ts:905）接管 process.argv
-│
-└─7─ 首次交互运行的 postAction
-      命令 action 收尾后尝试在 stderr 提示：
-      Tip: Run 'openspec completion install' for shell completions
-      JSON、CI、非 TTY、completion 子命令、已安装/不支持 shell，
-      或 OPENSPEC_NO_COMPLETIONS=1 时不提示
-```
+> **想快速判断自己装的是哪一份、该怎么升级？** 直接跑 `openspec version --json`，看 `install.scope`（`global` / `standalone` / `project` / `temporary` / `source`）与 `install.location`。下面展开底层链路与硬核机制（想看完整升级操作请去 [`16_upgrade-openspec-cli-and-projects/`](../16_upgrade-openspec-cli-and-projects/answer.md)）。
+
+## 完整链路（7 步速查表）
+
+上面的 SVG 已画出两条主路径；下面用一张精炼对照表补齐关键文件和行号（硬核细节见下一节）：
+
+| 步骤 | 发生了什么 | 关键文件 / 命令 |
+|---|---|---|
+| 1 | npm 读取 `"bin"` 字段 | `package.json:30-32` → `"openspec": "./bin/openspec.js"` |
+| 2 | 在 `$PREFIX/bin` 创建软链（非拷贝） | `/usr/local/bin/openspec`（或 nvm 对应 `v22.x/bin/openspec`）→ `../lib/node_modules/@fission-ai/openspec/bin/openspec.js` |
+| 3 | 内核按 shebang 唤起 `node`（须 `>=22.20.0`） | `bin/openspec.js:1` → `#!/usr/bin/env node` |
+| 4 | 4 行入口调用真正的 CLI | `import { runCli } from '../dist/cli/index.js'; runCli();` |
+| 5 | `tsc` 编译产物（不打包成二进制） | `build.js` → `src/**/*.ts` → `dist/**/*.js`（`rootDir=./src`, `outDir=./dist`） |
+| 6 | Commander 注册命令树并解析 `process.argv` | `program.parse(argv)`（`src/cli/index.ts:964`） |
+| 7 | 首次交互结束，stderr 提示安装补全 | `Tip: Run 'openspec completion install'`（JSON/CI/非 TTY/`OPENSPEC_NO_COMPLETIONS=1` 跳过） |
+
+**第 6 步注册的完整顶层命令树**（`src/cli/index.ts`）：
+
+- **安装与升级**：`version`、`init`、`update`、`install`（另有隐藏别名 `experimental`）
+- **日常浏览与校验**：`list`、`view`、`show`、`validate`、`archive`
+- **工作流 runtime API**：`new change`、`status`、`instructions`、`lifecycle actions`、`templates`、`schemas`
+- **配置与多仓**：`config`、`preset`、`schema`、`store`、`doctor`、`context`、`workset`
+- **辅助**：`feedback`、`completion`（`generate`/`install`/`uninstall`；另有隐藏 `__complete`）
+- **已弃用名词组（向后兼容）**：`change (show/list/validate)`、`spec (show/list/validate)`
 
 ## 三个关键机制拆解
 
