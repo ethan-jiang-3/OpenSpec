@@ -166,7 +166,7 @@
   <!-- Step 2: validate -->
   <rect x="464" y="660" width="432" height="64" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
   <text class="mono-h" x="480" y="684" fill="#14532d">② openspec validate &lt;name&gt; --type change --strict</text>
-  <text class="muted" x="480" y="708">核查 delta / scenario 及 .openspec.yaml 8 键白名单（schema/preset 二选一）</text>
+  <text class="muted" x="480" y="708">核查 delta / scenario 及 .openspec.yaml 8 键白名单</text>
 
   <line x1="896" y1="692" x2="928" y2="692" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
 

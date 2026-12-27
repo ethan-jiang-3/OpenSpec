@@ -1,0 +1,171 @@
+# 32 · 规模化：多仓协作（Store / Presets / 并行 Checkout）
+
+> **本章是 OpenSpec 多仓内容的唯一入口**（对齐 openspec 2.4.2；建议先了解 `config.yaml` [21](21-定制-config-yaml-高杠杆写作指南.md)、工作流钩子 [22](22-定制-工作流钩子与扩展注入.md) 与自定义 Schema [23](23-定制-自定义-schema-改造工作流骨架.md)）。它回答三个**不同**的问题，别把它们混成一件事：
+>
+> | 问题 | 用什么 | 移动的是什么 |
+> |---|---|---|
+> | 一个 feature 要改几个仓库，规划文件该住哪？ | **store** | 规划文件的位置 |
+> | 十二个项目想用同一套 schema / 规则 / 检查？ | **presets** | 配置从哪来 |
+> | 两个 agent 各在自己的 worktree 里，怎么写同一份规划？ | **dedicated checkout** | 你用的是哪一份副本 |
+>
+> 三件事都作用在同一个对象上——**root（根）**。所以看懂多仓 = 看懂 root 是怎么选出来的，本章「根解析」一节是枢纽。
+>
+> 深度源码机制与错误码见 [`_digested/multi-repo/`](../_digested/multi-repo/00-map.md)；27 问生产踩坑、PR-before-archive 协作流与 preset 离线缓存预热实战见 [`_faq_on_digested/19_multi-repo-in-practice/answer.md`](../_faq_on_digested/19_multi-repo-in-practice/answer.md)；本章只讲怎么选、怎么配、怎么排错。
+
+---
+
+## 一、先分清三种项目形态
+
+在配置任何东西之前，先确认你的项目是下面哪一种。**绝大多数项目是第一种，不需要任何多仓配置。**
+
+| 形态 | 代码仓里的 `openspec/` | 规划住在哪 | 什么时候用 |
+|---|---|---|---|
+| **repo-local**（默认） | 完整：`config.yaml` + `specs/` + `changes/` | 就在本仓库，和代码一起提交 | 单仓库项目。`openspec init` 的默认结果 |
+| **store-only** | 只有 `config.yaml`，里面一行 `store: <id>` | 独立 store 仓库 | 一个团队所有仓库在一个地方规划 |
+| **store-optional** | 完整，但另有 `references:` 或必要时 `--store` | 自己的在本仓，共享的在 store | 老项目偶尔参与跨仓工作 |
+
+**只有 `config.yaml`、没有 `specs/` 或 `changes/` 的那个 `openspec/`，叫"指针仓"（pointer repo）。** 判断方法只有一条：**看 `openspec/` 里有没有 `specs/` 或 `changes/`**，有就是规划本体，没有就是指针。
+
+![三种项目形态：repo-local、store-only、store-optional](figures/32-three-setups.svg)
+
+---
+
+## 二、为什么需要 Store 与双模式选型
+
+先做反向排除：如果只是**单仓 main specs 太多**（应走 [33](33-治理-硬软能力边界与长期防漂移.md) 的薄 catalog 与分级按需读），或只是**单仓跨域 change**（在 `proposal`/`design` 写影响矩阵），都**不要**引入 store。同时记住四条它**不是**什么：不是 monorepo、不是跨仓事务协调器、不会自动 clone/pull、且 `references:` 纯只读绝不改上游仓库。
+
+去掉默认的单仓 `repo-local`，后两种多仓形态对应 Store 的两种正交模式：
+
+| 模式 | 代码仓里的 `openspec/` | 规划资产住在哪 | 典型用途 |
+|---|---|---|---|
+| **模式 A：外置规划 Store**（`store-only`） | 无 `openspec/`，或仅 config-only 指针（`store: <id>`），或靠全局 `defaultStore` / `--store` | 独立注册的 Store 仓库 | 多代码仓共用集中规划仓，或业务仓不想放规划文件 |
+| **模式 B：本地规划 + 只读跨仓引用**（`store-optional`） | 完整本地 `openspec/`，在 `config.yaml` 声明 `references: [<store-id>]` | 留在当前代码仓本地 | 各仓自治管理自己的 specs/changes，按需查阅上游正式 specs |
+
+![Store 双模式协同与诊断边界](figures/32-store-two-patterns.svg)
+
+---
+
+## 三、注册、引用与诊断命令流
+
+物理落盘位置遵循 `XDG_DATA_HOME/openspec`（未设时 macOS/Linux 默认 `~/.local/share/openspec`，绝非 `~/.openspec/`）：
+
+```text
+<全局数据目录>/stores/registry.yaml       ← 本机 store 注册表（不入 Git）
+<store-checkout>/.openspec-store/store.yaml ← store 身份（id, remote）
+<全局数据目录>/worksets/worksets.yaml     ← 个人本地多目录打开视图（不入 Git）
+```
+
+在项目 `openspec/config.yaml` 声明只读引用：
+
+```yaml
+references:
+  - platform-api
+  - shared-schemas
+```
+
+**`openspec context` vs `openspec instructions` 引用分工**：`context` 只输出工作集路径与 `openspec show <spec-id> --type spec --store <id>` 获取入口；`instructions <artifact>` 与 `instructions apply` 在运行时为每个可用 referenced store 组装实时 **per-spec 单行摘要索引**（仅扫主 `specs/`，不含活跃 `changes/`，与项目 `context:` 共享 50 KB 预算）。
+
+### 常用命令速览
+
+```bash
+# Store 管理
+openspec store register /path/to/checkout --id platform-api          # 注册已有 checkout（有 store.yaml 可省 --id）
+openspec store setup platform-api --path /path/to/new                # 从零创建并注册（--no-init-git 用于已有 Git 仓内）
+openspec store setup platform-api --remote git@github.com:org/s.git  # 仅写 store.yaml，绝不运行 git remote add
+openspec store list
+openspec store unregister platform-api                               # 仅删注册表，保留本地目录
+openspec store remove platform-api --yes                             # 连本地目录一起删（含嵌套已注册 store 时拒绝）
+
+# 上下文与个人工作视图
+openspec context [--code-workspace ./related.code-workspace [--force]] [--json]
+openspec workset create my-session --member app=. --member platform-api=/path/to/api --tool code
+openspec workset open my-session                                     # 不支持 --json；claude/codex CLI opener 默认禁用，需 OPENSPEC_ENABLE_CLI_AGENT_OPENERS=1
+
+# 双视角只读体检
+openspec doctor [--store <id>] [--json]                              # 当前工作 root 关系健康度（store-backed 时另查 remote/checkout 漂移）
+openspec store doctor [id] [--json]                                  # 本机 store 注册表与仓库本体完整性
+```
+
+---
+
+## 四、根解析顺序与指针仓红线
+
+所有命令统一按下面顺序解析唯一生效 root（旧 `--store-path` 直接报 `store_path_not_supported`）：
+
+- **A. 带 `--store <id>`**：① **外层 store checkout**（`source: "store"`，若命令就跑在 store 目录里）→ ② **当前项目 `checkout: dedicated` 绑定**（共享 `store:` 不参与）→ ③ **本机注册表**。
+- **B. 不带 `--store`**：① **最近合格 `openspec/`**（含 `specs/`/`changes/` 则本地胜出 `source: "nearest"` 且忽略并警告同文件 `store:`；仅 config-only 指针则走 `source: "declared"`）→ ② **机器级 `defaultStore`**（`source: "global_default"`）→ ③ **候选提示**（`no_root_with_registered_stores`，即使 Git `origin` 同名也只建议、绝不自动选中）→ ④ **隐式当前目录**（`source: "implicit"`）或对显式要求真实 root 的命令报 `no_openspec_root`。
+
+随时跑 `openspec view [--store <id>]` 验证最终命中的 root。
+
+### 指针仓红线、初始化与 `planningHome.root`
+
+1. **指针仓严禁本地声明 `lifecycle:` 与 `presets:`**：config-only 指针仓只选 root、绝不做 repo + store 合并。写 `references:` 触发 `openspec doctor` 的 `pointer_declarations_inert` warning，写静态提示被静默忽略，而写 **`lifecycle:` 或 `presets:` 直接 fail-closed 硬报错**（`lifecycleError` / `preset_link_invalid`），必须写在 Store 自身的 `openspec/config.yaml`。
+2. **在指针仓根运行 `openspec init --tools claude,codex,dsh` 安装技能**：`shared` 模式会先校验本地声明的 store 健康度，`dedicated` 模式则跳过根解析；原样保留指针 `config.yaml`、不建本地 `specs/`/`changes/`，且 `integrationsOnly` 场景下 `--scope project` 不会向指针 `config.yaml` 写回 `skillsScope: project`。
+3. **`allowedEditRoots` 与 `planningHome.root`**：store-backed 场景下 `status --json` 的 `actionContext.allowedEditRoots` 会提示 `[implementationRoot, storeRoot]`；写 MODIFIED delta 时必须以 `instructions --json` 返回的 **`planningHome.root`** 定位主 spec（`<planningHome.root>/openspec/specs/<path>/spec.md`），绝不误读当前工作目录。
+
+---
+
+## 五、Presets：让一套配置跟着团队走
+
+当 12 个仓库需要共用同一套 `schema` + `context` + `rules` + `operations` + `lifecycle` 且防止各自改歪时，用 **preset collection**（Git 仓库或本地目录）打包分发：
+
+```text
+openspec-presets/
+├── presets/strict-tdd.yaml        # 仅允许 5 键：schema(必填) + context/rules/operations/lifecycle
+└── schemas/tdd/                   # 可选：随 collection 携带的自定义 schema
+```
+
+```yaml
+# web-app/openspec/config.yaml
+presets:
+  - repo: https://github.com/acme/openspec-presets
+    sha: 3f9c2e1a7b5d4c0e9f8a1b2c3d4e5f6a7b8c9d0e   # 完整 40/64 位 commit SHA，OpenSpec 自动只读下载
+    use: [strict-tdd, lightweight-tdd]
+  - path: ../../my-presets                        # 本机草稿（相对 config.yaml）
+    use: [experimental]
+```
+
+```bash
+openspec preset add strict-tdd https://github.com/acme/openspec-presets   # 关联并下载
+openspec preset update                                                    # 前移到最新 commit 并打印 diff
+openspec preset extract strict-tdd ../openspec-presets                    # 抽离本项目规约成 preset（保留项目 context，失败可回滚）
+```
+
+**五条必记边界**：
+- **列表首项为新 change 默认值**（优先于同文件 `schema:`）；单个 change 最多绑定一个 preset，`.openspec.yaml` 只存 `preset: <name>` 不存 `schema:`；
+- **合并规则**：`schema` 由 preset 覆盖项目；`context`/`rules` 拼接且 **preset 在前**；`operations` 只合并 `guidance`；`lifecycle` 按 `[...preset.triggers, ...project.triggers]` 拼接，**同名 action ID 直接 fail-closed 报错**（见 [22](22-定制-工作流钩子与扩展注入.md)）；
+- **升级门控**：link preset 前**全员与 CI 必须先升级到 OpenSpec `>= 2.4.0`**——老版本会静默忽略 `presets:`，甚至在不带 preset 的情况下把活干完！
+
+---
+
+## 六、并行 Agent：Dedicated Checkout
+
+多个 worktree 上的 agent 共用同一份本机注册 store checkout 会导致未提交改动、分支切换与归档 merge 打架。在代码仓声明 **`checkout: dedicated`**，强制每个目录绑定自己的 store 副本（绝不回退到共享副本）：
+
+```yaml
+# web-app/openspec/config.yaml
+store:
+  id: team-plans
+  checkout: dedicated
+```
+
+```bash
+openspec store bind ~/openspec/team-plans-auth   # 校验并写入 openspec/.local/store-checkout.yaml（不入 Git，不 clone）
+openspec store unbind                            # 解绑，绝不删目录
+```
+
+**三种失败、两种责任（“缺”可自补，“坏”必问人）**：
+- `store_checkout_unbound` → **`recovery: agent`**（还没绑，agent 可按报错里给出的 `fix` 自行 clone 并 `bind`）；
+- `store_checkout_binding_invalid` / `store_checkout_project_mismatch` → **`recovery: user`**（绑定失效或目录被复制过，旧 checkout 可能有未提交规划，必须停下问人）。
+
+*(注意：`openspec store remove <id>` 删除目录时不检查是否有项目绑定在上面，删前先跑 `openspec store list` 确认路径；嵌套 submodule/worktree 缺少 `config.yaml` 会触发 mismatch。)*
+
+---
+
+## 压缩结论
+
+1. **三种形态看一眼就分清**：`openspec/` 里有 `specs/`/`changes/` 是 `repo-local`（或加 `references:` 为 `store-optional`）；只有 `config.yaml` + `store:` 是 `store-only` 指针仓。
+2. **三件工具各解一题**：`store` 移规划位置（可写，用户自行 clone/register）、`presets` 移团队规约（只读，工具自动下载钉 SHA）、`dedicated checkout` 解多 worktree 并发写入。
+3. **Root 解析是排查枢纽**：改了配置没生效先查生效 root（`openspec view` / `doctor`），写 MODIFIED delta 一律以 `instructions --json` 的 `planningHome.root` 定位主 spec。
+4. **两条硬红线**：① 指针仓严禁本地写 `lifecycle:` 或 `presets:`（fail-closed 报错）；② link preset 前全员与 CI 必须先升到 `>= 2.4.0`。
+5. **Dedicated 故障遵循「缺可自补、坏必问人」**：`unbound` 交 `recovery: agent`，`binding_invalid` 与 `project_mismatch` 必停下由人处置。

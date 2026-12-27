@@ -57,7 +57,7 @@
 
   <rect x="48" y="256" width="478" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
   <text class="mono-h" x="60" y="276" fill="#1e40af">rules</text>
-  <text class="body" x="136" y="276">按 artifact ID 静态分流（proposal / specs / design / tasks）</text>
+  <text class="body" x="136" y="276">按 artifact ID 分流（proposal/specs/design/tasks）</text>
   <text class="muted" x="60" y="293">仅进同名 &lt;artifact&gt;；sync-specs 另读 rules.specs</text>
 
   <rect x="48" y="308" width="478" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>

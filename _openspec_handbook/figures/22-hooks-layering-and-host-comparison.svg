@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800" role="img" aria-labelledby="title desc">
   <title id="title">OpenSpec 工作流扩展四阶阶梯与四类钩子架构横评（v2.4.2）</title>
-  <desc id="desc">上半部分展示 OpenSpec 工作流扩展的四阶阶梯：L1 rules.&lt;artifact&gt; 文档级写作规则、L2 operations.{apply,archive}.guidance（v1.7 静态操作提示）、L3 lifecycle: 与 custom.*（v2.3 声明式工作流钩子，支持 suggest/auto 与 v2.4 presets 分发）、L4 宿主 Hooks（Claude Code / Codex 等）与 Git Hooks / CI（底层确定性硬拦截）。下半部分横向对比四类钩子的触发粒度、跨工具性、执行者与阻断力，并在底部锚定 OpenSpec 软检查点与宿主/CI 硬门禁的双层互补铁律。</desc>
+  <desc id="desc">上半部分展示 OpenSpec 工作流扩展的四阶阶梯：L1 rules.&lt;artifact&gt; 文档级写作规则、L2 operations.{apply,archive}.guidance（静态操作提示）、L3 lifecycle: 与 custom.*（声明式工作流钩子，支持 suggest/auto 与 presets 分发）、L4 宿主 Hooks（Claude Code / Codex / DSH 桥接）与 Git Hooks / CI（底层确定性硬拦截）。下半部分横向对比四类钩子的触发粒度、跨工具性、执行者与阻断力，涵盖 Claude Code settings.json、Codex hooks.json 与 /hooks 哈希信任、DSH cordis.patch.yml 及 dsh-hooks-* 桥接，并在底部锚定 OpenSpec 软检查点与宿主/CI 硬门禁的双层互补铁律。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -9,7 +9,7 @@
     .band-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
     .card-h { font: 700 13.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
     .mono-h { font: 700 12.2px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
-    .mono { font: 500 11.4px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 11.3px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
     .body { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
     .muted { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
     .badge-t { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
@@ -30,7 +30,7 @@
 
   <!-- Header -->
   <text class="h1" x="680" y="38" text-anchor="middle">工作流钩子全景：OpenSpec 四阶扩展阶梯 · 四类钩子架构横评（v2.4.2）</text>
-  <text class="sub" x="680" y="64" text-anchor="middle">先选对扩展层，再动手写钩子：静态提示 → 声明式检查点 → 宿主进程拦截 → CI 合入红线</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">先选对扩展层，再动手写钩子：静态提示 → 声明式检查点 → 宿主进程拦截（Claude/Codex/DSH） → CI 合入红线</text>
 
   <!-- ==================== PART 1: 4-LEVEL EXTENSION LADDER ==================== -->
   <rect class="panel" x="32" y="84" width="1296" height="266" rx="14"/>
@@ -82,7 +82,7 @@
   <rect x="1028" y="128" width="280" height="204" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
   <rect x="1028" y="128" width="280" height="36" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
   <text class="card-h" x="1044" y="151" fill="#991b1b">L4 · 宿主 Hooks &amp; CI 红线</text>
-  <text class="mono-h" x="1044" y="186" fill="#991b1b">Host Hooks / Git / CI</text>
+  <text class="mono-h" x="1044" y="186" fill="#991b1b">Claude / Codex / DSH / CI</text>
   <text class="body" x="1044" y="210">· 宿主进程或流水线直跑脚本</text>
   <text class="body" x="1044" y="232">· 非零退出码物理阻断操作</text>
   <text class="muted" x="1044" y="264">适合：密钥扫描、禁写保护目录、</text>
@@ -92,7 +92,7 @@
 
   <!-- ==================== PART 2: 4 HOOK FAMILIES COMPARISON ==================== -->
   <rect class="panel" x="32" y="368" width="1296" height="330" rx="14"/>
-  <text class="band-h" x="52" y="396">Part 2 · 四类常见「钩子」机制横评：OpenSpec lifecycle vs Claude Code vs Codex/宿主 vs Git/CI</text>
+  <text class="band-h" x="52" y="396">Part 2 · 四类常见「钩子」机制横评：OpenSpec lifecycle vs Claude Code vs Codex &amp; DSH vs Git/CI</text>
 
   <!-- Col 1: OpenSpec lifecycle -->
   <rect x="52" y="414" width="300" height="266" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
@@ -115,26 +115,26 @@
   <text class="body" x="386" y="474">· 位置：.claude/settings.json</text>
   <text class="body" x="386" y="498">· 粒度：工具调用与会话事件</text>
   <text class="mono" x="386" y="520" fill="#1d4ed8">  PreToolUse / PostToolUse / Stop</text>
-  <text class="body" x="386" y="544">· 跨工具：✕ Claude Code 专属</text>
+  <text class="body" x="386" y="544">· 跨工具：✕ Claude 专属（DSH可桥接）</text>
   <text class="body" x="386" y="568">· 执行者：Claude 宿主进程跑脚本</text>
-  <text class="body" x="386" y="592">· 阻断力：Hard（退出码硬拦截）</text>
+  <text class="body" x="386" y="592">· 阻断力：Hard（非零退出码拦截）</text>
   <rect x="384" y="612" width="272" height="54" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="1.2"/>
   <text class="muted" x="396" y="633" fill="#1e3a8a">强项：写前守卫、保存后自动 Lint</text>
   <text class="muted" x="396" y="652" fill="#1d4ed8">局限：不懂 OpenSpec change 阶段</text>
 
-  <!-- Col 3: Codex / Other Agent Hooks -->
+  <!-- Col 3: Codex & DSH Hooks -->
   <rect x="688" y="414" width="300" height="266" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
   <rect x="688" y="414" width="300" height="36" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-  <text class="card-h" x="704" y="437" fill="#4c1d95">③ Codex / 其他宿主 Hooks</text>
-  <text class="body" x="704" y="474">· 位置：各宿主配置 / sandbox</text>
-  <text class="body" x="704" y="498">· 粒度：命令审批、沙箱与工具事件</text>
-  <text class="mono" x="704" y="520" fill="#5b21b6">  approval / sandbox / host hooks</text>
-  <text class="body" x="704" y="544">· 跨工具：✕ 随各宿主能力而异</text>
-  <text class="body" x="704" y="568">· 执行者：对应 Agent 宿主进程</text>
-  <text class="body" x="704" y="592">· 阻断力：Hard（OS/权限层守门）</text>
+  <text class="card-h" x="704" y="437" fill="#4c1d95">③ Codex 与 DSH 宿主 Hooks</text>
+  <text class="mono" x="704" y="474" fill="#5b21b6">· Codex: .codex/hooks.json</text>
+  <text class="body" x="704" y="496">  exit 2 阻断 + /hooks 哈希信任</text>
+  <text class="mono" x="704" y="520" fill="#0f766e">· DSH: cordis.patch.yml</text>
+  <text class="body" x="704" y="542">  支持 dsh-hooks-claude / codex</text>
+  <text class="body" x="704" y="568">· 执行者：对应宿主进程与沙箱层</text>
+  <text class="body" x="704" y="592">· 阻断力：Hard（权限与脚本拦截）</text>
   <rect x="702" y="612" width="272" height="54" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.2"/>
-  <text class="muted" x="714" y="633" fill="#4c1d95">强项：本机命令审批与文件系统隔离</text>
-  <text class="muted" x="714" y="652" fill="#5b21b6">与 OpenSpec lifecycle 权限正交叠加</text>
+  <text class="muted" x="714" y="633" fill="#4c1d95">DSH 可直接桥接复用团队已有</text>
+  <text class="muted" x="714" y="652" fill="#5b21b6">Claude/Codex Hooks，零重复维护</text>
 
   <!-- Col 4: Git Hooks & CI -->
   <rect x="1006" y="414" width="302" height="266" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>

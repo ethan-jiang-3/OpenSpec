@@ -134,7 +134,7 @@
 
   <rect x="52" y="556" width="596" height="70" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
   <text class="card-h" x="68" y="580" fill="#0f172a">① 故障隔离：AST 剥离顶层 lifecycle: 块</text>
-  <text class="body" x="68" y="604">lifecycle: 写错绝不破坏 list / status / instructions &lt;artifact&gt; / validate --changes|--specs。</text>
+  <text class="body" x="68" y="604">lifecycle: 写错不破坏 list / status / instructions &lt;artifact&gt; / 单项 validate。</text>
 
   <rect x="52" y="636" width="596" height="66" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
   <text class="card-h" x="68" y="658" fill="#991b1b">② 三处严格 Fail-Closed 入口（遇错立即报错/吐 lifecycleError）</text>
@@ -142,7 +142,7 @@
 
   <rect x="52" y="712" width="596" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
   <text class="card-h" x="68" y="736" fill="#991b1b">③ 刻意拒绝的未来键（防静默忽略）</text>
-  <text class="body" x="68" y="760" fill="#7f1d1d">· policy: block → 报错 "not supported yet"  ·  command: → 报错未知键（无内置 shell runner）</text>
+  <text class="body" x="68" y="760" fill="#7f1d1d">· policy: 报 "not supported yet" · command: 报未知键（零子进程）</text>
 
   <!-- Right Card: Multi-Repo Store & Presets Composition -->
   <rect x="692" y="502" width="636" height="296" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>

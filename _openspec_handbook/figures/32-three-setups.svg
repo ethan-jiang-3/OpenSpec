@@ -33,8 +33,8 @@
   <text class="code" x="112" y="272">├── config.yaml</text>
   <text class="code" x="112" y="296">├── specs/</text>
   <text class="code" x="112" y="320">└── changes/</text>
-  <rect x="70" y="352" width="132" height="26" rx="13" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2"/>
-  <text class="badge" x="86" y="370" fill="#166534">openspec init 的结果</text>
+  <rect x="70" y="352" width="154" height="26" rx="13" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="badge" x="147" y="370" text-anchor="middle" fill="#166534">openspec init 的结果</text>
   <text class="hint" x="70" y="412">绝大多数项目停在这里。</text>
   <text class="hint" x="70" y="434">没有 store，也没有 preset，</text>
   <text class="hint" x="70" y="456">所有多仓配置都可以不看。</text>

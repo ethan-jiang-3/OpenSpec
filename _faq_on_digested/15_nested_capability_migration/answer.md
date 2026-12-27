@@ -479,9 +479,9 @@ Active deltas, catalog, config.yaml, and AGENTS.md updated to match."
 - [`../../_digested/mechanisms/03-spec-model.md`](../../_digested/mechanisms/03-spec-model.md) — parser/schema/validator 分工、recursive discovery
 
 ### Handbook
-- [`../../_openspec_handbook/26-高级-治理边界与漂移维护.md`](../../_openspec_handbook/26-高级-治理边界与漂移维护.md) — capability 身份、catalog、rebaseline
-- [`../../_openspec_handbook/21-高级-架构边界与约束归位.md`](../../_openspec_handbook/21-高级-架构边界与约束归位.md) — config/specs/changes 三层分工
-- [`../../_openspec_handbook/22-高级-config-yaml-怎么写到真正好用.md`](../../_openspec_handbook/22-高级-config-yaml-怎么写到真正好用.md) — config 字段路由、强规则写法
+- [`../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移.md`](../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移.md) — capability 身份、catalog、rebaseline
+- [`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md) — config/specs/changes 三层分工
+- [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) — config 字段路由、强规则写法
 
 ### 上游
 - [Issue #1459](https://github.com/Fission-AI/OpenSpec/issues/1459) — nested path 的 agent-facing guidance 仍为 open
