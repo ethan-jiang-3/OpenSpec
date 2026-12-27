@@ -90,7 +90,7 @@
 | `system/03-planning-home-与-store-模型.md` | 已迁出，仅保留兼容跳转表 |
 | `mechanisms/01-store-模型与仓库协同.md` | 已迁出，仅保留兼容跳转表 |
 | [`_faq_on_digested/19_multi-repo-in-practice/`](../../_faq_on_digested/19_multi-repo-in-practice/answer.md) | 实战落地方方面面的 FAQ（选型、Git 协同、多 Agent 并行、排错） |
-| [`_openspec_handbook/24-高级-多仓协作.md`](../../_openspec_handbook/24-高级-多仓协作.md) | 用户手册侧的操作主章；底层机制口径以本系列为准 |
+| [`_openspec_handbook/25-高级-多仓协作.md`](../../_openspec_handbook/25-高级-多仓协作.md) | 用户手册侧的操作主章；底层机制口径以本系列为准 |
 
 ---
 

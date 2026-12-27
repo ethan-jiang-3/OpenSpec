@@ -1,11 +1,11 @@
-# 23 · 高级：`config.yaml` 怎么写到真正好用
+# 22 · 高级：`config.yaml` 怎么写到真正好用
 
 > 到了这一步，问题已经不是“全局约束该放哪”，而是更现实的一层：
 > **就算我知道它们该放进 `openspec/config.yaml`，到底该怎么写，才不会写成一堆“正确但无用”的空话？**
 
-> **配置路由速记**：`context` 进入所有 artifact instructions 与 Create / Apply / Archive；`rules.<artifact>` 只进入同名 artifact；Apply / Archive 专属的短稳定提示写进 `operations.{apply,archive}.guidance`；需要在 `create` / `apply` / `archive` 前后按序触发的命名检查点动作写进 `lifecycle.{actions,triggers}`。`openspec init --language` 只是创建新 config 时写入语言 `context` 的快捷入口。
+> **配置路由速记**：`context` 进入所有 artifact instructions 与 Create / Apply / Archive；`rules.<artifact>` 只进入同名 artifact；Apply / Archive 专属的短稳定提示写进 `operations.{apply,archive}.guidance`；需要在 `create` / `apply` / `archive` 前后按序触发的命名检查点动作写进 `lifecycle.{actions,triggers}`（完整工作流钩子体系见 [23 · 工作流钩子与扩展注入](23-高级-工作流钩子与扩展注入.md)）。`openspec init --language` 只是创建新 config 时写入语言 `context` 的快捷入口。
 
-本章聚焦 **`openspec/config.yaml` 的写法心法（弱→强改写）、5 类消费者路由、可复制 YAML 范本与验证闭环**；10 个顶层字段的解析器宽严差异、边界值与易错对照参考卡统一维护在 [`_faq_on_digested/13` · `config.yaml` 顶级字段全览与写法指南](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；若还不确定某条信息是否该进入项目层，先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
+本章聚焦 **`openspec/config.yaml` 的写法心法（弱→强改写）、5 类消费者路由、可复制 YAML 范本与验证闭环**；10 个顶层字段的解析器宽严差异、边界值与易错对照参考卡统一维护在 [`_faq_on_digested/13` · `config.yaml` 顶级字段全览与写法指南](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；若还不确定某条信息是否该进入项目层，先看 [21 · 架构边界与约束归位](21-高级-架构边界与约束归位.md)。
 
 ---
 
@@ -83,9 +83,9 @@ CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.y
 | `rules` | `Record<artifactId, string[]>` | 否 | 按 artifact ID 精确分流，仅注入同名 artifact 的生成指令（文本模式包裹在 `<rules>` 中）；所有可用 schema 都不认识的 key 会告警 |
 | `operations` | `{ apply?: { guidance?: string[] }, archive?: { guidance?: string[] } }` | 否 | 仅支持 `apply` 与 `archive`，各自的 `guidance` 分别注入 `instructions apply` 与 `instructions archive`（`instructions create` 没有 `operationGuidance`） |
 | `lifecycle` | `{ actions?: Record<kebabId, { title?, description?, instructions }>, triggers?: Array<{ on, action, mode }> }` | 否 | 由独立严格解析器读取，按检查点注入 `instructions create` / `apply` / `archive`（`/openspec-verify-change` 显式忽略），由 `openspec lifecycle actions` 与 `openspec validate --all` 严格校验；pointer-only 仓库禁止本地声明 |
-| `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions <artifact>` / `instructions apply` 组装引用索引（`instructions create` 与 `instructions archive` 不返回 `references`，详见 [24](24-高级-多仓协作.md)） |
-| `store` | `string \| { id: string, checkout?: 'shared' \| 'dedicated' }` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store（支持 `checkout: dedicated` 为每个 worktree 绑定独立 checkout）；本地已有规划目录时忽略并告警（详见 [24](24-高级-多仓协作.md)） |
-| `presets` | `Array<{ repo, sha, use } \| { path, use }>` | 否 | 声明 link 哪些 preset collection。**严格读取**：结构/URL/sha/路径任一不合法即报错，不像其它字段那样「警告并丢弃」；pointer-only 仓同样禁止本地声明，且值无法来自 preset 自身（preset 不能 link preset）。详见 [24](24-高级-多仓协作.md) |
+| `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions <artifact>` / `instructions apply` 组装引用索引（`instructions create` 与 `instructions archive` 不返回 `references`，详见 [25](25-高级-多仓协作.md)） |
+| `store` | `string \| { id: string, checkout?: 'shared' \| 'dedicated' }` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store（支持 `checkout: dedicated` 为每个 worktree 绑定独立 checkout）；本地已有规划目录时忽略并告警（详见 [25](25-高级-多仓协作.md)） |
+| `presets` | `Array<{ repo, sha, use } \| { path, use }>` | 否 | 声明 link 哪些 preset collection。**严格读取**：结构/URL/sha/路径任一不合法即报错，不像其它字段那样「警告并丢弃」；pointer-only 仓同样禁止本地声明，且值无法来自 preset 自身（preset 不能 link preset）。详见 [25](25-高级-多仓协作.md) |
 | `githubCopilot` | `{ cloudAgent?: boolean }` | 否 | 记录是否生成 GitHub Copilot 云端 coding-agent 工作流与 agent 文件（需配合仓库内 `project` 技能作用域） |
 | `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 存放作用域；在真实规划仓运行 `openspec init --scope project`（且安装至少一个工具、非 pointer-only 的 `integrationsOnly` 场景）时自动写入 `skillsScope: project`，fresh checkout 即使尚无技能文件也会被 `init` 与 `update` 共同识别，不再重复询问 |
 
@@ -97,7 +97,7 @@ CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.y
 
 `config.yaml` 不是所有阶段共享的万能 prompt；把正确内容放进错误 consumer，效果等价于没写。
 
-![config.yaml 10 顶层字段与 5 消费者路由](figures/23-config-injection-map.svg)
+![config.yaml 10 顶层字段与 5 消费者路由](figures/22-config-injection-map.svg)
 
 | 阶段 / 消费者 | 自动拿到什么 | 关键边界 |
 |---------------|--------------|----------|
@@ -409,96 +409,18 @@ operations:
 
 ---
 
-## `lifecycle` 到底怎么写（工作流检查点动作）
+## 四路分流与 `lifecycle:` 入口：别把提示层和钩子层写串
 
-如果某条团队纪律需要**绑定到具体工作流检查点**（创建前/后、实施前/后、归档前/后），并要求按声明顺序执行、明确区分“先征求用户确认（`suggest`）”还是“在常规权限内直接执行（`auto`）”，就写进 `lifecycle:`。
-
-### 一份可直接复制的 BuildFlow `lifecycle:` 配置
-
-```yaml
-lifecycle:
-  actions:
-    link-project-ticket:
-      title: 关联 BuildFlow 工单
-      description: 在建好 change 目录后，询问是否把本次 change 关联到对应工程工单。
-      instructions: |
-        Ask the user for the BuildFlow ticket ID if not already provided.
-        Record it in the change's .openspec.yaml under an `x-ticket` key without dropping existing keys.
-    check-approval-scope:
-      title: 核查审批与审计边界
-      description: 实施代码前确认审批权限与审计事件要求已对齐。
-      instructions: |
-        Before editing code, verify whether the change touches approval transitions or audit logs.
-        If so, confirm the affected authorization checks and append-only audit tests are listed in tasks.md.
-    draft-release-note:
-      title: 起草发布变更摘要
-      description: 归档完成后整理面向项目经理与监理的简短变更说明。
-      instructions: |
-        Summarize the archived user-visible changes in 3-5 bullet points for the BuildFlow release log.
-    security-signoff-check:
-      title: 安全评审复核（自定义 hook 示例）
-      description: 供外部编排器或自定义技能在安全评审节点查询。
-      instructions: |
-        Verify threat-model checklist items and attach sign-off notes before release.
-
-  triggers:
-    - on: change.create.completed
-      action: link-project-ticket
-      mode: suggest
-    - on: change.apply.before
-      action: check-approval-scope
-      mode: auto
-    - on: change.archive.completed
-      action: draft-release-note
-      mode: suggest
-    - on: custom.security-review.completed
-      action: security-signoff-check
-      mode: suggest
-```
-
-**字段要点**：
-
-- `actions.<kebab-id>`：键名必须是 kebab-case（如 `check-approval-scope`）。`instructions` 为必填非空字符串；`title`（缺省回退为动作 ID）与 `description` 为可选非空字符串。
-- `triggers[]`：按列表顺序生效。每条必须包含 `on`（hook 名）、`action`（引用 `actions` 中已定义的 ID）、`mode`（仅支持 `suggest` 或 `auto`）。
-- **`custom.*` 自定义 hook**：`on` 除 6 个内置 hook 外，还支持 `custom.<segment>(.<segment>)*`（每段均为 kebab-case，如 `custom.security-review.completed`）。内置技能不会自动调用 `custom.*`，但外部编排器或自定义技能可通过 `openspec lifecycle actions --at custom.security-review.completed --json` 按需查询。
-
-### 四路分流表：别把 `lifecycle` 和其他三层写串
+很多团队写到后期，容易把 `context`、`rules`、`operations` 与 `lifecycle:` 混在一起乱塞。先用下面这张**四路分流表**钉死分工：
 
 | 字段 | 谁消费 / 消费时机 | 区分前后检查点与交互模式？ | 最适合写什么 | 边界提醒 |
 |------|-------------------|----------------------------|--------------|----------|
-| `context` | 所有 artifact instructions + `create` / `apply` / `archive` | 否（始终注入） | 技术栈、领域背景、质量重心、语言要求 | 上限 50 KB；不放临时任务或全量 spec 列表 |
+| `context` | 所有 artifact instructions + `create` / `apply` / `archive` | 否（始终注入） | 领域定位、质量重心、兼容底线、语言要求 | 上限 50 KB；不放代码可读出的技术栈、临时任务或全量 spec 列表 |
 | `rules.<artifact>` | 仅同名 artifact 的 `instructions <artifact>` | 否（按 artifact ID 静态分流） | 单类文档的写作与审查约束（如 `rules.specs` 要求 unhappy path） | `apply` 不收 `rules.tasks`；未加引号的 `": "` 会丢弃整组 rules |
 | `operations.{apply,archive}.guidance` | `instructions apply` / `instructions archive` | 否（轻量静态提示） | 实施或归档时的简短通用提醒（如“标完成前跑相关测试”） | 仅支持 `apply` 与 `archive`，**不支持 `create` 或 `explore`** |
-| `lifecycle.{actions,triggers}` | `instructions create` / `apply` / `archive`（`verify` 显式忽略） | **是**（`before` / `completed` + 顺序 + `suggest` / `auto`） | 需在特定节点按序执行的命名动作（建单后关联工单、实施前核查边界、归档后起草摘要） | 仍属 prompt 级 agent 指导，CLI 从不跑脚本；硬红线仍归 tests / lint / CI |
+| `lifecycle.{actions,triggers}` | `instructions create` / `apply` / `archive`（`verify` 显式忽略） | **是**（`before` / `completed` + 顺序 + `suggest` / `auto`） | 需在特定节点按序执行的命名动作（建单关联工单、实施前核查边界、归档后起草摘要及 `custom.*`） | 独立严格 fail-closed 解析，pointer-only 仓禁止声明；CLI 从不跑脚本，硬红线仍归 tests / 宿主 Hooks / CI |
 
-### 精确检查点时机与执行边界
-
-6 个内置检查点分别为 `change.create.before`、`change.create.completed`、`change.apply.before`、`change.apply.completed`、`change.archive.before`、`change.archive.completed`。落地时务必记住六条精确契约：
-
-1. **`change.create.completed` 发生在规划文档落盘之前**：它在 `openspec new change` 成功后立刻触发一次，此时**还没有写入任何 planning artifact**；如果用户在继续一个既有 change，则 `change.create.before` 与 `change.create.completed` 都会被跳过。
-2. **`apply` 的状态分流与单任务重跑例外**：遇到 `lifecycleError` 时立刻停步；change 处于 `blocked` 时跳过全部 `lifecycle` 钩子；处于 `ready` 时在开始实施前触发一次 `change.apply.before`；若进入时任务已 `all_done`，跳过 `before`、读完 `contextFiles` 后直接触发一次 `change.apply.completed`；**针对单个任务重跑（per-task rerun）时忽略 `lifecycle` 与 `lifecycleError`**；实施中途暂停（`pause`）永不触发 `completed`。
-3. **`archive` 钩子与是否同步 spec 无关**：遇到 `lifecycleError` 时立刻停步；`change.archive.before` 在完成“是否同步 spec”的确认停顿之后触发一次——**无论用户选择同步还是跳过同步都会触发**；`change.archive.completed` 在 `mv` 把目录移入 `archive/` 后触发一次（同样与是否同步无关）。处于维护模式的终端 CLI `openspec archive` 不消费也不执行 `lifecycle`。
-4. **顺序与确认节奏**：同一检查点下多个动作按 `triggers` 声明顺序执行。`suggest` 会先展示 `title` 与 `description`，停下来等待用户回答，未获同意前不继续后续动作也不改任何文件；`auto` 无需再次询问即可按 `instructions` 执行，但仍受宿主常规工具权限约束。
-5. **`/openspec-verify-change` 显式忽略 `lifecycle`**：verify 虽然调用 `openspec instructions apply --json` 读取规划上下文，但明确忽略 `lifecycle` 与 `lifecycleError`，绝不触发 Apply 生命周期动作。
-6. **CLI 永不替你跑动作**：`openspec lifecycle actions` 与 `openspec instructions {create,apply,archive}` 均为只读解析/投递命令，真正执行的是宿主 coding agent 或外层编排器。
-
-### 独立严格校验（fail-closed）契约
-
-`lifecycle:` 的解析与校验刻意采用故障隔离 + 严格 fail-closed 策略：
-
-- **故障隔离**：弹性配置解析器会先把顶层 `lifecycle:` 节点剥离出去，因此 `lifecycle:` 写错字段、重复键或坏 YAML 别名**不会破坏** `openspec list`、`status`、`instructions <artifact>`、`validate --changes`、`validate --specs` 或单项 `validate <item>`。
-- **三处严格 fail-closed 入口**：
-  1. `openspec lifecycle actions [--at <hook>] [--store <id>] [--json]`：只读列出并严格校验当前 root 的 `lifecycle:` 配置，非法时报错并给出修复指引。
-  2. `openspec validate --all`：当配置了 `lifecycle:`（或在 pointer-only 仓非法声明了 `lifecycle:`）时，会额外输出一条 `type: "config", id: "lifecycle"` 的校验项；`--changes`、`--specs`、`--archived` 与单项 `openspec validate <item>` 会跳过该项，避免局部校验被阻塞。
-  3. `openspec instructions create|apply|archive`：遇到非法配置时返回 `lifecycleError`（含 `message`、`issues`、`fix`）；所有消费它们的内置工作流技能见到 `lifecycleError` 都会立即报告问题并停在创建文件、修改代码或同步归档之前。
-- **会被严格拒绝的典型写法**：
-  - 在 trigger 上写 `policy:`（明确报错提示尚未支持，仅允许 `mode: suggest | auto`）；
-  - 非 kebab-case 的 action ID 或 `custom.` hook 分段；
-  - `lifecycle`、`actions.<id>` 或 `triggers[i]` 下的任何未知键；
-  - `lifecycle:` 内部任意位置的重复键（包括重复顶层 `lifecycle:` 块或重复 action ID）；
-  - 重复的 `(on, action)` trigger 组合；
-  - 缺少非空 `instructions`、`trigger.action` 指向未定义动作、或缺少/非法 `mode`；
-  - **在 pointer-only 仓库（`store: <id>`）本地声明 `lifecycle:`**：Store 自己的 `openspec/config.yaml` 是唯一权威，不做 repo + store 合并，本地声明会被直接判错并要求移入 Store 配置。
+> **要往工作流节点注入钩子与回调？** 6 个内置检查点（`change.{create,apply,archive}.{before,completed}`）与 `custom.*` 的精确触发边界、fail-closed 校验清单、多仓 Store/Presets 合并规则，以及与 **Claude Code / Codex 宿主 Hooks** 的架构横评与双层组合方案，集中维护在下一章 **[23 · 工作流钩子与扩展注入](23-高级-工作流钩子与扩展注入.md)**。
 
 ---
 
@@ -632,7 +554,7 @@ rules:
 
 不是所有项目都要写满全套 `rules` 与 `lifecycle`：
 
-- **适合收紧（重配置）**：审批/权限敏感系统、对外 API 契约平台、高审计合规系统、多人并行维护大量 change 的中大型仓库——直接参考上文 [BuildFlow 强配置](#强配置buildflow-基准范本) 与 [`lifecycle:` 范本](#一份可直接复制的-buildflow-lifecycle-配置)。
+- **适合收紧（重配置）**：审批/权限敏感系统、对外 API 契约平台、高审计合规系统、多人并行维护大量 change 的中大型仓库——直接参考上文 [BuildFlow 强配置](#强配置buildflow-基准范本) 与 [23 · 工作流钩子与扩展注入](23-高级-工作流钩子与扩展注入.md) 中的 `lifecycle:` 范本。
 - **适合轻量**：早期探索性原型、单人快速迭代工具、短生命周期内部产品。但**轻量不等于空洞**，哪怕只有十来行也要写实：
 
 ```yaml

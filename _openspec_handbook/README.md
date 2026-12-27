@@ -10,7 +10,7 @@
 
 术语上先记住一点：`openspec` 是终端 CLI 与文件状态机制；`/openspec-*`（Claude Code、Cursor、Zed 等）与 `$openspec-*`（Codex）是宿主里调用工作流 **skill**（技能）的写法，非空 profile 另自动附带统一入口 `/openspec`（`$openspec`）。1.x 时代的 `/opsx:*` 命令文件已在 2.0 移除，详见 [99 FAQ](99-FAQ-常见问题.md#从-1x-升级到-2x)。
 
-架构配图统一存放在 [`figures/`](figures/) 目录（**20 张架构与决策 SVG 图解**，完整索引见 [`00-index.md`](00-index.md#架构-svg-图解索引figures共-20-张)）。
+架构配图统一存放在 [`figures/`](figures/) 目录（**22 张架构与决策 SVG 图解**，完整索引见 [`00-index.md`](00-index.md#架构-svg-图解索引figures共-22-张)）。
 
 ## 目录结构
 
@@ -21,11 +21,11 @@
 | 10 | `10-中级-把核心概念真正串起来.md` | 建立心智模型：三层模型 + artifact + delta spec |
 | 11 | `11-中级-定位节奏与边界.md` | 定位（brownfield-first）、节奏（Actions, not phases）、四组边界、change 多了之后的三种姿势 |
 | 20 | `20-高级-openspec-的软件开发生命周期思想.md` | SDLC 思想 |
-| 21 | `21-高级-config-schema-与项目边界.md` | 配置和结构边界 |
-| 22 | `22-高级-项目级全局约束到底放哪.md` | 约束层级判断 |
-| 23 | `23-高级-config-yaml-怎么写到真正好用.md` | config 实战写法 |
-| 24 | `24-高级-多仓协作.md` | 多仓协作：store / presets / dedicated checkout |
-| 25 | `25-高级-自定义-schema-创建自己的工作流.md` | 自定义 schema |
+| 21 | `21-高级-架构边界与约束归位.md` | 四对象边界 + 7 槽位约束归位决策树 |
+| 22 | `22-高级-config-yaml-怎么写到真正好用.md` | config 静态配置实战写法与消费者路由 |
+| 23 | `23-高级-工作流钩子与扩展注入.md` | 工作流钩子（`lifecycle:` / `custom.*`）与宿主 Hooks / CI 横评组合 |
+| 24 | `24-高级-自定义-schema-创建自己的工作流.md` | 自定义 schema（改造工作流骨架） |
+| 25 | `25-高级-多仓协作.md` | 多仓协作：store / presets / dedicated checkout |
 | 26 | `26-高级-治理边界与漂移维护.md` | 机器强制什么 + 上下文注入 + capability 身份与漂移维护 |
 | 50 | `50-实战-claude-code-里的-openspec-到底怎么落地.md` | Claude Code 落地 |
 | 51 | `51-实战-从一个真实-change-走完整条主线.md` | brownfield 案例 |
@@ -44,10 +44,10 @@
 2. **已经能用，想真正理解它** → `01 → 10 → 11 → 20 → 21 → 22 → 23 → 26`
 3. **看实战落地** → `50 → 51 → 52 → 53 → 54 → 55`
 4. **研究底层机制** → 读完主线后加 `90`
-5. **跨仓库引用 specs（store，可选）** → `01 → 10 → 21 → 24`
-6. **自定义工作流（创建自己的 schema）** → `21 → 23 → 25`
+5. **跨仓库协作与共享配置（store / presets / dedicated）** → `01 → 10 → 21 → 23 / 24 → 25`
+6. **往工作流注入钩子或自定义骨架（lifecycle / schema）** → `21 → 22 → 23 → 24`
 7. **main specs 很多，想选对要改的合同** → `10 → 26 → 51 / 53 → _digested/spec-driven-capability/`
-8. **想知道它到底强制什么、agent 每次看到多少** → `10 → 22 / 23 → 26 → 25 / _faq_on_digested/18_context-rot-and-direction-drift/`
+8. **想知道它到底强制什么、agent 每次看到多少** → `10 → 21 / 22 → 23 → 26 → 24 / _faq_on_digested/18_context-rot-and-direction-drift/`
 
 完整的版本、术语、命令、图解索引与逐篇文件地图只在 [00-index](00-index.md) 维护；不要依赖章节尾部的跳转来判断阅读顺序。
 

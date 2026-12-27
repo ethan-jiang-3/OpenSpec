@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="820" viewBox="0 0 1360 820" role="img" aria-labelledby="title desc">
+  <title id="title">OpenSpec 6 个内置检查点 + custom.* 运行时触发地图与多仓组合边界（v2.4.2）</title>
+  <desc id="desc">上半部分精确标出 OpenSpec v2.4.2 的 6 个内置 lifecycle 检查点（Create、Apply、Archive 各含 before 与 completed）与 custom.* 扩展槽的真实触发时机与例外规则（包括 create.completed 发生在写任何 artifact 前、explore 不允许通过钩子写代码、apply 单任务重跑与 verify 显式忽略 lifecycle、archive.before 无论是否 sync 均触发且 suggest 暂停后重核归档目标、bulk-archive 逐 change 触发、CLI openspec archive 不执行 lifecycle）。下半部分左右对照 fail-closed 严格校验隔离机制（含拒绝未支持的 policy 与 command 键）与多仓 Store 指针仓禁写 / Presets 拼接合并规则。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .band-h { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .card-h { font: 700 13.6px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .mono-h { font: 700 12.2px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .mono { font: 500 11.4px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace; }
+    .body { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+    .muted { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .badge-t { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <defs>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#ea580c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="1" y="1" width="1358" height="818" rx="16"/>
+
+  <!-- Header -->
+  <text class="h1" x="680" y="38" text-anchor="middle">lifecycle: 运行时触发地图 · Fail-Closed 校验 · Store &amp; Presets 合并（v2.4.2）</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">6 个内置检查点随 instructions 投递，custom.* 由外部按需查询；校验严格阻断，执行全归调用方</text>
+
+  <!-- ==================== PART 1: RUNTIME CHECKPOINT MAP ==================== -->
+  <rect class="panel" x="32" y="84" width="1296" height="398" rx="14"/>
+  <text class="band-h" x="52" y="112">Part 1 · 6 个内置检查点 + custom.* 运行时精确触发与例外规则</text>
+
+  <!-- Stage 1: Create -->
+  <rect x="52" y="128" width="298" height="334" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="52" y="128" width="298" height="36" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="card-h" x="68" y="151" fill="#1e40af">① Create（instructions create）</text>
+  <text class="muted" x="68" y="182">消费：new / propose / ff / explore / onboard</text>
+
+  <rect x="66" y="194" width="270" height="44" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.3"/>
+  <text class="mono-h" x="78" y="213" fill="#1e40af">change.create.before</text>
+  <text class="muted" x="78" y="230">openspec new change 建目录前触发一次</text>
+
+  <text class="mono" x="201" y="255" text-anchor="middle" fill="#2563eb">↓ openspec new change ↓</text>
+
+  <rect x="66" y="264" width="270" height="44" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.3"/>
+  <text class="mono-h" x="78" y="283" fill="#1e40af">change.create.completed</text>
+  <text class="muted" x="78" y="300">目录建完、写任何规划 artifact 之前触发</text>
+
+  <rect x="66" y="320" width="270" height="128" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text class="badge-t" x="78" y="340" fill="#1e3a8a">精确边界：</text>
+  <text class="body" x="78" y="362">· 继续既有 change 时两者均跳过</text>
+  <text class="body" x="78" y="384">· 建目录失败绝不触发 completed</text>
+  <text class="body" x="78" y="406">· explore 中钩子仍禁写业务代码</text>
+  <text class="muted" x="78" y="432">旧 CLI 缺 root 回退 list --json 无钩子</text>
+
+  <!-- Stage 2: Apply -->
+  <rect x="370" y="128" width="298" height="334" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="370" y="128" width="298" height="36" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="card-h" x="386" y="151" fill="#14532d">② Apply（instructions apply）</text>
+  <text class="muted" x="386" y="182">消费：apply（verify 显式忽略）</text>
+
+  <rect x="384" y="194" width="270" height="44" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.3"/>
+  <text class="mono-h" x="396" y="213" fill="#14532d">change.apply.before</text>
+  <text class="muted" x="396" y="230">Step 3 首次 ready 改代码前触发一次</text>
+
+  <text class="mono" x="519" y="255" text-anchor="middle" fill="#16a34a">↓ 逐项实现并勾选 [x] ↓</text>
+
+  <rect x="384" y="264" width="270" height="44" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.3"/>
+  <text class="mono-h" x="396" y="283" fill="#14532d">change.apply.completed</text>
+  <text class="muted" x="396" y="300">all_done（或无追踪完成且非 pause）后</text>
+
+  <rect x="384" y="320" width="270" height="128" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="badge-t" x="396" y="340" fill="#14532d">精确边界：</text>
+  <text class="body" x="396" y="362">· blocked / 中途 pause 不触 completed</text>
+  <text class="body" x="396" y="384">· 已 all_done 跳 before 读文后跑完成</text>
+  <text class="body" x="396" y="406">· 单任务重跑忽略 lifecycle / Error</text>
+  <text class="muted" x="396" y="432" fill="#991b1b">verify 显式忽略 lifecycle &amp; Error！</text>
+
+  <!-- Stage 3: Archive -->
+  <rect x="688" y="128" width="298" height="334" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="688" y="128" width="298" height="36" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text class="card-h" x="704" y="151" fill="#9a3412">③ Archive（instructions archive）</text>
+  <text class="muted" x="704" y="182">消费：archive / bulk-archive</text>
+
+  <rect x="702" y="194" width="270" height="44" rx="8" fill="#ffffff" stroke="#fb923c" stroke-width="1.3"/>
+  <text class="mono-h" x="714" y="213" fill="#9a3412">change.archive.before</text>
+  <text class="muted" x="714" y="230">同步确认停顿后、写主 spec / mv 前</text>
+
+  <text class="mono" x="837" y="255" text-anchor="middle" fill="#ea580c">↓ 可选 sync-specs + mv 归档 ↓</text>
+
+  <rect x="702" y="264" width="270" height="44" rx="8" fill="#ffffff" stroke="#fb923c" stroke-width="1.3"/>
+  <text class="mono-h" x="714" y="283" fill="#9a3412">change.archive.completed</text>
+  <text class="muted" x="714" y="300">目录成功移入 changes/archive/ 之后</text>
+
+  <rect x="702" y="320" width="270" height="128" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+  <text class="badge-t" x="714" y="340" fill="#9a3412">精确边界：</text>
+  <text class="body" x="714" y="362">· 无论是否 sync，前后钩子均触发</text>
+  <text class="body" x="714" y="384">· before 若暂停，恢复须重核目标</text>
+  <text class="body" x="714" y="406">· bulk-archive 按 change 逐个触发</text>
+  <text class="muted" x="714" y="432" fill="#991b1b">CLI openspec archive 不执行钩子！</text>
+
+  <!-- Stage 4: custom.* -->
+  <rect x="1006" y="128" width="302" height="334" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,3"/>
+  <rect x="1006" y="128" width="302" height="36" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="card-h" x="1022" y="151" fill="#4c1d95">★ custom.&lt;kebab&gt; 自定义扩展槽</text>
+  <text class="muted" x="1022" y="182">消费：自定义 Schema / 技能 / 编排器</text>
+
+  <rect x="1020" y="194" width="274" height="62" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.3"/>
+  <text class="mono-h" x="1032" y="215" fill="#4c1d95">命名格式（逐段 kebab-case）</text>
+  <text class="mono" x="1032" y="238" fill="#5b21b6">custom.security-review.completed</text>
+
+  <rect x="1020" y="268" width="274" height="68" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.3"/>
+  <text class="mono-h" x="1032" y="289" fill="#4c1d95">只读查询接口（绝不代跑）</text>
+  <text class="mono" x="1032" y="311" fill="#5b21b6">openspec lifecycle actions</text>
+  <text class="mono" x="1032" y="328" fill="#5b21b6">  --at custom.&lt;hook&gt; --json</text>
+
+  <rect x="1020" y="348" width="274" height="100" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+  <text class="badge-t" x="1032" y="368" fill="#4c1d95">解耦价值：</text>
+  <text class="body" x="1032" y="390">· 内置技能不会主动调用 custom.*</text>
+  <text class="body" x="1032" y="412">· Schema 管骨架，lifecycle 挂动作</text>
+  <text class="muted" x="1032" y="436">同一套 Schema 适配不同项目审批流</text>
+
+  <!-- ==================== PART 2: FAIL-CLOSED & MULTI-REPO COMPOSITION ==================== -->
+  <!-- Left Card: Fail-Closed Validation & Reserved Future Keys -->
+  <rect x="32" y="502" width="636" height="296" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <rect x="32" y="502" width="636" height="38" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text class="band-h" x="52" y="526" fill="#991b1b">Part 2A · 故障隔离 + 严格 Fail-Closed 校验与未支持键边界</text>
+
+  <rect x="52" y="556" width="596" height="70" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
+  <text class="card-h" x="68" y="580" fill="#0f172a">① 故障隔离：AST 剥离顶层 lifecycle: 块</text>
+  <text class="body" x="68" y="604">lifecycle: 写错绝不破坏 list / status / instructions &lt;artifact&gt; / validate --changes|--specs。</text>
+
+  <rect x="52" y="636" width="596" height="66" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text class="card-h" x="68" y="658" fill="#991b1b">② 三处严格 Fail-Closed 入口（遇错立即报错/吐 lifecycleError）</text>
+  <text class="mono" x="68" y="682" fill="#7f1d1d">lifecycle actions · validate --all · instructions create|apply|archive</text>
+
+  <rect x="52" y="712" width="596" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text class="card-h" x="68" y="736" fill="#991b1b">③ 刻意拒绝的未来键（防静默忽略）</text>
+  <text class="body" x="68" y="760" fill="#7f1d1d">· policy: block → 报错 "not supported yet"  ·  command: → 报错未知键（无内置 shell runner）</text>
+
+  <!-- Right Card: Multi-Repo Store & Presets Composition -->
+  <rect x="692" y="502" width="636" height="296" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="692" y="502" width="636" height="38" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text class="band-h" x="712" y="526" fill="#4c1d95">Part 2B · 多仓组合规则：Store 指针仓红线 &amp; Presets 拼接顺序</text>
+
+  <rect x="712" y="556" width="596" height="96" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="card-h" x="728" y="580" fill="#991b1b">① Store 外置规划根：绝不做 repo + store 合并</text>
+  <text class="body" x="728" y="604">· 仅读取最终解析出的 Store 自身 openspec/config.yaml</text>
+  <text class="body" x="728" y="626">· 在 pointer-only 代码仓写 lifecycle: → 直接 fail-closed 报错并要求迁入 Store</text>
+  <text class="mono" x="728" y="644" fill="#5b21b6">  查询命令：openspec lifecycle actions --store &lt;id&gt; --json</text>
+
+  <rect x="712" y="664" width="596" height="118" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text class="card-h" x="728" y="688" fill="#4c1d95">② Presets 跨仓复用：Preset 在前 + 项目在后拼接</text>
+  <text class="body" x="728" y="712">· actions 合并，triggers 按 [ ...preset.triggers, ...project.triggers ] 顺序触发</text>
+  <text class="body" x="728" y="736" fill="#991b1b">· 同名 action ID 直接 fail-closed 报错（内容完全相同也不允许静默覆盖）</text>
+  <text class="muted" x="728" y="762">openspec lifecycle actions --json 会同步附带所有已 link presets 的钩子与错误明细</text>
+</svg>

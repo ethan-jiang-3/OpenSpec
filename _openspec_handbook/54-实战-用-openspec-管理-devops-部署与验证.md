@@ -238,7 +238,7 @@ lifecycle:
       mode: suggest
 ```
 
-落地 `lifecycle:` 必须认清四条边界：
+落地 `lifecycle:` 必须认清四条边界（完整检查点触发地图、Store/Presets 合并与宿主 Hooks 横评见 [23 · 工作流钩子与扩展注入](23-高级-工作流钩子与扩展注入.md)）：
 
 1. **OpenSpec CLI 只解析与校验，不执行任何外部命令**：CLI 不会起子进程跑部署脚本，也不会调用发布平台；它只严格校验 `lifecycle:` 结构、按 hook 解析出动作清单并交付给调用方 coding agent 或外部编排器。
 2. **`suggest` 与 `auto` 的明确语义**：`mode: suggest` 要求 agent 展示 `title` 与 `description` 后**停下来等待用户明确确认**，获准前不得继续执行或修改文件；`mode: auto` 允许 agent 在自身正常工具权限约束下直接按 `instructions` 执行（例如只读核查）。

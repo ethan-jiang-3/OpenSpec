@@ -249,14 +249,14 @@ git commit -m "Rebaseline approvals/decision delta against approval delegation"
 
 - **优先用 `/openspec-archive-change` 归档**：多人改同一 capability 时，优先使用工作流技能 `/openspec-archive-change`（由 agent 做语义合并并执行 `change.archive.before` / `change.archive.completed` 检查点），而不要依赖处于维护模式的终端 CLI `openspec archive`。若需按顺序收尾多条已完成且有局部重叠的 change，可启用 custom profile 的 `/openspec-bulk-archive-change`，它会先核对代码库实际落地状态再逐条合并与触发检查点。
 - **能力退役（retire）与在途修改冲突**：若某条 PR 要退役整个 capability，必须先盘点同 path 的全部 active changes 并完成/取消/重基线，否则在途分支要到归档时才发现目标消失；即使声明了 `retire_capabilities: true`，主 spec 里遗留的 `## Notes` 或未归属段落也会阻止删除，须经团队评审迁出或显式清理。
-- **不要用 symlink 共享 `openspec/specs/` 企图绕开冲突**：符号链接布局不受官方支持（`openspec archive` 会直接拒绝归档符号链接 change 目录），且两人改的仍是同一份文件、反而破坏可追溯性；跨仓库共享正式 spec 请使用 Store（见 [24](24-高级-多仓协作.md) 与 [26](26-高级-治理边界与漂移维护.md)）。
+- **不要用 symlink 共享 `openspec/specs/` 企图绕开冲突**：符号链接布局不受官方支持（`openspec archive` 会直接拒绝归档符号链接 change 目录），且两人改的仍是同一份文件、反而破坏可追溯性；跨仓库共享正式 spec 请使用 Store（见 [25](25-高级-多仓协作.md) 与 [26](26-高级-治理边界与漂移维护.md)）。
 
 ### 场景 4：开发中途插队紧急 bugfix
 
 Bob 正在开发 `feature/add-audit-export`，线上突然爆出审批状态守卫漏洞，需要立刻修复 `approvals/decision`：
 
 ```bash
-# 1. 暂存当前分支工作（或先提交 WIP；经常并行处理插队或同时跑多个 agent 时，更推荐 `git worktree add` 开独立工作树，免去 stash 切分支损耗；若使用外置 Store，配合 `checkout: dedicated` + `openspec store bind`，见 24 篇）
+# 1. 暂存当前分支工作（或先提交 WIP；经常并行处理插队或同时跑多个 agent 时，更推荐 `git worktree add` 开独立工作树，免去 stash 切分支损耗；若使用外置 Store，配合 `checkout: dedicated` + `openspec store bind`，见 25 篇）
 git stash
 
 # 2. 基于最新 main 开独立 bugfix 分支与 change
@@ -412,7 +412,7 @@ Carol: feature/add-audit-export          → 修改 specs/audit/history/spec.md
 
 ### 跨仓库协同提示（Store / Presets / 并行 checkout）
 
-本文聚焦单仓多开发协作；若系统拆成多个代码库并需共享规划仓库、跨仓引用 specs、跨项目复用配置或双 worktree 并行写规划，请使用 OpenSpec 的 Store、`presets:` 与 `checkout: dedicated`（完整选型见 [24](24-高级-多仓协作.md)，27 问生产排错与 PR-before-archive 实战见 [`_faq_on_digested/19` · 多仓协作实践](../_faq_on_digested/19_multi-repo-in-practice/answer.md)）。
+本文聚焦单仓多开发协作；若系统拆成多个代码库并需共享规划仓库、跨仓引用 specs、跨项目复用配置或双 worktree 并行写规划，请使用 OpenSpec 的 Store、`presets:` 与 `checkout: dedicated`（完整选型见 [25](25-高级-多仓协作.md)，27 问生产排错与 PR-before-archive 实战见 [`_faq_on_digested/19` · 多仓协作实践](../_faq_on_digested/19_multi-repo-in-practice/answer.md)）。
 
 注意两条硬边界：当业务仓库的 `openspec/config.yaml` 仅作为指针指向外部 Store（配置了 `store: <id>` 且本地无独立 `specs/`/`changes/`）时，**`lifecycle:` 与 `presets:` 都必须写在 Store 仓库自身的 `openspec/config.yaml` 中**——写在指针仓库里会按 fail-closed 直接报错（`lifecycleError` / `preset_link_invalid`）；而在指针仓里声明 `references:` 会在 `openspec doctor` 中触发 `pointer_declarations_inert` 警告（其余 `schema`/`context`/`rules`/`operations` 在指针仓静默忽略）。
 

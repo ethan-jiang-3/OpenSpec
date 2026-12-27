@@ -50,7 +50,7 @@
 
 ### Q8: `custom` profile 只选了 `archive`，为什么还自动装上了 `sync`？
 
-**A**: `archive` 与 `bulk-archive` 在工作流内部依赖 `sync` 的 delta spec 合并能力，CLI 会在第一个依赖项前自动补入 `sync`（已有则不重复、不打乱顺序），确保归档技能完整可用。profile 与工作流边界详见 [21 高级·config、schema 与项目边界](21-高级-config-schema-与项目边界.md)。
+**A**: `archive` 与 `bulk-archive` 在工作流内部依赖 `sync` 的 delta spec 合并能力，CLI 会在第一个依赖项前自动补入 `sync`（已有则不重复、不打乱顺序），确保归档技能完整可用。profile 与工作流边界详见 [21 高级·架构边界与约束归位](21-高级-架构边界与约束归位.md)。
 
 ---
 
@@ -118,23 +118,23 @@
 
 ### Q20: `config.yaml` 和 schema 有什么区别？
 
-**A**: `openspec/config.yaml` 是项目级配置文件，共支持 **10 个顶层字段**（`schema`、`context`、`rules`、`operations`、`lifecycle`、`presets`、`references`、`store`、`skillsScope`、`githubCopilot`）；**schema** 则定义每个 change 包含哪些 artifact、输出路径与 DAG 依赖（默认 `spec-driven`）。若怀疑“写了 config 但 agent 没听”，按顺序查：生效 root → `config.yaml` 是否压过 `.yml` → `openspec validate --all` → `.openspec.yaml` → `openspec instructions <artifact> --change <name> --json`。详见 [21](21-高级-config-schema-与项目边界.md)、[23](23-高级-config-yaml-怎么写到真正好用.md) 与 [`_faq_on_digested/13` · 10 顶层字段规格全览](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)。
+**A**: `openspec/config.yaml` 是项目级配置文件，共支持 **10 个顶层字段**（`schema`、`context`、`rules`、`operations`、`lifecycle`、`presets`、`references`、`store`、`skillsScope`、`githubCopilot`）；**schema** 则定义每个 change 包含哪些 artifact、输出路径与 DAG 依赖（默认 `spec-driven`）。若怀疑“写了 config 但 agent 没听”，按顺序查：生效 root → `config.yaml` 是否压过 `.yml` → `openspec validate --all` → `.openspec.yaml` → `openspec instructions <artifact> --change <name> --json`。详见 [21](21-高级-架构边界与约束归位.md)、[22](22-高级-config-yaml-怎么写到真正好用.md) 与 [`_faq_on_digested/13` · 10 顶层字段规格全览](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)。
 
 ### Q21: profile 和 schema 有什么区别？
 
-**A**: **profile** 控制宿主安装哪些工作流技能（`core` 7 个 vs `custom` 最多 13 个）；**schema** 控制每个 change 内部有哪些规划文件与依赖关系（自定义工作流骨架可 fork 或新建 schema）。详见 [21](21-高级-config-schema-与项目边界.md) 与 [25](25-高级-自定义-schema-创建自己的工作流.md)。
+**A**: **profile** 控制宿主安装哪些工作流技能（`core` 7 个 vs `custom` 最多 13 个）；**schema** 控制每个 change 内部有哪些规划文件与依赖关系（自定义工作流骨架可 fork 或新建 schema）。详见 [21](21-高级-架构边界与约束归位.md) 与 [24](24-高级-自定义-schema-创建自己的工作流.md)。
 
 ### Q22: `lifecycle:` 钩子是做什么用的？
 
-**A**: 用于在创建、实施或归档的前后插入团队检查或后置指令。你在 `openspec/config.yaml` 中声明 `lifecycle.actions` 与 `lifecycle.triggers`（支持 `suggest` 先征询或 `auto` 直接执行，挂在 `change.{create,apply,archive}.{before,completed}` 或 `custom.*` 钩子上）：其中 `change.create.completed` 在 `openspec new change` 成功之后、写入任何规划 artifact 之前触发；采用外置 `store:` 指针的仓库必须把 `lifecycle:` 写在 **Store 仓库的 `openspec/config.yaml`** 才生效。CLI 只负责随 `openspec instructions` 投递，从不代为执行；排障运行 `openspec lifecycle actions` 或 `openspec validate --all`。详见 [23](23-高级-config-yaml-怎么写到真正好用.md)、[54](54-实战-用-openspec-管理-devops-部署与验证.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
+**A**: 用于在创建、实施或归档的前后插入团队检查或后置指令。你在 `openspec/config.yaml` 中声明 `lifecycle.actions` 与 `lifecycle.triggers`（支持 `suggest` 先征询或 `auto` 直接执行，挂在 `change.{create,apply,archive}.{before,completed}` 或 `custom.*` 钩子上）：其中 `change.create.completed` 在 `openspec new change` 成功之后、写入任何规划 artifact 之前触发；采用外置 `store:` 指针的仓库必须把 `lifecycle:` 写在 **Store 仓库的 `openspec/config.yaml`** 才生效。CLI 只负责随 `openspec instructions` 投递，从不代为执行；排障运行 `openspec lifecycle actions` 或 `openspec validate --all`。详见 [23 · 工作流钩子与扩展注入](23-高级-工作流钩子与扩展注入.md)、[54](54-实战-用-openspec-管理-devops-部署与验证.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
 
 ### Q23: `.openspec.yaml` 是什么？能放自定义工单号等元数据吗？
 
-**A**: 每个 `changes/<name>/` 下的 change 元数据文件，官方白名单共 **8 个顶层键**：`schema`、`preset`（二者**二选一必填且互斥**）、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（未知顶层键会触发告警并在 `--strict` 下失败）。需要记录工单号等自定义字段时，使用以**小写 `x-`** 开头且紧跟非空白字符的顶层键（如 `x-tracker: PROJ-12`），`validate --strict` 完全放行且归档时原样保留。详见 [10](10-中级-把核心概念真正串起来.md)、[21](21-高级-config-schema-与项目边界.md) 与 [52](52-实战-如何正确修改-artifacts.md)。
+**A**: 每个 `changes/<name>/` 下的 change 元数据文件，官方白名单共 **8 个顶层键**：`schema`、`preset`（二者**二选一必填且互斥**）、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（未知顶层键会触发告警并在 `--strict` 下失败）。需要记录工单号等自定义字段时，使用以**小写 `x-`** 开头且紧跟非空白字符的顶层键（如 `x-tracker: PROJ-12`），`validate --strict` 完全放行且归档时原样保留。详见 [10](10-中级-把核心概念真正串起来.md)、[21](21-高级-架构边界与约束归位.md) 与 [52](52-实战-如何正确修改-artifacts.md)。
 
 ### Q24: 怎样让项目用中文或其他语言写 artifacts？
 
-**A**: 新项目运行 `openspec init --language "简体中文"`，会在新建 `config.yaml` 的 `context` 中写入语言指令（已有配置文件时拒绝覆盖，手工合入 `context` 即可）。正文描述可用中文，但 `## ADDED Requirements`、`### Requirement:`、`#### Scenario:` 与规范词 `SHALL` / `MUST` 必须保持英文。详见 [01](01-初级-先把-openspec-用起来.md) 与 [23](23-高级-config-yaml-怎么写到真正好用.md)。
+**A**: 新项目运行 `openspec init --language "简体中文"`，会在新建 `config.yaml` 的 `context` 中写入语言指令（已有配置文件时拒绝覆盖，手工合入 `context` 即可）。正文描述可用中文，但 `## ADDED Requirements`、`### Requirement:`、`#### Scenario:` 与规范词 `SHALL` / `MUST` 必须保持英文。详见 [01](01-初级-先把-openspec-用起来.md) 与 [22](22-高级-config-yaml-怎么写到真正好用.md)。
 
 ---
 
@@ -198,11 +198,11 @@
 
 ### Q35: change 卡在 `blocked` 或想跳过某个 artifact 怎么办？
 
-**A**: 运行 `openspec status --change <name>` 查看 `blocked by` 缺哪份前置 artifact 并补齐；开启 `custom` profile 时也可用 `/openspec-ff-change` 按 DAG 一次生成剩余必需规划 artifacts（自动跳过 `skipped` 与条件可选产物）。无 spec 级行为变化时在 `.openspec.yaml` 加 `skip_specs: true` 并删空该 change 的 `specs/`；若团队长期不需要某类 artifact（如 `design.md`），直接 fork 或自定义 schema。详见 [11](11-中级-定位节奏与边界.md) 与 [25](25-高级-自定义-schema-创建自己的工作流.md)。
+**A**: 运行 `openspec status --change <name>` 查看 `blocked by` 缺哪份前置 artifact 并补齐；开启 `custom` profile 时也可用 `/openspec-ff-change` 按 DAG 一次生成剩余必需规划 artifacts（自动跳过 `skipped` 与条件可选产物）。无 spec 级行为变化时在 `.openspec.yaml` 加 `skip_specs: true` 并删空该 change 的 `specs/`；若团队长期不需要某类 artifact（如 `design.md`），直接 fork 或自定义 schema。详见 [11](11-中级-定位节奏与边界.md) 与 [24](24-高级-自定义-schema-创建自己的工作流.md)。
 
 ### Q36: AI 生成的 artifacts 太泛、贴不上项目实际怎么办？
 
-**A**: 90% 是因为 `openspec/config.yaml` 还是空壳。把领域定位、质量重心、兼容底线等代码里读不出的长期约束填进 `context`，把各产物硬性写作要求填进 `rules.<artifact>`，生成后配合 `explore` 与 `/openspec-update-change` 打磨一轮。配置写法见 [23 高级·config.yaml 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)。
+**A**: 90% 是因为 `openspec/config.yaml` 还是空壳。把领域定位、质量重心、兼容底线等代码里读不出的长期约束填进 `context`，把各产物硬性写作要求填进 `rules.<artifact>`，生成后配合 `explore` 与 `/openspec-update-change` 打磨一轮。配置写法见 [22 高级·config.yaml 怎么写到真正好用](22-高级-config-yaml-怎么写到真正好用.md)。
 
 ---
 
@@ -210,7 +210,7 @@
 
 ### Q37: store 是什么？什么时候才需要它？
 
-**A**: 先确认你的项目是哪一种形态——`openspec/` 里有 `specs/`/`changes/` 就是 **repo-local**（规划在本仓，默认，绝大多数项目停在这里）；只有一个 `config.yaml` + 一行 `store:` 的是 **store-only**（指针仓，规划外置）；两者都有的是 **store-optional**。Store 就是那个承载外置规划的独立仓库，本机注册后供多个代码仓共享。仅在确实需要按需查阅另一个已 checkout 仓库的正式 `specs/` 或采用独立规划仓时启用；单仓库只是 `specs/` 多，应靠浅层目录与按需 `list --specs` / `show` 解决，不要引入 store。详见 [24 高级·多仓协作](24-高级-多仓协作.md) 与 [26](26-高级-治理边界与漂移维护.md)。
+**A**: 先确认你的项目是哪一种形态——`openspec/` 里有 `specs/`/`changes/` 就是 **repo-local**（规划在本仓，默认，绝大多数项目停在这里）；只有一个 `config.yaml` + 一行 `store:` 的是 **store-only**（指针仓，规划外置）；两者都有的是 **store-optional**。Store 就是那个承载外置规划的独立仓库，本机注册后供多个代码仓共享。仅在确实需要按需查阅另一个已 checkout 仓库的正式 `specs/` 或采用独立规划仓时启用；单仓库只是 `specs/` 多，应靠浅层目录与按需 `list --specs` / `show` 解决，不要引入 store。详见 [25 高级·多仓协作](25-高级-多仓协作.md) 与 [26](26-高级-治理边界与漂移维护.md)。
 
 ### Q38: store、reference、context、workset 有什么区别？`references:` 会改上游仓库吗？
 
@@ -220,11 +220,11 @@
 - **context**：当前项目的跨仓只读工作集查询（`openspec context`）。
 - **workset**：纯个人本地多目录编辑器打开视图（`openspec workset`），不进 Git、不从 `references:` 推导。
 
-详见 [24 高级·多仓协作](24-高级-多仓协作.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
+详见 [25 高级·多仓协作](25-高级-多仓协作.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
 
 ### Q39: 怎么三步开始使用 store？
 
-**A**: ① `openspec store register /path/to/other-repo --id other-repo` 注册上游仓库；② 在当前仓库 `openspec/config.yaml` 添加 `references: [other-repo]`；③ 运行 `openspec context` 与 `openspec doctor` 确认健康状态，照常创建和归档 change。完整排障见 [24 高级·多仓协作](24-高级-多仓协作.md)。
+**A**: ① `openspec store register /path/to/other-repo --id other-repo` 注册上游仓库；② 在当前仓库 `openspec/config.yaml` 添加 `references: [other-repo]`；③ 运行 `openspec context` 与 `openspec doctor` 确认健康状态，照常创建和归档 change。完整排障见 [25 高级·多仓协作](25-高级-多仓协作.md)。
 
 ### Q40: preset 和 store 有什么区别？我该用哪个？
 
@@ -238,7 +238,7 @@
 
 判据：**"我要共享的是规划，还是规矩？"** 规划 → store；规矩 → preset。两者不冲突：store 仓库自己的 `config.yaml` 也可以 link preset。
 
-详见 [24 高级·多仓协作](24-高级-多仓协作.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
+详见 [25 高级·多仓协作](25-高级-多仓协作.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
 
 ### Q41: 两个 agent 在两个 worktree 里并行，怎么不打架？
 

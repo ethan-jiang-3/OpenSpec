@@ -20,7 +20,7 @@
   <!-- 顶部三层分工 -->
   <rect x="42" y="92" width="380" height="72" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
   <text class="t-h" x="62" y="119" fill="#166534">1 · _openspec_handbook/（学会用）</text>
-  <text class="muted" x="62" y="142">20 篇体系化教程 · 20 张图 · 初级→高级→实战</text>
+  <text class="muted" x="62" y="142">20 篇体系化教程 · 22 张图 · 初级→高级→实战</text>
 
   <rect x="450" y="92" width="380" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
   <text class="t-h" x="470" y="119" fill="#1d4ed8">2 · _faq_on_digested/（★ 你在这里）</text>

@@ -306,7 +306,7 @@ without the UI's `LIMIT 20` pagination so exported reports include every matchin
 
 #### 修改 `.openspec.yaml`：白名单键、`x-*` 扩展与 `skip_specs`
 
-`.openspec.yaml` 一般不手工改动，只在需要调整 schema/preset 绑定、声明跳过 spec、授权 capability 退役或附带追踪编号时编辑。官方白名单键共有 **8 个**：`schema`、`preset`、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（其中 `schema` 与 `preset` **二选一必填且互斥**——使用共享 preset 时只写 `preset:` 不写 `schema:`，避免 collection 升级时冲突；详见 [21](21-高级-config-schema-与项目边界.md) 与 [24](24-高级-多仓协作.md)）。
+`.openspec.yaml` 一般不手工改动，只在需要调整 schema/preset 绑定、声明跳过 spec、授权 capability 退役或附带追踪编号时编辑。官方白名单键共有 **8 个**：`schema`、`preset`、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（其中 `schema` 与 `preset` **二选一必填且互斥**——使用共享 preset 时只写 `preset:` 不写 `schema:`，避免 collection 升级时冲突；详见 [21](21-高级-架构边界与约束归位.md) 与 [25](25-高级-多仓协作.md)）。
 
 ```yaml
 schema: spec-driven           # 与 preset 二选一必填（绑定共享 preset 时改为 preset: strict-tdd）
@@ -339,7 +339,7 @@ openspec validate add-task-csv-export --type change --strict       # 严格检�
 
 ## 补充：修改 `openspec/config.yaml` 的影响与验证速查
 
-`openspec/config.yaml` 是**项目级配置**，不属于单个 change 的 artifact（写作心法见 [23 高级篇](23-高级-config-yaml-怎么写到真正好用.md)，10 个顶层字段的完整规格与解析宽严差异见 [`_faq_on_digested/13` · `config.yaml` 顶级字段全览](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)，近期升级变更见 [`_faq_on_digested/16` · v2.2–v2.4 发布说明](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)）。如果你在推进 change 的中途调整了 `config.yaml`，只需记住三条影响与排查规则：
+`openspec/config.yaml` 是**项目级配置**，不属于单个 change 的 artifact（写作心法见 [22 高级篇](22-高级-config-yaml-怎么写到真正好用.md)，10 个顶层字段的完整规格与解析宽严差异见 [`_faq_on_digested/13` · `config.yaml` 顶级字段全览](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)，近期升级变更见 [`_faq_on_digested/16` · v2.2–v2.4 发布说明](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)）。如果你在推进 change 的中途调整了 `config.yaml`，只需记住三条影响与排查规则：
 
 1. **大部分字段实时生效，仅 `schema:` 与默认 preset 绑定在建 change 时锁定**：`context`、`rules`、`operations.{apply,archive}.guidance` 与 `lifecycle:` 在每次调用 `openspec instructions` 时都是实时直读，改动会立刻作用于所有现存活跃 change；只有 `schema:` 或默认 `presets:` 首项在 `openspec new change` 时写入 `.openspec.yaml`（`schema:` 或 `preset:`），已建好的 change 不会因你修改 `config.yaml` 而自动切换绑定。
 2. **`rules:` 里包含 `": "`（冒号加空格）必须整条加引号**：YAML 会把裸写 `": "` 的列表项解析成 key/value mapping 而不是字符串，导致该 artifact 整组 rules 被丢弃并在 stderr 告警：

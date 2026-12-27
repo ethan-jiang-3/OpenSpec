@@ -82,7 +82,7 @@
 
   <rect x="48" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
   <text class="mono-h" x="62" y="560" fill="#92400e">对应深读入口</text>
-  <text class="body" x="62" y="584">· 手册主线：21 · 23 配置实战 · 25 · 26 治理</text>
+  <text class="body" x="62" y="584">· 手册主线：21 · 22 配置实战 · 23 钩子 · 24</text>
   <text class="mono" x="62" y="608" fill="#b45309">· 深度 FAQ：_faq_on_digested/07 · 13/03</text>
 
   <!-- Card 5: Q25-Q36 -->
@@ -114,7 +114,7 @@
 
   <rect x="930" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
   <text class="mono-h" x="944" y="560" fill="#991b1b">对应深读入口</text>
-  <text class="body" x="944" y="584">· 手册主线：24 多仓协作 · 26 治理边界</text>
+  <text class="body" x="944" y="584">· 手册主线：25 多仓协作 · 26 治理边界</text>
   <text class="mono" x="944" y="608" fill="#b91c1c">· 深度 FAQ：_faq_on_digested/19 · 16/v2.2-v2.4</text>
 
   <!-- ==================== BOTTOM BOUNDARY STRIP ==================== -->

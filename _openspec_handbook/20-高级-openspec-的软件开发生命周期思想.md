@@ -3,7 +3,7 @@
 > 这一篇不再讲"按钮在哪""命令怎么敲"，而是讲 OpenSpec 对软件开发这件事本身的理解。
 > 它放在高级区最前面，因为先理解这套生命周期思想，后面的 config、schema、store 才不会变成孤立机制。
 
-> **现实边界。** 主 specs 可以按嵌套 capability path 切分，却不会自动检索“当前相关”的 specs；agent 仍需按 change scope 选择上下文。本文 `/openspec-*` 为 Claude Code 等宿主的技能调用示例；tasks 的逐项 verification 是内置 schema 的生成指令合同（checkbox 计数语义见 [25](25-高级-自定义-schema-创建自己的工作流.md)）。
+> **现实边界。** 主 specs 可以按嵌套 capability path 切分，却不会自动检索“当前相关”的 specs；agent 仍需按 change scope 选择上下文。本文 `/openspec-*` 为 Claude Code 等宿主的技能调用示例；tasks 的逐项 verification 是内置 schema 的生成指令合同（checkbox 计数语义见 [24](24-高级-自定义-schema-创建自己的工作流.md)）。
 
 ---
 
@@ -241,7 +241,7 @@ gantt
 
 很多流程工具的做法是引入一套刚性的 shell-hook runner（像 git hooks 那样由 CLI 在后台隐蔽跑脚本、失败即卡死流程）。OpenSpec 明确拒绝这条路线，而在 `openspec/config.yaml` 中提供声明式的 **Lifecycle Actions（`lifecycle:`）**：CLI 保持只读与咨询角色，只按检查点把命名指令投递给工作流技能，由宿主 agent 按 `suggest`（先请示确认）或 `auto`（受宿主权限约束直接执行）推进；真正不可妥协的工程红线（单测、lint、安全扫描）依然交给测试与 CI。
 
-这样既守住了动作流的弹性，又避免 CLI 演变成重型流程编排器。具体字段语法与校验规则见 [23](23-高级-config-yaml-怎么写到真正好用.md)，硬门禁与软指导的治理边界见 [26](26-高级-治理边界与漂移维护.md)。
+这样既守住了动作流的弹性，又避免 CLI 演变成重型流程编排器。完整的工作流钩子体系与宿主 Hooks 横评见 [23](23-高级-工作流钩子与扩展注入.md)，硬门禁与软指导的治理边界见 [26](26-高级-治理边界与漂移维护.md)。
 
 ---
 

@@ -178,7 +178,7 @@ openspec show task-tracking --type spec --json --requirements
 `/openspec-propose` 实际按固定顺序串联 CLI：
 
 1. 先调 `openspec instructions create --json` 定位权威 OpenSpec root，并提前加载项目 `context` 以及可选的 create 阶段 `lifecycle` 动作（若存在 `lifecycleError` 会直接停止；仅当面对旧版 CLI 缺少 `root` 字段时，技能才回退调用 `openspec context --json`）。
-2. 若配置了 **`change.create.before`**，按 `suggest` / `auto` 处理完毕后，再运行 `openspec new change add-task-csv-export` 创建目录与 `.openspec.yaml`（记录绑定的 `schema:`，若项目启用了共享 preset collection 或显式传入 `--preset <name>`，则写入 `preset:`；详见 [24](24-高级-多仓协作.md)）。
+2. 若配置了 **`change.create.before`**，按 `suggest` / `auto` 处理完毕后，再运行 `openspec new change add-task-csv-export` 创建目录与 `.openspec.yaml`（记录绑定的 `schema:`，若项目启用了共享 preset collection 或显式传入 `--preset <name>`，则写入 `preset:`；详见 [25](25-高级-多仓协作.md)）。
 3. 目录建好后、**写入任何 planning artifact 之前**，若配置了 **`change.create.completed`**，先执行该检查点。
 4. 随后按 `openspec status --change add-task-csv-export --json` 与 `openspec instructions <artifact> --change add-task-csv-export --json` 沿依赖图依次生成 `proposal.md`、`specs/task-tracking/spec.md`、`design.md`、`tasks.md`。
 5. **规划边界（Planning boundary）**：所有规划 artifacts 写完后，`/openspec-propose` 会**主动停下来等你审查**——哪怕你在同一句话里顺口说了“顺便把代码实现了”，它也不会在同一次回复里修改业务代码，必须等你显式发起 `/openspec-apply-change` 才会开工。

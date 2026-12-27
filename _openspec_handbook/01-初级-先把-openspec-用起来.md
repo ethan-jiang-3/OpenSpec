@@ -196,7 +196,7 @@ my-project/
 - 第一个 change archive 后，specs/ 才会有内容
 - 不需要手动写 specs/，它是 archive 自动生成的
 
-> **想让 AI 用中文写文档？** 新项目初始化时直接加 `--language` 即可，例如 `openspec init --language "简体中文"`。它会在新建的 `openspec/config.yaml` 里写入语言指令，同时保持 `SHALL` / `MUST` 和结构标题为英文供校验器识别（已有配置的项目直接把语言指令加进 `context` 即可）。无论 `--tools` 选 Claude Code、Cursor 还是 Zed，安装的都是同一套工作流 skills（完整列表见 `openspec init --help`），更多多语言与配置细节见 [23](23-高级-config-yaml-怎么写到真正好用.md)。
+> **想让 AI 用中文写文档？** 新项目初始化时直接加 `--language` 即可，例如 `openspec init --language "简体中文"`。它会在新建的 `openspec/config.yaml` 里写入语言指令，同时保持 `SHALL` / `MUST` 和结构标题为英文供校验器识别（已有配置的项目直接把语言指令加进 `context` 即可）。无论 `--tools` 选 Claude Code、Cursor 还是 Zed，安装的都是同一套工作流 skills（完整列表见 `openspec init --help`），更多多语言与配置细节见 [22](22-高级-config-yaml-怎么写到真正好用.md)。
 
 ### 新手最常问：为什么要有这么多文件？
 

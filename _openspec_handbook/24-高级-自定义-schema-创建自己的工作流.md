@@ -1,6 +1,6 @@
-# 25 · 高级：自定义 Schema——创建自己的工作流
+# 24 · 高级：自定义 Schema——创建自己的工作流
 
-> **`config.yaml` 在已有骨架上加提示与挂钩子，自定义 schema 换掉骨架本身；只有在 artifact 种类、DAG 依赖、template 或 apply gate 确实需要改变时，才升级自定义 schema。** 本篇默认你已理解 `config.yaml`（[23](23-高级-config-yaml-怎么写到真正好用.md)）和 schema 基础（[21](21-高级-config-schema-与项目边界.md)）。
+> **`config.yaml` 在已有骨架上加提示与挂钩子，自定义 schema 换掉骨架本身；只有在 artifact 种类、DAG 依赖、template 或 apply gate 确实需要改变时，才升级自定义 schema。** 本篇默认你已理解架构边界（[21](21-高级-架构边界与约束归位.md)）、`config.yaml`（[22](22-高级-config-yaml-怎么写到真正好用.md)）与工作流钩子（[23](23-高级-工作流钩子与扩展注入.md)）。
 
 ## 这一篇解决什么问题
 
@@ -34,7 +34,7 @@
 | 一次 change 的分类、owner、policy、证据 | proposal 的 Context Card，再由 specs/design/tasks 具体化 | 分类必须有独立状态/审查、且现有 proposal 无法承担时 |
 | 运行时不变量、权限、注册表、验证结果必须成立 | checker / test / CI / runtime contract | schema 不能替代确定性 owner |
 
-**`lifecycle:` 与自定义 schema 可以双向配合**：如果只是想在建 change、实施或归档前后多跑一道人工/agent 审查，直接写 `lifecycle:` 就能避免 fork schema；反过来，当你真的写了自定义 schema 或外部编排器，也可以定义并按需查询 **`custom.<kebab>(.<kebab>)*`** 钩子（例如在 schema `instruction` 里指引 agent 执行 `openspec lifecycle actions --at custom.security.review --json`），把"工作流骨架（schema）"和"项目级挂载动作（lifecycle）"彻底解耦。
+**`lifecycle:` 与自定义 schema 可以双向配合**：如果只是想在建 change、实施或归档前后多跑一道人工/agent 审查，直接写 `lifecycle:` 就能避免 fork schema（详见 [23 · 工作流钩子与扩展注入](23-高级-工作流钩子与扩展注入.md)）；反过来，当你真的写了自定义 schema 或外部编排器，也可以定义并按需查询 **`custom.<kebab>(.<kebab>)*`** 钩子（例如在 schema `instruction` 里指引 agent 执行 `openspec lifecycle actions --at custom.security.review --json`），把"工作流骨架（schema）"和"项目级挂载动作（lifecycle）"彻底解耦。
 
 默认 `spec-driven` 已有 proposal → specs/design → tasks 的交接链；只有工作流真正缺少 artifact、依赖、Apply gate 或输出契约时，才升级为自定义 schema。不要在 config 中发明 `operations.explore`、`stage_context` 等字段来假装已有新阶段。
 
@@ -42,7 +42,7 @@
 
 不需要一上来就自己写 schema。大多数人停在第一级就够了。关键是知道**什么时候该升级**，以及部署后 CLI 如何按三层优先级解析你命名的 schema：
 
-![自定义 Schema 四级递进与三层解析优先级](figures/25-schema-escalation-and-resolution.svg)
+![自定义 Schema 四级递进与三层解析优先级](figures/24-schema-escalation-and-resolution.svg)
 
 ### Level 1：不改 schema，只写 config rules
 
@@ -271,7 +271,7 @@ apply:                          # apply 阶段配置
 | 2 | `user` | `$XDG_DATA_HOME/openspec/schemas/<name>/`（未设 `XDG_DATA_HOME` 时，macOS/Linux 回退 `~/.local/share/openspec/schemas/<name>/`，Windows 回退 `%LOCALAPPDATA%\openspec\schemas\<name>\`；**绝不是 `~/.openspec/schemas/`**） | 当前用户所有项目——个人跨项目复用或覆盖同名内置 schema |
 | 3（兜底） | `package` | `<package>/schemas/<name>/`（standalone 单文件按需解包内置目录） | 上游包自带基线（如 `spec-driven`）——只读，定制请走 `fork` |
 
-> **跨多个代码仓分发自定义 schema？** 不要靠手工复制 `openspec/schemas/` 或要求每人同步本机 `user` 目录——把 schema 放进一个 **preset collection**（`presets:`，见 [24 · 多仓协作](24-高级-多仓协作.md)）。绑定了 preset 的 change 会直接从该 preset collection 的 `schemas/<name>/`（或内置基线）加载 schema，绕过上面的三层本地名称查找，由 Git commit SHA 统一钉死版本。
+> **跨多个代码仓分发自定义 schema？** 不要靠手工复制 `openspec/schemas/` 或要求每人同步本机 `user` 目录——把 schema 放进一个 **preset collection**（`presets:`，见 [25 · 多仓协作](25-高级-多仓协作.md)）。绑定了 preset 的 change 会直接从该 preset collection 的 `schemas/<name>/`（或内置基线）加载 schema，绕过上面的三层本地名称查找，由 Git commit SHA 统一钉死版本。
 
 ```bash
 # 项目级安装与验证
