@@ -28,7 +28,7 @@
 
 ---
 
-## 五层骨架、9 个顶层字段与 5 类消费者路由
+## 五层骨架、10 个顶层字段与 5 类消费者路由
 
 大多数项目都可以从这套五层分工清晰的标准骨架起步：
 
@@ -71,9 +71,9 @@ lifecycle:
 
 > **注意 `rules` 的格式**：`rules` 必须是按 artifact ID 分类的结构化对象。若写成纯文本或数组，CLI 不会崩溃，而是静默忽略并在 stderr 输出 `Invalid 'rules' field in config (must be object)` 告警——配置看着写进去了，实际一条也没注入。
 
-### `openspec/config.yaml` 全部 9 个顶层字段总表
+### `openspec/config.yaml` 全部 10 个顶层字段总表
 
-CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.yml`** 优先级（同目录并存时只读 `.yaml`）。OpenSpec 共识别以下 **9 个顶层字段**：
+CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.yml`** 优先级（同目录并存时只读 `.yaml`）。OpenSpec 共识别以下 **10 个顶层字段**：
 
 | 字段 | 类型 | 必填 | 消费者、边界与上限 |
 |------|------|------|--------------------|
@@ -83,12 +83,14 @@ CLI 探测配置文件时严格按 **`openspec/config.yaml` > `openspec/config.y
 | `operations` | `{ apply?: { guidance?: string[] }, archive?: { guidance?: string[] } }` | 否 | 仅支持 `apply` 与 `archive`，各自的 `guidance` 分别注入 `instructions apply` 与 `instructions archive`（`instructions create` 没有 `operationGuidance`） |
 | `lifecycle` | `{ actions?: Record<kebabId, { title?, description?, instructions }>, triggers?: Array<{ on, action, mode }> }` | 否 | 由独立严格解析器读取，按检查点注入 `instructions create` / `apply` / `archive`（`/openspec-verify-change` 显式忽略），由 `openspec lifecycle actions` 与 `openspec validate --all` 严格校验；pointer-only 仓库禁止本地声明 |
 | `references` | `Array<string \| { id: string, remote?: string }>` | 否 | 声明跨仓库只读引用的已注册 store ID（及可选克隆源 `remote`），供 `openspec context`、`doctor` 与 `instructions` 组装引用索引（详见 [24](24-高级-多仓协作.md)） |
-| `store` | `string` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store；本地已有规划目录时忽略并告警（详见 [24](24-高级-多仓协作.md)） |
+| `store` | `string \| { id: string, checkout?: 'shared' \| 'dedicated' }` | 否 | 仅当本地 `openspec/` 是不含 `specs/`、`changes/` 的 config-only 指针目录时，指向外部已注册 store（v2.4.0 起支持 `checkout: dedicated` 为每个 worktree 绑定独立 checkout）；本地已有规划目录时忽略并告警（详见 [24](24-高级-多仓协作.md)） |
 | `presets` | `Array<{ repo, sha, use } \| { path, use }>` | 否 | 声明 link 哪些 preset collection（v2.4.0）。**严格读取**：结构/URL/sha/路径任一不合法即报错，不像其它字段那样「警告并丢弃」。值无法来自 preset 自身（preset 不能 link preset）。详见 [24](24-高级-多仓协作.md) |
 | `githubCopilot` | `{ cloudAgent?: boolean }` | 否 | 记录是否生成 GitHub Copilot 云端 coding-agent 工作流与 agent 文件（需配合仓库内 `project` 技能作用域） |
-| `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 存放作用域（例如写入 `skillsScope: project`，使 `openspec update` 不再重复询问迁移） |
+| `skillsScope` | `'project' \| 'global'` | 否 | 记录本项目 skills 存放作用域（v2.4.1 起 `openspec init --scope project` 自动写入 `skillsScope: project`，fresh checkout 即使尚无技能文件也会被 `init` 与 `update` 共同识别，不再重复询问） |
 
 > **语法损坏时的 CI 硬门禁**：普通命令（如 `list`、`status`、`instructions`）遇到不可读或 YAML 语法损坏的 `config.yaml` 时只打警告并忽略该文件继续运行；但 **`openspec validate` 会直接以退出码 `1` 失败**（`--json` 诊断码为 `unreadable_config` 或 `unparseable_config`），防止配置写坏导致全部规则静默失效却在 CI 里绿灯放行。
+>
+> **逐字段完整规格与例子**：10 个顶级字段的三大解析器宽严差异、逐字段最小 YAML / 易错对照、3 张路由与合并 SVG 图解及 3 份组合范本，统一维护在 [`../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md`](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)。
 
 ### 5 类消费者路由图与对照表
 

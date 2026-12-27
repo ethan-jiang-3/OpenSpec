@@ -61,7 +61,7 @@ graph TB
 
 `openspec/config.yaml`（也兼容 `config.yml`，同目录并存时 `.yaml` 优先）只负责承载**稳定、跨 change、高价值**的项目级提示与检查点指令——例如技术栈（如 BuildFlow 的 `TypeScript + React + Node.js + PostgreSQL`）、测试与回归基线、兼容性约束，以及按 artifact 或工作流阶段分流的团队纪律。
 
-OpenSpec 共识别 **9 个顶层字段**，按边界分为三组：
+OpenSpec 共识别 **10 个顶层字段**，按边界分为四组：
 
 | 分组 | 顶层字段 | 职责边界 |
 |------|----------|----------|
@@ -72,7 +72,7 @@ OpenSpec 共识别 **9 个顶层字段**，按边界分为三组：
 
 其中 `lifecycle:` 刻意采用**独立严格解析（fail-closed）**边界：弹性配置解析器会先把顶层 `lifecycle:` 剥离出去，由专门的严格解析器单独校验。因此 `lifecycle:` 写错键名或出现重复键时，不会拖垮 `list`、`status`、`instructions <artifact>` 等普通命令；同时在 `openspec lifecycle actions`、`openspec validate --all` 与 `openspec instructions create|apply|archive`（返回 `lifecycleError`）中绝不静默放行。另外，仅声明 `store: <id>` 的 pointer-only 仓库**禁止在本地声明 `lifecycle:`**——Store 自己的 `openspec/config.yaml` 是唯一权威，不做 repo + store 合并，本地声明会被直接判错。
 
-> **完整字段写法与验证指南**：9 个顶层字段的逐项说明、5 类消费者（Explore / Create / Artifact / Apply / Archive）的完整注入路由图、可直接复制的 YAML 范本以及 6 条 `instructions --json` 排查命令，统一维护在 [23 · `config.yaml` 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)。如果你还在纠结“某条工程约束到底该不该进 `config.yaml`”，先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
+> **完整字段写法与验证指南**：10 个顶层字段的逐项说明、5 类消费者（Explore / Create / Artifact / Apply / Archive）的完整注入路由图、可直接复制的 YAML 范本以及 6 条 `instructions --json` 排查命令，统一维护在 [23 · `config.yaml` 怎么写到真正好用](23-高级-config-yaml-怎么写到真正好用.md)。如果你还在纠结“某条工程约束到底该不该进 `config.yaml`”，先看 [22 · 项目级全局约束到底放哪](22-高级-项目级全局约束到底放哪.md)。
 
 ### `config.yaml` vs `schema`
 

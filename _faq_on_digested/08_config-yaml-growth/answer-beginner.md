@@ -15,7 +15,10 @@
 | `rules` | 按 artifact ID 分的约束，只注入给对应 artifact |
 | `operations.apply.guidance` | Apply 专属项目指引，和 context 一起进入 apply instructions |
 | `operations.archive.guidance` | Archive 专属项目指引，和 context 一起进入 archive instructions |
-| `references` / `store` / `githubCopilot` / `skillsScope` | 其余 4 个系统配置项：外部 store 引用、config-only 目录的默认 store 指针、Copilot 云端 agent 开关、以及 `skillsScope`（`project` \| `global`，记录项目是否将 OpenSpec skills 保留在仓库内） |
+| `references` / `store` / `githubCopilot` / `skillsScope` | 其余 4 个边界与集成配置项：外部 store 引用、config-only 目录的默认 store 指针、Copilot 云端 agent 开关、以及 `skillsScope`（`project` \| `global`，记录项目是否将 OpenSpec skills 保留在仓库内） |
+| `lifecycle` / `presets` | v2.3.0 / v2.4.0 新增的 2 个顶层键（全文件共 **10 个**顶层字段）：生命周期动作/触发器与可共享配置集引用，均由独立严格读取器校验 |
+
+> **要查全部 10 个顶级字段的完整格式、宽严差异、可复制例子与易错对照**，直接看图文参考：[`../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md`](../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)（本篇只保留日常入门最小集合）。
 
 `rules.apply` / `rules.archive` 不会生效；Explore 会读取 `context` / artifact `rules`，但没有 `operations.explore`（且 Explore 模式明确禁止创建或修改 `openspec/config.yaml`）。
 
@@ -112,7 +115,7 @@ schema: spec-driven
 
 **3. 没有针对 `context`/`rules` 内容的诊断或建议命令。** `openspec doctor`（`src/commands/doctor.ts`）**会读取 `openspec/config.yaml`**，但它只检查 `store` 指针（含同时存在本地规划目录与指针、非法指针、失效指针声明）和 `references` 跨仓关联健康度，不评估 `context`/`rules` 写得好不好，也没有命令读你的项目去建议该写什么规则。
 
-**4. agent 没有被引导到这条路径。** 你会想：让 Claude Code 帮我写不就行了？理论上能，但 **OpenSpec 的 skill 没引导 agent 去做这件事**——所有 workflow 把 `context`/`rules` 当**只读消费**（`propose.ts:112-113, 164-166` "do NOT include in output"，且 `explore.ts:361` 明确禁止在 Explore 模式下创建或编辑 `openspec/config.yaml`），`onboard` skill 全文不提 config。而且指令里 context/rules 缺失时**静默省略**，没有"你的 context 是空的、建议补上"的提示（`instruction-loader.ts:397-402`）。
+**4. 过去 agent 没有被引导到这条路径（v2.4.1 已补上编辑入口）。** v2.4.0 及之前，OpenSpec 的 skill 确实把 `context`/`rules` 当**只读消费**（`propose` 的 "do NOT include in output"，且 `explore` 明确禁止改 `openspec/config.yaml`），`onboard` 也不提 config。**v2.4.1（`d9dd5d39` `#2414`）起，`/openspec` 路由技能的 `description` 新增了 `"Use for any edit to openspec/config.yaml, even a single rule."`，并附带 `references/project-config.md`**——你明确要求保存一条持久规则时，agent 会直接按三分法（`context` / `rules` / `operations.{apply,archive}.guidance`）写入，且排除可从代码读出的事实。不过指令里 `context`/`rules` 缺失时仍**静默省略**，没有“你的 context 是空的、建议补上”的主动提示（`instruction-loader.ts:397-402`）。
 
 ```text
 普通人的现实：

@@ -2,13 +2,13 @@
 
 ## 源文件
 
-`src/core/templates/workflows/explore.ts` → `getExploreSkillTemplate()` + `getOpsxExploreCommandTemplate()`（**v2.4.2 起共 416 行，瘦身前 587 行**）
+`src/core/templates/workflows/explore.ts` → `getExploreSkillTemplate()` + `getOpsxExploreCommandTemplate()`（**v2.4.2 起共 416 行，瘦身前 608 行**）
 
 > **调用方式**：技能 `openspec-explore` [想法|change名|空]——Claude Code 等工具里 `/openspec-explore` [想法|change名|空]，Codex 用 `$openspec-explore` [想法|change名|空]。1.x 写作 `/opsx:explore`；v2.0.0 起命令文件已移除，`/opsx:` 只用于历史解释。
 > **agent 看到的名字**：`openspec-explore`（skill）/ `OPSX: Explore`（command）
 > **独立 CLI 命令**：无——explore 没有对应的 `openspec explore` CLI 命令，它是纯 agent 模板。
 > **profile**：core（大多数用户默认可见）
-> **v2.4.2 瘦身（`328b4e8` #2454）**：SKILL.md 从约 3300 词砍到约 1400 词（模板 −316 行）。“怎么思考”的散文、示例对话、重复 guardrails 被删；“创建 change”与“项目未初始化恢复”两块移入新 reference `references/create-change.md`、`references/project-recovery.md` 按需加载。**skill 版与 command 版自此分叉**：skill 版删掉捕获表与 9 条 guardrails（只留 1 条），command 版（OPSX: Explore）仍保留捕获表。保留口径：不写代码、写文件前确认、stores/custom schemas/Create lifecycle 规则、ASCII-only 图示。上游要求升级后跑 `openspec update` 刷新已装技能。
+> **v2.4.2 瘦身（`328b4e8` #2454）**：`SKILL.md` 从 **3,323 词砍到 1,002 词**（另 437 词迁入两个 reference，合计 1,439 词；模板 `explore.ts` **608 → 416 行**，diff `+60 / −252`，净减 192 行）。“怎么思考”的散文、示例对话、重复 guardrails 被删；“创建 change”与“项目未初始化恢复”两块移入新 reference `references/create-change.md`（206 词）、`references/project-recovery.md`（231 词）按需加载。**skill 版与 command 版自此分叉**：skill 版删掉捕获表与 9 条 guardrails（只留 1 条），command 版（OPSX: Explore）仍保留捕获表。保留口径：不写代码、写文件前确认、stores/custom schemas/Create lifecycle 规则、ASCII-only 图示。上游要求升级后跑 `openspec update` 刷新已装技能。
 
 ## 一句话
 
@@ -94,7 +94,7 @@ sequenceDiagram
 
 ## 入口场景：示例对话已删（v2.4.2）
 
-旧版模板硬编码了四种入口的示例对话（`## Handling Different Entry Points`，explore.ts L228/L251/L282/L299，共约 90 行）。**v2.4.2（`328b4e8` #2454）整段删除**：这些“怎么应对模糊想法 / 具体问题 / 实施133卡住 / 方案比较”的示范对白属于被裁掉的“怎么思考”类内容。四种入口依然存在，但处理方式交回给 The Stance 与 Planning a Change 的原则条款（好奇不预设、一次一个聚焦问题、有据推荐）——模板不再手把手示范。
+旧版模板硬编码了四种入口的示例对话（`## Handling Different Entry Points`，共约 90 行）。**v2.4.2（`328b4e8` #2454）整段删除**：这些“怎么应对模糊想法 / 具体问题 / 实施卡住 / 方案比较”的示范对白属于被裁掉的“怎么思考”类内容。四种入口依然存在，但处理方式交回给 The Stance 与 Planning a Change 的原则条款（好奇不预设、一次一个聚焦问题、有据推荐）——模板不再手把手示范。
 
 > **v1.8.0 / v2.3.0（历史口径）**：旧版要求捕捉成**新 change** 时先调 `openspec instructions create --json`（v2.3.0 Create lifecycle 检查点），再 `openspec new change "<name>"` scaffold（保住 `.openspec.yaml` metadata），随后按 `status`/`instructions` 建 artifact。v2.4.2 起 skill 版把这套步骤移入 `references/create-change.md`，语义不变。详见 `../internal-spec-driven/01-explore-探索模式.md` 第五节。
 
@@ -142,7 +142,7 @@ sequenceDiagram
 | 不再声称「绝不写文件」 | v1.13.0 | `b9281652` 修正了 explore 指令中过度承诺的措辞 |
 | capture 即确认 | v1.13.1 | 用户主动明确要求捕获为新 change 即视为该次写入的确认；其余写操作仍需命名 + 直接问 + 单独等确认 |
 | 自然语言交接（移除命令绑定） | v2.0.0 | 所有交接常量（旧 L33-50）改为工作流无关的自然语言表述（如 `offer to capture the discussion as a change`），不再引用已移除的 `/opsx:*` 斜杠命令 |
-| **瘦身 + references 化** | **v2.4.2** | `328b4e8` #2454：3300→1400 词，模板 587→416 行；删示例对话与 8/9 条 guardrails；创建 change / 项目恢复移入 `references/create-change.md`、`references/project-recovery.md`；Store selection 与 Project check 固化为正文两段；skill 版删捕获表（command 版保留），上游要求升级后 `openspec update` 刷新已装技能 |
+| **瘦身 + references 化** | **v2.4.2** | `328b4e8` #2454：`SKILL.md` 3,323→1,002 词（另 437 词入 references），模板 **608→416 行**（`+60/−252`，净减 192 行）；删示例对话与 8/9 条 guardrails；创建 change / 项目恢复移入 `references/create-change.md`、`references/project-recovery.md`；Store selection 与 Project check 固化为正文两段；skill 版删捕获表（command 版保留），上游要求升级后 `openspec update` 刷新已装技能 |
 
 ## 和 FAQ 的衔接
 
@@ -156,9 +156,9 @@ FAQ `03_explore-to-propose-change/` 是从 "Explore 怎么判断是否 propose" 
 | `EXPLORE_BOUNDARIES`（IMPORTANT 边界块）/ `CAPTURE_SCOPE`（Create action 规则） | L49-L53 |
 | references 正文常量：`EXPLORE_CREATE_CHANGE` / `EXPLORE_PROJECT_RECOVERY` | L55-L65 / L73-L84 |
 | `EXPLORE_STORE_SELECTION` / `EXPLORE_PROJECT_CHECK` 导出常量 | L69 / L71 |
-| SkillTemplate 定义 | L86-L201（instructions L90-97，Store selection L94，The Stance L100，Planning a Change L108，Awareness L123，Ending Discovery L169，Guardrails L185-187，references 挂载 L189-192） |
-| CommandTemplate 定义（`OPSX: Explore`） | L203-L416 |
-| `STORE_SELECTION_GUIDANCE` + `PROJECT_ROOT_GUARD` 注入（command 版） | L210, L212（skill 版用自有的 `EXPLORE_*` 常量，L94 起） |
+| SkillTemplate 定义 | L86-L196（instructions L90-97，Store selection L94，The Stance L100，Planning a Change L108，Awareness L123，Ending Discovery L169，Guardrails L185-187，references 挂载 L189-192） |
+| CommandTemplate 定义（`OPSX: Explore`） | L198-L416 |
+| `STORE_SELECTION_GUIDANCE` + `PROJECT_ROOT_GUARD` 注入（command 版） | L210, L212（skill 版用自有的 `EXPLORE_*` 常量，L94/L96） |
 | 纯 ASCII 画图规范 | skill 版 L104；command 版 L278 |
 | `## OpenSpec Awareness` 段 | skill L123-L167；command L288-L331 |
 | capture 走 references（skill 版） | L150 |
@@ -168,6 +168,6 @@ FAQ `03_explore-to-propose-change/` 是从 "Explore 怎么判断是否 propose" 
 | `## Ending Discovery` 段 | skill L169-L183；command L391-L403 |
 | `## Guardrails` 段 | skill L185-L187；command L404 起 |
 
-- **瘦身 + references 化（v2.4.2，`328b4e8` #2454）**：587→416 行；示例对话与 8/9 条 guardrails 删除；创建 change / 项目恢复移入两个新 reference；Store selection / Project check 固化为正文两段；skill 版捕获表删除，仅 command 版保留。
+- **瘦身 + references 化（v2.4.2，`328b4e8` #2454）**：608→416 行（`+60/−252`，净减 192 行）；示例对话与 8/9 条 guardrails 删除；创建 change / 项目恢复移入两个新 reference；Store selection / Project check 固化为正文两段；skill 版捕获表删除，仅 command 版保留。
 - **捕获表限定默认 schema（v1.14.2，`9cb5ba8c` #2086，历史口径）**：原适用于两版共有的捕获表；v2.4.2 后 skill 版已无表，该语义由“绝不创建 schema 未定义的工件”继承；command 版的表仍受此限定。
 - **输出路径先定后写（v1.14.3，`276d0150` #2104）**：capture 与 propose/ff/continue 同口径——先定并校验 `changeRoot` 内的具体路径，再创建；现仍适用于两版。

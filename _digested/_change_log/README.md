@@ -6,13 +6,13 @@
 
 | 项 | 值 |
 |---|---|
-| **本地源码基线** | `v2.4.2`（`f90c4279`，2026-12-21 18:33 UTC 发布） |
+| **本地源码基线** | `v2.4.2`（tag `f90c4279` / commit `4f28a56a`，2026-12-21 18:33 UTC 发布） |
 | **上游是否有更新** | 已核对（2026-12-13）：`git fetch upstream --tags` 最新发行 tag 为 `v2.4.2`（`f90c4279`）；`upstream/main` 上 v2.4.2 之后的提交按约定不纳入 |
 | **源码同步提交** | `0fe9d4b1`（`chore: sync upstream v2.4.2`） |
 | **本区间审计记录** | [`0018`](./0018-v2.4.0-to-v2.4.2.md)（v2.4.0 → v2.4.2，16 提交，跨 v2.4.1/v2.4.2 两个 patch） |
-| **当前进行中的计划** | [`_plan-17`](./_plan-17-v2.4.2-full-sync.md) — Phase 0–D 全部完成，E 阶段收尾中（E6 交人复核待）；plan-16 的 E6 复核仍未完成、不阻塞本轮 |
-| **计划的上游** | `ba2f20bb`（`v2.4.0`）→ `f90c4279`（`v2.4.2`） |
-| **资料回填进度** | ✅ **三套资料已对齐 `v2.4.2`**。`workflows/01-explore` 重写（瘦身 + skill/command 分叉）；`workflows/12-update`、`spec_cli/01/04/07/08` 补全局技能保护与 `globalSkills`；`_faq_on_digested/` 12/13/16 回填；`_openspec_handbook/` 升至 **v2.2 / 2.4.2**（changelog 追加、50/99 补 router 新 reference） |
+| **当前进行中的计划** | [`_plan-17`](./_plan-17-v2.4.2-full-sync.md) — Phase 0–E 全部完成（含 2026-12-27 二次深校补齐 B3/B4 与 `_coverage/`），仅剩 E6 交人复核；plan-16 的 E6 复核仍未完成、不阻塞本轮 |
+| **计划的上游** | `ba2f20bb`（`v2.4.0`）→ `4f28a56a`（`v2.4.2`） |
+| **资料回填进度** | ✅ **三套资料已对齐 `v2.4.2` 并通过 `check-assertions.py` 全绿校验**（含 2026-12-27 二次深校：补齐 `mechanisms/`、`system/`、`spec_cli/05`、`internal-spec-driven/01`、`_coverage/` 与 router SVG，并清理 `config.yaml` 键数、旧 `explore.ts` 行号与旧基线引用） |
 | **已知术语冲突** | ✅ 已处理。v2.4.0 给 "preset" 赋予新含义（可共享的配置集），上游同时把 `openspec config profile [preset]` 参数改名为 `[name]`。三套资料里的旧用法已全部改为 `[name]`，并在 `spec_cli/08`、`handbook/24`、`handbook/99` 解释了二者的区别 |
 | **机器级升级** | 本机 14 个消费项目仍在 2.1.1（见 [`_runbook-machine-upgrade.md`](./_runbook-machine-upgrade.md)）。升到 2.4.2 的两个新理由：① **全局技能编辑保护**（2.4.1 起 init/update 不再静默覆盖手工修改的全局技能，先问后动）；② **Explore 技能瘦身**（2.4.2，升级后必须跑 `openspec update` 刷新）。若要用 presets 仍必须先升级：老版本 CLI 会静默忽略 `presets:`，不报错。按需重跑 `npm install -g @fission-ai/openspec@latest` 与 `openspec update` |
 | **下一步** | **交人复核** plan-17 产出（重点：0018 影响矩阵、`workflows/01-explore` 的 skill/command 分叉叙述、FAQ16 的 `--force` 升级口径）；plan-16 的 E6 复核一并做 |
@@ -23,7 +23,8 @@
 git -C /Users/bowhead/OpenSpec status -sb             # 确认工作区干净、在 ethan
 git -C /Users/bowhead/OpenSpec fetch upstream --tags  # 复核有没有更新的发行 tag
 node bin/openspec.js --version                        # 应为 2.4.2
-# 然后翻开 _plan-16，从 Phase B 继续；注意 install 需走 CI=true + --store-dir .pnpm-store/v10
+# 当前 v2.4.2 同步仅剩 E6 交人复核；详见 _plan-17-v2.4.2-full-sync.md
+# 若将来升新 tag，按下方 sync-upstream.sh 流程执行；注意 install 需走 CI=true + --store-dir .pnpm-store/v10
 ```
 
 **三条不能违反的约定**：基线只写在 `_digested/README.md`；`v1.x 起` 是历史、不改；handbook 受《内容宪章》约束。

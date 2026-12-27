@@ -33,21 +33,29 @@
 
 > **v2.3.0 增量（2026-12-05）**：对比区间为 `0c737dc1`（v2.1.1）→ `1cd87c4e`（v2.3.0），共 23 提交（含 `v2.2.0`、`v2.3.0`）。继 [plan-15](./../_change_log/_plan-15-v2.3.0-full-sync.md) 完成源码同步与三套资料对齐、并将 `_plan-01`–`_plan-09` 统一两位数命名后，复跑全库 SHA 与相对链接/锚点校验：`无效 sha: 0`、`失效链接: 0`。
 
+> **v2.4.2 增量与二次深校（2026-12-27）**：对比区间 `ba2f20bb`（v2.4.0）→ `4f28a56a`（tag `f90c4279`，v2.4.2），共 16 提交（跨 `v2.4.1` `28818247` / tag `2b93533c`）。本轮二次复核清掉了首轮漏执行项（`_coverage/`、`mechanisms/`、`system/`、`spec_cli/05`、`internal-spec-driven/01`、router SVG）、修正了 `explore.ts` 行数（**608→416 行**、`+60/−252`）、tag vs commit SHA 混用、config 只读快路径归因、`removed-skills` note 去重、以及跨版本存量漂移（`config.yaml` 顶层键统一 10 个、FAQ08/03 失效行号、FAQ14 旧基线引用）。新增三条可机械核验项：
+>
+> 1. **Skill 静态产物哈希**：`skills/openspec/SKILL.md` 的 `metadata.references` 应为 `0d38a532e6f8`；`skills/openspec-explore/SKILL.md` 应为 `ca4737a31c3c`（两者均已列入 `#1/#2/#3` 豁免）。
+> 2. **config 只读依赖隔离**：`src/cli/commands/config.ts` 的 `path`/`list`/`get` 三个 action 必须只 `import('../../commands/config-read.js')`，`config-read.ts` 不得 import `config-schema.ts`。
+> 3. **项目 scope 双向契约**：`src/core/init.ts` 的 `resolveSkillScope()` 必须含 `projectHasOwnSkills(projectPath) || keepsProjectSkills(projectPath)`；`removeProjectSkills()` 必须在删除任何项目文件之前先调用 `forgetProjectSkills()`。
+>
+> 同时 `check-assertions.py` 的 `#1` 现支持校验 **annotated tag 对象**（要求 `git cat-file -t <sha>^{commit}` 为 `commit`），`#2/#3` 同步跳过 `KNOWN_NON_COMMIT`。
+
 | # | 断言类型 | 判定方法 | 当前 |
 |---|---------|---------|------|
-| 1 | commit sha | 后引号内的 7–40 位十六进制，逐个 `git cat-file -t` 必须返回 `commit` | 218 个唯一值，0 无效（排除 6 个合法例外，见下） |
+| 1 | commit / tag sha | 后引号内的 7–40 位十六进制，逐个 `git cat-file -t` 必须返回 `commit`（或 peel 到 `commit` 的 annotated `tag`） | 243 个唯一值，0 无效（排除 8 个合法例外，见下） |
 | 2 | sha ↔ PR 配对 | 形如 `` `sha`（#NNNN） ``，`git log -1 --format=%s%n%b <sha>` 必须含该 PR | 33 组，0 不符 |
-| 3 | 版本归因 | 形如 `` `sha`（vX.Y.Z） ``，`git tag --contains` 的**最小** tag 必须等于 X.Y.Z | 12 处，0 不符 |
-| 4 | 行号锚点 | `` `(src\|schemas\|scripts\|test)/...:N` `` 的 N 不得超过文件行数 | 36 处，0 越界 |
-| 5 | 相对链接 | 剥掉围栏代码块后匹配 markdown 链接语法，按文件所在目录解析，须存在 | 255 文件 / 812 条，0 失效 |
-| 6 | 锚点 fragment | `#frag` 需存在于目标文件的标题 slug 集合中（slug = 小写、去标点、空格转 `-`） | 12 个，0 失效 |
-| 7 | 代码围栏与 SVG | **只统计行首** ``` 的配对（正文里描述围栏的 ``` 不算）；`.svg` 通过 XML 解析 | 255 MD / 61 SVG，0 异常 |
+| 3 | 版本归因 | 形如 `` `sha`（vX.Y.Z） ``，`git tag --contains` 的**最小** tag 必须等于 X.Y.Z | 15 处，0 不符 |
+| 4 | 行号锚点 | `` `(src\|schemas\|scripts\|test)/...:N` `` 的 N 不得超过文件行数 | 46 处，0 越界 |
+| 5 | 相对链接 | 剥掉围栏代码块后匹配 markdown 链接语法，按文件所在目录解析，须存在 | 265 文件 / 841 条，0 失效 |
+| 6 | 锚点 fragment | `#frag` 需存在于目标文件的标题 slug 集合中（slug = 小写、去标点、空格转 `-`） | 13 个，0 失效 |
+| 7 | 代码围栏与 SVG | **只统计行首** ``` 的配对（正文里描述围栏的 ``` 不算）；`.svg` 通过 XML 解析 | 265 MD / 69 SVG，0 异常 |
 
-**#1 的六个合法例外**（不是错误，别"修"）：
+**#1 的八个合法例外**（不是错误，别"修"）：
 
 | 值 | 为什么不是 commit |
 |---|---|
-| `eac6a9f83d3b`、`e3c17f7c3bc4` | `SKILL.md` frontmatter 里 `metadata.references` 的 SHA-256 前缀，不是 Git 对象 |
+| `eac6a9f83d3b`、`e3c17f7c3bc4`、`0d38a532e6f8`、`ca4737a31c3c` | `SKILL.md` frontmatter 里 `metadata.references` 的 SHA-256 前缀（router v2.2/v2.4.0/v2.4.1 与 explore v2.4.2），不是 Git 对象 |
 | `6e62b5d5`、`db560a63`、`f2812f62`、`e7a951d` | 本节「历史修复记录」表里**故意保留的错误值**，真值分别是 `6e62b1d5` / `db560ae3` / `f2812f6d` / `e7a9512d` |
 
 **本轮修复**（v2.4.0 轮，除新增内容外还清了 2 处存量缺陷）：
@@ -77,7 +85,7 @@ python3 _digested/_coverage/check-assertions.py
 
 | 细节 | 为什么 |
 |---|---|
-| #1 豁免 6 个值 | 两个是 `metadata.references` 的 SHA-256 前缀，四个是本文件「历史修复记录」里**故意保留的错误值** |
+| #1 豁免 8 个值 | 四个是 `metadata.references` 的 SHA-256 前缀，四个是本文件「历史修复记录」里**故意保留的错误值** |
 | #7 只数**行首** ``` | 正文里描述围栏的写法（如 `` ` ``` ` ``）会被朴素计数误判成不配平——本轮就误判过 2 个文件 |
 | #6 slug 规则：小写、去标点、空格转 `-`、保留 CJK | 与 GitHub 的锚点算法对齐；中文标题的锚点很容易写错 |
 

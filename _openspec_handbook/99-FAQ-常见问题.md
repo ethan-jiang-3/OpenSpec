@@ -115,7 +115,7 @@
 
 ### Q20: `config.yaml` 和 schema 有什么区别？
 
-**A**: `openspec/config.yaml` 是项目级配置文件，共支持 **9 个顶层字段**（`schema`、`context`、`rules`、`operations`、`lifecycle`、`references`、`store`、`skillsScope`、`githubCopilot`）；**schema** 则定义每个 change 包含哪些 artifact、输出路径与 DAG 依赖（默认 `spec-driven`）。若怀疑“写了 config 但 agent 没听”，按顺序查：生效 root → `config.yaml` 是否压过 `.yml` → `openspec validate --all` → `.openspec.yaml` → `openspec instructions <artifact> --change <name> --json`。详见 [21](21-高级-config-schema-与项目边界.md) 与 [23](23-高级-config-yaml-怎么写到真正好用.md)。
+**A**: `openspec/config.yaml` 是项目级配置文件，共支持 **10 个顶层字段**（`schema`、`context`、`rules`、`operations`、`lifecycle`、`presets`、`references`、`store`、`skillsScope`、`githubCopilot`）；**schema** 则定义每个 change 包含哪些 artifact、输出路径与 DAG 依赖（默认 `spec-driven`）。若怀疑“写了 config 但 agent 没听”，按顺序查：生效 root → `config.yaml` 是否压过 `.yml` → `openspec validate --all` → `.openspec.yaml` → `openspec instructions <artifact> --change <name> --json`。详见 [21](21-高级-config-schema-与项目边界.md) 与 [23](23-高级-config-yaml-怎么写到真正好用.md)。
 
 ### Q21: profile 和 schema 有什么区别？
 

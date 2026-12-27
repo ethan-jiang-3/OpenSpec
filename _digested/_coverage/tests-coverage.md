@@ -1,7 +1,7 @@
 # 测试覆盖矩阵
 
-> **v2.4.0 基线**：测试文件总数 **272 test files**（271 passed / 1 skipped；**7174 passed / 19 skipped**，128.39s；相对 v2.3.0 新增 18 个测试文件 + 3 个 helper）。上一基线 v2.3.0 = 254 / 6660。
-> 上一基线 v2.1.1 = 249 / 6510（248 passed / 1 skipped；6491 passed / 19 skipped，122.91s）；v1.17.0 = 241 / 6931（81.68s）；v1.15.0 = 229 / 6722；v1.14.3 = 223 / 6585。
+> **v2.4.2 基线**：测试文件总数 **250 `*.test.ts` files**（249 passed / 1 skipped；**5314 passed / 19 skipped**，共 5333 tests，263s）。相对 v2.4.0（272 / 7174）缩减来自 `198a4077` 精简冗余 provider / legacy delivery / prose 测试（见文末删除清单），非覆盖面收缩。
+> 历史基线：v2.4.0 = 272 / 7174；v2.3.0 = 254 / 6660；v2.1.1 = 249 / 6510；v1.17.0 = 241 / 6931；v1.15.0 = 229 / 6722；v1.14.3 = 223 / 6585。
 >
 > **注意测试总数反而下降**：通过数 6931 → 6491（−440），含 skipped 的总数 6947 → 6510（**−437**）。但同时新增了 **45 个测试文件**、+11,931 行测试代码、删了 5 个文件。原因是**命令生成能力整体删除**，对应覆盖随之消失；同时大量「一工具一用例」被改写成参数化与共享用例。**不要把这个下降读成覆盖变差。**
 
@@ -157,4 +157,13 @@
 | `test/core/lifecycle.test.ts` | `lifecycle:` 严格 fail-closed 配置解析校验、Store 指针边界、`resolveLifecycleActions` 与 `loadOperationLifecycle` | `../system/05-lifecycle-总览.md`、`../spec_cli/03-workflow-runtime-api.md` |
 | `test/commands/lifecycle.test.ts` | `openspec lifecycle actions [--at <hook>] [--json] [--store]` 文本与 JSON 输出及错误码 | `../spec_cli/02-machine-facing-cli.md`、`../spec_cli/07-command-io-matrix.md` |
 | `test/core/templates/apply-lifecycle-checkpoints.test.ts` | `apply` 消费 `before`/`completed`/`lifecycleError` 及 `verify` 忽略 Apply 生命周期动作 | `../workflows/06-apply.md`、`../workflows/08-verify.md` |
-| `test/core/templates/create-archive-lifecycle-checkpoints.test.ts` | Create（`new`/`propose`/`explore`/`ff`/`onboard`）与 Archive（`archive`/`bulk-archive`）检查点合约 | `../workflows/00-overview.md`、`../workflows/09-archive.md` |
+| `test/core/templates/create-archive-lifecycle-checkpoints.test.ts` | Create（`new`/`propose`/`explore`/`ff`/`onboard`）与 Archive（`archive`/`bulk-archive`）检查点合约（**已在 v2.4.1 `198a4077` 删除**） | `../workflows/00-overview.md`、`../workflows/09-archive.md` |
+
+## v2.4.1–v2.4.2 测试精简与加固
+
+- **`198a4077` 删除的 25 个历史测试文件**（冗余 provider、legacy delivery、prose 断言；上表历史行若提及均以本清单为准）：
+  - `test/apply-docs-claims.test.ts`、`test/explore-docs-claims.test.ts`、`test/init-store-docs-claims.test.ts`、`test/skills-docs-claims.test.ts`
+  - `test/core/command-generation/{adapters,generator,invocation,registry,types,yaml}.test.ts`（6 个）
+  - `test/core/shared-ide-restart.test.ts`、`test/core/shared/profile-workflow-references.test.ts`、`test/core/shared/skill-paths.test.ts`、`test/core/warp.test.ts`
+  - `test/core/templates/{apply-defer-guardrail,apply-lifecycle-checkpoints,archive-existing-target,bulk-archive-existing-target,create-archive-lifecycle-checkpoints,glob-path-bounding,list-json-contract,spec-inventory,update-change,verify-change-delta-operations,verify-change}.test.ts`（11 个）
+- **新增/扩写重点覆盖**：`test/core/global-skills.test.ts`（编辑保护三态、`--force`、`--tools` 不批准、explore references 安装）、`test/core/init.test.ts` & `test/core/project-skills-scope.test.ts`（`skillsScope: project` 记忆、原子写、anchor/alias 保护、fail-closed）、`test/core/update.test.ts` & `test/core/router-skill.test.ts`（`globalSkills` dry-run、router `project-config.md`）、`test/cli-e2e/startup-modules.test.ts`（config 只读快路径加载面）、`test/core/templates/project-root-guard.test.ts` & `skill-templates-parity.test.ts`（explore 独立精简守卫与新 reference parity）、`b63cc4fb`（`config-edit.test.ts`/`store-git.test.ts` 不再替换 `process.env` 对象）。

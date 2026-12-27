@@ -186,8 +186,8 @@ globalSkills?: {
 
 - **与项目内计划分开渲染**：文本输出里是独立段落，每条 change 带动作（add/update/delete）与 `(edited)`/`(unknown)` 标注；JSON 里是独立顶层字段，不与 `changes` 混杂。
 - **与 `asks` 协同但不重叠**：`asks` 只回答“会不会弹问题”；`globalSkills` 回答“会动机器上哪些文件、其中哪些被编辑过”。
-- **原 note 职能被吸收**：v2.4.0 时代的 `global-skills`/`removed-skills` 两条 note 由该块取代（`formatUpdatePlan` 去重，不再重复出现）。
-- **判定细节见上一节**：tree hash 判 pristine、逐 destination 检查、悬空链接不算自家证据、单独一个个人文件不触发刷新。
+- **`global-skills` note 去重、`removed-skills` 按需省略**：`formatUpdatePlan()`（`src/core/update-plan.ts:563`）在存在 `globalSkills` 时仅去重 `global-skills` 这一条 note；而 `removed-skills` note 是在 `src/core/update.ts:378` 里**仅当 `needsApproval` 为 `true` 时不添加**（`clean` 或 `--force` 刷新下仍会保留）。
+- **判定细节见上一节**：tree hash 判 pristine（跨版本若改过任意一文件则整目录哈希失效，保守标 `unknown`）、逐 destination 检查、悬空链接不算自家证据、单独一个个人文件不触发刷新。
 
 ## Guardrails
 

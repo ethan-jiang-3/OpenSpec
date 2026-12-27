@@ -90,7 +90,7 @@ v1.13.1 曾引入 `src/core/templates/optional-workflow.ts`，在生成时按当
 **① 装在哪一层作用域（`skillsScope` 的两处配置，切勿混同）**：
 
 - **机器级默认偏好（全局 `~/.config/openspec/config.json` 的 `skillsScope: "global" | "project"`，`src/core/global-config.ts:47`）**：由 `openspec init` 在新项目尚未做出选择时读取；未配置时新项目 `init` 默认采用 `'global'`（写入 `~/.agents/skills/` 及各工具全局目录，并把 Git tree hash 记入 `$XDG_STATE_HOME/skills/.skill-lock.json` 或 `~/.agents/.skill-lock.json`）。
-- **项目级团队选择（项目 `openspec/config.yaml` 的 `skillsScope: project`，`src/core/project-skills-scope.ts:15,36`）**：当团队选择把技能留在仓库内时写入 `openspec/config.yaml`，供 **`openspec update`** 读取（`keepsProjectSkills()`）——随 Git 提交后，团队其他成员跑 `update` 不会再被重复询问；若后续切回全局，`forgetProjectSkills()` 会将该键从 `openspec/config.yaml` 移除。非交互环境（CI、agent 调用）一律不弹问题，就地刷新。
+- **项目级团队选择（项目 `openspec/config.yaml` 的 `skillsScope: project`，`src/core/project-skills-scope.ts`）**：记录“该项目决定把技能留在仓库内”的团队选择，由 **`openspec update` 和（v2.4.1 起）`openspec init` 共同读取**（`keepsProjectSkills()`）。**v2.4.1（`f3909b98` `#2413`）起，除了 `update` 交互选择保留外，显式执行 `openspec init --scope project`（装了 ≥1 个工具且非外部 store 指针 `integrationsOnly`）也会由 `rememberProjectSkillsAndReport()` 原子写入该键**（保留 mode/gid、YAML 锚点/别名拒编、保存失败不阻断并提示手改）。随 Git 提交后，fresh checkout 即使还没装技能文件，`init` 和 `update` 都会自动沿用 project scope，不再重复询问；若后续切回全局，`forgetProjectSkills()` 会**先清键、后删项目技能**（fail-closed：清键失败则保留项目技能，防止分裂态）。非交互环境（CI、agent 调用）一律不弹问题，就地刷新。
 
 ```yaml
 # openspec/config.yaml（仅在技能留在仓库内时记录）
@@ -187,17 +187,17 @@ skill（以及 1.x 已退役的 command）只是投递载体。
 
 - `openspec config` 改的是**全局配置** `~/.config/openspec/config.json`（`config --scope` 这一 CLI flag 目前只接受 `global`，意思是“改全局配置文件”）。
 - 「新项目 `init` 把技能装在项目还是本机全局」由 `openspec init --scope <global|project>`、环境变量 `OPENSPEC_SKILLS_SCOPE`、或**全局 `config.json` 里的 `skillsScope`** 控制（见下方 `resolveSkillScope` 顺序）。
-- 而**项目 `openspec/config.yaml` 里的 `skillsScope: project`** 则是“该项目已决定保留仓库内技能”的团队标记，由 **`openspec update`**（`keepsProjectSkills()`）读取，以及通过项目内已存在的技能目录间接让 `init` 的第 3 步 `projectHasOwnSkills()` 命中 `project`——`init` 本身并不直接读 `openspec/config.yaml` 的 `skillsScope` 字段。
+- 而**项目 `openspec/config.yaml` 里的 `skillsScope: project`** 则是“该项目已决定保留仓库内技能”的团队标记。**v2.4.1（`f3909b98` `#2413`）起，`openspec update` 与 `openspec init` 的第 3 步都会直接调用 `keepsProjectSkills()` 读取它**——即使在 fresh checkout（无已装技能目录）上跑 `openspec init`，也能优先于机器级默认并跳过作用域询问。
 
-**`init` 的作用域解析顺序**（`src/core/init.ts` 的 `resolveSkillScope`）：
+**`init` 的作用域解析顺序**（`src/core/init.ts:385-408` 的 `resolveSkillScope`）：
 
 1. `--tools none` → 一律 `project`
 2. 显式 `--scope` → 用它
-3. 项目里已有自己的技能（`projectHasOwnSkills`）→ `project`
+3. 项目里已有自己的技能或配置已写 `skillsScope: project`（`projectHasOwnSkills(projectPath) || keepsProjectSkills(projectPath)`）→ `project`
 4. `OPENSPEC_SKILLS_SCOPE` 环境变量 → 用它（取值非法会报错）
 5. 全局 `config.json` 里的 `skillsScope` → 用它
-6. 用了 `--copilot-cloud`，或所选工具里有**不支持全局技能**的（仅 `eve`、`promptscript`）→ `project`
-7. 以上都没有 → **默认 `global`**
+6. 用了 `--copilot-cloud`，或（非 `--tools all` 时）所选工具里有**不支持全局技能**的（仅 `eve`、`promptscript`）→ `project`
+7. 以上都没有 → **默认 `global`**（并标 `scopeIsDefault = true`，仍可让位于交互工具选择器）
 
 第 7 条是最容易被忽略的：**全新项目在非交互（CI、agent 调用）下不传 `--scope` 时，默认装到这台机器的全局位置 `~/.agents/skills/`**，不是装进项目。想在新项目初始化时直接把技能放进仓库，必须传 `openspec init --scope project`（或设 `OPENSPEC_SKILLS_SCOPE=project` / 全局 `config.json` `skillsScope: "project"`）。
 

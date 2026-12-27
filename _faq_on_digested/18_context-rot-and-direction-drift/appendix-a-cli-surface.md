@@ -106,7 +106,7 @@ custom（可选）    通过 openspec config profile 交互勾选（最多全部
 ## A.3 配置面
 
 ```text
-openspec/config.yaml        （8 个顶层键：3 个散文投递面为软能力，5 个结构键由 CLI 硬解析）
+openspec/config.yaml        （共 10 个顶层键：3 个散文投递面为软能力，5 个常规结构键 + 2 个独立严格键 lifecycle/presets 由 CLI 硬解析）
   ── 面向写作 / 执行的散文投递面（除 50 KB 上限与 #2127 YAML 语法校验外，内容全部是软 prompt）──
   context    每个 artifact + apply + archive 都注入；50 KB 硬上限，超限【整个字段丢弃】
   rules      按 artifact id 分流注入；内置 id 为 proposal/specs/design/tasks【实测】

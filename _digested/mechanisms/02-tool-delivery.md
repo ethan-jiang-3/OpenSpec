@@ -78,13 +78,21 @@ SkillTemplate
 
 - **单一恒定文本**：v2.0.0 删除了 `src/core/templates/optional-workflow.ts`，`skill-generation.ts:57-58` 保证 `workflowFilter` 只决定返回哪些 skill，**绝不改变任何 skill 的正文**；`stripVolatileFrontmatter()` 进一步剥离 `generatedBy:`，使落盘内容与仓库静态 `skills/<name>/SKILL.md` 完全一致。
 - **33 个直读 vs 54 个建链**（`src/core/config.ts` + `src/core/shared/skill-paths.ts`）：项目作用域下全部 87 个工具共享 `.agents/skills/` 真身。其中 **33 个** `installerAgent(toolId).universal === true` 的工具（含 `codex`、`cursor`、`gemini`、`github-copilot`、`cline`、`opencode`、`antigravity`、`zed`、`warp`、`amp`、`gsd`、`dsh`、`agents` 等）**直接读取 `.agents/skills/`，不建任何链接**；其余 **54 个**在 `SKILL_LINKED_TOOL_IDS` 中的工具在各自 `projectSkillsDir` 下为每个技能建立相对软链（POSIX），Windows 或 `eve` 退化为文件拷贝（`eve` 拷贝前还会经 `projectSkillText()` 剥离 `allowed-tools` frontmatter）。
-- **Global vs Project 作用域（v2.1.0 + v2.1.1）**：
-  - 全新项目跑 `openspec init` **默认采用 `global` 作用域**（解析优先级：`--tools none` → `project`；`--scope <global|project>`；项目已有自身技能 → `project`；`OPENSPEC_SKILLS_SCOPE` 环境变量；全局 `config.json` 的 `skillsScope`；传了 `--copilot-cloud` 或选中了**仅有的 2 个不支持全局技能的工具 `eve`、`promptscript`** → `project`；否则默认 `'global'`）。
+- **Global vs Project 作用域（v2.1.0 + v2.1.1 + v2.4.1）**：
+  - 全新项目跑 `openspec init` **默认采用 `global` 作用域**（`src/core/init.ts` `resolveSkillScope()` 解析优先级：① `--tools none` → `project`；② 显式 `--scope <global|project>`；③ `projectHasOwnSkills(projectPath) || keepsProjectSkills(projectPath)`（**v2.4.1 起 `init` 直接读项目 `openspec/config.yaml` 的 `skillsScope: project`，fresh checkout 即使没有已装技能也优先于机器默认**）→ `project`；④ `OPENSPEC_SKILLS_SCOPE` 环境变量（非法值抛错）；⑤ 全局 `config.json` 的 `skillsScope`；⑥ 传了 `--copilot-cloud` 或（非 `--tools all` 时）选中了**仅有的 2 个不支持全局技能的工具 `eve`、`promptscript`** → `project`；⑦ 否则默认 `'global'`，并标 `scopeIsDefault = true` 仍可让位于交互工具选择器）。
   - `global` 作用域写入 `~/.agents/skills/` 及需独立全局目录的工具目录，由 `<globalDataDir>/global-skills.lock` 跨进程串行化，通过 `recordGlobalSkills()` 把 Git tree hash 记入 `$XDG_STATE_HOME/skills/.skill-lock.json`（未设时为 `~/.agents/.skill-lock.json`），并将项目路径记入 `<globalDataDir>/projects.json`（`known-projects.ts`）。
-  - `project` 作用域写入 `.agents/skills/` 与链接，在 `.agents/skills/.openspec-target` 记录工具列表；当用户在 `openspec update` 中选择将技能留在项目内时，`project-skills-scope.ts` 会在 `openspec/config.yaml` 写入 `skillsScope: project`。
-  - **离线安装与多文件技能（v2.1.1 `#2283` / v2.2.0 `#2287`）**：`installReleaseSkills()`（`src/core/skill-installer.ts`）把当前 CLI 内置的 `expectedSkillFiles(version)`（含 `SKILL.md` 及 `openspec` router 的 `references/*.md`）先写进本地临时目录 `os.tmpdir()/openspec-skills-*`，再将绝对路径交给 `skills` 包的 `installSkills()`——**完全离线，不需要本机装 `git` 也不访问 GitHub 网络**，且安装的技能文本永远与当前运行的 CLI 版本严格一致。`skill-generation.ts` 的 `generateSkillFiles()` 会对 `references/` 计算 SHA-256 前 12 位写入 `SKILL.md` frontmatter 的 `metadata.references`，确保仅改动 reference 文件时版本状态检测也能识别过期；`skillFolderHash()` 则按 Git tree SHA-1 计算整个技能目录哈希。
+  - `project` 作用域写入 `.agents/skills/` 与链接，在 `.agents/skills/.openspec-target` 记录工具列表；**v2.4.1 起**，除了在 `openspec update` 中选择将技能留在项目内外，显式执行 `openspec init --scope project`（且至少装了一个工具、非外部 store 指针 `integrationsOnly`）也会由 `rememberProjectSkillsAndReport()`（`src/core/project-skills-scope.ts`）原子写入 `openspec/config.yaml` 的 `skillsScope: project`（保留 mode/gid、遇 YAML 锚点/别名拒编、保存失败不阻断并提示手改）。切回全局时，`forgetProjectSkills()` **先清键再删项目技能**（fail-closed：清键失败就保留项目技能，防止“全局已装、配置仍说 project”的分裂态）。
+  - **离线安装与多文件技能（v2.1.1 `#2283` / v2.2.0 `#2287`）**：`installReleaseSkills()`（`src/core/skill-installer.ts`）把当前 CLI 内置的 `expectedSkillFiles(version)`（含 `SKILL.md` 及 `openspec` router / `openspec-explore` 的 `references/*.md`）先写进本地临时目录 `os.tmpdir()/openspec-skills-*`，再将绝对路径交给 `skills` 包的 `installSkills()`——**完全离线，不需要本机装 `git` 也不访问 GitHub 网络**，且安装的技能文本永远与当前运行的 CLI 版本严格一致。`skill-generation.ts` 的 `generateSkillFiles()` 会对 `references/` 计算 SHA-256 前 12 位写入 `SKILL.md` frontmatter 的 `metadata.references`，确保仅改动 reference 文件时版本状态检测也能识别过期；`skillFolderHash()` 则按 Git tree SHA-1 计算整个技能目录哈希。
 
-- **v2.4.0：根检查收归一处（`#2365` / `#2392`）**：`src/core/templates/workflows/project-root.ts` 的 `buildProjectRootGuard()` 现在同时生成 12 个 workflow skill 的 `PROJECT_ROOT_GUARD` 与 router 的 `ROUTER_PROJECT_ROOT_GUARD`。此前每个 skill 各写一段 project check（措辞还不一致），router 只有末尾一段简短说明；改后 12 个 skill 各 +4/−4、router 净增 21 行。连带 `openspec` router 的 `metadata.references` 哈希从 `eac6a9f83d3b` 变为 `e3c17f7c3bc4`（`references/answers.md` 补了 presets 与 `config.yaml` 字段说明）。设计意图：**技能只学一条 `recovery` 规则，不学每个错误码**，这样新增可恢复错误不必改 13 个文件。
+- **v2.4.0：根检查收归一处（`#2365` / `#2392`）**：`src/core/templates/workflows/project-root.ts` 的 `buildProjectRootGuard()` 生成 11 个常规 workflow skill 的 `PROJECT_ROOT_GUARD` 与 router 的 `ROUTER_PROJECT_ROOT_GUARD`。此前每个 skill 各写一段 project check（措辞还不一致），router 只有末尾一段简短说明；改后设计意图是：**技能只学一条 `recovery` 规则，不学每个错误码**，这样新增可恢复错误不必改所有技能文件。
+- **v2.4.1 / v2.4.2：router 与 explore 的 references 演进**：
+  - **router 新增 `references/project-config.md`（v2.4.1 `d9dd5d39` `#2414`）**：`router.ts` 的 `description` 新增 `"Use for any edit to openspec/config.yaml, even a single rule."`；`references/answers.md` 删掉旧的“往 `context` 写一行”段，把配置写入分流到 `project-config.md`（显式请求即写、不需二次批准；`root.store_id` 已设时作用于整个 store 须先确认；只收改变 agent 行为的约束；三分法：`context` / `rules` / `operations.{apply,archive}.guidance`；优先读 `config.yaml` 再 `config.yml` 并保留无关设置）。router 的 `metadata.references` 哈希随三次演进从 `eac6a9f83d3b` → `e3c17f7c3bc4`（v2.4.0）→ **`0d38a532e6f8`**（v2.4.1）。
+  - **explore 瘦身并脱离共享守卫（v2.4.2 `328b4e85` `#2454`）**：`openspec-explore` 的 `SKILL.md` 从 3,323 词缩至 1,002 词，把创建 change 与项目检查失败恢复拆成 `references/create-change.md`（206 词）和 `references/project-recovery.md`（231 词）；同时改用自有的精简版 `EXPLORE_STORE_SELECTION` / `EXPLORE_PROJECT_CHECK`（其余 11 个 workflow skill 仍共用 `PROJECT_ROOT_GUARD` 与 `STORE_SELECTION_GUIDANCE`）。`openspec-explore` 的 `metadata.references` 哈希为 **`ca4737a31c3c`**。
+
+- **v2.4.1：全局技能编辑保护（`2f2ca621` `#2418`，`src/core/global-skill-changes.ts`）**：因为 `skills` 安装器会**整目录替换**技能文件夹（含 `references/` 与非上游随附的个人文件），下一次 `init`/`update` 可能静默冲掉用户手工修改。新模块 `globalSkillChanges()` 在写入前逐 destination 枚举受影响文件，给出三态 `edit: 'clean' | 'edited' | 'unknown'`：
+  - **为什么有 `unknown`**：`.skill-lock.json` 只存**整目录 Git tree hash**（40 位 SHA-1），不存逐文件基线。当 `sameRelease === false`（跨版本升级）且目录下无不可读/特殊文件时，若重算 `skillFolderHash(files)` 等于 `installedHash`，整目录判定 `pristine`（全员 `clean`）；但只要跨版本时哪怕改过 1 个文件或旁放了个人文件，整目录哈希失效，无法区分哪些差异来自新旧版本更迭、哪些来自用户改动——于是保守标 `unknown` 并触发确认。只有在 `sameRelease === true` 且文件可读时，内容不符才标 `edited`。
+  - **两条防误报边界**：① 非共享目录下指向共享 canonical 的符号链接视为自家（跳过或删除时标 `clean`），但**悬空链接**不算自家证据（落入 `unknown`）；② 若某技能本身已是最新版且未传 `remove`/`force`，仅在旁边放了一个个人文件**不会触发刷新**（`needed === false` 返回 `[]`）。
+  - **确认与 `--force` 语义**：有 `edited`/`unknown` 时，交互模式列出路径并默认 No 确认；拒绝/取消/非交互时保留全局与项目技能不变并 `exit 1`。`--force` 批准全部计划内替换/删除且不改 scope；**`--tools` 单独传入不算批准**（`update` 转投 `init` 时也刻意不再透传 `--tools`，防止绕过确认）。
 
 **技能内容有两个分发口子**（v2.x，二者内容必须一致）：
 
@@ -194,17 +202,17 @@ v1.14.0 曾一次性新增 10 个 `--tools` 目标，注册在 `src/core/config.
 `InitCommand.execute()` 做的不是单纯 mkdir，而是一次状态根建立 + 技能投递初始化：
 
 1. 校验目标路径（拒绝把家目录当项目；pointer repo 仅装集成）。
-2. 解析技能作用域（`--scope`、项目既有技能、`OPENSPEC_SKILLS_SCOPE`、全局 `config.json` `skillsScope`、或默认 `global`）。
-3. 检测 available tools、选择并校验工具（解析 `windsurf → devin` 别名，拒绝 `amazon-q` 等已退役工具并指路替代品）。
+2. 解析技能作用域（`--tools none`、`--scope`、项目既有技能或 `openspec/config.yaml` 的 `skillsScope: project`、`OPENSPEC_SKILLS_SCOPE`、全局 `config.json` `skillsScope`、或默认 `global`）；`init --scope project` 在成功装入至少一个工具且非 `integrationsOnly` 时自动把 `skillsScope: project` 原子写回项目 config。
+3. 检测 available tools、选择并校验工具（解析 `windsurf → devin` 别名，拒绝 `amazon-q` 等已退役工具并指路替代品）。交互 welcome 屏自 v2.4.1 起仅对“使用 project skills 的新项目”显示，`openspec/` 已存在时跳过直达工具选择。
 4. 清理或迁移旧目录（如 `.agent`、`.codex`、`.windsurf`），处理 GitHub Copilot cloud opt-in/out。
-5. 创建 `openspec/` 基础结构与 `openspec/config.yaml`。
-6. 按有效 `profile` 安装标准 skills（`global` 装入 `~/.agents/skills/` 及工具全局目录并记入 `.skill-lock.json`；`project` 装入 `.agents/skills/` + 工具相对链接/拷贝），并将项目路径记入 `<globalDataDir>/projects.json`。
+5. 创建 `openspec/` 基础结构与 `openspec/config.yaml`（存在 `config.yaml` 或 `config.yml` 时均保留无关设置与注释）。
+6. 按有效 `profile` 安装标准 skills（`global` 装入 `~/.agents/skills/` 及工具全局目录前经 `globalSkillChanges()` 保护用户编辑，并记入 `.skill-lock.json`；`project` 装入 `.agents/skills/` + 工具相对链接/拷贝），并将项目路径记入 `<globalDataDir>/projects.json`。
 
-`UpdateCommand.execute()` 是声明式技能同步与历史清扫器（支持 `--dry-run [--json]`）：
+`UpdateCommand.execute()` 是声明式技能同步与历史清扫器（支持 `--dry-run [--json]`，v2.4.0 增 `asks`，v2.4.1 增 `globalSkills` 独立段）：
 
 1. 检查全局 skills 与当前目录：**当本机已安装全局 skills 时，`openspec update` 可在没有 `openspec/` 的任意目录运行**（刷新全局 skills）；仅当未装全局 skills 且目录无 `openspec/` 时报错。
-2. 在有项目级 skills 且未声明 `skillsScope: project` 的交互运行中，询问保留在项目内（写入 `openspec/config.yaml` 的 `skillsScope: project`）还是迁移到全局。
-3. 读取全局 `profile` / `workflows`（via `withRouter()`：只要至少选了 1 个 workflow 就自动附带 `openspec` router；空 profile 连 router 也不装），执行作用域隔离同步（v2.3.0 `#2332`）：若项目已有自有技能、声明 `skillsScope: project` 或存在待迁移的旧工具目录（`keepsOwnSkills`），则**只刷新项目 `.agents/skills/` 与链接，绝不改动全局 skills**（若同时发现 `universal` 全局技能过期，只提示到项目外再跑 `openspec update`）；否则才刷新全局 skills（持 `global-skills.lock`）。
+2. 在有项目级 skills 且未声明 `skillsScope: project` 的交互运行中，询问保留在项目内（`rememberProjectSkillsAndReport()` 写入 `openspec/config.yaml` 的 `skillsScope: project`，失败不阻断）还是迁移到全局（转投 `InitCommand({ scope: 'global' })`，**不透传 `--tools`** 以便编辑保护询问照常触发）。
+3. 读取全局 `profile` / `workflows`（via `withRouter()`：只要至少选了 1 个 workflow 就自动附带 `openspec` router；空 profile 连 router 也不装），执行作用域隔离同步（v2.3.0 `#2332`）：若项目已有自有技能、声明 `skillsScope: project` 或存在待迁移的旧工具目录（`keepsOwnSkills`），则**只刷新项目 `.agents/skills/` 与链接，绝不改动全局 skills**（若同时发现 `universal` 全局技能过期，只提示到项目外再跑 `openspec update`）；否则才刷新全局 skills（持 `global-skills.lock`，经 `globalSkillChanges()` 保护用户编辑——拒绝/非交互则保留不动并 `exit 1`，`--force` 才批准替换/删除）。
 4. 移除取消选择的托管 skills，并按内容指纹清理未编辑的 1.x command 文件（`reconcileCommandFiles`）、旧发布版遗留文件（`findStaleReleasedFiles`）和退役工具目录（`cleanUpRetiredTools`）。
 
 所以 `update` 会清理 OpenSpec 写过的未修改历史投递文件，但绝不删除用户业务文件或用户编辑过的命令/技能文件。

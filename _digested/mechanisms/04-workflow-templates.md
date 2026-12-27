@@ -19,11 +19,11 @@ workflow template
 
 ## 当前 profile workflows
 
-下面这些 workflow id 来自 `src/core/profiles.ts` 的 `ALL_WORKFLOWS`（共 12 个），会被 `profile` 机制选择并投递成标准 skill（1.x 曾同时经 `delivery` 投递成 command，v2.0.0 起已移除）。v2.2.0 起另新增不属于 `ALL_WORKFLOWS` 的统一入口技能 **`router`**（`ROUTER_WORKFLOW = 'router'`，技能名 `openspec`，见 `router.ts`），只要 `profile` 非空就通过 `withRouter()` 自动随行安装（`SKILL_WORKFLOWS` 共 13 个）。
+下面这些 workflow id 来自 `src/core/profiles.ts` 的 `ALL_WORKFLOWS`（共 12 个），会被 `profile` 机制选择并投递成标准 skill（1.x 曾同时经 `delivery` 投递成 command，v2.0.0 起已移除）。v2.2.0 起另新增不属于 `ALL_WORKFLOWS` 的统一入口技能 **`router`**（`ROUTER_WORKFLOW = 'router'`，技能名 `openspec`，见 `router.ts`），只要 `profile` 非空就通过 `withRouter()` 自动随行安装（`SKILL_WORKFLOWS` 共 13 个）。`router` 附带三个 `references/`：`answers.md`、`where-things-stand.md`，以及 v2.4.1 新增的 `project-config.md`（来自 `project-config.ts`，专门承接对 `openspec/config.yaml` 的编辑指引）。
 
 | workflow | 模板文件 | 角色 |
 |----------|----------|------|
-| `explore` | `explore.ts` | 探索和澄清 |
+| `explore` | `explore.ts` | 探索和澄清（v2.4.2 瘦身后 SKILL.md 1,002 词，另附 `references/create-change.md` 与 `references/project-recovery.md` 按需加载） |
 | `propose` | `propose.ts` | 一次性创建 change 并生成规划 artifact |
 | `new` | `new-change.ts` | 只创建 change scaffold |
 | `continue` | `continue-change.ts` | 创建下一个 ready artifact |
@@ -113,7 +113,7 @@ workflow template
 | workflow 模板（含 `update-change.ts`） | `src/core/templates/workflows/` |
 | skill template facade（及旧 command 模板兼容导出） | `src/core/templates/skill-templates.ts` |
 | template 类型 | `src/core/templates/types.ts` |
-| router 入口与 Create 检查点 | `src/core/templates/workflows/router.ts`、`src/core/templates/workflows/create-checkpoint.ts` |
+| router 入口、config 编辑指引与 Create 检查点 | `src/core/templates/workflows/router.ts`、`src/core/templates/workflows/project-config.ts`、`src/core/templates/workflows/create-checkpoint.ts` |
 | template 到 skill content（及旧 command 比对） | `src/core/shared/skill-generation.ts` |
 | workflow profile | `src/core/profiles.ts` |
 | runtime API | `src/commands/workflow/` |

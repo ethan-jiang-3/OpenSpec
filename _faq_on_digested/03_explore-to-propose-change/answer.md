@@ -481,7 +481,7 @@ Explore 能 figure out 要 propose 什么 change，不是因为 OpenSpec 有一�
 
 ## v1.13.1 起补充：capture 即确认，且 handoff 保持工作流中立
 
-v1.11.0 要求写入前「命名 artifacts + 直接问 + 单独等确认」。v1.13.1（`4c369e02`）起演进：**用户自己明确要求将探索结果 capture 为新 change，该请求本身即视为创建该 change 及其点名 artifacts 的确认**，不再要求额外一轮 yes/no；若是由 agent 主动提议 capture 或扩大写入范围，仍需明确列出目标并单独等待确认。注意 Explore 的护栏（`explore.ts:361`）明确规定**创建或编辑 schemas、templates 或 `openspec/config.yaml` 属于改动而非思考，在 Explore 模式下禁止执行**。同时 `explore.ts:33-49` 的交接措辞采用**工作流中立的自然语言**（如 `offer to capture the discussion as a change`、`To finish planning, complete the remaining planning artifacts from the change`、`To implement, start from the tasks after leaving explore mode`），**不硬编码点名** `/openspec-propose` 或 `/openspec-apply-change`。
+v1.11.0 要求写入前「命名 artifacts + 直接问 + 单独等确认」。v1.13.1（`4c369e02`）起演进：**用户自己明确要求将探索结果 capture 为新 change，该请求本身即视为创建该 change 及其点名 artifacts 的确认**，不再要求额外一轮 yes/no；若是由 agent 主动提议 capture 或扩大写入范围，仍需明确列出目标并单独等待确认。注意 Explore 的护栏（v2.4.2 skill 版位于 `explore.ts:90` `IMPORTANT` 块；1.x command 版位于 `:404-414` Guardrails）明确规定**创建或编辑 schemas、templates 或 `openspec/config.yaml` 属于改动而非思考，在 Explore 模式下禁止执行**。同时 `explore.ts:35-47` 的交接措辞采用**工作流中立的自然语言**（如 `offer to capture the discussion as a change`、`To finish planning, complete the remaining planning artifacts from the change`、`To implement, start from the tasks after leaving explore mode`），**不硬编码点名** `/openspec-propose` 或 `/openspec-apply-change`。
 
 ## v1.14.0 补充：propose 引导耐久的行为型 capability 命名
 

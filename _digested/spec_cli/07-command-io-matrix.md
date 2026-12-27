@@ -38,7 +38,7 @@
 | `show` | 人类 + 机器 | 指定 change/spec 及其内容 | 对象展示或 JSON（requirement = `{ name, text, scenarios: [{ name, rawText }] }`） | 帮助人工审阅和调试解析结果；JSON 读者可按 `name` 引用 requirement | 否 |
 | `validate` | 人类 + 机器 | change delta specs、正式 specs；`--archived` 时为 archive 目录的 tasks；bulk scope 可 `--report findings`（v1.12.0） | 合法性报告、退出码；findings 精简报告（JSON 标识 report/scope） | 决定是否需要修复、是否适合 archive；`--archived` 给 CI 抓未勾完的归档工作；merge-conflict 标记作为 informational findings 报告 | 否 |
 | `archive` | 人类 + OPSX | change 内容、主 specs、validate 结果 | 更新后的 specs、archive 目录、报告 | 结束 change 生命周期 | 是 |
-| `config` | 人类 | global config、workflow 选择 | 配置变更与摘要（v2.4.1 起 `path`/`list`/`get` 走只读快路径：不再顺带 schema 校验与工具发现，非法配置也能读；`list` 标注 explicit/default，`get` 缺 key exit 1） | 影响后续 `init/update` 投递结果 | 是 |
+| `config` | 人类 | global config、workflow 选择 | 配置变更与摘要（v2.4.1 `01ceb8fe` 起 `path`/`list`/`get` 改走只读模块 `commands/config-read.ts` + `core/config-values.ts`：不再顺带加载 schema 校验与工具发现，行为与旧版一致——`list` 标注 explicit/default、`get` 缺 key exit 1） | 影响后续 `init/update` 投递结果 | 是 |
 | `schema` | 高级用户/作者 | schema 搜索路径、schema.yaml、templates | schema 列表、校验结果、脚手架 | 改变 workflow 定义层 | 可能 |
 | `new change` | 人类 + OPSX | change 名称、schema、项目根目录 | 新建 change 目录与元数据 | 开启一个新的 workflow 实例 | 是 |
 | `status` | 人类 + agent workflow | schema、artifact graph、已存在输出文件、`skip_specs` metadata、store/declaring project | artifact 状态图（可含 `skipped`）与 `actionContext`（`allowedEditRoots` 含 store 声明项目） | 决定下一步应推进哪个 artifact；store-only apply 的 edit scope | 否 |

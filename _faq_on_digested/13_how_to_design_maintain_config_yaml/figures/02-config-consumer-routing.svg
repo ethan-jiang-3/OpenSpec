@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="650" viewBox="0 0 1280 650" role="img" aria-labelledby="title desc">
+  <title id="title">openspec/config.yaml 字段到消费端的精确路由矩阵</title>
+  <desc id="desc">用矩阵图展示 10 个顶级字段分别被哪些 OpenSpec 消费者读取（Explore、instructions create、instructions artifact、instructions apply、instructions archive、verify、context 与 doctor、root-selection、init 与 update），直观说明“为什么写了字段却没生效”。</desc>
+  <style>
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #475569; }
+    .th { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
+    .th-s { font: 400 10.2px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #64748b; }
+    .key { font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0f172a; }
+    .yes { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #166534; }
+    .part { font: 700 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #92400e; }
+    .no { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #cbd5e1; }
+    .leg { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #334155; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="1278" height="648" rx="14"/>
+  <text class="h1" x="42" y="44">字段 → 消费端精确路由矩阵：写了之后，到底谁会读、谁不会读？</text>
+  <text class="sub" x="42" y="70">80% 的“配置没生效”都源于放错了消费者——例如期待 Apply 读 rules.tasks，或期待 verify 跑 lifecycle 检查点</text>
+
+  <!-- 表头底色 -->
+  <rect x="42" y="94" width="1196" height="58" rx="8" fill="#e2e8f0"/>
+  <text class="th" x="62" y="128">顶级字段（10 个）</text>
+
+  <!-- 9 consumer columns: width ~112 each starting x=228 -->
+  <text class="th" x="284" y="118" text-anchor="middle">Explore</text>
+  <text class="th-s" x="284" y="136" text-anchor="middle">skill 自读</text>
+
+  <text class="th" x="396" y="118" text-anchor="middle">create</text>
+  <text class="th-s" x="396" y="136" text-anchor="middle">instructions</text>
+
+  <text class="th" x="508" y="118" text-anchor="middle">&lt;artifact&gt;</text>
+  <text class="th-s" x="508" y="136" text-anchor="middle">instructions</text>
+
+  <text class="th" x="620" y="118" text-anchor="middle">apply</text>
+  <text class="th-s" x="620" y="136" text-anchor="middle">instructions</text>
+
+  <text class="th" x="732" y="118" text-anchor="middle">archive</text>
+  <text class="th-s" x="732" y="136" text-anchor="middle">instructions</text>
+
+  <text class="th" x="844" y="118" text-anchor="middle">verify</text>
+  <text class="th-s" x="844" y="136" text-anchor="middle">skill 核验</text>
+
+  <text class="th" x="956" y="118" text-anchor="middle">context</text>
+  <text class="th-s" x="956" y="136" text-anchor="middle">doctor</text>
+
+  <text class="th" x="1068" y="118" text-anchor="middle">根解析</text>
+  <text class="th-s" x="1068" y="136" text-anchor="middle">root-select</text>
+
+  <text class="th" x="1180" y="118" text-anchor="middle">init / update</text>
+  <text class="th-s" x="1180" y="136" text-anchor="middle">技能投递</text>
+
+  <!-- Row helper: y starts at 158, step 41, height 38 -->
+  <!-- Row 1: schema -->
+  <rect x="42" y="158" width="1196" height="38" rx="4" fill="#ffffff"/>
+  <text class="key" x="62" y="182">schema</text>
+  <text class="no" x="284" y="182" text-anchor="middle">—</text>
+  <rect x="346" y="165" width="100" height="24" rx="5" fill="#fef3c7"/><text class="part" x="396" y="181" text-anchor="middle">新 change 默认</text>
+  <rect x="458" y="165" width="100" height="24" rx="5" fill="#fef3c7"/><text class="part" x="508" y="181" text-anchor="middle">无 metadata 时</text>
+  <text class="no" x="620" y="182" text-anchor="middle">—</text>
+  <text class="no" x="732" y="182" text-anchor="middle">—</text>
+  <text class="no" x="844" y="182" text-anchor="middle">—</text>
+  <text class="no" x="956" y="182" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="182" text-anchor="middle">—</text>
+  <rect x="1130" y="165" width="100" height="24" rx="5" fill="#fef3c7"/><text class="part" x="1180" y="181" text-anchor="middle">生成桩写入</text>
+
+  <!-- Row 2: context -->
+  <rect x="42" y="199" width="1196" height="38" rx="4" fill="#f1f5f9"/>
+  <text class="key" x="62" y="223">context</text>
+  <rect x="234" y="206" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="284" y="222" text-anchor="middle">✓ 约束读取</text>
+  <rect x="346" y="206" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="396" y="222" text-anchor="middle">✓ 注入</text>
+  <rect x="458" y="206" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="508" y="222" text-anchor="middle">✓ 注入</text>
+  <rect x="570" y="206" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="620" y="222" text-anchor="middle">✓ 注入</text>
+  <rect x="682" y="206" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="732" y="222" text-anchor="middle">✓ 注入</text>
+  <rect x="794" y="206" width="100" height="24" rx="5" fill="#fef3c7"/><text class="part" x="844" y="222" text-anchor="middle">间接 (via apply)</text>
+  <text class="no" x="956" y="223" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="223" text-anchor="middle">—</text>
+  <rect x="1130" y="206" width="100" height="24" rx="5" fill="#fef3c7"/><text class="part" x="1180" y="222" text-anchor="middle">--language 种</text>
+
+  <!-- Row 3: rules -->
+  <rect x="42" y="240" width="1196" height="38" rx="4" fill="#ffffff"/>
+  <text class="key" x="62" y="264">rules</text>
+  <rect x="234" y="247" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="284" y="263" text-anchor="middle">✓ 约束读取</text>
+  <text class="no" x="396" y="264" text-anchor="middle">—</text>
+  <rect x="458" y="247" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="508" y="263" text-anchor="middle">✓ 同名 ID</text>
+  <text class="no" x="620" y="264" text-anchor="middle">✕ 不读</text>
+  <text class="no" x="732" y="264" text-anchor="middle">✕ 不读</text>
+  <text class="no" x="844" y="264" text-anchor="middle">—</text>
+  <text class="no" x="956" y="264" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="264" text-anchor="middle">—</text>
+  <text class="no" x="1180" y="264" text-anchor="middle">—</text>
+
+  <!-- Row 4: operations -->
+  <rect x="42" y="281" width="1196" height="38" rx="4" fill="#f1f5f9"/>
+  <text class="key" x="62" y="305">operations</text>
+  <text class="no" x="284" y="305" text-anchor="middle">—</text>
+  <text class="no" x="396" y="305" text-anchor="middle">—</text>
+  <text class="no" x="508" y="305" text-anchor="middle">—</text>
+  <rect x="570" y="288" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="620" y="304" text-anchor="middle">✓ apply.guidance</text>
+  <rect x="682" y="288" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="732" y="304" text-anchor="middle">✓ archive.guid.</text>
+  <text class="no" x="844" y="305" text-anchor="middle">—</text>
+  <text class="no" x="956" y="305" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="305" text-anchor="middle">—</text>
+  <text class="no" x="1180" y="305" text-anchor="middle">—</text>
+
+  <!-- Row 5: lifecycle -->
+  <rect x="42" y="322" width="1196" height="38" rx="4" fill="#ffffff"/>
+  <text class="key" x="62" y="346">lifecycle</text>
+  <rect x="234" y="329" width="100" height="24" rx="5" fill="#fef3c7"/><text class="part" x="284" y="345" text-anchor="middle">捕获新 change</text>
+  <rect x="346" y="329" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="396" y="345" text-anchor="middle">✓ create.*</text>
+  <text class="no" x="508" y="346" text-anchor="middle">—</text>
+  <rect x="570" y="329" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="620" y="345" text-anchor="middle">✓ apply.*</text>
+  <rect x="682" y="329" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="732" y="345" text-anchor="middle">✓ archive.*</text>
+  <text class="no" x="844" y="346" text-anchor="middle">✕ 显式忽略</text>
+  <text class="no" x="956" y="346" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="346" text-anchor="middle">—</text>
+  <text class="no" x="1180" y="346" text-anchor="middle">—</text>
+
+  <!-- Row 6: presets -->
+  <rect x="42" y="363" width="1196" height="38" rx="4" fill="#f1f5f9"/>
+  <text class="key" x="62" y="387">presets</text>
+  <text class="no" x="284" y="387" text-anchor="middle">✕ 不读</text>
+  <rect x="346" y="370" width="100" height="24" rx="5" fill="#dbeafe"/><text class="part" x="396" y="386" text-anchor="middle" fill="#1e40af">叠加源</text>
+  <rect x="458" y="370" width="100" height="24" rx="5" fill="#dbeafe"/><text class="part" x="508" y="386" text-anchor="middle" fill="#1e40af">叠加源</text>
+  <rect x="570" y="370" width="100" height="24" rx="5" fill="#dbeafe"/><text class="part" x="620" y="386" text-anchor="middle" fill="#1e40af">叠加源</text>
+  <rect x="682" y="370" width="100" height="24" rx="5" fill="#dbeafe"/><text class="part" x="732" y="386" text-anchor="middle" fill="#1e40af">叠加源</text>
+  <text class="no" x="844" y="387" text-anchor="middle">—</text>
+  <text class="no" x="956" y="387" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="387" text-anchor="middle">—</text>
+  <text class="no" x="1180" y="387" text-anchor="middle">—</text>
+
+  <!-- Row 7: references -->
+  <rect x="42" y="404" width="1196" height="38" rx="4" fill="#ffffff"/>
+  <text class="key" x="62" y="428">references</text>
+  <text class="no" x="284" y="428" text-anchor="middle">—</text>
+  <text class="no" x="396" y="428" text-anchor="middle">—</text>
+  <rect x="458" y="411" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="508" y="427" text-anchor="middle">✓ 摘要索引</text>
+  <rect x="570" y="411" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="620" y="427" text-anchor="middle">✓ 摘要索引</text>
+  <text class="no" x="732" y="428" text-anchor="middle">—</text>
+  <text class="no" x="844" y="428" text-anchor="middle">—</text>
+  <rect x="906" y="411" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="956" y="427" text-anchor="middle">✓ 列表与体检</text>
+  <text class="no" x="1068" y="428" text-anchor="middle">—</text>
+  <text class="no" x="1180" y="428" text-anchor="middle">—</text>
+
+  <!-- Row 8: store -->
+  <rect x="42" y="445" width="1196" height="38" rx="4" fill="#f1f5f9"/>
+  <text class="key" x="62" y="469">store</text>
+  <text class="no" x="284" y="469" text-anchor="middle">—</text>
+  <text class="no" x="396" y="469" text-anchor="middle">—</text>
+  <text class="no" x="508" y="469" text-anchor="middle">—</text>
+  <text class="no" x="620" y="469" text-anchor="middle">—</text>
+  <text class="no" x="732" y="469" text-anchor="middle">—</text>
+  <text class="no" x="844" y="469" text-anchor="middle">—</text>
+  <rect x="906" y="452" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="956" y="468" text-anchor="middle">✓ 指针体检</text>
+  <rect x="1018" y="452" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="1068" y="468" text-anchor="middle">✓ 选根回退</text>
+  <rect x="1130" y="452" width="100" height="24" rx="5" fill="#fef3c7"/><text class="part" x="1180" y="468" text-anchor="middle">pointer 守卫</text>
+
+  <!-- Row 9: githubCopilot -->
+  <rect x="42" y="486" width="1196" height="38" rx="4" fill="#ffffff"/>
+  <text class="key" x="62" y="510">githubCopilot</text>
+  <text class="no" x="284" y="510" text-anchor="middle">—</text>
+  <text class="no" x="396" y="510" text-anchor="middle">—</text>
+  <text class="no" x="508" y="510" text-anchor="middle">—</text>
+  <text class="no" x="620" y="510" text-anchor="middle">—</text>
+  <text class="no" x="732" y="510" text-anchor="middle">—</text>
+  <text class="no" x="844" y="510" text-anchor="middle">—</text>
+  <text class="no" x="956" y="510" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="510" text-anchor="middle">—</text>
+  <rect x="1130" y="493" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="1180" y="509" text-anchor="middle">✓ cloudAgent</text>
+
+  <!-- Row 10: skillsScope -->
+  <rect x="42" y="527" width="1196" height="38" rx="4" fill="#f1f5f9"/>
+  <text class="key" x="62" y="551">skillsScope</text>
+  <text class="no" x="284" y="551" text-anchor="middle">—</text>
+  <text class="no" x="396" y="551" text-anchor="middle">—</text>
+  <text class="no" x="508" y="551" text-anchor="middle">—</text>
+  <text class="no" x="620" y="551" text-anchor="middle">—</text>
+  <text class="no" x="732" y="551" text-anchor="middle">—</text>
+  <text class="no" x="844" y="551" text-anchor="middle">—</text>
+  <text class="no" x="956" y="551" text-anchor="middle">—</text>
+  <text class="no" x="1068" y="551" text-anchor="middle">—</text>
+  <rect x="1130" y="534" width="100" height="24" rx="5" fill="#dcfce7"/><text class="yes" x="1180" y="550" text-anchor="middle">✓ init/update</text>
+
+  <!-- 图例与注记 -->
+  <rect x="42" y="582" width="1196" height="46" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="60" y="594" width="24" height="20" rx="4" fill="#dcfce7"/>
+  <text class="leg" x="92" y="609">直接消费</text>
+  <rect x="172" y="594" width="24" height="20" rx="4" fill="#fef3c7"/>
+  <text class="leg" x="204" y="609">条件/间接触发</text>
+  <rect x="312" y="594" width="24" height="20" rx="4" fill="#dbeafe"/>
+  <text class="leg" x="344" y="609">作为叠加源（preset 先、项目后）</text>
+  <text class="leg" x="564" y="609">｜</text>
+  <text class="leg" x="586" y="609" font-weight="700" fill="#b45309">50KB 共享硬预算：</text>
+  <text class="leg" x="706" y="609">context 与 references 索引各自上限均为 50 KiB（MAX_CONTEXT_SIZE）</text>
+</svg>

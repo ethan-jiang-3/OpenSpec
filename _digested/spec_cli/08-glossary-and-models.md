@@ -169,7 +169,7 @@ profile 决定启用哪些 workflows。
 控制 OpenSpec 技能安装在哪一层作用域（`'global'` 或 `'project'`）：
 
 - **全局配置 `~/.config/openspec/config.json` 的 `skillsScope`**：新项目跑 `openspec init` 时的机器级默认偏好（未设置且未传 `--scope` 时，新项目默认采用 `'global'`，装入 `~/.agents/skills/` 及各工具全局目录供本机所有项目共享）。
-- **项目配置 `openspec/config.yaml` 的 `skillsScope: project`**：记录团队将该项目的技能保留在仓库内（`.agents/skills/`），供 `openspec update` 读取而不再重复询问团队成员。**v2.4.1 起 `init --scope project` 会自动写入该键**（无配置则创建含 `schema: spec-driven` 的最小 config；保存失败不阻断，提示手改；YAML 锚点/别名拒编；fresh checkout 只带此键即识别为 project scope；切回全局时先清键，失败则保留项目技能）。
+- **项目配置 `openspec/config.yaml` 的 `skillsScope: project`**：记录团队将该项目的技能保留在仓库内（`.agents/skills/`），供 `openspec update` 与（v2.4.1 起）`openspec init` 共同读取而不再重复询问团队成员。**v2.4.1 起 `init --scope project` 会自动写入该键**（无配置则创建含 `schema: spec-driven` 的最小 config；保存失败不阻断，提示手改；YAML 锚点/别名拒编；fresh checkout 只带此键即识别为 project scope；切回全局时先清键，失败则保留项目技能）。
 
 ## skill
 

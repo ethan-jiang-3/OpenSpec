@@ -75,7 +75,7 @@ expert 在 rules 里磨；guru 三个都调——先 fork schema 定结构 / ins
 
 连 schema 层都不够——要改的是 OpenSpec 本身（给 skill 加引导、加 CLI 命令）——那是贡献者级的事。[`answer-beginner.md`](answer-beginner.md) 的现状盘点讲过：config.yaml 没有编辑工具是个真实缺口。两个方向都建立在已有源码上，代价不大：
 
-**方向 A：让 agent 帮——新增专门引导（如 `onboard` 或独立 config-setup skill）。** 注意现有 `explore.ts:361` 明确把编辑 `openspec/config.yaml` 划为禁止项（避免探索跑偏成实施），因此更干净的扩法是在 `onboard` 或专门的 setup skill 里加一条："如果 `openspec/config.yaml` 的 `context` 为空，询问用户读代码看不出来的领域边界、质量优先级与兼容红线，起草精炼 `context` 和初始 `rules`，经用户确认后写入。" 复用已有的 `readProjectConfig()` 读 + AST 保注释写入，不改核心 DAG。
+**方向 A：让 agent 帮——新增专门引导（如 `onboard` 或独立 config-setup skill）。** 注意现有 Explore（`explore.ts:90`）明确把编辑 `openspec/config.yaml` 划为禁止项（避免探索跑偏成实施），而 v2.4.1（`d9dd5d39` `#2414`）已在 `/openspec` router 新增 `references/project-config.md` 承接“用户明确提出持久规则时的写入”；仍缺的是“主动盘点空 `context` 并引导补录”的入口，更干净的扩法是在 `onboard` 或专门的 setup skill 里加一条："如果 `openspec/config.yaml` 的 `context` 为空，询问用户读代码看不出来的领域边界、质量优先级与兼容红线，起草精炼 `context` 和初始 `rules`，经用户确认后写入。" 复用已有的 `readProjectConfig()` 读 + AST 保注释写入，不改核心 DAG。
 
 **方向 B：给 CLI 加项目级命令。** 实现 `src/cli/commands/config.ts:13-19` 那个 `preAction` 钩子已经在等的 `--scope project`：
 

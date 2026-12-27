@@ -9,8 +9,8 @@
 - **计划状态**：Phase 0–E 全部完成，**仅剩 E6 交人复核**
 - **本地分支**：`ethan`（工作区干净；`origin/ethan` 落后本地 17 个提交，待本轮资料提交后一并推送）
 - **旧基线**：OpenSpec `v2.4.0`，tag/commit `ba2f20bb`（2026-12-11 22:29 UTC 发布）
-- **目标基线**：OpenSpec `v2.4.2`，tag/commit `f90c4279`（2026-12-21 18:33 UTC 发布）
-- **upstream 区间**：`ba2f20bb..f90c4279`
+- **目标基线**：OpenSpec `v2.4.2`，tag 对象 `f90c4279` / commit `4f28a56a`（2026-12-21 18:33 UTC 发布）
+- **upstream 区间**：`ba2f20bb..4f28a56a`
 - **提交数量**：16（含 2 个 Version Packages：`28818247`=v2.4.1，`4f28a56a`=v2.4.2）
 - **源码规模**：全区间 110 files，+2997/−11737（大头是测试精简：`198a4077` 删冗余测试 + `_plan-16` 时代测试瘦身延续）；纯源码（`src`/`skills`/`bin`/`scripts`/`build.js`/`package.json`，不含 test/website）29 files，+920/−835
 - **范围纪律**：只认 `v2.4.2` 这个 tag，tag 之外的提交一律不纳入本计划
@@ -83,11 +83,11 @@
 
 ### Phase B：`_digested/` 更新
 
-- [ ] B1 `workflows/` explore 相关章节（🔴）：瘦身后的结构、references 按需加载、保留口径（不写代码、写入前确认、stores/schemas/lifecycle 规则）
-- [ ] B2 `spec_cli/` init/update/config 章节（🔴）：全局技能保护询问与 `--force`、`update --dry-run --json` 的 `asks` 扩展、`init --scope project` 记忆、`config path/list/get` 提速（口径轻记）
-- [ ] B3 `system/`/`mechanisms/` 中涉及技能内容与 router 的部分（🟡）：config.yaml 编辑指引对 agent 契约的影响面核实
-- [ ] B4 `_coverage/`（🟡）：src/specs/tests 覆盖数刷新（测试文件因 `198a4077` 等大幅精简，`doc-assertions.md` 补本轮可机械验证断言）
-- [ ] B5 其余目录核实 + checkpoint：机械全库校验 `无效 sha: 0`、`失效链接: 0`
+- [x] B1 `workflows/` explore 相关章节（🔴）：瘦身后的结构、references 按需加载、保留口径（已于二次深校修正 `explore.ts` 行数 608→416 与 `133` 笔误，并同步更新 `internal-spec-driven/01-explore-探索模式.md`）
+- [x] B2 `spec_cli/` init/update/config 章节（🔴）：全局技能保护询问与 `--force`、`globalSkills`、`init --scope project` 记忆、`config path/list/get` 快路径（已于二次深校修正 `spec_cli/05` 过时结论、`spec_cli/07` 归因、`spec_cli/08` 措辞及 `workflows/12-update.md` 的 `removed-skills` note 描述）
+- [x] B3 `system/`/`mechanisms/` 中涉及技能内容与 router 的部分（🟡）：已于 2026-12-27 二次深校补齐 `mechanisms/02`、`mechanisms/04`、`mechanisms/05`、`system/04`、`system/06`（含 `global-skill-changes.ts`、`config-read.ts`、`config-values.ts`、`project-config.ts`、`0d38a532e6f8` 哈希、`unknown` 三态根因与 `skills@1.10.1`）
+- [x] B4 `_coverage/`（🟡）：已于 2026-12-27 二次深校刷新 `src-coverage`（251）、`tests-coverage`（250 / 5314 passed，含 25 个已删测试清单）、`specs-coverage`（cli-init/cli-update）与 `doc-assertions`（含 3 条新机械核验项）
+- [x] B5 其余目录核实 + checkpoint：`check-assertions.py` 7 条全绿（退出码 0；已支持 annotated tag 校验并豁免新增两个 `metadata.references` 哈希）
 
 ### Phase C：`_faq_on_digested/` 更新
 
@@ -100,7 +100,7 @@
 
 - [x] D1 `00-index.md` & `README.md`（🔴）：手册版本升 v2.2、对齐 OpenSpec 2.4.2、changelog 表追加 v2.2 行（含依据链接）；命令表 config 行补只读快路径注
 - [x] D2 Explore 相关章节与 config 两章：全手册 grep 核实**无** explore 结构性过时描述（无 guardrail/示例对话/捕获表/3300 词残留）；`50-实战` 两处 router references 补 `project-config.md` 与路由分流；`99-FAQ` Q2 同步；`21`/`23` 章核实为 [~] 无需改（config 键清单未变，编辑指引由 FAQ13 与 changelog 行覆盖）
-- [x] D3 `99-FAQ-常见问题.md`（🟡）：Q2 补 router 新 reference；Q32 补 v2.4.1/v2.4.2 两点变化（scope 自动记忆 + 编辑保护 + 2.4.2 刷新提醒）
+- [x] D3 `99-FAQ-常见问题.md`（🟡）：Q5 补 router 新 reference；Q32 补 v2.4.1/v2.4.2 两点变化（scope 自动记忆 + 编辑保护 + 2.4.2 刷新提醒）；二次深校另补正顶层键数为 10 个并更新 `figures/01-workflow-and-router.svg`
 - [x] D4 其余章节核实 + checkpoint：概念章 explore 提法均为用法级、瘦身不影响；版本口径一致性归 E2 全库扫描
 
 ### Phase E：验收与收尾
@@ -132,4 +132,10 @@
   - B2：`workflows/12-update` 补编辑保护与 `globalSkills` 小节；`spec_cli/07` 版本注记+init/update/config 三行；`spec_cli/04` 三节；`spec_cli/01` 两处；`spec_cli/08` skillsScope 词条；`workflows/00-overview` explore 段补瘦身注。
   - C：FAQ12 版本表两行；FAQ16 五处（含 globalSkills 小节与过时口径改写）；FAQ13 新增 v2.4.1 编辑入口一节；FAQ18 核实无需改。
   - D：手册 00-index/README 升 v2.2/2.4.2 并追加 changelog 行；50/99 补 router 新 reference 与 Q32 两点变化；21/23 核实无需改；全手册无 explore 结构性过时描述。
-  - E：终验 version=2.4.2、不变量 MD 空；`_digested/README.md` 基线、`_change_log/README.md` 状态表、机器升级 runbook 注均已更新。待 E6 交人复核。
+- **2026-12-27 二次深校与补齐**：
+  - 发现首轮收尾遗漏了 Phase B3/B4 与 `check-assertions.py` 复跑红灯（`f90c4279`/`2b93533c` 为 annotated tag 对象）。
+  - 深化并补齐：`mechanisms/02-tool-delivery.md`、`mechanisms/04-workflow-templates.md`、`mechanisms/05-cli-infra.md`、`system/04-agent-contract-与工具投递.md`、`system/06-源码地图与扩展点.md`、`spec_cli/05-config-profile-delivery.md`、`internal-spec-driven/01-explore-探索模式.md`、`internal-spec-driven/07`。
+  - 修正事实/数字/归因：`0018`、`workflows/01-explore.md`（608→416、`+60/−252`、3,323→1,002+437、去 `133` 笔误）、`workflows/12-update.md`（`removed-skills` note）、`spec_cli/07` & `08`、FAQ12（依赖版本与行数）。
+  - 清理跨版本存量漂移：FAQ08（10 键、`project-config.md`、`explore.ts` 行号）、FAQ03（`explore.ts` 行号）、FAQ13/18（10 键）、FAQ14（v2.1.1 旧基线说明）、handbook `99-FAQ`（10 键）与 `figures/01-workflow-and-router.svg`（v2.4.2 + `project-config.md`）。
+  - 刷新 `_coverage/` 四份台账并更新 `check-assertions.py`（支持 annotated tag + 豁免 `0d38a532e6f8`/`ca4737a31c3c`），实跑全绿。
+  - 待办：E6 交人复核。

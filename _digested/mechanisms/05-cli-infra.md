@@ -361,7 +361,7 @@ test/fixtures/released-output/** linguist-generated=true
 - `test/cli-e2e/startup-modules.test.ts` + `test/helpers/record-loaded-modules.mjs`：记录启动时加载的模块并断言仅加载 `commander` 且零命令实现模块（防止按需加载被无意退回）
 - `test/utils/interactive.test.ts`：零宽 TTY 下 spinner 被拒绝
 - `test/utils/spec-path-containment.test.ts`、`test/cli-e2e/spec-symlink-into-project.test.ts`：symlink 包含边界
-- `test/core/templates/glob-path-bounding.test.ts`：propose/ff/continue 的 glob 路径边界
+- ~~`test/core/templates/glob-path-bounding.test.ts`~~：propose/ff/continue 的 glob 路径边界（已在 v2.4.1 `198a4077` 测试精简中删除）
 - `test/core/artifact-graph/outputs.test.ts`：brace 嵌套/展开预算
 - `test/website-preview.test.ts`：预览服务器的路由解析
 - `test/core/update-dry-run.test.ts` + `update-dry-run.property.test.ts`：dry-run 的写入计划与属性

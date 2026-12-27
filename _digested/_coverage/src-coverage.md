@@ -1,6 +1,6 @@
 # 源码覆盖矩阵
 
-> 当前仓库 `src/**/*.ts` 共 **247** 个源文件（v2.3.0 为 231 个，v2.4.0 新增 16 个：`core/presets/` 12 个、`core/store/bind.ts`、`core/store/binding.ts`、`commands/preset.ts`、`cli/commands/preset.ts`），已全量纳入下表追踪。
+> 当前仓库 `src/**/*.ts` 共 **251** 个源文件（v2.4.0 为 247 个，v2.4.1 新增 4 个：`core/global-skill-changes.ts`、`commands/config-read.ts`、`core/config-values.ts`、`core/templates/workflows/project-config.ts`；v2.3.0 为 231 个），已全量纳入下表追踪。
 
 ## 机制级覆盖
 
@@ -98,11 +98,11 @@
 | 新源码 | 职责 | 主要测试 |
 |--------|------|----------|
 | `src/utils/line-endings.ts` | `detectLineEnding`（dominant 判定，CRLF 平局胜出）/`applyLineEnding`/`matchLineEnding`：specs-apply 写回、completions 安装与 `removeMarkerBlock` 保持文件原有行尾（只有文件不存在才写 LF） | `test/utils/line-endings.test.ts`、`test/core/specs-apply.line-endings.test.ts` |
-| `src/core/command-generation/toml.ts` | EasyCode TOML 命令序列化共享模块（`escapeTomlBasicString`/`escapeTomlMultilineBasicString`） | `test/core/command-generation/adapters.test.ts`（easycode 命令形态） |
-| `src/core/command-generation/adapters/atomcode.ts` | AtomCode adapter：`.atomcode` skills + `/opsx-<id>` Markdown 命令，`args: optional`（收 `$ARGUMENTS`）或 `args: none` | `test/core/command-generation/adapters.test.ts` |
-| `src/core/command-generation/adapters/codestudio.ts` | Code Studio adapter：`.codestudio` skills + `.prompt.md` 命令，`requiresIdeRestart` | `test/core/command-generation/adapters.test.ts` |
-| `src/core/command-generation/adapters/easycode.ts` | EasyCode adapter：`.easycode` skills + TOML 命令 `/opsx:<id>` | `test/core/command-generation/adapters.test.ts` |
-| `src/core/command-generation/adapters/gigacode.ts` | GigaCode adapter：`.gigacode` skills + Markdown 命令 `opsx-<id>.md` | `test/core/command-generation/adapters.test.ts` |
+| `src/core/command-generation/toml.ts` | EasyCode TOML 命令序列化共享模块（`escapeTomlBasicString`/`escapeTomlMultilineBasicString`） | （原 `test/core/command-generation/adapters.test.ts` 已于 v2.4.1 `198a4077` 精简删除） |
+| `src/core/command-generation/adapters/atomcode.ts` | AtomCode adapter：`.atomcode` skills + `/opsx-<id>` Markdown 命令，`args: optional`（收 `$ARGUMENTS`）或 `args: none` | （同上，旧测试已删） |
+| `src/core/command-generation/adapters/codestudio.ts` | Code Studio adapter：`.codestudio` skills + `.prompt.md` 命令，`requiresIdeRestart` | （同上，旧测试已删） |
+| `src/core/command-generation/adapters/easycode.ts` | EasyCode adapter：`.easycode` skills + TOML 命令 `/opsx:<id>` | （同上，旧测试已删） |
+| `src/core/command-generation/adapters/gigacode.ts` | GigaCode adapter：`.gigacode` skills + Markdown 命令 `opsx-<id>.md` | （同上，旧测试已删） |
 | `src/core/version-check.ts`（扩展） | `openspec version [--json] [--check]` 支撑：install 识别（scope/package manager/ephemeral runner）与 `getCliInstallInfo`/`checkForCliUpdate`/`canSelfUpgrade`/`buildVersionReportLines` | `test/core/version-check.test.ts` |
 
 ## v1.15.0 新增模块
@@ -158,4 +158,13 @@ v2.0 换的是**接口形态**：命令文件层整体移除，安装层外包�
 | `src/core/templates/workflows/router.ts` | v2.2.0：`/openspec` 统一入口路由技能（`ROUTER_WORKFLOW`），含 `references/answers.md` 与 `references/where-things-stand.md` | `../workflows/00-overview.md`、`../mechanisms/02-tool-delivery.md` | `test/core/router-skill.test.ts` |
 | `src/core/lifecycle.ts` | v2.3.0：Lifecycle Actions 核心——`openspec/config.yaml` 中 `lifecycle:` 的严格 fail-closed 校验（`readLifecycleConfig` / `readLifecycleConfigForRoot`）及按 `create`/`apply`/`archive` 解析投递（`loadOperationLifecycle`） | `../system/05-lifecycle-总览.md`、`../spec_cli/03-workflow-runtime-api.md` | `test/core/lifecycle.test.ts` |
 | `src/commands/lifecycle.ts` | v2.3.0：`openspec lifecycle actions [--at <hook>] [--json] [--store <id>]` 只读查询命令实现 | `../spec_cli/02-machine-facing-cli.md`、`../spec_cli/07-command-io-matrix.md` | `test/commands/lifecycle.test.ts` |
-| `src/core/templates/workflows/create-checkpoint.ts` | v2.3.0：Create 检查点共享片段（`CREATE_PROJECT_CHECK`、`CREATE_BEFORE_CHECKPOINT`、`CREATE_COMPLETED_CHECKPOINT`），供 `new`/`propose`/`explore`/`ff`/`onboard` 复用 | `../workflows/00-overview.md`、`../workflows/03-new.md` | `test/core/templates/create-archive-lifecycle-checkpoints.test.ts` |
+| `src/core/templates/workflows/create-checkpoint.ts` | v2.3.0：Create 检查点共享片段（`CREATE_PROJECT_CHECK`、`CREATE_BEFORE_CHECKPOINT`、`CREATE_COMPLETED_CHECKPOINT`），供 `new`/`propose`/`explore`/`ff`/`onboard` 复用 | `../workflows/00-overview.md`、`../workflows/03-new.md` | （原 `create-archive-lifecycle-checkpoints.test.ts` 已于 v2.4.1 `198a4077` 精简删除） |
+
+## v2.4.1–v2.4.2 新增模块（+4 个源文件）
+
+| 新源码 | 职责 | 对应 digest | 主要测试 |
+|---|---|---|---|
+| `src/core/global-skill-changes.ts` | v2.4.1（`2f2ca621` `#2418`）：全局技能整目录替换前的逐文件/逐 destination 检查，输出 `clean`/`edited`/`unknown` 三态；凭 Git tree hash 判 `pristine`，悬空链接判 `unknown`，旁放个人文件不触发刷新 | `../mechanisms/02-tool-delivery.md`、`../workflows/12-update.md` | `test/core/global-skills.test.ts` |
+| `src/commands/config-read.ts` | v2.4.1（`01ceb8fe` `#2417`）：`config path`/`list`/`get` 只读子命令独立模块，绕开 `commands/config.ts` 的 Zod 校验与工具发现依赖图（行为不变） | `../spec_cli/07-command-io-matrix.md`、`../system/06-源码地图与扩展点.md` | `test/cli-e2e/startup-modules.test.ts` |
+| `src/core/config-values.ts` | v2.4.1（`01ceb8fe` `#2417`）：从 `config-schema.ts` 拆出的纯读写/格式化工具（`findUnsafeKeySegment`/`hasUnsafeKeySegment`/`getNestedValue`/`formatValueYaml`） | `../system/06-源码地图与扩展点.md` | `test/cli-e2e/startup-modules.test.ts` |
+| `src/core/templates/workflows/project-config.ts` | v2.4.1（`d9dd5d39` `#2414`）：导出 `PROJECT_CONFIG_REFERENCE`，生成 router 的 `references/project-config.md`（显式请求即写、`store_id` 范围确认、三分法） | `../mechanisms/02-tool-delivery.md`、`../mechanisms/04-workflow-templates.md` | `test/core/router-skill.test.ts` |

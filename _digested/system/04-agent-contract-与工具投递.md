@@ -43,7 +43,7 @@ repo-local `init/update` 曾根据 delivery 分流：
 - `both`：两者都生成。
 
 **现在只有两个问题要回答**：
-1. **装到哪一层作用域（`skillsScope`）**：v2.1.0 起新项目 `init` 默认装到本机全局（`~/.agents/skills/` + 各工具全局目录）；传 `--scope project` 或已有项目级技能的项目才装在仓库内（并在 `openspec/config.yaml` 记录 `skillsScope: project`）。仅 `eve`、`promptscript` 两个工具不支持全局技能（外加 `--copilot-cloud` 需要项目作用域）。
+1. **装到哪一层作用域（`skillsScope`）**：v2.1.0 起新项目 `init` 默认装到本机全局（`~/.agents/skills/` + 各工具全局目录）；传 `--scope project`、已有项目级技能或（v2.4.1 起）`openspec/config.yaml` 已写 `skillsScope: project` 的项目才装在仓库内。显式 `init --scope project`（装了 ≥1 个工具且非外部 store 指针）也会自动把 `skillsScope: project` 原子写回项目 config。仅 `eve`、`promptscript` 两个工具不支持全局技能（外加 `--copilot-cloud` 需要项目作用域）。
 2. **工具怎么读 skills**：项目作用域下 `.agents/skills/` 是唯一真身；33 个 `universal` 工具直接读 `.agents/skills/`，其余 54 个工具（`SKILL_LINKED_TOOL_IDS`）在各自目录下放指向真身的相对链接（Windows 或 `eve` 退化为拷贝）。
 
 Codex 从来没有 command surface：它接收 `.agents/skills/openspec-*/SKILL.md`（早期为 `.codex/skills/`），并以 `$openspec-*` skill 调用；旧的托管 Codex prompts 会在有 replacement skill 时由 `update` 清理，`.codex` 旧 skill 树会原地迁移到 `.agents` 并保留用户定制。不要把 `/opsx:*` 当成 Codex 的调用语法。
@@ -64,10 +64,10 @@ custom profile 还有 dependency expansion：只要选择 `archive` 或 `bulk-ar
 
 | 常量 | 给谁 | 语气差异 |
 |---|---|---|
-| `PROJECT_ROOT_GUARD` | 12 个 workflow skill | "在第一次写之前确认根"，`stopAction` = *Stop before writing* |
+| `PROJECT_ROOT_GUARD` | 11 个常规 workflow skill（v2.4.2 起 `openspec-explore` 改用自有精简版 `EXPLORE_PROJECT_CHECK` + `references/project-recovery.md`） | "在第一次写之前确认根"，`stopAction` = *Stop before writing* |
 | `ROUTER_PROJECT_ROOT_GUARD` | `openspec` router | "在回答项目相关问题、判断是否适用、选工作流之前确认"，`stopAction` = *Stop*；但通用帮助/安装/排障**不检查** |
 
-改动前后：router 净增 21 行（从"末尾一段简短说明"升级为完整入口判定），12 个 workflow skill 各 +4/−4（内容等量替换为统一文本）。
+改动前后：router 净增 21 行（从"末尾一段简短说明"升级为完整入口判定），workflow skill 改为统一文本（v2.4.2 瘦身后 `explore` 单独抽成短句 + 按需加载 reference，语义同源）。
 
 ### 判定顺序（五步）
 
@@ -134,7 +134,7 @@ tool-agnostic CommandContent
 2. 处理旧版 OpenSpec 管理文件的清理和迁移。
 3. 检测或交互式选择 AI 工具（87 个可选工具，支持 `--tools`）。
 4. 创建 `openspec/` 基础目录（`specs/`、`changes/`、`config.yaml`）。
-5. 确定技能作用域（`--scope`、已有项目技能或全局 `config.json` 的 `skillsScope`，新项目默认 `global`），按当前 `profile` 安装标准 `SKILL.md`（全局写入 `~/.agents/skills/` 及工具全局目录并记入 `.skill-lock.json`；项目写入 `.agents/skills/` + 工具相对链接/拷贝，并在 `openspec/config.yaml` 写入 `skillsScope: project`）。
+5. 确定技能作用域（`--tools none`、`--scope`、已有项目技能或 `openspec/config.yaml` 的 `skillsScope: project`、`OPENSPEC_SKILLS_SCOPE`、全局 `config.json` `skillsScope`、或默认 `global`），按当前 `profile` 安装标准 `SKILL.md`（全局写入 `~/.agents/skills/` 及工具全局目录前经 `global-skill-changes.ts` 保护用户编辑，并记入 `.skill-lock.json`；项目写入 `.agents/skills/` + 工具相对链接/拷贝，显式 `--scope project` 且非 `integrationsOnly` 时自动把 `skillsScope: project` 写回 `openspec/config.yaml`）。存量项目（`openspec/` 已存在）跳过交互 welcome 屏。
 6. 将项目路径记入 `<globalDataDir>/projects.json`（仅供后续迁移参考，失败静默忽略）。
 
 所以 `init` 不是单纯 mkdir。它同时建立 repo-local OpenSpec 状态根，并把 workflow skills 投递到全局或项目目录。
@@ -144,9 +144,9 @@ tool-agnostic CommandContent
 `UpdateCommand.execute()` 的系统职责是“把已装 skills 同步到当前版本与 profile，并清扫历史遗留”：
 
 1. **检查全局 skills 与当前目录**：若本机已安装全局 skills，**`openspec update` 不要求当前目录存在 `openspec/`**——在任意目录运行都会刷新全局 skills（在家目录运行也只刷新全局 skills，不把家目录当独立项目）；若本机尚未装全局 skills 且目标目录没有 `openspec/`，才报错提示先 `init`。
-2. 在含 `openspec/` 的项目内：若检测到旧项目级 skills 且未声明 `skillsScope: project`，交互模式下询问保留在项目内还是迁移到全局。
+2. 在含 `openspec/` 的项目内：若检测到旧项目级 skills 且未声明 `skillsScope: project`，交互模式下询问保留在项目内（`rememberProjectSkillsAndReport()`，失败不阻断）还是迁移到全局（转投 `InitCommand({ scope: 'global' })`，不透传 `--tools` 以便编辑保护询问照常生效）。
 3. 读取全局 `profile` / `workflows`（`delivery` 字段即使残留在旧 `config.json` 中也不再分流）。
-4. 刷新全局 skills（持 `<globalDataDir>/global-skills.lock` 锁）和/或同步项目 `.agents/skills/` 与各工具链接。
+4. 刷新全局 skills（持 `<globalDataDir>/global-skills.lock` 锁，经 `global-skill-changes.ts` 检查用户编辑：有 `edited`/`unknown` 时默认 No 询问，`--force` 批准，拒绝/非交互则保留不动并 `exit 1`）和/或同步项目 `.agents/skills/` 与各工具链接。`--dry-run --json` 除 `asks`（v2.4.0）外另附 `globalSkills` 独立段（v2.4.1）。
 5. 移除当前 profile 未选中的托管 skills，按内容指纹比对清理未修改的 1.x command 文件（`reconcileCommandFiles`）、旧版本残留文件（`findStaleReleasedFiles`）以及退役工具目录（`cleanUpRetiredTools`）。
 
 所以 `update` 是投递层同步与清理命令（支持 `--dry-run [--json]` 预览计划）。它不负责修改 change 内容，也不负责合并 specs。
@@ -181,10 +181,10 @@ tool-agnostic CommandContent
 | profile | `src/core/profiles.ts` |
 | **技能共用的根检查文本** | `src/core/templates/workflows/project-root.ts`（`buildProjectRootGuard()`、`PROJECT_ROOT_GUARD`、`ROUTER_PROJECT_ROOT_GUARD`） |
 | **`recovery` 的产生处** | `src/core/root-selection.ts` 的三个 dedicated 错误（详见 `../multi-repo/04`） |
-| global config | `src/core/global-config.ts`、`src/core/config-schema.ts` |
+| global config | `src/core/global-config.ts`、`src/core/config-schema.ts`、`src/core/config-values.ts`、`src/commands/config-read.ts`（v2.4.1 只读快路径） |
 | init | `InitCommand` in `src/core/init.ts` |
-| update | `UpdateCommand` in `src/core/update.ts` |
-| skill 安装与作用域 | `src/core/skill-installer.ts`、`src/core/global-skills.ts`、`src/core/project-skills-scope.ts` |
+| update | `UpdateCommand` in `src/core/update.ts`、`src/core/update-plan.ts` |
+| skill 安装、编辑保护与作用域 | `src/core/skill-installer.ts`、`src/core/global-skills.ts`、`src/core/global-skill-changes.ts`（v2.4.1）、`src/core/project-skills-scope.ts` |
 | skill 模板与链接 | `src/core/shared/skill-generation.ts`、`src/core/shared/shared-skill-install.ts`、`src/core/shared/skill-links.ts` |
 | workflow templates | `src/core/templates/workflows/` |
 | 旧 command adapters（清理用） | `src/core/command-generation/`、`src/core/shared/command-reconcile.ts` |

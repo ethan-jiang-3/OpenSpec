@@ -154,7 +154,7 @@ openspec instructions <artifact-id> --change <change> --json
 
 ### 注入矩阵
 
-![openspec/config.yaml 八大字段在各阶段的精确消费路由图](figures/06-config-routing.svg)
+![openspec/config.yaml 字段在各阶段的精确消费路由图（v2.4.x 共 10 个顶层键）](figures/06-config-routing.svg)
 
 | 消费 surface | config `context` | 匹配的 `rules.*` | `operations.*.guidance` | config `references` | change-local 文件上下文 |
 |---|---:|---:|---:|---:|---|

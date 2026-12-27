@@ -37,26 +37,30 @@
   <rect class="bg" x="1" y="1" width="1318" height="748" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec v2.3.0 入门总览：/openspec 统一路由 · 四步工作流 · 三目录结构</text>
+  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步工作流 · 三目录结构</text>
   <text class="sub" x="660" y="64" text-anchor="middle">日常只记一个入口 /openspec；核心协作由 4 个动词串联，全部状态沉淀在仓库内 openspec/ 三个目录中</text>
 
   <!-- ==================== TOP ENTRY BAR: /openspec ROUTER ==================== -->
   <rect x="32" y="84" width="1256" height="114" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
   <rect x="32" y="84" width="1256" height="36" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-  <text class="mono-h" x="52" y="107" fill="#4c1d95">/openspec 统一路由技能（Core Profile 内置 · 含 references/answers.md 与 where-things-stand.md）</text>
+  <text class="mono-h" x="52" y="107" fill="#4c1d95">/openspec 统一路由技能（Core Profile 内置 · 含 references/answers.md、where-things-stand.md 与 project-config.md）</text>
 
-  <!-- 3 entry use-case pills -->
-  <rect x="52" y="134" width="376" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
-  <text class="card-h" x="70" y="155" fill="#5b21b6">① 不确定该用哪个技能？</text>
-  <text class="muted" x="70" y="173">描述意图即可，自动分诊至核心工作流技能</text>
+  <!-- 4 entry use-case pills -->
+  <rect x="52" y="134" width="294" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+  <text class="card-h" x="66" y="155" fill="#5b21b6">① 不确定该用哪个技能？</text>
+  <text class="muted" x="66" y="173">描述意图，分诊至工作流技能</text>
 
-  <rect x="448" y="134" width="396" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
-  <text class="card-h" x="466" y="155" fill="#5b21b6">② "当前进展到哪了？"（Where do things stand?）</text>
-  <text class="muted" x="466" y="173">只读盘点活跃 change、spec 覆盖与卡点，给出下一步建议</text>
+  <rect x="360" y="134" width="302" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+  <text class="card-h" x="374" y="155" fill="#5b21b6">② "当前进展到哪了？"</text>
+  <text class="muted" x="374" y="173">只读盘点 change/spec 并建议下一步</text>
 
-  <rect x="864" y="134" width="404" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
-  <text class="card-h" x="882" y="155" fill="#5b21b6">③ 多步任务自动串联</text>
-  <text class="muted" x="882" y="173">按阶段衔接到位，但在关键人工审阅点显式停顿确认</text>
+  <rect x="676" y="134" width="298" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+  <text class="card-h" x="690" y="155" fill="#5b21b6">③ 编辑 config.yaml 规则</text>
+  <text class="muted" x="690" y="173">走 project-config.md 三分法写入</text>
+
+  <rect x="988" y="134" width="280" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+  <text class="card-h" x="1002" y="155" fill="#5b21b6">④ 多步任务自动串联</text>
+  <text class="muted" x="1002" y="173">按序执行，关键审阅点停顿确认</text>
 
   <!-- Router fan-out lines -->
   <line x1="660" y1="198" x2="660" y2="220" stroke="#7c3aed" stroke-width="2"/>

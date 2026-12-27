@@ -22,10 +22,12 @@
 
 最顺的做法是分清「思考阶段」与「编辑阶段」：
 
-1. **在 Explore 里梳理与提炼**——Explore 启动时会读取 `<root.path>/openspec/config.yaml` 的 `context` 和 `rules`（`explore.ts:156-160`），因此你可以在讨论中顺带问 agent 哪些约束属于跨所有 change 的全局原则、哪些只是当前 change 的局部事项。
-2. **退出 Explore 模式后再让普通 coding agent 写入 `openspec/config.yaml`**——**绝不要在 `/openspec-explore` 会话内直接创建或编辑 `openspec/config.yaml`！** `src/core/templates/workflows/explore.ts:361` 的 Guardrails 明确写死：
+1. **在 Explore 里梳理与提炼**——Explore 启动时会读取 `<root.path>/openspec/config.yaml` 的 `context` 和 `rules`（`explore.ts:141-145`），因此你可以在讨论中顺带问 agent 哪些约束属于跨所有 change 的全局原则、哪些只是当前 change 的局部事项。
+2. **退出 Explore 模式后再让普通 coding agent（或 `/openspec` 路由器）写入 `openspec/config.yaml`**——**绝不要在 `/openspec-explore` 会话内直接创建或编辑 `openspec/config.yaml`！** `src/core/templates/workflows/explore.ts:90`（`IMPORTANT` 块；1.x command 版位于 `:404-414` 的 Guardrails）明确写死：
 
-   > `Workflow configuration counts too: creating or editing schemas, templates, or openspec/config.yaml is a change, not thinking. Creating or updating OpenSpec change artifacts within the confirmed scope is fine, writing anything else is not.`
+   > `Never write application code or change workflow configuration (schemas, templates, or openspec/config.yaml), even through a lifecycle action.`
+
+   退出 Explore 后，v2.4.1 起直接告诉 `/openspec` 你要保存哪条持久规则即可触发 `references/project-config.md`（显式请求即写，不再二次确认）。
 
 ```text
 1. Explore 阶段（只梳理，不写 config.yaml）：
@@ -37,7 +39,7 @@
 
 **为什么“先梳理、退出 Explore 写入、再进 propose”这条链路通（源码落地）：**
 
-1. **Explore 擅长暴露跨模块边界与反复踩的坑，但它严守只读配置护栏。** `explore.ts:92-96, 125-128` 让 agent 梳理既有架构、集成点与潜在风险，并在 `:156-160` 读取当前 `config.yaml`；但 `:361` 禁止在 Explore 内改 `config.yaml`，capture 表（`:197-205`）和收尾（`:330-355`）也只针对 change 级 artifacts。因此 Explore 负责“想清楚要补哪几条”，不负责动配置文件。
+1. **Explore 擅长暴露跨模块边界与反复踩的坑，但它严守只读配置护栏。** `explore.ts:90-145` 让 agent 梳理既有架构、集成点与潜在风险并读取当前 `config.yaml`，但严禁在 Explore 内改 `config.yaml`（v2.4.2 瘦身后 capture 表仅留于 command 版 `:364-372`，收尾在 `:169-183` / `:391-403`）。因此 Explore 负责“想清楚要补哪几条”，退出后交由 `/openspec`（`references/project-config.md`）落盘。
 2. **退出 Explore 写完即刻对后续 propose 生效。** `config.yaml` 在 `propose` 的 `openspec context --json` 预检后（`propose.ts:60-65`）以及每次 `openspec instructions` 调用时（`instruction-loader.ts:369-402`）都会实时重读，不用重启、不用 re-init。
 
 ## 通用补录循环（在普通 coding agent 对话中执行，不在 Explore 内）

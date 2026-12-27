@@ -103,3 +103,12 @@
 | `opsx-apply-skill`、`opsx-verify-skill` | 修订（+50 / +11 行） | `apply` 接入 `change.apply.{before,completed}` 检查点；`verify` 显式忽略 `lifecycle` 与 `lifecycleError` |
 | `opsx-archive-skill`、`opsx-bulk-archive-skill` | 修订（+33 / +20 行） | 接入 `change.archive.{before,completed}` 检查点及暂停后重检归档目标规则 |
 | `opsx-onboard-skill`、`opsx-update-skill` | 修订（+8 / +2 行） | `onboard` 改由 `/opsx:apply` / `/opsx:archive` 技能执行并停止用 CLI 步骤替代（#2328）；`update` 恢复 `Ask to archive` 提示（#2326） |
+
+## v2.4.1–v2.4.2 变更的 specs
+
+`git diff v2.4.0..v2.4.2 -- openspec/specs/` 涉及 **2** 个既有 spec（无新增 capability 目录，主 spec 总数仍为 48）：
+
+| spec | 变化 | 说明 |
+|---|---|---|
+| `cli-init` | 修订（+58 行） | 新增 `Protect global skill edits` 与 `Remember the project's skill location` 两个 Requirement；收紧 welcome 屏仅对使用 project skills 的新项目显示（`openspec/` 已存在时跳过）；`config.yaml`/`config.yml` 并存保护；`Exit Code Adjustments` 补无全局编辑待确认条件 |
+| `cli-update` | 修订（+35 行） | 新增 `Protect global skill edits` 与 `Preview global skill writes`（`globalSkills` 独立段、`write: definite\|possible`、`toolSelectionPending`）两个 Requirement |
