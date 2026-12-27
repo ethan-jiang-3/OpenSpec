@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="760" viewBox="0 0 1360 760" role="img" aria-labelledby="title desc">
   <title id="title">BuildFlow 多人并行协作：异 capability 零冲突 vs 同 capability 重基协同</title>
-  <desc id="desc">左右对比 BuildFlow 多开发者协同场景：左侧展示推荐的异 capability 路径安全并行——Alice 在 feat/request-attachments 通过 changes/add-request-attachments/ 修改 specs/requests/submission/spec.md，Bob 在 feat/quality-checklist 通过 changes/add-quality-checklist/ 修改 specs/quality/inspections/spec.md，各自独立 PR 与 archive，零 spec 合并冲突。右侧展示同 capability 路径（specs/approvals/decision/spec.md）协同——Step 1 Alice 提前执行 /openspec-sync-specs（或先 archive）将权威契约落入主 spec；Step 2 Bob 执行 git pull origin main、读取最新主 spec、用 /openspec-update-change 重基自己的 delta spec 并 validate --strict 后归档；并在红色反模式栏严禁 delta 过时的 Bob 直接跑 /openspec-sync-specs。</desc>
+  <desc id="desc">左右对比 BuildFlow 多开发者协同场景：左侧展示推荐的异 capability 路径安全并行——Alice 在 feat/request-attachments 通过 changes/add-request-attachments/ 修改 specs/requests/submission/spec.md，Bob 在 feat/quality-checklist 通过 changes/add-quality-checklist/ 修改 specs/quality/inspections/spec.md，各自独立 PR 与 archive，零 spec 合并冲突。右侧展示同 capability 路径（specs/approvals/decision/spec.md）协同——Step 1 Alice 提前执行 /openspec-sync-specs（或先 archive）将权威契约落入主 spec；Step 2 Bob 执行 git pull origin main、读取最新主 spec、用 /openspec-update-change 重基自己的 delta spec 并跑 openspec validate &lt;name&gt; --type change --strict 后归档；并在红色反模式栏严禁 delta 过时的 Bob 直接跑 /openspec-sync-specs。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
@@ -120,7 +120,7 @@
   <text class="body" x="728" y="416">1. <tspan class="mono-h" fill="#4c1d95">git pull origin main</tspan> 同步 Alice 更新后的主 spec 基线</text>
   <text class="body" x="728" y="442">2. 读取最新主 <tspan class="mono" fill="#15803d">specs/approvals/decision/spec.md</tspan> 对齐上下文</text>
   <text class="body" x="728" y="468">3. 用 <tspan class="mono-h" fill="#15803d">/openspec-update-change</tspan> 重基（rebaseline）自己的 delta spec</text>
-  <text class="body" x="728" y="494">4. 跑 <tspan class="mono-h" fill="#1e40af">openspec validate --strict</tspan> 校验无误后，再正常归档</text>
+  <text class="body" x="728" y="494">4. 跑 <tspan class="mono-h" fill="#1e40af">openspec validate &lt;name&gt; --type change --strict</tspan> 校验无误后归档</text>
 
   <!-- RED ANTI-PATTERN FOOTER INSIDE RIGHT PANEL -->
   <rect x="712" y="534" width="596" height="138" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>

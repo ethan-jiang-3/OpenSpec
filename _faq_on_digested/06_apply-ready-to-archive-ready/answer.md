@@ -277,7 +277,7 @@ Completed this session:
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
@@ -287,7 +287,6 @@ Completed this session:
 | `src/core/artifact-graph/instruction-loader.ts` | change context 和 artifact 文件收集 |
 | `src/core/change-status-policy.ts` | `actionContext`（repo-local）的语义 |
 | `schemas/spec-driven/schema.yaml` | 默认 `apply.requires: [tasks]`、`tracks: tasks.md` 和 apply instruction |
-| [`../../_digested/internal-spec-driven/03-apply-实施执行.md`](../../_digested/internal-spec-driven/03-apply-实施执行.md) | apply gate、checkbox、实施循环、暂停条件 |
 | [`../04_propose-to-apply-ready/answer.md`](../04_propose-to-apply-ready/answer.md) | apply-ready 的前置状态 |
 
 <details>

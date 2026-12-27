@@ -18,18 +18,18 @@
 
 ---
 
-## 二、四级递进：从“勉强用”到“自己造”
+## 二、四档升级路径：从“勉强用”到“自己造”
 
-大多数团队停在 Level 1（只配 `config.yaml`）就够了。先看清四级升级路径与三层解析优先级：
+大多数团队停在档位 1（只配 `config.yaml`）就够了。先看清 Schema 升级四档（档位 1–4，对应本书定制阶梯 L1→L3 的内部细分）与三层解析优先级：
 
-![自定义 Schema 四级递进与三层解析优先级](figures/23-schema-escalation-and-resolution.svg)
+![自定义 Schema 四档升级路径与三层解析优先级](figures/23-schema-escalation-and-resolution.svg)
 
-| 级别 | 触发信号 | 做法 | 关键提醒 |
+| 升级档位 | 触发信号 | 做法 | 关键提醒 |
 |---|---|---|---|
-| **Level 1 · 只写 `config.yaml`** | 默认四件套流程够用，只需补领域纪律或检查点 | 写 `rules` / `operations` / `lifecycle` | 改不了模板章节或 DAG 依赖 |
-| **Level 2 · Fork 换内容** | 四动词流程对，但填空内容完全不同（如 AI Agent 开发写 Skill/Tool/Eval、固件写寄存器/功耗） | `openspec schema fork spec-driven <name>`，仅改 `instruction` 与 `template` | **保留 artifact 命名不变**，零学习成本；注意 **fork 会冻结 instruction**，升级 CLI 后须保留每条 task 内嵌 verification 的生成契约（checkbox 计数仅 `[x]`/`[X]` 含 `- [ x]` 算完成，`- [~]`/`- [-]`/`- []` 均算未完成） |
-| **Level 3 · Fork 改结构** | 四件套多了或少了（如纯 PRD 需求工程去掉 `design`、加厚 `proposal`；或前置 `direction.md` 硬节点） | Fork 后增删 artifact、重写 `requires` DAG | `id` 唯一、无环、`template` 对应真实文件；**走内置 sync/archive 时务必保留 `id: specs`** |
-| **Level 4 · 从头定义 DAG** | 流程与 `spec-driven` 彻底无关（如内容生产大纲→素材→初稿→审校，或多方合规审批） | `openspec schema init` 起脚手架或手写目录 | 代价最高：团队需学习新 artifact 名，先确认 L2/L3 真不够再用 |
+| **档位 1 · 只写 `config.yaml`** | 默认四件套流程够用，只需补领域纪律或检查点 | 写 `rules` / `operations` / `lifecycle` | 改不了模板章节或 DAG 依赖 |
+| **档位 2 · Fork 换内容** | 四动词流程对，但填空内容完全不同（如 AI Agent 开发写 Skill/Tool/Eval、固件写寄存器/功耗） | `openspec schema fork spec-driven <name>`，仅改 `instruction` 与 `template` | **保留 artifact 命名不变**，零学习成本；注意 **fork 会冻结 instruction 且不再触发内置 `spec-driven` 的任务编号校验**，升级 CLI 后须保留每条 task 内嵌 verification 契约（checkbox 计数仅 `[x]`/`[X]` 含 `- [ x]` 算完成，`- [~]`/`- [-]`/`- []`/`- [1]`/`- [?]` 算未完成，`- [WIP]` 多字符静默忽略；**注意围栏代码块与 HTML 注释内的 `- [ ]` 也会被计入未完成任务！**） |
+| **档位 3 · Fork 改结构** | 四件套多了或少了（如纯 PRD 需求工程去掉 `design`、加厚 `proposal`；或前置 `direction.md` 硬节点） | Fork 后增删 artifact、重写 `requires` DAG | `id` 唯一、无环、`template` 对应真实文件；**走内置 sync/archive 时务必保留 `id: specs`** |
+| **档位 4 · 从头定义 DAG** | 流程与 `spec-driven` 彻底无关（如内容生产大纲→素材→初稿→审校，或多方合规审批） | `openspec schema init` 起脚手架或手写目录 | 代价最高：团队需学习新 artifact 名，先确认档位 2/3 真不够再用 |
 
 ---
 
@@ -120,8 +120,10 @@ openspec new change my-change --schema my-custom     # 单次使用自定义 sch
 
 ## 五、6 条核心避坑清单
 
-1. **`apply.tracks` 的两层查找机制（强烈推荐沿用 `tasks.md`）**：`instructions apply` 直接按 glob 读 `apply.tracks`，而 `list`/`status`/`archive`/`validate` 走条件分支——**声明了 `apply.tracks` 时仅做精确相等查找 `artifact.generates === apply.tracks`，未命中直接退回顶层字面 `tasks.md`（不会再找 `id === 'tasks'`）**；**仅当省略 `apply.tracks` 时**才查找 `id === 'tasks'`，最后退回字面 `tasks.md`。自定路径如 `checklist.md` 时务必保证 `generates` 字面完全一致。
-2. **改了 artifact ID 必须同步改 `config.yaml` 的 `rules` key**：不同步会在加载时告警且规则永久不命中。
+1. **`apply.tracks` 的两层查找机制（强烈推荐沿用 `tasks.md`）**：
+   - `instructions apply` 直接按 glob 读 `apply.tracks`（未配置时标 `taskTrackingConfigured: false`）；
+   - 而 `list` / `archive` / `validate --archived` 走条件分支（`status` 不读任务进度）——**声明了 `apply.tracks` 时仅做精确相等查找 `artifact.generates === apply.tracks`，未命中直接退回顶层字面 `tasks.md`（不会再找 `id === 'tasks'`）**；**仅当省略 `apply.tracks` 时**才查找 `id === 'tasks'`，若均缺失仍会退回顶层字面 `tasks.md`。自定路径如 `checklist.md` 时务必保证 `generates` 字面完全一致。
+2. **改了 artifact ID 必须同步改 `config.yaml` 的 `rules` key（静默失效大坑！）**：CLI 对 `rules` key 合法性校验取的是**全部已安装 schema（恒含内置 `spec-driven`）+ 已 link preset 的 artifact ID 并集**。因此如果你在 fork 里把 `design` 改名为 `architecture`，留在 `config.yaml` 里的 `rules.design` **不会报任何告警**，只会静默永久不注入！务必跑 `openspec instructions architecture --change <name> --json` 实测确认命中。
 3. **每次改完先跑 `openspec schema validate <name> --verbose`**：常见报错速查——`Duplicate artifact ID`（重名 ID）、`Invalid dependency / apply.requires reference`（引用了不存在 ID）、`Cyclic dependency detected`（依赖成环）、`Template file ... not found`（`templates/` 缺文件）。
 4. **切勿直接修改内置 `spec-driven`**：升级即覆盖，一律走 `fork`。
 5. **能沿用 `proposal`/`specs`/`design`/`tasks` 命名就绝不另造新词**：守护团队已有心智模型。

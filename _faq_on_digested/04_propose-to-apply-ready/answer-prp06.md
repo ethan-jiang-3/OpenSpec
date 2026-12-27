@@ -203,7 +203,7 @@ agent 不是靠猜测写 artifacts，而是每轮都从 CLI 获取当前 artifac
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

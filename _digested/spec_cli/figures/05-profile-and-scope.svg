@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="880" viewBox="0 0 1360 880" role="img" aria-labelledby="title desc">
   <title id="title">工作流选择（profile）与技能安装位置（skillsScope）双轴判定图</title>
-  <desc id="desc">上半部分展示全局 config.json 中 profile（core 默认 6 个 vs custom 最高 12 个及 sync 自动前置补齐）与 v2.0 delivery 退役说明；下半部分展示 InitCommand.resolveSkillScope 的 7 级作用域判定链与 openspec update 的作用域同步逻辑。</desc>
+  <desc id="desc">上半部分展示全局 config.json 中 profile（core 默认 6 个工作流 + 1 个 /openspec 路由共 7 技能 vs custom 最高 12+1 共 13 技能及 sync 自动前置补齐）与 v2.0 delivery 退役说明；下半部分展示 InitCommand.resolveSkillScope 的 7 级作用域判定链与 openspec update 的作用域隔离同步逻辑。</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
       <path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/>
@@ -35,7 +35,7 @@
 
   <!-- Core Card -->
   <rect x="52" y="148" width="444" height="240" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-  <text class="card-title" x="72" y="174" fill="#1e3a8a">profile: "core"（默认开箱 · 精简 6 个技能）</text>
+  <text class="card-title" x="72" y="174" fill="#1e3a8a">profile: "core"（默认开箱 · 6 工作流 + /openspec 路由）</text>
 
   <rect x="72" y="190" width="122" height="32" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
   <text class="cmd" x="133" y="210" text-anchor="middle" fill="#1e3a8a">propose</text>
@@ -58,7 +58,7 @@
 
   <!-- Custom Card -->
   <rect x="514" y="148" width="516" height="240" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
-  <text class="card-title" x="534" y="174" fill="#5b21b6">profile: "custom"（按需自选 · 最高全部 12 个技能）</text>
+  <text class="card-title" x="534" y="174" fill="#5b21b6">profile: "custom"（按需自选 · 最高 12 工作流 + 1 路由）</text>
   <text class="body" x="534" y="200" fill="#4c1d95">在 core 6 个基础上，可按需勾选其余 6 个扩展技能：</text>
   <text class="cmd" x="534" y="224" fill="#6d28d9">new · continue · ff · verify · bulk-archive · onboard</text>
 
@@ -106,7 +106,7 @@
 
   <!-- Level 3 -->
   <rect x="72" y="614" width="468" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text class="step-txt" x="86" y="636">3. 项目已有本地技能（projectHasOwnSkills 为真）</text>
+  <text class="step-txt" x="86" y="636">3. 项目已有本地技能或声明 skillsScope: project</text>
   <line x1="540" y1="631" x2="572" y2="631" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
   <rect x="576" y="614" width="228" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
   <text class="badge-txt" x="690" y="636" text-anchor="middle" fill="#9a3412">→ project（沿用本地）</text>
@@ -141,7 +141,7 @@
 
   <!-- Right Panel: Update Behavior -->
   <rect x="844" y="486" width="464" height="352" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
-  <text class="card-title" x="864" y="512" fill="#92400e">openspec update 作用域识别与双端同步</text>
+  <text class="card-title" x="864" y="512" fill="#92400e">openspec update 作用域隔离与离线同步</text>
 
   <!-- Update Box A -->
   <rect x="864" y="528" width="424" height="94" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
@@ -157,7 +157,7 @@
 
   <!-- Update Box C -->
   <rect x="864" y="740" width="424" height="86" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
-  <text class="card-title" x="880" y="763" fill="#5b21b6">③ 顺带刷新本机全局 + 完全离线安装（#2283）</text>
-  <text class="body" x="880" y="787" fill="#4c1d95">• 若机器已装全局技能则顺带刷新（无 openspec/ 目录也能跑）</text>
+  <text class="card-title" x="880" y="763" fill="#5b21b6">③ 仅非项目级仓刷新本机全局 + 完全离线（#2283）</text>
+  <text class="body" x="880" y="787" fill="#4c1d95">• 项目级仓只刷本项目，绝不碰全局技能（#2332）；无根目录仅刷全局</text>
   <text class="body" x="880" y="810" fill="#4c1d95">• 经本地 tmpdir 写入内置模板，无需 git 或 GitHub 网络</text>
 </svg>

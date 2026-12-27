@@ -131,11 +131,11 @@ rules:
 | 浏览指定 spec / requirement | `openspec show <id> --type spec --json --no-scenarios`（Purpose + requirement 正文，去掉 scenarios）或 `--requirements`（仅标题），以及 `--requirement <n>` | 已知目标后可以缩小读取量；`n` 是位置，不是稳定 requirement ID。 |
 | 本仓库 specs 的轻量语义 catalog | 只有 id / requirement count；#901 / PR #700 的 `--detail` 尚未合入 | agent 仍要自己浏览、grep 或使用项目自建 catalog。 |
 | 自动选择并加载“本次相关 main specs” | 没有；#901 / #902 仍 open | 这是本题真正缺失的能力。 |
-| `references:` 的 spec 索引 | 有 | 仅针对**外部 store**：id + `Purpose` 首行 + fetch recipe，正文不内联，且共享 50KB budget；不会索引当前 root 自己的 specs。 |
+| `references:` 的 spec 索引 | 有 | 仅针对**外部 store**：id + `Purpose` 首行 + fetch recipe，正文不内联，拥有与 `context` 各自独立的 50KB 上限；不会索引当前 root 自己的 specs。 |
 | `config.yaml` 的 context | 50KB 上限；context / operation guidance 进入 apply、archive instructions | 适合很小的全局“宪法”；不是 main specs 的替身或检索器。 |
 | store-aware MODIFIED instruction | 使用 `planningHome.root` 定位已选中的 main spec | 修复 cwd/repo-local 假设；不负责 catalog、语义选择或自动 retrieval。 |
 
-当前行为基线的 CLI 可以创建和 archive nested path，并在生成 instructions 时返回 resolved planning home。源码 checkout 与全局 npm CLI 仍是两条独立更新路径；完整版本演进见 [`_change_log/README.md`](../../_digested/_change_log/README.md)（[`0004`](../../_digested/_change_log/0004-v1.6.0-to-v1.7.0.md)–[`0018`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)）。
+当前行为基线的 CLI 可以创建和 archive nested path，并在生成 instructions 时返回 resolved planning home。源码 checkout 与全局 npm CLI 仍是两条独立更新路径；完整版本演进与升级注意事项见 [`../12_upstream-roadmap-and-issues/answer.md`](../12_upstream-roadmap-and-issues/answer.md) 与 [`../16_upgrade-openspec-cli-and-projects/answer.md`](../16_upgrade-openspec-cli-and-projects/answer.md)。
 
 ## 官方现状：问题已被明确提出，但还没有落地
 
@@ -173,15 +173,12 @@ Issue #901 / PR #902 已经覆盖了前两步和可选 sub-agent 的思路。它
 
 ## 参考来源
 
-### 本仓库材料与源码
+### 本专题库与仓库源码
 
-- [`../../_digested/specs_truth/01-机理-主specs如何被delta构造.md`](../../_digested/specs_truth/01-机理-主specs如何被delta构造.md) — archive 如何把 delta 变成 main specs，requirement / capability 的身份边界。
-- [`../../_digested/specs_truth/03-手段清单-到底有多少种修法.md`](../../_digested/specs_truth/03-手段清单-到底有多少种修法.md) 与 [`06-源码锚点与缺口.md`](../../_digested/specs_truth/06-源码锚点与缺口.md) — 没有 reconcile、全局审计、稳定 requirement ID 或 capability rename。
-- [`../../_digested/specs_truth/_research-main-spec-context-growth.md`](../../_digested/specs_truth/_research-main-spec-context-growth.md) — 对上游 `main`、#901、PR #700 / #902 与 #872 的逐项核验底稿。
-- [`../../_digested/_change_log/0004-v1.6.0-to-v1.7.0.md`](../../_digested/_change_log/0004-v1.6.0-to-v1.7.0.md) — 正式发布与本 checkout 的源码合入；recursive spec discovery 已成为基线能力。
-- [`../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md`](../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md) — config、references 和各 workflow 的上下文路由边界。
-- [`../../_digested/multi-repo/appendix-对象与命令速查.md`](../../_digested/multi-repo/appendix-对象与命令速查.md) — external references 的 index-not-inline 模型。
-- [`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md) — config / specs / changes 三层分工。
+- [`../11_keep-specs-aligned/answer.md`](../11_keep-specs-aligned/answer.md) — main specs 漂移机理与日常对齐闭环。
+- [`../15_nested_capability_migration/answer.md`](../15_nested_capability_migration/answer.md) — 嵌套 capability path 规划、薄 catalog 约定与受控迁移流程。
+- [`../13_how_to_design_maintain_config_yaml/answer.md`](../13_how_to_design_maintain_config_yaml/answer.md) — config / specs / changes 三层分工与上下文路由边界。
+- [`../19_multi-repo-in-practice/answer.md`](../19_multi-repo-in-practice/answer.md) — 外部 `references:` 的 index-not-inline 50KB 模型。
 - `src/utils/spec-discovery.ts`、`src/utils/item-discovery.ts`、`src/commands/spec.ts`、`src/core/references.ts`、`src/core/project-config.ts` — 本 checkout 的 recursive spec 发现、指定 spec/requirement 读取、external reference index 和 50KB context cap。
 
 ### 上游一手来源（2026-07-29 查询）
@@ -191,4 +188,4 @@ Issue #901 / PR #902 已经覆盖了前两步和可选 sub-agent 的思路。它
 - [PR #700: list --specs JSON/detail](https://github.com/Fission-AI/OpenSpec/pull/700) — #901 的 `--detail` 实现，尚未进入 main。
 - [PR #902: sub-agent spec discovery](https://github.com/Fission-AI/OpenSpec/pull/902) — 社区实现和实验性 token 数据，未当作已发布能力。
 - [Issue #872: too many OpenSpec files](https://github.com/Fission-AI/OpenSpec/issues/872) — summarization 需求仍为 open 问题。
-- [upstream `0c737dc1`](https://github.com/Fission-AI/OpenSpec/tree/0c737dc1b543249b38b0f4716816fcf493d894dd) — 本回答撰写时（v2.1.1）核对的上游基线（现全仓已同步至 `v2.4.2` / `4f28a56a`，见 [`../../_digested/README.md`](../../_digested/README.md)）；其 `list`、`references` 与 `project-config` 仍没有 local main-spec automatic retrieval。
+- [upstream `0c737dc1`](https://github.com/Fission-AI/OpenSpec/tree/0c737dc1b543249b38b0f4716816fcf493d894dd) — 本回答撰写时（v2.1.1）核对的上游基线（现本专题库已同步至 `v2.4.2` / `4f28a56a`，见 [`../README.md`](../README.md)）；其 `list`、`references` 与 `project-config` 仍没有 local main-spec automatic retrieval。

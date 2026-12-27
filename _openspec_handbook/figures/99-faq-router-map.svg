@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="760" viewBox="0 0 1360 760" role="img" aria-labelledby="title desc">
-  <title id="title">99 · FAQ 45 问六区速查地图与 _faq_on_digested 19 专题深度跳转（v3.0 / OpenSpec 2.4.2）</title>
-  <desc id="desc">展示手册 99-FAQ-常见问题与升级迁移.md 中 45 个高频问题的六大主题速查地图（基础概念 Q1-Q3、命令与工作流 Q4-Q8、Specs/Changes/Artifacts Q9-Q16、Archive/Config/Lifecycle Q17-Q24、演进/安装/工具集成 Q25-Q36、多仓协作与 1.x 升级 Q37-Q45），以及每个分区对应的 v3.0 手册核心章节和 _faq_on_digested/ 深度源码专题入口。</desc>
+  <title id="title">99 · FAQ 45 问六区速查地图与五部曲章节回跳（v3.0 / OpenSpec 2.4.2）</title>
+  <desc id="desc">展示手册 99-FAQ-常见问题与升级迁移.md 中 45 个高频问题的六大主题速查地图（基础概念 Q1-Q3、命令与工作流 Q4-Q8、Specs/Changes/Artifacts Q9-Q16、Archive/Config/Lifecycle Q17-Q24、演进/安装/工具集成 Q25-Q36、多仓协作与 1.x 升级 Q37-Q45），以及每个分区对应的 v3.0 手册五部曲核心章节与速查关键词。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
@@ -16,8 +16,8 @@
   <rect class="bg" x="1" y="1" width="1358" height="758" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">99 · FAQ 45 问六区速查地图 · 手册回跳与深度专题路由（v2.4.2）</text>
-  <text class="sub" x="680" y="64" text-anchor="middle">30 秒定位问题所在分区：先看本页速答定性，需要完整实操回跳手册五部曲，需要源码剖析直达 _faq_on_digested/</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">99 · FAQ 45 问六区速查地图 · 五部曲章节回跳（v2.4.2）</text>
+  <text class="sub" x="680" y="64" text-anchor="middle">30 秒定位问题所在分区：先看本页速答定性，需要完整实操与工程边界直接回跳手册五部曲对应章节</text>
 
   <!-- ==================== ROW 1 (3 CARDS) ==================== -->
   <!-- Card 1: Q1-Q3 -->
@@ -34,7 +34,7 @@
   <rect x="48" y="246" width="382" height="96" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
   <text class="mono-h" x="62" y="270" fill="#1e40af">对应深读入口</text>
   <text class="body" x="62" y="294">· 手册主线：01 上手 · 03 核心模型 · 90 协议</text>
-  <text class="mono" x="62" y="318" fill="#1d4ed8">· 深度 FAQ：_faq_on_digested/01</text>
+  <text class="mono" x="62" y="318" fill="#1d4ed8">· 关键词：控制环 · Delta Spec · 87 AI 工具</text>
 
   <!-- Card 2: Q4-Q8 -->
   <rect x="473" y="88" width="414" height="270" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
@@ -50,7 +50,7 @@
   <rect x="489" y="246" width="382" height="96" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
   <text class="mono-h" x="503" y="270" fill="#4c1d95">对应深读入口</text>
   <text class="body" x="503" y="294">· 手册主线：02 三工具落地 · 04 设计思想 · 91 速查</text>
-  <text class="mono" x="503" y="318" fill="#5b21b6">· 深度 FAQ：_faq_on_digested/03 – 07</text>
+  <text class="mono" x="503" y="318" fill="#5b21b6">· 关键词：/openspec · $openspec · profile</text>
 
   <!-- Card 3: Q9-Q16 -->
   <rect x="914" y="88" width="414" height="270" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
@@ -66,7 +66,7 @@
   <rect x="930" y="246" width="382" height="96" rx="10" fill="#ffffff" stroke="#4ade80" stroke-width="1.4"/>
   <text class="mono-h" x="944" y="270" fill="#14532d">对应深读入口</text>
   <text class="body" x="944" y="294">· 手册主线：03 核心模型 · 10 棕地 · 12 变道修订</text>
-  <text class="mono" x="944" y="318" fill="#15803d">· 深度 FAQ：_faq_on_digested/04 · 11 · 17</text>
+  <text class="mono" x="944" y="318" fill="#15803d">· 关键词：skip_specs · REMOVED · verify</text>
 
   <!-- ==================== ROW 2 (3 CARDS) ==================== -->
   <!-- Card 4: Q17-Q24 -->
@@ -83,7 +83,7 @@
   <rect x="48" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
   <text class="mono-h" x="62" y="560" fill="#92400e">对应深读入口</text>
   <text class="body" x="62" y="584">· 手册主线：10 · 20 · 21 · 22 · 23 · 33</text>
-  <text class="mono" x="62" y="608" fill="#b45309">· 深度 FAQ：_faq_on_digested/07 · 13/03</text>
+  <text class="mono" x="62" y="608" fill="#b45309">· 关键词：10 顶层键 · lifecycle · x-* 键</text>
 
   <!-- Card 5: Q25-Q36 -->
   <rect x="473" y="378" width="414" height="270" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
@@ -99,7 +99,7 @@
   <rect x="489" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#fb923c" stroke-width="1.4"/>
   <text class="mono-h" x="503" y="560" fill="#9a3412">对应深读入口</text>
   <text class="body" x="503" y="584">· 手册主线：02 · 11 · 21 · 30 · 31 · 33</text>
-  <text class="mono" x="503" y="608" fill="#c2410c">· 深度 FAQ：_faq_on_digested/14 · 15 · 16</text>
+  <text class="mono" x="503" y="608" fill="#c2410c">· 关键词：global/project · Standalone · CI</text>
 
   <!-- Card 6: Q37-Q45 -->
   <rect x="914" y="378" width="414" height="270" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
@@ -115,10 +115,10 @@
   <rect x="930" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
   <text class="mono-h" x="944" y="560" fill="#991b1b">对应深读入口</text>
   <text class="body" x="944" y="584">· 手册主线：32 多仓协作 · 33 治理与防漂移</text>
-  <text class="mono" x="944" y="608" fill="#b91c1c">· 深度 FAQ：19 · 16/releases/v2.2-v2.4</text>
+  <text class="mono" x="944" y="608" fill="#b91c1c">· 关键词：store · presets · update 指纹库</text>
 
   <!-- ==================== BOTTOM BOUNDARY STRIP ==================== -->
   <rect x="32" y="668" width="1296" height="72" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
-  <text class="card-h" x="52" y="696" fill="#0f172a">双库分工：99 FAQ 负责「30 秒快查定性」，_faq_on_digested/ 负责「19 专题 · 43 图源码级深挖」</text>
-  <text class="body" x="52" y="722" fill="#334155">不确定先看本页 6 区速答 → 需系统学习进手册五部曲（01–33 / 90 / 91）→ 遇疑难与字段解析细则直达 _faq_on_digested/README.md。</text>
+  <text class="card-h" x="52" y="696" fill="#0f172a">手册内查阅路径：99 FAQ 负责「30 秒快查定性」，五部曲正文负责「体系化实操与工程边界」</text>
+  <text class="body" x="52" y="722" fill="#334155">不确定先看本页 6 区速答 → 起步看 01–04 · 实战看 10–12 · 定制看 20–23 · 规模化与治理看 30–33 · 查协议命令看 90–91。</text>
 </svg>

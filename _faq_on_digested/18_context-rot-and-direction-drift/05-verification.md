@@ -17,13 +17,13 @@ git diff --name-only v2.1.1..HEAD -- src/ | wc -l
 git diff --name-only v2.1.1..HEAD -- src/ bin/ openspec/ package.json | wc -l
 # → 0
 
-# 所有差异文件全部落在本地研究文档目录，无一行上游产品源码
+# 所有差异文件全部落在本地研究文档目录与 CONTEXT.md，无一行上游产品源码
 git -c core.quotepath=false diff --name-only v2.1.1..HEAD \
   | awk -F/ '{print $1}' | sort -u
-# → CONTEXT.md ／ _digested ／ _faq_on_digested ／ _openspec_handbook
+# → 仅本地文档目录与 CONTEXT.md（不含 src/、bin/、openspec/ 等上游产品源码）
 ```
 
-`-c core.quotepath=false` 是必需的：中文文件名会被 git 转义成 `"\344..."` 形式，导致目录统计出现重复项。这里钉基线 tag（见 [`../../_digested/README.md`](../../_digested/README.md)）而不是 `upstream/main`，避免远端后续提交污染对比。
+`-c core.quotepath=false` 是必需的：中文文件名会被 git 转义成 `"\344..."` 形式，导致目录统计出现重复项。这里钉基线 tag（见 [`../README.md`](../README.md)）而不是 `upstream/main`，避免远端后续提交污染对比。
 
 ---
 

@@ -1,8 +1,8 @@
 # `/openspec-repair` 深度探究：从上游 Issue #821 到我们已有的研究
 
 > 这是对 `answer.md` 中 "社区呼声最高的 Feature Request — `/openspec-repair`" 一条的展开。
-> 来源：GitHub Issue #821、#684、upstream docs（commands.md, reviewing-changes.md）、`openspec-verify-change` 实现细节、
-> 以及我们已有的 `_faq_on_digested/11_keep-specs-aligned/` + `_digested/specs_truth/` + `_digested/workflows/08-verify.md` + `_digested/workflows/12-update.md`。
+> 来源：GitHub Issue #821、#684、upstream docs（commands.md, reviewing-changes.md）、`openspec-verify-change` / `openspec-update-change` 源码实现（`src/core/templates/workflows/verify-change.ts`、`update-change.ts`），
+> 以及本专题库已有的 [`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) 与 [`17_review-and-validation-surface/`](../17_review-and-validation-surface/answer.md)。
 > （注：下文引述 Issue 时保留当时的 `/openspec-*` 叫法；当前唯一分发形态为 skill，Claude 等宿主写作 `/openspec-*`、Codex 写作 `$openspec-*`，且 `openspec/config.yaml` 的 `context` 与 `operations.{apply,archive}.guidance` 已分别作为 Apply/Archive 的原生输入生效。）
 
 ---
@@ -63,7 +63,7 @@ v0.20.0 引入，属于 **`custom` profile**（OpenSpec 的 profile 只有 `core
 
 **关键限制**：verify 只诊断不治疗。它产出报告（CRITICAL / WARNING / SUGGESTION），但**不修任何东西**。发现 spec 和代码不一致时，它只能说"这里有问题"，不会自动判断是改 spec 还是改代码，更不会执行修复。
 
-**和我们的研究对照**：`_digested/workflows/08-verify.md` 已经分析了 verify 的机制，`_digested/specs_truth/06-源码锚点与缺口.md` 明确指出 `validate` 是结构 linter、抓不出 specs↔代码漂移。`/openspec-verify-change` 比 `openspec validate` 更进一步（agent 驱动的语义检查 vs 纯结构 lint），但它仍然只是**诊断层**。
+**和我们的研究对照**：[`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) 与 [`17_review-and-validation-surface/`](../17_review-and-validation-surface/answer.md) 均已指出 `openspec validate` 是结构 linter、抓不出 specs↔代码漂移。`/openspec-verify-change` 比 `openspec validate` 更进一步（agent 驱动的语义检查 vs 纯结构 lint），但它仍然只是**诊断层**。
 
 ### 2.2 `/openspec-update-change` — 修 artifacts，但假设实现是对的
 
@@ -112,25 +112,21 @@ v1.6.0 引入（PR #1278）。当你想修改 planning artifacts（proposal/spec
 
 ---
 
-## 四、和我们在 `_digested/` 里独立发现的对照
+## 四、和本专题库独立发现的对照
 
 这是我们自己的研究**超前于社区平均水平**的又一个证据：
 
-### 4.1 `_faq_on_digested/11_keep-specs-aligned/answer.md`
+### 4.1 [`11_keep-specs-aligned/answer.md`](../11_keep-specs-aligned/answer.md) 的四招修复原语
 
 我们自己总结的四招修复法（内容失准→propose 改再 archive、漏能力→ADDED 补、噪声 change→挪走、archive not found→grep 对齐）**本质上就是手工版 `/openspec-repair`**。Issue #821 想做的就是把"招一"（发现 spec 说错了→改 spec→改代码→改关联产物→验证）从**人工编排**变成**一条命令**。
 
-我们的 `answer.md` 里的"修复原语"（招一～招四）和 Issue #821 的 automated repair loop 描述的是**同一个工作流，只是自动化程度不同**。
+我们的 `answer.md` 里的"修复原语"（招一～招四）和 Issue #821 的 automated repair loop 描述的是**同一个工作流，只是自动化程度不同**——Issue #821 希望把这些操作原语封装成一个 **agent 可执行的决策树**，让 agent 自动判断该改代码还是改 spec、该用 `MODIFIED` 还是 `ADDED`。
 
-### 4.2 `_digested/specs_truth/README.md` 的核心判断
+### 4.2 漂移成为默认状态的结构性根因
 
-> specs 只在 archive 那一刻被写入；requirement 没有稳定 ID；而且没有任何工具持续对账。⇒ 漂移是默认状态
+> specs 只在 archive 那一刻被写入；requirement 没有稳定 ID（标题即身份）；而且没有任何工具持续对账。⇒ 漂移是默认状态
 
-Issue #821 可以被理解为：**社区终于意识到"手工对账"的负担太重了，要求工具化**。而我们的 `specs_truth/` 专题比这个 issue 更早、更系统地论证了**为什么漂移是默认状态**——不只是因为缺一个命令，而是因为 requirement 身份模型（标题=ID）、archive 是唯一写入点、没有任何对账基础设施，三者叠加导致了结构性漂移。
-
-### 4.3 `_digested/specs_truth/03-手段清单-到底有多少种修法.md`
-
-我们列举的修法（纠正型 delta、AUTHOR-NEW、DELETE/SHELVE、手改再基线）都是**操作原语**。Issue #821 的 `/openspec-repair` 想做的是把这些原语封装成一个 **agent 可执行的决策树**——agent 自动选择该用哪种原语，而不是让开发者自己判断"这是 MODIFIED 还是 AUTHOR-NEW"。
+Issue #821 可以被理解为：**社区终于意识到"手工对账"的负担太重了，要求工具化**。而我们在 [`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) 与 [`18_context-rot-and-direction-drift/`](../18_context-rot-and-direction-drift/answer.md) 的源码分析中已经指明：根因不只是缺一个命令，而是 requirement 身份模型、archive 唯一写入点与零自动对账三者叠加导致的结构性漂移。
 
 ---
 
@@ -142,7 +138,7 @@ Issue #821 可以被理解为：**社区终于意识到"手工对账"的负担�
 
 2. **三个现有命令已经降低了痛点**：verify 能发现问题、update 能修订已有 artifacts、continue 能补齐缺失的 `ready` 工件——虽然拼起来有缝，但缝已经比 v1.0 时代小得多。维护者可能认为优先级不如 initiative/workspace 等架构级工作。
 
-3. **和 OpenSpec 的哲学张力**：OpenSpec 的核心哲学是"specs 是人 + 纪律 + 巡检的责任"（`specs_truth/README.md` 的结论）。做一个自动判断"spec 对还是代码对"的工具，某种程度上是把人类的决策责任外包给 agent——和 OpenSpec "spec 是人类意图的表达"的定位有张力。
+3. **和 OpenSpec 的哲学张力**：OpenSpec 的核心哲学是"specs 是人 + 纪律 + 巡检的责任"。做一个自动判断"spec 对还是代码对"的工具，某种程度上是把人类的决策责任外包给 agent——和 OpenSpec "spec 是人类意图的表达"的定位有张力。
 
 4. **`/openspec-verify-change` + `/openspec-update-change` 的组合已经覆盖了 80% 的场景**：verify 告诉你哪里不对，update 让你改 artifacts——剩下 20% 是"我不确定该改 spec 还是改代码"的场景。对很多用户来说，这 20% 可以靠 `/openspec-explore`（和 agent 讨论）来解决。
 
@@ -152,7 +148,7 @@ Issue #821 可以被理解为：**社区终于意识到"手工对账"的负担�
 
 1. **`_faq_on_digested/11_keep-specs-aligned/` 的价值被上游验证了**：Issue #821 描述的问题和我们"怎么别让 main specs 和代码对不上"回答的是同一件事。我们的四招修复法可以直接映射到 `/openspec-repair` 期望的自动化流程。
 
-2. **`_digested/specs_truth/` 专题的深度超前于社区**：我们在上游 issue 提出之前就已经系统分析了漂移机理（身份模型脆弱性、archive 是唯一写入点、无对账基础设施）。Issue #821 是一个具体 feature request，而 `specs_truth/` 是系统性论证——两者互补。
+2. **结构性漂移分析超前于社区**：我们在上游 issue 提出之前就已经从源码层面系统梳理了漂移机理（身份模型脆弱性、archive 是唯一写入点、无对账基础设施）与硬/软能力边界（见 [`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) 与 [`18_context-rot-and-direction-drift/`](../18_context-rot-and-direction-drift/answer.md)）。Issue #821 是一个具体 feature request，与我们的机理分析互补。
 
 3. **修复自动化是 SDD 工具的必答题**：如果 OpenSpec 不做 `/openspec-repair`，竞品（SpecKit 的 clarify/review phase、Kiro 的 Spec Check）会在这个维度拉开差距。我们跟踪这个问题可以作为判断 OpenSpec 竞争力的一个指标。
 
@@ -164,7 +160,7 @@ Issue #821 可以被理解为：**社区终于意识到"手工对账"的负担�
 - [Issue #684 — How to update specifications during apply](https://github.com/Fission-AI/OpenSpec/issues/684)
 - [upstream `docs/commands.md` — `/openspec-verify-change` 定义](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md)
 - [upstream `docs/reviewing-changes.md`](https://github.com/Fission-AI/OpenSpec/blob/main/docs/reviewing-changes.md)
-- [`../../_faq_on_digested/11_keep-specs-aligned/answer.md`](../11_keep-specs-aligned/answer.md) — 我们自己的手工修复四招
-- [`../../_digested/specs_truth/`](../../_digested/specs_truth/) — spec 漂移机理的系统分析
-- [`../../_digested/workflows/08-verify.md`](../../_digested/workflows/08-verify.md) — verify 工作流分析
-- [`../../_digested/workflows/12-update.md`](../../_digested/workflows/12-update.md) — update 工作流分析
+- [`../11_keep-specs-aligned/answer.md`](../11_keep-specs-aligned/answer.md) — 我们自己的手工修复四招
+- [`../17_review-and-validation-surface/answer.md`](../17_review-and-validation-surface/answer.md) — 归档前审阅与校验工具面边界
+- [`../18_context-rot-and-direction-drift/answer.md`](../18_context-rot-and-direction-drift/answer.md) — 硬能力与软能力边界分析
+- `src/core/templates/workflows/verify-change.ts`、`src/core/templates/workflows/update-change.ts`、`src/core/validation/validator.ts`、`src/core/specs-apply.ts` — verify / update / validate / archive 合并源码

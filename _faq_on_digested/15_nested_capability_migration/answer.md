@@ -155,7 +155,7 @@ domain 不承担：继承、默认 requirement、自动聚合、自动加载所�
 | data-export | data-export | 无相邻 capability，留在根一级 |
 ```
 
-画映射表时对每个旧 capability 追问三句（来自 [01-切分与taxonomy.md](../../_digested/spec-driven-capability/01-切分与taxonomy.md) 的决策表）：
+画映射表时对每个旧 capability 追问三句：
 
 | 问题 | 如果答案是"是" |
 |------|--------------|
@@ -332,7 +332,7 @@ rules:
 
 ### Step 6：更新 AGENTS.md
 
-把 path convention 和 discovery 协议写进项目的 `AGENTS.md`（或等价的 agent instruction 文件）。可直接采用 [`capability-governance-template.md`](../../_digested/spec-driven-capability/capability-governance-template.md) 中 Section 1 的模板。核心内容：
+把 path convention 和 discovery 协议写进项目的 `AGENTS.md`（或等价的 agent instruction 文件），可直接采用下面的最小模板：
 
 ```markdown
 ## Capability 约定
@@ -472,16 +472,11 @@ Active deltas, catalog, config.yaml, and AGENTS.md updated to match."
 
 ## 参考来源
 
-### 本仓库一手研究
-- [`../../_digested/specs_truth/_research-nested-capability-paths.md`](../../_digested/specs_truth/_research-nested-capability-paths.md) — 源码核验：discovery、生命周期、同路径映射
-- [`../../_digested/spec-driven-capability/`](../../_digested/spec-driven-capability/00-map.md) — capability 切分、taxonomy、catalog 协议、演进治理（全 4 章 + governance template）
-- [`../../_digested/specs_truth/01-机理-主specs如何被delta构造.md`](../../_digested/specs_truth/01-机理-主specs如何被delta构造.md) — 两层 name-as-identity、archive 写前 fail-fast 与失败回滚
-- [`../../_digested/mechanisms/03-spec-model.md`](../../_digested/mechanisms/03-spec-model.md) — parser/schema/validator 分工、recursive discovery
-
-### Handbook
-- [`../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移.md`](../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移.md) — capability 身份、catalog、rebaseline
-- [`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md) — config/specs/changes 三层分工
-- [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) — config 字段路由、强规则写法
+### 同库相关专题与源码锚点
+- [`../11_keep-specs-aligned/answer.md`](../11_keep-specs-aligned/answer.md) — 两层 name-as-identity、防漂移闭环与日常维护
+- [`../14_main_specs_context_scaling/answer.md`](../14_main_specs_context_scaling/answer.md) — 主 specs 增长后的分级读取与薄 catalog 策略
+- [`../13_how_to_design_maintain_config_yaml/answer.md`](../13_how_to_design_maintain_config_yaml/answer.md) — config / specs / changes 三层分工与高杠杆 rule 写法
+- `src/utils/spec-discovery.ts`、`src/utils/item-discovery.ts`、`src/core/specs-apply.ts`、`src/core/validation/validator.ts` — 递归发现、同路径 delta 映射、archive 写前 fail-fast 与回滚机制
 
 ### 上游
 - [Issue #1459](https://github.com/Fission-AI/OpenSpec/issues/1459) — nested path 的 agent-facing guidance 仍为 open

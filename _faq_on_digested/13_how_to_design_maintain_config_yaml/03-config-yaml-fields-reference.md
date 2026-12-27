@@ -19,7 +19,7 @@ next_read:
 
 # `openspec/config.yaml` 全字段参考（10 个顶级字段）
 
-> **本文定位**：FAQ 侧的 `openspec/config.yaml` 字段规格单点真相（SSOT）。其他文档（`08_config-yaml-growth`、手册 `21` / `22`）只做导航或教学，不重复维护全量字段规格。
+> **本文定位**：本专题库的 `openspec/config.yaml` 字段规格单点真相（SSOT）。同库其他文档（如 [`../08_config-yaml-growth/`](../08_config-yaml-growth/answer.md)）只做入门引导或导航，不重复维护全量字段规格。
 
 很多人用不好 `openspec/config.yaml`，不是因为不会写 YAML，而是卡在三件事上：**不知道现在一共有哪 10 个顶级字段、不知道写错了会被谁静默吞掉、也不知道写了之后到底哪一步会读它**。这篇文档用三张图、一张总表和 10 组「合法例 vs 常见错误」把这三件事一次性讲透。
 
@@ -40,7 +40,7 @@ next_read:
 ### 两条必须先记住的全局硬规则
 
 1. **文件优先级：`openspec/config.yaml` > `openspec/config.yml`（不合并）**。两者并存时 `resolveConfigFilePath()` 只读 `.yaml`，改 `.yml` 没有任何效果。整个文件 YAML 语法损坏或不可读时，普通命令会告警忽略，但 **`openspec validate` 会直接退出 `1`**（诊断码 `unreadable_config` / `unparseable_config`）。
-2. **Pointer-only 仓库红线**：当仓库 `openspec/` 里**没有 `specs/` 和 `changes/`**、只靠 `store:` 指向外部 Store 时，Store 自己的 `openspec/config.yaml` 是唯一权威——指针仓本地写的 `schema`/`context`/`rules`/`references` 都会被忽略（其中 **`openspec doctor` 目前只对 `references` 报 `pointer_declarations_inert`**，其余三个静默失效），本地写 `lifecycle:` 或 `presets:` 会**直接报错**。另外 `presets` 禁止套娃（preset 文件里不能再写 `presets`、`store`、`references`、`githubCopilot`、`skillsScope`）。
+2. **Pointer-only 仓库红线**：当仓库 `openspec/` 里**没有 `specs/` 和 `changes/`**、只靠 `store:` 指向外部 Store 时，Store 自己的 `openspec/config.yaml` 是唯一权威——指针仓本地写的 `schema`/`context`/`rules`/`operations`/`references` 都会被忽略（其中 **`openspec doctor` 目前只对 `references` 报 `pointer_declarations_inert`**，其余四个静默失效），本地写 `lifecycle:` 或 `presets:` 会**直接报错**。另外 `presets` 禁止套娃（preset 文件里不能再写 `presets`、`store`、`references`、`githubCopilot`、`skillsScope`）。
 
 ---
 
@@ -112,7 +112,7 @@ context: |
 |---|---|
 | 类型 / 必填 | `Record<string, string[]>` / 可选 |
 | 解析宽严 | 宽容（空字符串项被过滤并告警；非对象或某 key 值非字符串数组则仅忽略该组） |
-| 谁消费 | 仅 `Explore` 与对应 `<artifact-id>` 的 `instructions`（包裹在 `<rules>` 中）；**绝不进入 Apply 或 Archive**；使用 `preset` 时按 `preset.rules[id]` + `项目.rules[id]` 顺序追加 |
+| 谁消费 | 仅 `Explore` 与对应 `<artifact-id>` 的 `instructions`（包裹在 `<rules>` 中）；**绝不进入 `instructions apply` 或 `instructions archive`**（注：`/openspec-archive-change` 内联 `sync-specs` 时会另调 `instructions specs` 读取 `rules.specs`）；使用 `preset` 时按 `preset.rules[id]` + `项目.rules[id]` 顺序追加 |
 | 键名校验 | 按**所有可用 schema（内置 + 项目本地）的 artifact ID 并集**核对；未知 ID 仅在跑 `instructions` 时向 stderr 打 warning，`validate --all` 不报 |
 
 ```yaml
@@ -243,7 +243,7 @@ store:
 > **易错对照**：
 > - ✕ **既在本地留了 `openspec/specs/` 或 `changes/`，又写了 `store:`** — 本地 planning shape 必然胜出，`store:` 被忽略并告警。`store:` 只用于 **config-only 指针目录**。
 > - ✕ `store: { id: product-specs, branch: main }` — 对象式是 `.strict()` 校验，任何多余键直接报 `invalid_store_pointer`（只认 `id` 和可选 `checkout: 'shared' | 'dedicated'`）。
-> - ✕ 写了 `checkout: dedicated` 但没绑定本地 checkout — 需配合 `openspec store bind <store-id> <path>`（错误 JSON 会带 `recovery: agent | user` 指引）。
+> - ✕ 写了 `checkout: dedicated` 但没绑定本地 checkout — 需配合 `openspec store bind <path>`（错误 JSON 会带 `recovery: agent | user` 指引）。
 
 ---
 
@@ -440,4 +440,4 @@ openspec preset add ... / openspec preset update     # 管理已链接的 preset
 - **`skillsScope` / `githubCopilot`**：[`src/core/project-skills-scope.ts`](../../src/core/project-skills-scope.ts)、[`src/core/github-copilot/cloud-agent.ts`](../../src/core/github-copilot/cloud-agent.ts)
 - **Router 编辑指引**：[`src/core/templates/workflows/project-config.ts`](../../src/core/templates/workflows/project-config.ts)
 - **本系列其他篇**：[`00-initial-config-baselines.md`](00-initial-config-baselines.md) · [`01-design-config-yaml.md`](01-design-config-yaml.md) · [`02-diagnose-maintain-config-yaml.md`](02-diagnose-maintain-config-yaml.md)
-- **多仓深入**：[`../19_multi-repo-in-practice/answer.md`](../19_multi-repo-in-practice/answer.md) · [`../../_digested/multi-repo/03-presets-把配置搬出项目.md`](../../_digested/multi-repo/03-presets-把配置搬出项目.md)
+- **多仓深入**：[`../19_multi-repo-in-practice/answer.md`](../19_multi-repo-in-practice/answer.md)

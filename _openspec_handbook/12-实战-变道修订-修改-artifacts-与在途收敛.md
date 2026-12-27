@@ -6,7 +6,7 @@
 
 ---
 
-## 一、先做方向判断：改现有 Change，还是归档重开？
+## 一、单条 Change 变道判定：改现有 Change，还是归档重开？
 
 遇到需求调整或方案反咬，动笔前先分清两种“变了”：
 
@@ -51,7 +51,7 @@ rm openspec/changes/add-task-csv-export/proposal.md
 ### 主路径 `/openspec-update-change` 的两条关键边界
 
 - **做联动修订，不替未创建文件补档**：`explore` 查出文档打架、`apply` 中途方案反咬、或想做一次全盘一致性体检（coherence review），都用 `/openspec-update-change`；但若要创建尚未存在的 `ready`/`blocked` artifact，应走 `openspec instructions <id>` 或 `/openspec-continue-change`。
-- **`specs/` glob 缺文件的双护栏**：由于 `specs` 输出路径是 glob（`specs/**/*.md`），修改已有 delta 只编辑 `existingOutputPaths` 里的具体文件；只有在“已有部分 spec 文件、且新加 capability 缺对应 `spec.md`”这一例外场景下，`/openspec-update-change` 才允许新建文件，并强制执行两道护栏——① 起草前查 `instructions` 确认未 `skipped` 且上游依赖完整；② 经你确认后落盘前二次刷新 `status`/`instructions`，校验目标路径解析 symlink 后严格落在 `changeRoot` 内，并以 fail-if-exists 方式创建，绝不静默覆盖既有文件。
+- **`specs/` glob 缺文件的双护栏**：由于 `specs` 输出路径是通配符模式（glob：`specs/**/*.md`），修改已有 delta 只编辑 CLI 返回的已有文件列表 `existingOutputPaths`；只有在“已有部分 spec 文件、且新加 capability 缺对应 `spec.md`”这一例外场景下，`/openspec-update-change` 才允许新建文件，并强制执行两道护栏——① 起草前查 `instructions` 确认未 `skipped` 且上游依赖完整；② 经你确认后落盘前二次刷新 `status`/`instructions`，校验目标路径解析符号链接后严格落在当前 change 目录（`changeRoot`）内，且仅在目标不存在时新建（fail-if-exists），绝不静默覆盖既有文件（完整 JSON 字段定义见 [90](90-附录-给机器看的-agent-协议.md)）。
 
 ---
 
@@ -68,12 +68,12 @@ rm openspec/changes/add-task-csv-export/proposal.md
 
 改 spec 前先用 `openspec list --specs --json`、`openspec show <path> --type spec --json --requirements` 与按需单条直取 `openspec show <path> --type spec --json --requirement <n>` 核准真实 path 与 requirement 标题：
 
-- **严守四类操作标题**：仅允许 `## ADDED` / `## MODIFIED` / `## REMOVED` / `## RENAMED Requirements`。自造 `## DEPRECATED Requirements`、`## Add Requirements` 这类类操作标题属于 **ERROR**（`validate` 与 `archive` 直接拒收）；若是 `## Notes` / `## Behavior` 等普通散文段下孤立的 `### Requirement:` 则报 WARNING（`--strict` 失败）；已有 capability 的 delta 勿写 `## Purpose`（会被静默忽略）。
-- **Scenario 完整性与长度门禁**：每条 `#### Scenario:` 必须同时含触发步（`WHEN`/`GIVEN`）与结果步（`THEN`），缺任一为 WARNING（`--strict` 失败）；`ADDED` 正文超 500 字符，或 `MODIFIED` 正文超 500 字符且比主 spec 基线更长同样报 WARNING；`validate --strict` 豁免 delta 顶部合法 YAML frontmatter，但 CLI `openspec archive` 仍会提示该 frontmatter 保留在 change 中、不会带入主 spec（CLI 写回主 spec 时会自动保留原文件的 CRLF/LF 行尾）。
+- **严守四类操作标题**：仅允许 `## ADDED` / `## MODIFIED` / `## REMOVED` / `## RENAMED Requirements`。自造 `## DEPRECATED Requirements`、`## Add Requirements` 这类类操作标题属于 **ERROR**（`validate` 与 `archive` 直接拒收）；若是 `## Notes` / `## Behavior` 等普通散文段下孤立的 `### Requirement:` 则报 WARNING（`--strict` 失败）；已有 capability 的 delta 勿写 `## Purpose`（与主 spec 不同时会被忽略并发出告警）。
+- **Scenario 完整性与长度门禁**：每条 `#### Scenario:` 必须同时含触发步（`WHEN`/`GIVEN`）与结果步（`THEN`），缺任一为 WARNING（`--strict` 失败）；`ADDED` 正文超 500 字符，或 `MODIFIED` 正文超 500 字符且比主 spec 基线更长同样报 WARNING；`validate --strict` 豁免 delta 顶部合法的元数据头（YAML frontmatter），但 CLI `openspec archive` 仍会提示该头部保留在 change 中、不会带入主 spec（校验分档全表见 [33](33-治理-硬软能力边界与长期防漂移.md)）。
 - **Capability 退役（`retire_capabilities: true` 三分支排查）**：当 `REMOVED` 移除某主 spec 最后一条 requirement 时：
   1. 主 spec 仅剩标准 `## Purpose` / 空壳且未授权 → 在合法 `.openspec.yaml` 中加入 `retire_capabilities: true`；
-  2. 主 spec 仍残留 `## Notes`、孤立段落或非标准章节等**未归属内容** → 归档列出前 3 条 blocking lines 并**直接阻断**（此时强加 `retire_capabilities: true` 也不会放行）。必须打开 **main spec**（`openspec/specs/<path>/spec.md`）把有效内容迁入 `## Purpose` 或正式 requirement、经评审清理杂项后，再重跑归档（注：折行正文里以 `<` 开头的普通文本如 `<args> are passed on` 不会被误判为原始 HTML 块）；
-  3. 已写 `retire_capabilities: true`，但 `.openspec.yaml` 自身校验失败（坏 YAML、非法 `schema`、或写成非布尔值如 `"yes"`）→ 退役读取器 fail-closed 直接拒绝删除文件并报告元数据错误，须先修好 `.openspec.yaml`。
+  2. 主 spec 仍残留 `## Notes`、孤立段落或非标准章节等**未归属内容** → 归档列出前 3 条阻断行并**直接阻断**（强加 `retire_capabilities: true` 也不会放行）。必须打开 **主 spec**（`openspec/specs/<path>/spec.md`）将有效内容迁入 `## Purpose` 或正式 requirement、经评审清理杂项后再重跑归档；
+  3. 已写 `retire_capabilities: true`，但 `.openspec.yaml` 自身校验失败（坏 YAML、非法 `schema`、或写成非布尔值如 `"yes"`）→ 退役读取器按严模式（fail-closed，遇错即拒、绝不静默放行）直接拒绝删除文件并报告元数据错误，须先修好 `.openspec.yaml`。
 
 ### 3. 修改 `design.md`、`tasks.md` 与 `.openspec.yaml`
 
@@ -95,11 +95,11 @@ openspec status --change add-task-csv-export --json
 openspec validate add-task-csv-export --type change --strict
 ```
 
-如果中途顺手改了项目级 **`openspec/config.yaml`**，记住 `context` / `rules` / `operations` / `lifecycle` 实时对所有现存活跃 change 生效，只有 `schema:` / 默认 `presets:` 首项仅锁定新建 change（`rules:` 含 `": "` 引号坑与 6 步验证详见 [21](21-定制-config-yaml-高杠杆写作指南.md)）；改后跑 `openspec validate --all` 与 `openspec instructions <artifact> --change <name> --json` 验效。
+如果中途顺手改了项目级 **`openspec/config.yaml`**，记住 `context` / `rules` / `operations` / `lifecycle` 实时对所有现存活跃 change 生效，只有 `schema:` / 默认 `presets:` 首项仅锁定新建 change（`rules:` 含 `": "` 引号坑与完整验证闭环详见 [21](21-定制-config-yaml-高杠杆写作指南.md)）；改后先跑 `openspec validate --all` 查 YAML 语法与 `lifecycle:`，再跑 `openspec instructions <artifact> --change <name> --json` 核查 `stderr` 是否有字段级丢弃告警（`validate --all` 不会抓合法 YAML 下的 `rules` 字段丢弃）。
 
 ---
 
-## 四、Change 积压、方向晃过之后：三步姿势与在途四处置
+## 四、多条 Change 积压清盘：三步姿势与在途四处置
 
 只跟一条 change 时几乎无需治理；但**同时挂着五六条 change、方向又来回晃过**时，项目会悄悄欠下四笔账，而且**机器一笔都不会主动提醒你**：
 
@@ -143,7 +143,7 @@ openspec validate add-task-csv-export --type change --strict
 | **把 `openspec update` 当成 `/openspec-update-change`** | 终端跑 `openspec update` 刷新了技能文件，却没改 change 文档 | 改 change 文档在对话用 `/openspec-update-change`；刷新技能在终端用 `openspec update` |
 | **自造 delta 操作段或漏写 `WHEN`/`THEN`** | `validate --strict` 失败或 archive 拒绝合并 | 严守四类标准段，每条 scenario 写清触发步与结果步 |
 | **强加 `retire_capabilities: true` 却不清理主 spec 杂项** | 仍被 blocking lines 阻断无法删除 | 先清理主 spec 中的 `## Notes` 等未归属内容再加授权 |
-| **`config.yaml` 规则含裸 `": "` 未加引号** | 某组 `rules` 静默失效 | 含冒号加空格的规则整条加引号，改后跑 `openspec validate --all` |
+| **`config.yaml` 规则含裸 `": "` 未加引号** | 某组 `rules` 静默失效，但 `validate --all` 仍退出 `0` | 含冒号加空格的规则整条加引号；改后务必跑 `openspec instructions <artifact> --change <name>` 看 `stderr` 无告警 |
 
 ---
 

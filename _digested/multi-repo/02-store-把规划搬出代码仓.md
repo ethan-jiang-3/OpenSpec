@@ -96,7 +96,7 @@ openspec store register ~/openspec/team-plans                        # 告诉 Op
 | **语义方向** | “**我的规划根在那边**”（写入转移） | “**我还想按需读那边的正式 specs**”（只读上下文） |
 | **是否改变 root** | ✅ 改变（前提是当前目录没有自己的 `specs/`/`changes/`） | ❌ 不改变 |
 | **权限** | 可读可写 | **纯只读**（始终读该 store 的注册表 checkout，即使本项目是 dedicated） |
-| **实际作用面** | 所有 OpenSpec 读写命令 | **两处都生效**：① `openspec context` 输出工作集与缺失 clone 修复命令；② `openspec instructions`（artifact/apply 面）向 Agent 注入 `<referenced_stores>` per-spec 单行摘要索引（仅扫正式 `specs/`、不扫活跃 `changes/`，与 `context:` 共享 **50KB** 预算，`src/core/references.ts:46, 207, 514`），Agent 看摘要后按需 `openspec show <spec-id> --type spec --store <id>` |
+| **实际作用面** | 所有 OpenSpec 读写命令 | **两处都生效**：① `openspec context` 输出工作集与缺失 clone 修复命令；② `openspec instructions`（artifact/apply 面）向 Agent 注入 `<referenced_stores>` per-spec 单行摘要索引（仅扫正式 `specs/`、不扫活跃 `changes/`，与 `context:` 各自独立 **50KB** 上限，`src/core/references.ts:46, 207, 514`），Agent 看摘要后按需 `openspec show <spec-id> --type spec --store <id>` |
 
 ### 源码实测：在“指针仓”里写各字段到底会怎样？
 

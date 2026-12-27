@@ -28,15 +28,15 @@ profile / workflows
 
 | 层 | 源码 | 作用 |
 |----|------|------|
-| tool registry | `AI_TOOLS` in `src/core/config.ts` | **87 个工具**（49 个手工维护 `existingTools` + 38 个从 `skills@1.8.1` 自动追加）、`SKILL_LINKED_TOOL_IDS`、`RETIRED_TOOLS`、`TOOL_ID_ALIASES` |
+| tool registry | `AI_TOOLS` in `src/core/config.ts` | **87 个工具**（49 个手工维护 `existingTools` + 38 个从 `skills@1.10.1` 自动追加）、`SKILL_LINKED_TOOL_IDS`、`RETIRED_TOOLS`、`TOOL_ID_ALIASES` |
 | workflow content | `src/core/templates/workflows/`、`src/core/shared/skill-generation.ts` | 工具无关且与 profile 无关的单一恒定 skill 指令 |
 | skill 安装与旧壳清理 | `src/core/skill-installer.ts`、`src/core/global-skills.ts`、`src/core/shared/skill-links.ts` + `src/core/command-generation/adapters/` | `skills` 包离线安装与项目软链；34 个 1.x command adapters 仅留作旧命令文件路径识别与清理 |
 
 `src/core/config.ts` 构造 `AI_TOOLS` 的精确公式值得钉牢：
 
-- **87 个公开 `--tools` 目标 = 49 个 `existingTools` + 38 个从 `skills@1.8.1` `getSupportedAgents()`（共 79 个 agent）自动去重追加的工具**（过滤掉已在 `existingIds` 中的条目及 `windsurf`）。
+- **87 个公开 `--tools` 目标 = 49 个 `existingTools` + 38 个从 `skills@1.10.1` `getSupportedAgents()`（共 79 个 agent）自动去重追加的工具**（过滤掉已在 `existingIds` 中的条目及 `windsurf`）。
 - **14 个 `installerAliases`**：在 CLI 边界保留 OpenSpec 历史公开 ID，内部映射到 `skills` 包的 `agent.id`（`agents→universal`, `auggie→augment`, `claude→claude-code`, `codeartsagent→codearts-agent`, `factory→droid`, `gemini→gemini-cli`, `hermes→hermes-agent`, `iflow→iflow-cli`, `kilocode→kilo`, `kimi→kimi-code-cli`, `kiro→kiro-cli`, `qwen→qwen-code`, `roocode→roo`, `vibe→mistral-vibe`）。
-- **9 个回退到 `'universal'` 的 `existingTools`**：`atomcode`、`costrict`、`dsh`、`easycode`、`gigacode`、`gsd`、`oh-my-pi`、`codeassistant`、`veai` 在 `skills@1.8.1` 中无独立条目，`installerAgent(id)` 回退到 `'universal'`，因此 **v2.1 下它们只写 `.agents/skills/`（不再创建 `.dsh/skills/`、`.veai/skills/` 等目录）**，并在安装后附带 `setupNote` 提示如需专属目录可自行建立链接。
+- **9 个回退到 `'universal'` 的 `existingTools`**：`atomcode`、`costrict`、`dsh`、`easycode`、`gigacode`、`gsd`、`oh-my-pi`、`codeassistant`、`veai` 在 `skills@1.10.1` 中无独立条目，`installerAgent(id)` 回退到 `'universal'`，因此 **v2.1+ 下它们只写 `.agents/skills/`（不再创建 `.dsh/skills/`、`.veai/skills/` 等目录）**，并在安装后附带 `setupNote` 提示如需专属目录可自行建立链接。
 - **别名与退役工具**：`TOOL_ID_ALIASES` 将 `--tools windsurf` 透明解析为 `devin`（Devin Desktop）；`RETIRED_TOOLS`（配合 `src/core/retired-tools.ts`）将 `amazon-q` 标记为已退役并指路 `kiro`（`openspec init --tools kiro`），`update` 会按指纹清理 `.amazonq` 遗留文件。
 
 这几层拆开后：新增 workflow 主要改模板与 `profiles.ts`；新增工具主要由 `skills` 包或 `config.ts` 承接，**不再新增 command adapter**。

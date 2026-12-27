@@ -6,7 +6,7 @@ guru 不只调 `config.yaml`（提示层），而是重塑工作流的**结构�
 
 ## 什么时候该升到 guru
 
-边界论断（[`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md)）：
+核心边界论断（完整归位设计见 [`../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md`](../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md)）：
 
 > **`config.yaml` 改的是提示层，`schema` 改的是结构层。**
 

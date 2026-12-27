@@ -1,15 +1,10 @@
 # OpenSpec 专题研究库（`_faq_on_digested`）
 
-这里沉淀的是**跨源码、跨手册、直击真实工程难题的深度专题解答**（19 个专题，覆盖从安装启动、核心工作流、`config.yaml` 定制、漂移与上下文治理、到多仓实战与升级维护）。
+这里沉淀的是**直接基于 OpenSpec 源码与实战问题、直击真实工程难题的深度专题解答**（19 个专题、44 张 SVG 图解，覆盖从安装启动、核心工作流、`config.yaml` 定制、漂移与上下文治理、到多仓实战与升级维护）。
 
-> **三层资料怎么选？**
-> - 想**快速学会用** → 先去 [`../_openspec_handbook/README.md`](../_openspec_handbook/README.md)（20 篇体系化教程，22 张图）
-> - 卡在**某个具体工程难题 / 想一次看懂机制边界** → **留在当前目录**，从下面导航表直接进
-> - 想**逐模块啃透 TypeScript 源码** → 去 [`../_digested/README.md`](../_digested/README.md)（源码机制剖析）
->
-> **当前研究基线**：运行时行为一律以 [`../_digested/README.md`](../_digested/README.md) 声明的「当前源码基线」为准（SSOT，只有一处）。历史版本溯源（如 `v1.15.0 起`）作为演变事实保留，不代表现在仍需按旧版操作。
+> **当前源码基线**：本专题库运行时行为结论统一以 OpenSpec **`v2.4.2`**（upstream/release tag `v2.4.2` = `f90c4279`）源码为准。历史版本溯源（如 `v1.15.0 起`）作为演变事实保留，不代表现在仍需按旧版操作。
 
-![OpenSpec 三层资料分工与 FAQ 五大主题域知识地图](figures/00-faq-knowledge-map.svg)
+![OpenSpec FAQ 五大主题域知识地图](figures/00-faq-knowledge-map.svg)
 
 ---
 
@@ -24,7 +19,7 @@
 | 归档前想确认 delta 没写错、实现没跑偏，不知道该跑哪个命令 | [`17` 审阅与校验工具面](17_review-and-validation-surface/answer.md) | 归档前速查图 |
 | 主 `specs/` 和真实代码越来越对不上 | [`11` 防漂移闭环](11_keep-specs-aligned/answer.md) | 防漂移闭环图 |
 | 项目 capability 太多，担心塞爆上下文，想迁成二级目录 | [`14` 上下文缩放](14_main_specs_context_scaling/answer.md) → [`15` 嵌套目录迁移](15_nested_capability_migration/answer.md) | 分级读取图 + 四阶段迁移图 |
-| 担心规格堆积腐化、迭代方向越走越偏，想知道自带哪些硬闸门 | [`18` 上下文腐化与方向漂移](18_context-rot-and-direction-drift/answer.md) | 6 张硬/软能力边界图 |
+| 担心规格堆积腐化、迭代方向越走越偏，想知道自带哪些硬闸门 | [`18` 上下文腐化与方向漂移](18_context-rot-and-direction-drift/answer.md) | 7 张硬/软能力边界图 |
 | 多个仓库 + 多 Agent / `git worktree` 并行协作 | [`19` 多仓库实战全指南](19_multi-repo-in-practice/answer.md) | 选型决策树（27 问） |
 | 想用 OpenSpec 管非代码流程（写文章 / AI Agent / 需求工程） | [`02` 文章生产](02_schema-article-driven/answer.md) · [`09` Agent 开发](09_schema-agent-dev/answer.md) · [`10` 需求工程](10_schema-requirement/answer.md) | 自定义 schema PoC |
 | 想了解上游规划、高频坑点与社区常见争议 | [`12` 上游路线图与问题](12_upstream-roadmap-and-issues/answer.md) | 版本演进表 |
@@ -71,7 +66,7 @@
 
 | # | 专题 | 类型 | 配图 | 一句话看点 |
 |---|---|---|---|---|
-| 19 | [`19_multi-repo-in-practice/`](19_multi-repo-in-practice/answer.md) | 实操 | 5 SVG | 27 问讲透 `store`、`presets`、`dedicated checkout`、`references`、`workset` 与真实暗坑 |
+| 19 | [`19_multi-repo-in-practice/`](19_multi-repo-in-practice/answer.md) | 实操 | 6 SVG | 27 问讲透 `store`、`presets`、`dedicated checkout`、`references`、`workset` 与真实暗坑 |
 
 ### 域 E · 安装、升级与生态演进
 
@@ -87,5 +82,5 @@
 
 1. **目录结构**：一个主题 = 一个 `NN_<slug>/` 子目录，保留编号不变以免破坏外部链接；`question.md` 写困惑，`answer.md` 给结论与导航。
 2. **先讲人话，再摆源码**：顶部先给「一句话结论 + 30 秒速查表或总图」，源码路径与历史 PR 号后置或折叠进证据表，不把正文写成 changelog 堆叠。
-3. **SSOT 原则**：基线版本只写在 [`../_digested/README.md`](../_digested/README.md)；`config.yaml` 10 字段全量规格只写在 [`13/03`](13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；其他篇只链接不复抄。
-4. **引用与校验**：跨目录一律使用相对路径；新增 Markdown 或 SVG 后必须跑 `python3 _digested/_coverage/check-assertions.py` 确保 7 条断言全绿。
+3. **目录内 SSOT 原则**：本专题库的源码基线统一写在本 `README.md`；`config.yaml` 10 字段全量规格统一写在 [`13/03`](13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；本目录内其他专题只链接不复抄。
+4. **独立性与引用约定**：本专题库完全自洽独立，所有链接与配图仅指向本目录内部文件、仓库真实源码（`src/`、`skills/`、`schemas/`、`openspec/`、`docs-lab/`）或上游外部链接，不跨目录依赖其他消化资料集；新增或修改 Markdown / SVG 后须确保相对链接、锚点、代码围栏与 SVG XML 校验全部通过。

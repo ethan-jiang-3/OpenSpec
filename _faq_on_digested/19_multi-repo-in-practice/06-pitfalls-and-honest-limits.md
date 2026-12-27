@@ -71,7 +71,7 @@ openspec lifecycle actions --json
 
 ## Q27：本 FAQ 里哪些是源码铁证，哪些是未经实战压测的推导？
 
-延续 [`_digested/multi-repo/06-演进史-为什么长成这样.md`](../../_digested/multi-repo/06-演进史-为什么长成这样.md) 的透明口径：
+按工程透明口径，本专题严格区分以下两类结论：
 
 - **100% 源码铁证（核对于提交 `4a0c7f0d` / `v2.4.0`）**：
   - 根解析全顺序（`--store` A1/A2/A3、无 `--store` B1–B5、5 个 `source` 取值与 `root.binding`）；

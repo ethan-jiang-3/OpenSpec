@@ -8,7 +8,7 @@
 
 > **先记三条底线**：升级前**必须 `git commit`（别 `git stash`）**；v2.4.1 起覆盖手工改过的全局技能会先询问（拒绝则保持不变并 `exit 1`）；升到 v2.4.2 后**必须跑一次 `openspec update`**，否则本机跑的还是瘦身前的旧版 Explore 长文。
 >
-> **源码基线**：统一对齐 [`../../_digested/README.md`](../../_digested/README.md)（核心实现：`src/core/version-check.ts`、`src/cli/index.ts`、`src/core/update.ts`）。
+> **源码基线**：统一对齐 [`../README.md`](../README.md)（核心实现：`src/core/version-check.ts`、`src/cli/index.ts`、`src/core/update.ts`）。
 
 ---
 
@@ -290,7 +290,7 @@ npx skills remove -g openspec openspec-explore openspec-propose openspec-apply-c
 如果你选过全局作用域，技能落在**用户级目录**（例如 Claude Code 的 `~/.claude/skills/`，由 `skills` 包定义），不在任何项目里。于是：
 
 - 这些技能会出现在你**每一个** Claude Code 会话的技能列表中，**包括完全没用过 OpenSpec 的仓库**
-- 之后在**任意项目**里跑 `openspec update`，都会顺带刷新这套全局技能（`update` 检测到机器上有全局技能就刷新，这是设计行为）。
+- 在**非项目级技能仓库**（或任意无 `openspec/` 的目录）里跑 `openspec update`，会刷新这套全局技能；而在**已保留项目级技能或声明 `skillsScope: project` 的仓库**里跑 `openspec update`，则**严格只刷新本项目、绝不触碰全局技能**（详见上文「单次执行隔离」）。
 - **v2.4.1 起刷新动作有编辑保护**（`2f2ca62` #2418）：替换或删除**被编辑过或无法验证**的全局技能文件前必须询问（默认 No，`--force` 才跳过）；判定靠安装时记录的 Git tree hash——上次发版的正常差异算 `clean` 静默更新，同版本下内容不符才是真编辑。以前“update 顺带覆盖你对全局技能的手工修改”这个风险点，现在被压缩到“要先过一道默认 No 的询问”。
 
 ### 为什么实际风险比你担心的小
@@ -346,8 +346,7 @@ openspec config set skillsScope project              # 3) 全局 config.json 的
 
 ## 相关材料
 
-- 投递层总论（init/update/delivery/tool 目录）：[`../../_digested/spec_cli/01-human-facing-cli.md`](../../_digested/spec_cli/01-human-facing-cli.md)、[`../../_digested/spec_cli/05-config-profile-delivery.md`](../../_digested/spec_cli/05-config-profile-delivery.md)
-- 工具投递与共享根/ownership marker：[`../../_digested/mechanisms/02-tool-delivery.md`](../../_digested/mechanisms/02-tool-delivery.md)
 - 升级命令选择 + 自升级判定：`src/core/version-check.ts`（`GLOBAL_UPGRADE_COMMANDS`、`canSelfUpgrade`、`shouldOfferUpgrade`）
 - update 命令入口 + 触发点：`src/cli/index.ts`（`update` 命令的 `.action`）
-- 项目内重投递：`src/core/update.ts`（`UpdateCommand`）、`src/core/shared-skill-target.ts`
+- 项目内重投递与共享根：`src/core/update.ts`（`UpdateCommand`）、`src/core/shared-skill-target.ts`、`src/core/global-skill-changes.ts`、`src/core/project-skills-scope.ts`
+- 同库相关专题：[`../01_openspec-executable/answer.md`](../01_openspec-executable/answer.md)（npm vs standalone 启动链路）· [`../12_upstream-roadmap-and-issues/answer.md`](../12_upstream-roadmap-and-issues/answer.md)（版本演进表）

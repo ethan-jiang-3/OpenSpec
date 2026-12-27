@@ -146,7 +146,7 @@ tool-agnostic CommandContent
 1. **检查全局 skills 与当前目录**：若本机已安装全局 skills，**`openspec update` 不要求当前目录存在 `openspec/`**——在任意目录运行都会刷新全局 skills（在家目录运行也只刷新全局 skills，不把家目录当独立项目）；若本机尚未装全局 skills 且目标目录没有 `openspec/`，才报错提示先 `init`。
 2. 在含 `openspec/` 的项目内：若检测到旧项目级 skills 且未声明 `skillsScope: project`，交互模式下询问保留在项目内（`rememberProjectSkillsAndReport()`，失败不阻断）还是迁移到全局（转投 `InitCommand({ scope: 'global' })`，不透传 `--tools` 以便编辑保护询问照常生效）。
 3. 读取全局 `profile` / `workflows`（`delivery` 字段即使残留在旧 `config.json` 中也不再分流）。
-4. 刷新全局 skills（持 `<globalDataDir>/global-skills.lock` 锁，经 `global-skill-changes.ts` 检查用户编辑：有 `edited`/`unknown` 时默认 No 询问，`--force` 批准，拒绝/非交互则保留不动并 `exit 1`）和/或同步项目 `.agents/skills/` 与各工具链接。`--dry-run --json` 除 `asks`（v2.4.0）外另附 `globalSkills` 独立段（v2.4.1）。
+4. 按当前目录是否保留项目级技能**二选一**刷新（绝不同时刷新两边）：非项目级仓刷新本机全局 skills（持 `<globalDataDir>/global-skills.lock` 锁，经 `global-skill-changes.ts` 检查用户编辑：有 `edited`/`unknown` 时默认 No 询问，`--force` 批准，拒绝/非交互则保留不动并 `exit 1`）；项目级仓仅同步本项目 `.agents/skills/` 与各工具链接，绝不触碰本机全局 skills。`--dry-run --json` 除 `asks`（v2.4.0）外另附 `globalSkills` 独立段（v2.4.1）。
 5. 移除当前 profile 未选中的托管 skills，按内容指纹比对清理未修改的 1.x command 文件（`reconcileCommandFiles`）、旧版本残留文件（`findStaleReleasedFiles`）以及退役工具目录（`cleanUpRetiredTools`）。
 
 所以 `update` 是投递层同步与清理命令（支持 `--dry-run [--json]` 预览计划）。它不负责修改 change 内容，也不负责合并 specs。

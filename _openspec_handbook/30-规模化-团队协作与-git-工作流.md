@@ -13,8 +13,8 @@
 ```text
 Git 分支                                 OpenSpec change
 ─────────────────────────────────────    ───────────────────────────────────
-feature/add-quality-photo-check      ←→  changes/add-quality-photo-check/
-feature/add-audit-export             ←→  changes/add-audit-export/
+feat/request-attachments             ←→  changes/add-request-attachments/
+feat/quality-checklist               ←→  changes/add-quality-checklist/
 bugfix/fix-approval-status-guard     ←→  changes/fix-approval-status-guard/
 ```
 
@@ -36,7 +36,7 @@ bugfix/fix-approval-status-guard     ←→  changes/fix-approval-status-guard/
 
 | 两条 change 的关系 | 能否并行实施 | archive 前必做动作 |
 |---|---|---|
-| **不同 path 且无跨域耦合** | 自由并行 | 各自 `openspec validate --strict` 后任意顺序 archive |
+| **不同 path 且无跨域耦合** | 自由并行 | 各自 `openspec validate <change> --type change --strict` 后任意顺序 archive |
 | **不同 path 但共享角色/状态/事件** | 有限并行 | `proposal.md` 写影响矩阵，彼此核对关联主 spec |
 | **同一 path 或改同一 requirement** | 实现可并行，spec 须串行对齐 | 先定稿方提前 sync/archive；后方拉 `main` 用 `/openspec-update-change` 重基线 |
 | **taxonomy 重构（拆/合/移 path）** | 禁与普通 feature 并行 | 单开受控 rebaseline（见 [33](33-治理-硬软能力边界与长期防漂移.md)） |
@@ -59,22 +59,22 @@ bugfix/fix-approval-status-guard     ←→  changes/fix-approval-status-guard/
 
 ## 二、四个 BuildFlow 典型协作场景
 
-### 场景 1：异路径独立并行（`quality/inspections` 与 `audit/history`）
+### 场景 1：异路径独立并行（`requests/submission` 与 `quality/inspections`）
 
-Alice 改 `specs/quality/inspections/spec.md`，Bob 改 `specs/audit/history/spec.md`，两者零重叠、任意顺序归档：
+与上图左侧一致：Alice 在 `feat/request-attachments` 改 `specs/requests/submission/spec.md`，Bob 在 `feat/quality-checklist` 改 `specs/quality/inspections/spec.md`，两者零重叠、任意顺序归档：
 
 ```bash
-git checkout -b feature/add-quality-photo-check
+git checkout -b feat/request-attachments
 # 对话里执行 /openspec-propose 与 /openspec-apply-change（Codex 用 $openspec-*）
-git add openspec/changes/add-quality-photo-check/ src/
-git commit -m "Add quality photo check" && git push -u origin feature/add-quality-photo-check
-gh pr create --title "Add quality photo check"
+git add openspec/changes/add-request-attachments/ src/
+git commit -m "Add request attachments" && git push -u origin feat/request-attachments
+gh pr create --title "Add request attachments"
 
 # PR 合并后立刻在 main 上归档沉淀
 git checkout main && git pull
-# 执行 /openspec-archive-change add-quality-photo-check
+# 执行 /openspec-archive-change add-request-attachments
 git add openspec/specs/ openspec/changes/archive/
-git commit -m "Archive add-quality-photo-check" && git push
+git commit -m "Archive add-request-attachments" && git push
 ```
 
 ### 场景 2：前置依赖与 Change Stacking（`quality/inspections` → `approvals/decision`）
@@ -118,7 +118,7 @@ git commit -m "Rebaseline approvals/decision delta"
 
 ### 场景 4：开发中途插队紧急 Bugfix
 
-Bob 正在做 `feature/add-audit-export`，线上突发审批状态守卫漏洞：
+Bob 正在做 `feat/quality-checklist`，线上突发审批状态守卫漏洞：
 - **推荐用 `git worktree add` 开独立工作树**处理紧急 bugfix，零 stash 损耗（若用外置 Store，配 `checkout: dedicated` + `openspec store bind`，见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)）；
 - 或 `git stash` 后从 `main` 切 `bugfix/fix-approval-status-guard` → `propose` / `apply` / PR 合并 → `main` 上立刻 `archive` → 切回原分支 `git rebase main && git stash pop`。
 
@@ -129,19 +129,19 @@ Bob 正在做 `feature/add-audit-export`，线上突发审批状态守卫漏洞�
 ```mermaid
 gitGraph
     commit id: "initial"
-    branch feature/add-quality-photo-check
-    checkout feature/add-quality-photo-check
+    branch feat/request-attachments
+    checkout feat/request-attachments
     commit id: "propose & implement"
     checkout main
-    merge feature/add-quality-photo-check tag: "PR merged"
-    commit id: "archive quality-photo-check"
+    merge feat/request-attachments tag: "PR merged"
+    commit id: "archive request-attachments"
 
-    branch feature/add-audit-export
-    checkout feature/add-audit-export
+    branch feat/quality-checklist
+    checkout feat/quality-checklist
     commit id: "propose & implement"
     checkout main
-    merge feature/add-audit-export tag: "PR merged"
-    commit id: "archive audit-export"
+    merge feat/quality-checklist tag: "PR merged"
+    commit id: "archive quality-checklist"
 ```
 
 ### 常见故障速查
@@ -166,7 +166,7 @@ gitGraph
 - [ ] Ready to archive on `main` immediately after merge
 ```
 
-> **多仓库协同提示**：本篇聚焦单仓多人协作；若系统跨多个代码库需共享规划仓、跨仓只读引用 specs、分发共享配置集或双 worktree 并发写规划（含指针仓配置红线），详见 [32 · 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
+> **多仓库协同提示**：本篇聚焦单仓多人协作；若系统跨多个代码库需共享规划仓、跨仓只读引用 specs、分发共享配置集或双 worktree 并发写规划（含指针仓配置红线），详见 [32 · 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md)。
 
 ---
 
@@ -176,4 +176,4 @@ gitGraph
 2. **多工具团队默认用 `global` 作用域**，仓库只提交 `openspec/`；仅需云端代理或锁版本时用 `--scope project` 并提交 `skillsScope: project`。
 3. **并行的真实边界是 capability path**：异路径自由并行，同路径由先定稿方提前 `/openspec-sync-specs`，后方拉 `main` 用 `/openspec-update-change` 重基线。
 4. **绝不对过期分支跑 `/openspec-sync-specs`**：它的方向永远是把 change 推向主 spec，不是拉主 spec 回 change。
-5. **跨 change 依赖写进 `proposal.md` 与 PR 模板**，评审时同步核对代码与 `openspec validate --strict` 结果。
+5. **跨 change 依赖写进 `proposal.md` 与 PR 模板**，评审时同步核对代码与 `openspec validate <change> --type change --strict`（或 `--all --strict`）结果。

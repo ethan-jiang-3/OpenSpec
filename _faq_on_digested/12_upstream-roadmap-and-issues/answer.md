@@ -1,8 +1,8 @@
 # 答案：OpenSpec 上游 Roadmap、主要问题与社区状况
 
-> **综合来源**：GitHub Issues/Discussions（Fission-AI/OpenSpec）、官方文档（ROADMAP.md, faq.md, migration-guide.md, workspace-roadmap.md）、Release Notes 与社区讨论（HN, Discord, 博客）；涉及当前运行时行为的结论均以 [`_digested/README.md`](../../_digested/README.md) 的 SSOT 基线源码为准，逐版本演进见 [`_change_log/`](../../_digested/_change_log/README.md)。
+> **综合来源**：GitHub Issues/Discussions（Fission-AI/OpenSpec）、官方文档（ROADMAP.md, faq.md, migration-guide.md, workspace-roadmap.md）、Release Notes 与社区讨论（HN, Discord, 博客）；涉及当前运行时行为的结论均以 [`../README.md`](../README.md) 的源码基线为准，逐版本升级细则见 [`../16_upgrade-openspec-cli-and-projects/answer.md`](../16_upgrade-openspec-cli-and-projects/answer.md) 与仓库 [`CHANGELOG.md`](../../CHANGELOG.md)。
 >
-> **交叉验证**：多项发现与我们 `_digested/` 和 `_faq_on_digested/` 中的独立分析高度吻合。
+> **交叉验证**：多项发现与本专题库（`_faq_on_digested/`）中的独立源码分析高度吻合。
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### 1.1 已交付概览：五个演进时代（v1.0 → v2.4.2）
 
-> 上图把 25+ 个版本收束成 5 个时代，方便先建立整体印象；需要逐版核对某个特性在哪一版落地时，展开下面的明细表或直达 [`_change_log/`](../../_digested/_change_log/README.md)。
+> 上图把 25+ 个版本收束成 5 个时代，方便先建立整体印象；需要逐版核对某个特性在哪一版落地时，展开下面的明细表或参阅 [`../16_upgrade-openspec-cli-and-projects/answer.md`](../16_upgrade-openspec-cli-and-projects/answer.md) 与 [`CHANGELOG.md`](../../CHANGELOG.md)。
 
 | 时代 | 版本区间 | 核心主线 |
 |---|---|---|
@@ -27,36 +27,36 @@
 
 | 版本 | 关键交付 | 对应我们的研究 |
 |------|----------|---------------|
-| v1.0.0 | OPSX 品牌迁移：`/openspec:*` → `/openspec-*`，`project.md` → `config.yaml`，线性 phase-lock → 灵活 action 系统 | `_faq_on_digested/04_propose-to-apply-ready/` 研究的正是 OPSX 工作流 |
-| v1.2.0 | Profile 系统（`core` / `custom`），`/openspec-verify-change` | `_digested/spec_cli/05-config-profile-delivery.md` 覆盖了 profile 机制 |
-| v1.4.0 | `/openspec-update-change` workflow、Kimi CLI、Mistral Vibe 支持 | `_digested/workflows/` 深挖了 workflow templates |
-| v1.5.0 | Stores（早期 beta）、sync workflow 进 core profile | `_digested/multi-repo/02-store-把规划搬出代码仓.md` 覆盖了 store 模型 |
+| v1.0.0 | OPSX 品牌迁移：`/openspec:*` → `/openspec-*`，`project.md` → `config.yaml`，线性 phase-lock → 灵活 action 系统 | [`04_propose-to-apply-ready/`](../04_propose-to-apply-ready/answer.md) 研究的正是 OPSX 工作流 |
+| v1.2.0 | Profile 系统（`core` / `custom`），`/openspec-verify-change` | `src/core/profiles.ts` 与 [`17_review-and-validation-surface/`](../17_review-and-validation-surface/answer.md) |
+| v1.4.0 | `/openspec-update-change` workflow、Kimi CLI、Mistral Vibe 支持 | `src/core/templates/workflows/update-change.ts` 与 [`05_iterate-to-apply-ready/`](../05_iterate-to-apply-ready/answer.md) |
+| v1.5.0 | Stores（早期 beta）、sync workflow 进 core profile | [`19_multi-repo-in-practice/`](../19_multi-repo-in-practice/answer.md) 覆盖了 store 模型 |
 | v1.6.0-beta.1 | Canonical resolution 统一、auto-approve CLI | — |
-| v1.7.0 | nested main specs、`skip_specs`、operation guidance / `instructions archive`、Purpose carry-through、early-sync no-op、Codex skills-only | v1.7.0 同步的当前依据 |
-| v1.8.0 | vendor-neutral `agents` 目标（`.agents/skills/`）、GitHub Copilot（本地 + opt-in cloud）、MiniMax/Rovo、`retire_capabilities`、`status.isPlanningComplete`、validate SHALL/MUST 放宽 + scenario-loss 前置、archive 可重跑命令 | v1.8.0 同步的当前依据（见 [`0005`](../../_digested/_change_log/0005-v1.7.0-to-v1.8.0.md)） |
-| v1.9.0 | Command Code、`validate --archived`、bulk list/validate 拒绝空 implicit root、scenario 认所有 `####`、apply pause-on-scope、archive 非 TTY / spec 重建保真、`schema fork` YAML 保真、遗留 Codex 不抢 `.agents` | v1.9.0 同步的当前依据（见 [`0006`](../../_digested/_change_log/0006-v1.8.0-to-v1.9.0.md)） |
-| v1.10.0 | 多语言 init、Zed、store-aware specs instruction、task verification、no-spec 自动 marker、retirement blocked-content、profile sync 依赖、OpenCode 参数、completion/telemetry stderr、条件化 restart、feedback 保真 | v1.10.0 完整 commit-range 依据（见 [`0007`](../../_digested/_change_log/0007-v1.9.0-to-v1.10.0.md)） |
-| v1.11.0 | `show --diff`、`status --all`、Explore 写入前确认、Antigravity 迁 `.agents` + `resolveSharedSkillWriters()` 通用仲裁、validate Purpose 占位符 warning、archive rename 保序、`schema init --default` 修键+回滚、Fish completion 修、移除本地项目级 agent-dev-driven/requirement-driven（**非上游改动**，见下） | v1.11.0 完整 commit-range 依据（见 [`0008`](../../_digested/_change_log/0008-v1.10.0-to-v1.11.0.md)） |
-| v1.12.0 | `validate --report findings`、validate advisory merge preflight、SourceCraft Code Assistant、`init` 写 `.gitkeep`、共享 ide-restart、propose/ff 先读代码、explore 依赖感知提问、npm git 免 pnpm + Node20 chalk + PowerShell completion 文档 | v1.12.0 依据（见 [`0009`](../../_digested/_change_log/0009-v1.11.0-to-v1.13.1.md)） |
-| v1.13.0 | apply 无 spec 警告 + `missingPrerequisites`、parser 三修复（重复 section / `*` 与 `+` 列表标记 / 换行 bullet）、archive fence 空行保真、update 检测损坏 command、init 列出遗漏 workflow、propose 加载项目 context、spec-inventory guidance | v1.13.0 依据（见 [`0009`](../../_digested/_change_log/0009-v1.11.0-to-v1.13.1.md)） |
-| v1.13.1 | 安全加固（config 值注入、恶意文件挂起、`.npmrc` 注册表劫持、`DO_NOT_TRACK` 口径、completion 路径引用、git probe 限额）；task checkbox 认所有列表标记且未识别标记算未完成；archive/parser 拒收（仅大小写不同的 requirement 名、畸形 RENAMED、无正文 scenario、section 外 requirement、merge path 读不到的 delta）；`status` 给 `Next:` 行；explore「用户主动请求 capture 即确认」（且 handoff 改为工作流中立表述，不硬编码点名 propose/apply）；`/openspec-update-change` 先起草（step 4）确认后写入（step 5）；workflow 不擅自 `init` 项目、skills 只提 profile 内 workflow；artifact 模板带顶层标题；store / `EDITOR` 带参 / bash completion 逐字节还原等修复 | v1.13.1 依据（见 [`0009`](../../_digested/_change_log/0009-v1.11.0-to-v1.13.1.md)） |
-| v1.13.2 | 正确性收尾（patch）：CRLF 保持（写回文件行尾不再被重写成全文件 diff）、Windows archive 的 EPERM/EXDEV 复制回退（fingerprint + snapshots 回滚）、Kilo Code 命令目录修正（`.kilo/command/`）、artifact 输出认 brace expansion/extglob、归档工作流认 schema-aware 任务进度、Continue 命令开头改「直接跟随 workflow」、fast-forward/onboarding 确认口径统一 | v1.13.2 依据（见 [`0011`](../../_digested/_change_log/0011-v1.13.1-to-v1.14.0.md)） |
-| v1.14.0 | 工具生态大扩张 + 可观测性（minor）：10 个新 `--tools` 目标（`dsh`/`codestudio`/`gigacode`/`atomcode`/`easycode`/`gsd`/`amp`/`grok`/`warp`/`veai`，`.agents` 共享 root 变六方）、`list --archived/--all`、view 显示 workflow status 与归档分区、`openspec version --check --json`、apply 任务源定位（`sourcePath`/`line`）、archive workflow 的 sync 阻塞语义与 sync 后结构验证、verify 模板按 status 契约重写（Not applicable 语义）、`.openspec.yaml` 未知键告警、IBM Bob 改名 | v1.14.0 依据（见 [`0011`](../../_digested/_change_log/0011-v1.13.1-to-v1.14.0.md)） |
-| v1.14.1 | 补丁：requirement / ADDED 正文 >500 字从 INFO 升 WARNING；退役清理失败改用独立错误码 `archive_retirement_cleanup_failed`（文案分清"已归档"与"清理未完成"）；glob 工件「done 但文件不全」的补完协议（`PARTIAL_ARTIFACT_CHECK`）与 specs 逐文件写入；apply `all_done` 不再暗示可归档 + tasks 模板新增 `## Workflow follow-up`；verify 按输出路径发现工件；CLI 按需加载（`--help` 485→24 模块）；`view` 撤回归档分区；CI 钉 Node 20/22/24 | v1.14.1 依据（见 [`0012`](../../_digested/_change_log/0012-v1.14.0-to-v1.14.3.md)） |
-| v1.14.2 | 补丁：delta 里「归档不会带走」的文本（首个 `##` 前正文 / 首个 requirement 前散文 / 额外 `##` 段）报 WARNING；`.openspec.yaml` 接受顶层 `x-` 扩展键；`openspec/`、`changes/`、`specs/` 可为项目内 symlink（`archive/` 不行）；explore 捕获表限定默认 schema；update 的 glob 新文件例外写在两处；verify 的 REMOVED 先读主 spec 基线；`__complete` 跳过遥测（344→48 模块） | v1.14.2 依据（见 [`0012`](../../_digested/_change_log/0012-v1.14.0-to-v1.14.3.md)） |
-| v1.14.3 | 补丁：artifact 创建前先定并校验输出路径（propose/ff/continue/explore 统一，glob 工件必须落在 change 目录内）；单条 `specs/<capability>/spec.md` 可为指向项目内其他位置的 symlink；glob 引擎由 `fast-glob` 换到 `tinyglobby`（brace 嵌套 ≤16、展开 ≤1024，移走 `braces` 传递依赖）；零宽 TTY 下 spinner 不再挂死；website 预览改零依赖脚本 | v1.14.3 依据（见 [`0012`](../../_digested/_change_log/0012-v1.14.0-to-v1.14.3.md)） |
-| v1.15.0 | 独立安装 + update 预演（minor）：8 平台 standalone 单文件（无需 Node.js）、`openspec install` 切换安装形态、`openspec update --dry-run/--json`、feedback 对齐 bug 表单、`new change` 显示实际 schema、verify 的 REMOVED 按精确规范化名称匹配、`--json` 不加载 ora | v1.15.0 依据（见 [`0013`](../../_digested/_change_log/0013-v1.14.3-to-v1.15.0.md)） |
-| v1.16.0 | 基础设施 + 校验收紧（minor，含一个 Breaking）：npm 包要求 **Node 22.12.0+**（Node 20 EOL）、release 资产改 `.tar.gz` / `.zip` 归档、安装入口收敛到 `openspec.dev/cli`、`validate` 三条收紧（scenario 无 WHEN/THEN → WARNING；未识别 `## ... Requirements` 段 → ERROR 且 archive 拒绝；坏 `config.yaml` → 退出 1）、parser 三修复（行内三反引号、无空格 `###Requirement:`、闭合 `#` run）、store 提示按 origin 仓库名点名、zsh 补全写 `$ZDOTDIR/.zshrc` | v1.16.0 依据（见 [`0014`](../../_digested/_change_log/0014-v1.15.0-to-v1.17.0.md)） |
-| v1.16.1 | 补丁：显式 `version --check` 不再受遥测/CI 影响、standalone 只提示有 `SHA256SUMS` 的版本（HTTP 改 `node:http(s)` 以免 abort 后句柄滞留）、`validate` 拒绝未识别 delta 段（从“警告并静默丢弃”改为 ERROR）、闭合 `#` run 支持 | v1.16.1 依据（见 [`0014`](../../_digested/_change_log/0014-v1.15.0-to-v1.17.0.md)） |
-| v1.17.0 | **迁移基础设施**（minor）：历史产物指纹库（2867 指纹 / 1130 路径 / 42 个版本，4010 行生成物）+ 旧文件清扫，使 `update` 从 0.12 以来任意版本一次升级、**不再需要 `--force`**；切换 skills-only 不再删用户编辑过的 command 文件；**command 文件标记弃用**（2.0 移除，本版仍生成）；上游自家 19 个 change 归档 | v1.17.0 依据（见 [`0014`](../../_digested/_change_log/0014-v1.15.0-to-v1.17.0.md)） |
-| v2.0.0 | **大版本：只装 skills**（major）：`/openspec-*` command 文件不再生成；skills 收成 `.agents/skills/` 单份真身，各工具用自己的 `skills/` 目录指链接（建不了链接退化拷贝）；`delivery` 退役；Amazon Q Developer 退役（读不了 skills，转 Kiro）；命令生成能力删除但 34 个适配器保留、只做旧文件路径解析；Windows 需 `core.symlinks` 与开发者模式。另有补丁：cmd.exe 不再改写 PowerShell 配置、多行 task 不再被截断 | v2.0.0 依据（见 [`0015`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)） |
-| v2.1.0 | 全局 skills + Node 门槛（minor）：**Node 门槛抬到 `>=22.20.0`**（`#2241`）；技能默认按本机全局作用域安装（`skillsScope: global` 默认，`project` 记在 `openspec/config.yaml`）；安装改走 `skills` 包（`getSupportedAgents`，总计 **87 个 `AI_TOOLS`** = 49 个精选目标 + `skills@1.8.1` 的 38 个目标），新增 `known-projects` 本机项目清单（永不使命令失败） | v2.1.0 依据（见 [`0015`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)） |
-| v2.1.1 | 补丁：新建主 spec 在 `## Purpose` 后补空行（`#2267`）；`openspec-archive-change` 写主 spec 前先预检归档目标目录（`#2277`）；`retire_capabilities` 放行 `<` 开头的续行普通文本（`#2266`）；validate 豁免 delta 顶部 YAML frontmatter（`#2273`）、MODIFIED >500 字符且比主 spec 基线更长时告警（`#2265`）；`version` 识别 Homebrew/Nix 安装而不再误报 npm 升级命令（`#2264`）；**直接从本地 npm 包安装 skills（不再 git clone，离线可用，`#2283`）**并能刷新 `npx skills add` 装进去的技能 | v2.1.1 依据（见 [`0015`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)） |
-| v2.2.0 | 新增 `/openspec` 统一入口路由技能（`router.ts`，含 `references/answers.md` 与 `references/where-things-stand.md`，保留各独立 skill 的 Tab 补全快捷方式，非空 profile 自动附带，技能总数增至 13 个）；Windows 安装重试锁定 exe（`#2302`） | v2.2.0 依据（见 [`0016`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)） |
-| v2.3.0 | **Lifecycle Actions**（`#2305`–`#2307` / `#2333`）：在 `openspec/config.yaml` 新增 `lifecycle:`（`actions` + `triggers`，`suggest`/`auto` 模式），新增只读命令 `openspec lifecycle actions` 与 `openspec instructions create`，并将 `change.{create,apply,archive}.{before,completed}` 接入各技能检查点（`verify` 显式忽略）；project-local `update` 不再改动全局 skills（`#2332`）；缺失 skill 时停止用 CLI 步骤替代（`#2328`）；`openspec archive --help` 声明 CLI merge 处于维护模式（`#2326`） | v2.3.0 依据（见 [`0016`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)） |
-| v2.4.0 | **多仓三件事**：① **presets**（`#2394`）把 schema + context/rules/operations/lifecycle 打包成可跨项目复用的 YAML，新增 `openspec preset add/update/extract`；change 改存 `preset:` 而非 `schema:`，schema 定位从按名字改为按目录；② **dedicated store checkouts**（`#2392`）用 `store: {id, checkout: dedicated}` + `openspec store bind/unbind` 让每个 worktree 用自己的 checkout，`--store` 改为「外层 checkout → 绑定 → 注册表」；③ 根错误引入 `recovery: agent \| user`，router 不再静默跳过断链 store（`#2365`）。另：`update --dry-run --json` 增 `asks`；`config profile [preset]` 参数改名 `[name]` | v2.4.0 依据（见 [`0017`](../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)） |
-| v2.4.1 | **行为补丁四件**：① **全局技能编辑保护**（`2f2ca62` `#2418`，新模块 `global-skill-changes.ts`）：init/update 替换或删除被编辑过/无法验证的全局技能文件前必须询问（默认 No，`--force` 才动，拒绝→不变、exit 1，`--tools` 不算批准）；② **`init --scope project` 记忆**（`f3909b9` `#2413`）：`skillsScope: project` 自动写入项目 config，存量项目跳过 welcome；③ **config 只读提速**（`01ceb8f` `#2417`）：`config path/list/get` 拆出只读快路径（不再顺带 schema 校验与工具发现）；④ **技能新增 config.yaml 编辑指引**（`d9dd5d3` `#2414`）：router 触发词扩容（“任何对 config.yaml 的编辑”）、新 reference `project-config.md`。另：发版 tag 恢复 v 前缀（`0512477`，0017 悬案结清）；生产依赖 bump（`bedc65de`：`@inquirer/core` 12.1.2、`skills` 1.9.0→1.9.1） | v2.4.1 依据（见 [`0018`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)） |
-| v2.4.2 | **Explore 技能瘦身**（`328b4e8` `#2454`，唯一 feat）：`SKILL.md` 3,323→1,002 词（另 437 词入 references；模板 **608→416 行**，`+60/−252`，净减 192 行），“创建 change / 项目未初始化恢复”移入 `references/create-change.md`、`references/project-recovery.md` 按需加载；skill 版删捕获表与 8/9 条 guardrails（command 版保留）；**升级后需 `openspec update` 刷新已装技能**。另：依赖 bump（`f0c26a95`：`skills` 1.9.1→1.10.1、`@types/node` 22.20.8、传递 dev 依赖 `minimatch` 11.0.9→11.0.10） | v2.4.2 依据（见 [`0018`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)） |
+| v1.7.0 | nested main specs、`skip_specs`、operation guidance / `instructions archive`、Purpose carry-through、early-sync no-op、Codex skills-only | [`14`](../14_main_specs_context_scaling/answer.md) / [`15`](../15_nested_capability_migration/answer.md) / [`13`](../13_how_to_design_maintain_config_yaml/answer.md) |
+| v1.8.0 | vendor-neutral `agents` 目标（`.agents/skills/`）、GitHub Copilot（本地 + opt-in cloud）、MiniMax/Rovo、`retire_capabilities`、`status.isPlanningComplete`、validate SHALL/MUST 放宽 + scenario-loss 前置、archive 可重跑命令 | v1.8.0 上游交付（参见 [`07`](../07_archive-ready-to-archived/answer.md) / [`16`](../16_upgrade-openspec-cli-and-projects/answer.md)） |
+| v1.9.0 | Command Code、`validate --archived`、bulk list/validate 拒绝空 implicit root、scenario 认所有 `####`、apply pause-on-scope、archive 非 TTY / spec 重建保真、`schema fork` YAML 保真、遗留 Codex 不抢 `.agents` | v1.9.0 上游交付（见 [`16/releases/v1.9.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.9.md)） |
+| v1.10.0 | 多语言 init、Zed、store-aware specs instruction、task verification、no-spec 自动 marker、retirement blocked-content、profile sync 依赖、OpenCode 参数、completion/telemetry stderr、条件化 restart、feedback 保真 | v1.10.0 上游交付（见 [`16/releases/v1.10-v1.11.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.10-v1.11.md)） |
+| v1.11.0 | `show --diff`、`status --all`、Explore 写入前确认、Antigravity 迁 `.agents` + `resolveSharedSkillWriters()` 通用仲裁、validate Purpose 占位符 warning、archive rename 保序、`schema init --default` 修键+回滚、Fish completion 修、移除本地项目级 agent-dev-driven/requirement-driven（**非上游改动**，见下） | v1.11.0 上游交付（见 [`16/releases/v1.10-v1.11.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.10-v1.11.md) 与 [`17`](../17_review-and-validation-surface/answer.md)） |
+| v1.12.0 | `validate --report findings`、validate advisory merge preflight、SourceCraft Code Assistant、`init` 写 `.gitkeep`、共享 ide-restart、propose/ff 先读代码、explore 依赖感知提问、npm git 免 pnpm + Node20 chalk + PowerShell completion 文档 | v1.12.0 上游交付（见 [`16/releases/v1.12-v1.13.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.12-v1.13.md)） |
+| v1.13.0 | apply 无 spec 警告 + `missingPrerequisites`、parser 三修复（重复 section / `*` 与 `+` 列表标记 / 换行 bullet）、archive fence 空行保真、update 检测损坏 command、init 列出遗漏 workflow、propose 加载项目 context、spec-inventory guidance | v1.13.0 上游交付（见 [`16/releases/v1.12-v1.13.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.12-v1.13.md)） |
+| v1.13.1 | 安全加固（config 值注入、恶意文件挂起、`.npmrc` 注册表劫持、`DO_NOT_TRACK` 口径、completion 路径引用、git probe 限额）；task checkbox 认所有列表标记且未识别标记算未完成；archive/parser 拒收（仅大小写不同的 requirement 名、畸形 RENAMED、无正文 scenario、section 外 requirement、merge path 读不到的 delta）；`status` 给 `Next:` 行；explore「用户主动请求 capture 即确认」（且 handoff 改为工作流中立表述，不硬编码点名 propose/apply）；`/openspec-update-change` 先起草（step 4）确认后写入（step 5）；workflow 不擅自 `init` 项目、skills 只提 profile 内 workflow；artifact 模板带顶层标题；store / `EDITOR` 带参 / bash completion 逐字节还原等修复 | v1.13.1 上游交付（见 [`16/releases/v1.12-v1.13.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.12-v1.13.md)） |
+| v1.13.2 | 正确性收尾（patch）：CRLF 保持（写回文件行尾不再被重写成全文件 diff）、Windows archive 的 EPERM/EXDEV 复制回退（fingerprint + snapshots 回滚）、Kilo Code 命令目录修正（`.kilo/command/`）、artifact 输出认 brace expansion/extglob、归档工作流认 schema-aware 任务进度、Continue 命令开头改「直接跟随 workflow」、fast-forward/onboarding 确认口径统一 | v1.13.2 上游交付（见 [`16/releases/v1.13-v1.14.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.13-v1.14.md)） |
+| v1.14.0 | 工具生态大扩张 + 可观测性（minor）：10 个新 `--tools` 目标（`dsh`/`codestudio`/`gigacode`/`atomcode`/`easycode`/`gsd`/`amp`/`grok`/`warp`/`veai`，`.agents` 共享 root 变六方）、`list --archived/--all`、view 显示 workflow status 与归档分区、`openspec version --check --json`、apply 任务源定位（`sourcePath`/`line`）、archive workflow 的 sync 阻塞语义与 sync 后结构验证、verify 模板按 status 契约重写（Not applicable 语义）、`.openspec.yaml` 未知键告警、IBM Bob 改名 | v1.14.0 上游交付（见 [`16/releases/v1.13-v1.14.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.13-v1.14.md)） |
+| v1.14.1 | 补丁：requirement / ADDED 正文 >500 字从 INFO 升 WARNING；退役清理失败改用独立错误码 `archive_retirement_cleanup_failed`（文案分清"已归档"与"清理未完成"）；glob 工件「done 但文件不全」的补完协议（`PARTIAL_ARTIFACT_CHECK`）与 specs 逐文件写入；apply `all_done` 不再暗示可归档 + tasks 模板新增 `## Workflow follow-up`；verify 按输出路径发现工件；CLI 按需加载（`--help` 485→24 模块）；`view` 撤回归档分区；CI 钉 Node 20/22/24 | v1.14.1 上游交付（见 [`16/releases/v1.13-v1.14.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.13-v1.14.md)） |
+| v1.14.2 | 补丁：delta 里「归档不会带走」的文本（首个 `##` 前正文 / 首个 requirement 前散文 / 额外 `##` 段）报 WARNING；`.openspec.yaml` 接受顶层 `x-` 扩展键；`openspec/`、`changes/`、`specs/` 可为项目内 symlink（`archive/` 不行）；explore 捕获表限定默认 schema；update 的 glob 新文件例外写在两处；verify 的 REMOVED 先读主 spec 基线；`__complete` 跳过遥测（344→48 模块） | v1.14.2 上游交付（见 [`16/releases/v1.13-v1.14.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.13-v1.14.md)） |
+| v1.14.3 | 补丁：artifact 创建前先定并校验输出路径（propose/ff/continue/explore 统一，glob 工件必须落在 change 目录内）；单条 `specs/<capability>/spec.md` 可为指向项目内其他位置的 symlink；glob 引擎由 `fast-glob` 换到 `tinyglobby`（brace 嵌套 ≤16、展开 ≤1024，移走 `braces` 传递依赖）；零宽 TTY 下 spinner 不再挂死；website 预览改零依赖脚本 | v1.14.3 上游交付（见 [`16/releases/v1.13-v1.14.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.13-v1.14.md)） |
+| v1.15.0 | 独立安装 + update 预演（minor）：8 平台 standalone 单文件（无需 Node.js）、`openspec install` 切换安装形态、`openspec update --dry-run/--json`、feedback 对齐 bug 表单、`new change` 显示实际 schema、verify 的 REMOVED 按精确规范化名称匹配、`--json` 不加载 ora | v1.15.0 上游交付（见 [`16/releases/v1.15.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.15.md)） |
+| v1.16.0 | 基础设施 + 校验收紧（minor，含一个 Breaking）：npm 包要求 **Node 22.12.0+**（Node 20 EOL）、release 资产改 `.tar.gz` / `.zip` 归档、安装入口收敛到 `openspec.dev/cli`、`validate` 三条收紧（scenario 无 WHEN/THEN → WARNING；未识别 `## ... Requirements` 段 → ERROR 且 archive 拒绝；坏 `config.yaml` → 退出 1）、parser 三修复（行内三反引号、无空格 `###Requirement:`、闭合 `#` run）、store 提示按 origin 仓库名点名、zsh 补全写 `$ZDOTDIR/.zshrc` | v1.16.0 上游交付（见 [`16/releases/v1.16-v1.17.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.16-v1.17.md)） |
+| v1.16.1 | 补丁：显式 `version --check` 不再受遥测/CI 影响、standalone 只提示有 `SHA256SUMS` 的版本（HTTP 改 `node:http(s)` 以免 abort 后句柄滞留）、`validate` 拒绝未识别 delta 段（从“警告并静默丢弃”改为 ERROR）、闭合 `#` run 支持 | v1.16.1 上游交付（见 [`16/releases/v1.16-v1.17.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.16-v1.17.md)） |
+| v1.17.0 | **迁移基础设施**（minor）：历史产物指纹库（2867 指纹 / 1130 路径 / 42 个版本，4010 行生成物）+ 旧文件清扫，使 `update` 从 0.12 以来任意版本一次升级、**不再需要 `--force`**；切换 skills-only 不再删用户编辑过的 command 文件；**command 文件标记弃用**（2.0 移除，本版仍生成）；上游自家 19 个 change 归档 | v1.17.0 上游交付（见 [`16/releases/v1.16-v1.17.md`](../16_upgrade-openspec-cli-and-projects/releases/v1.16-v1.17.md)） |
+| v2.0.0 | **大版本：只装 skills**（major）：`/openspec-*` command 文件不再生成；skills 收成 `.agents/skills/` 单份真身，各工具用自己的 `skills/` 目录指链接（建不了链接退化拷贝）；`delivery` 退役；Amazon Q Developer 退役（读不了 skills，转 Kiro）；命令生成能力删除但 34 个适配器保留、只做旧文件路径解析；Windows 需 `core.symlinks` 与开发者模式。另有补丁：cmd.exe 不再改写 PowerShell 配置、多行 task 不再被截断 | v2.0.0 上游交付（见 [`16/releases/v2.0-v2.1.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.0-v2.1.md)） |
+| v2.1.0 | 全局 skills + Node 门槛（minor）：**Node 门槛抬到 `>=22.20.0`**（`#2241`）；技能默认按本机全局作用域安装（`skillsScope: global` 默认，`project` 记在 `openspec/config.yaml`）；安装改走 `skills` 包（`getSupportedAgents`，总计 **87 个 `AI_TOOLS`** = 49 个精选目标 + `skills@1.8.1` 的 38 个目标），新增 `known-projects` 本机项目清单（永不使命令失败） | v2.1.0 上游交付（见 [`16/releases/v2.0-v2.1.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.0-v2.1.md)） |
+| v2.1.1 | 补丁：新建主 spec 在 `## Purpose` 后补空行（`#2267`）；`openspec-archive-change` 写主 spec 前先预检归档目标目录（`#2277`）；`retire_capabilities` 放行 `<` 开头的续行普通文本（`#2266`）；validate 豁免 delta 顶部 YAML frontmatter（`#2273`）、MODIFIED >500 字符且比主 spec 基线更长时告警（`#2265`）；`version` 识别 Homebrew/Nix 安装而不再误报 npm 升级命令（`#2264`）；**直接从本地 npm 包安装 skills（不再 git clone，离线可用，`#2283`）**并能刷新 `npx skills add` 装进去的技能 | v2.1.1 上游交付（见 [`16/releases/v2.0-v2.1.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.0-v2.1.md)） |
+| v2.2.0 | 新增 `/openspec` 统一入口路由技能（`router.ts`，含 `references/answers.md` 与 `references/where-things-stand.md`，保留各独立 skill 的 Tab 补全快捷方式，非空 profile 自动附带，技能总数增至 13 个）；Windows 安装重试锁定 exe（`#2302`） | v2.2.0 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)） |
+| v2.3.0 | **Lifecycle Actions**（`#2305`–`#2307` / `#2333`）：在 `openspec/config.yaml` 新增 `lifecycle:`（`actions` + `triggers`，`suggest`/`auto` 模式），新增只读命令 `openspec lifecycle actions` 与 `openspec instructions create`，并将 `change.{create,apply,archive}.{before,completed}` 接入各技能检查点（`verify` 显式忽略）；project-local `update` 不再改动全局 skills（`#2332`）；缺失 skill 时停止用 CLI 步骤替代（`#2328`）；`openspec archive --help` 声明 CLI merge 处于维护模式（`#2326`） | v2.3.0 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)） |
+| v2.4.0 | **多仓三件事**：① **presets**（`#2394`）把 schema + context/rules/operations/lifecycle 打包成可跨项目复用的 YAML，新增 `openspec preset add/update/extract`；change 改存 `preset:` 而非 `schema:`，schema 定位从按名字改为按目录；② **dedicated store checkouts**（`#2392`）用 `store: {id, checkout: dedicated}` + `openspec store bind/unbind` 让每个 worktree 用自己的 checkout，`--store` 改为「外层 checkout → 绑定 → 注册表」；③ 根错误引入 `recovery: agent \| user`，router 不再静默跳过断链 store（`#2365`）。另：`update --dry-run --json` 增 `asks`；`config profile [preset]` 参数改名 `[name]` | v2.4.0 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md) 与 [`19`](../19_multi-repo-in-practice/answer.md)） |
+| v2.4.1 | **行为补丁四件**：① **全局技能编辑保护**（`2f2ca62` `#2418`，新模块 `global-skill-changes.ts`）：init/update 替换或删除被编辑过/无法验证的全局技能文件前必须询问（默认 No，`--force` 才动，拒绝→不变、exit 1，`--tools` 不算批准）；② **`init --scope project` 记忆**（`f3909b9` `#2413`）：`skillsScope: project` 自动写入项目 config，存量项目跳过 welcome；③ **config 只读提速**（`01ceb8f` `#2417`）：`config path/list/get` 拆出只读快路径（不再顺带 schema 校验与工具发现）；④ **技能新增 config.yaml 编辑指引**（`d9dd5d3` `#2414`）：router 触发词扩容（“任何对 config.yaml 的编辑”）、新 reference `project-config.md`。另：发版 tag 恢复 v 前缀（`0512477`）；生产依赖 bump（`bedc65de`：`@inquirer/core` 12.1.2、`skills` 1.9.0→1.9.1） | v2.4.1 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)） |
+| v2.4.2 | **Explore 技能瘦身**（`328b4e8` `#2454`，唯一 feat）：`SKILL.md` 3,323→1,002 词（另 437 词入 references；模板 **608→416 行**，`+60/−252`，净减 192 行），“创建 change / 项目未初始化恢复”移入 `references/create-change.md`、`references/project-recovery.md` 按需加载；skill 版删捕获表与 8/9 条 guardrails（command 版保留）；**升级后需 `openspec update` 刷新已装技能**。另：依赖 bump（`f0c26a95`：`skills` 1.9.1→1.10.1、`@types/node` 22.20.8、传递 dev 依赖 `minimatch` 11.0.9→11.0.10） | v2.4.2 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)） |
 
 </details>
 
@@ -106,17 +106,17 @@
 - **进行中**：manual beta reality pass（新用户体验走查）、context store 首次运行和清理 UX、agent 交付输出打磨、workspace beta 指南拆分
 - **计划中**：escalation UX、团队硬化、initiative-hosted changes、review beta 兼容
 
-**和我们研究的关系**：context store 是 `_digested/multi-repo/02-store-把规划搬出代码仓.md` 研究的延续——我们分析的是 v1.5.0 的 "PlanningHome 简化 + store 模型"，而上游正在把这个模型从 "单机引用系统" 扩展为 "跨 repo 协调系统"。
+**和我们研究的关系**：context store 是多仓 store 模型（见 [`19_multi-repo-in-practice/`](../19_multi-repo-in-practice/answer.md)）的延续——早期 v1.5.0 聚焦 "PlanningHome 简化 + store 模型"，上游正在探索将其从 "单机引用系统" 扩展为 "跨 repo 协调系统"。
 
 ### 1.5 社区呼声最高的 Feature Requests
 
 | 需求 | 对应 Issue | 和我们已有研究的关联 |
 |------|-----------|---------------------|
-| `/openspec-repair` — 规范化 spec 对齐修复循环 | [#821](https://github.com/Fission-AI/OpenSpec/issues/821) | **直接命中** `_faq_on_digested/11_keep-specs-aligned/` 和 `_digested/specs_truth/` 的核心结论 |
+| `/openspec-repair` — 规范化 spec 对齐修复循环 | [#821](https://github.com/Fission-AI/OpenSpec/issues/821) | **直接命中** [`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) 的核心结论 |
 | Brownfield baseline — 从已有代码逆向生成 spec | [#434](https://github.com/Fission-AI/OpenSpec/issues/434) | — |
 | Constitution/steering docs — 类似 Spec-Kit 的治理层 | [#434](https://github.com/Fission-AI/OpenSpec/issues/434) | — |
-| 子 agent 上下文窗口管理 | 社区讨论 | `_digested/system/08-对照常见-SDD-与-AI-Coding.md` 提到过 agent memory vs 显式 spec 的取舍 |
-| 并行开发支持 | 社区讨论 | — |
+| 子 agent 上下文窗口管理 | 社区讨论 | [`14_main_specs_context_scaling/`](../14_main_specs_context_scaling/answer.md) 与 [`18_context-rot-and-direction-drift/`](../18_context-rot-and-direction-drift/answer.md) 深入讨论了上下文缩放与硬软边界 |
+| 并行开发支持 | 社区讨论 | [`19_multi-repo-in-practice/`](../19_multi-repo-in-practice/answer.md) 覆盖了 dedicated checkout 并行方案 |
 | 后端存储插件（Notion/Confluence/Jira/Linear/SQLite） | 社区讨论 | — |
 
 ---
@@ -127,13 +127,13 @@
 
 #### A. Spec-code 漂移是默认状态，无工具自动化
 
-这是我们 `_digested/specs_truth/` 专题的核心结论，而上游 GitHub Issues 和社区反馈完全印证了这一点：
+这是 [`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) 与 [`17_review-and-validation-surface/`](../17_review-and-validation-surface/answer.md) 的核心结论，而上游 GitHub Issues 和社区反馈完全印证了这一点：
 
 - **现状**：spec 只在 `archive` 时写入；requirement 没有稳定 ID（只有 Markdown 标题文本）；没有任何持续对账工具。`openspec validate` 只是结构 linter，抓不出 specs↔代码漂移。
 - **上游态度**：Issue #821（`/openspec-repair`）说明上游意识到这个问题，但目前给出的方案仍然是"人 + 纪律 + 巡检"，没有自动化对账的计划。
 - **社区 workaround**：手动运行 `/openspec-verify-change`，但 verify 也只是让 agent 对比 specs 和代码，不是结构化 diff 工具。
 
-> 和我们 `_digested/specs_truth/README.md` 的结论一致：**"漂移是默认状态——把 specs 弄对根本上是用 delta + archive 重新表达，不是手搓 spec 文件；长期对齐是人 + 纪律 + 巡检的责任，不是某个命令的责任。"**
+> 核心结论一致：**"漂移是默认状态——把 specs 弄对根本上是用 delta + archive 重新表达，不是手搓 spec 文件；长期对齐是人 + 纪律 + 巡检的责任，不是某个命令的责任。"**
 
 #### B. Apply 和 Archive 不做语义验证
 
@@ -151,7 +151,7 @@
 
 #### C. 工具集成模型从 1.x 双轨摩擦演进到 v2.0+ Skills-Only 收敛
 
-`_digested/system/08-对照常见-SDD-与-AI-Coding.md` 与 `04-agent-contract-与工具投递.md` 记录了这一层的演进。1.x 时代同时维护 `skills` 与各工具专属 `commands/opsx` 曾暴露出大量摩擦：
+1.x 时代同时维护 `skills` 与各工具专属 `commands/opsx` 曾暴露出大量摩擦：
 
 - **1.x 历史痛点**：Windsurf 用 workflows 而非 commands（[#591](https://github.com/Fission-AI/OpenSpec/issues/591)，后更名为 Devin Desktop `devin`）；Cursor 同时读 `.claude/` 和 `.cursor/` 导致重复；Codex 旧 slash-command 回归（[#890](https://github.com/Fission-AI/OpenSpec/issues/890)，早在 v1.7–v1.8 已转 `$openspec-*` skills-only）；多项目配置冲突（[#195](https://github.com/Fission-AI/OpenSpec/issues/195)）。
 - **v2.0.0–v2.4.2 的结构性收敛**：v2.0.0（`#2223`）彻底**删除了 command 文件生成能力并退役 `delivery` 配置项**（不支持 skills 的 Amazon Q Developer 同步退役并转向 Kiro）；v2.1.0（`#2241`）将默认作用域切为**每机全局 skills**（项目内保留则记 `skillsScope: project`，项目级采用 `.agents/skills/` 单份真身 + 各工具目录软链/拷贝回退），并接入 `skills` 包（当前 `skills@1.10.1`）将支持目标扩展到 **87 个 `AI_TOOLS`**（`src/core/config.ts` 中 49 个精选目标 + `skills` 包的 38 个目标，另配 `agents` 通用兜底解决 `#653`）；v2.1.1（`#2283`）进一步改为直接从本地已安装的 npm 包拷贝/安装 skills（无需联网 git clone，离线可用）。
@@ -164,9 +164,9 @@
 |-----|-------|--------|-----------------|
 | Task 进度追踪不可靠（多模型不更新 metadata） | [#374](https://github.com/Fission-AI/OpenSpec/issues/374) | ⚠️ 高 | `_faq_on_digested/06` 详细研究了 apply 阶段的 task 追踪机制，这个 bug 说明模型在实施中会"偏离 OpenSpec 约定" |
 | 交互模式阻塞 AI agent（`validate` 等待人类输入） | [#492](https://github.com/Fission-AI/OpenSpec/issues/492) | ⚠️ 高（已通过 `--no-interactive` 与非 TTY 处理收敛） | — |
-| Shell 补全缺失父级 flags（Bash/PowerShell） | [#463](https://github.com/Fission-AI/OpenSpec/issues/463) | 低 | `_digested/mechanisms/05-cli-infra.md` 覆盖了 CLI 基础设施 |
+| Shell 补全缺失父级 flags（Bash/PowerShell） | [#463](https://github.com/Fission-AI/OpenSpec/issues/463) | 低 | `src/core/completions/` 补全基础设施 |
 | 非标准 artifact 生成（header 不符合自身约定） | [#490](https://github.com/Fission-AI/OpenSpec/issues/490) | 中 | 和 `_faq_on_digested/04` 研究的 "propose 产出 artifacts 的质量不稳定" 直接对应 |
-| "Universal / Other tools" 选项缺失 | [#653](https://github.com/Fission-AI/OpenSpec/issues/653) | 中（已由 `agents` = `Other / Universal (shared .agents skills)` 目标补齐） | `_digested/spec_cli/05-config-profile-delivery.md` 覆盖了 profile/投递机制 |
+| "Universal / Other tools" 选项缺失 | [#653](https://github.com/Fission-AI/OpenSpec/issues/653) | 中（已由 `agents` = `Other / Universal (shared .agents skills)` 目标补齐） | `src/core/config.ts` 与 [`16_upgrade-openspec-cli-and-projects/`](../16_upgrade-openspec-cli-and-projects/answer.md) |
 
 ### 2.3 迁移痛点（v1.0.0 OPSX 断裂与 v2.0.0 Skills-Only 迁移）
 
@@ -186,11 +186,11 @@ v1.0.0 是第一次重大 breaking change：
 
 ### 3.1 入门类
 
-| Q | A | 对应我们已有的研究 |
+| Q | A | 对应本专题库 / 源码 |
 |---|---|---|
-| OpenSpec 是什么？ | 在 AI 写代码前让开发者和 AI 在 spec 上达成一致的轻量层 | `_digested/system/01-系统心智模型.md` |
-| 绑死某个 AI 工具吗？ | 否，支持 **87 个 `AI_TOOLS` 目标**（49 个精选目标 + `skills@1.10.1` 的 38 个目标），外加 `agents`（`.agents/skills`）通用目标 | `_digested/system/04-agent-contract-与工具投递.md` |
-| 能在已有大项目上用吗？ | 是，brownfield-first：只 spec 每次改动触及的部分 | `_digested/system/08-对照常见-SDD-与-AI-Coding.md` |
+| OpenSpec 是什么？ | 在 AI 写代码前让开发者和 AI 在 spec 上达成一致的轻量层 | [`03`–`07`](../03_explore-to-propose-change/answer.md) 全链路与 [`18`](../18_context-rot-and-direction-drift/answer.md) |
+| 绑死某个 AI 工具吗？ | 否，支持 **87 个 `AI_TOOLS` 目标**（49 个精选目标含 `agents` 通用目标 + `skills@1.10.1` 自动追加的 38 个目标） | `src/core/config.ts` 与 [`16`](../16_upgrade-openspec-cli-and-projects/answer.md) |
+| 能在已有大项目上用吗？ | 是，brownfield-first：只 spec 每次改动触及的部分 | [`11`](../11_keep-specs-aligned/answer.md) / [`14`](../14_main_specs_context_scaling/answer.md) / [`15`](../15_nested_capability_migration/answer.md) |
 | 最简单的用法是什么？ | explore（可选）→ propose → apply → archive；均以 skill 形态投递（Claude 等写作 `/openspec-*`，Codex 写作 `$openspec-*`，也可自然语言触发） | `_faq_on_digested/03` 到 `07` 覆盖了每一步 |
 
 ### 3.2 混淆高发区
@@ -212,16 +212,16 @@ v1.0.0 是第一次重大 breaking change：
 
 ---
 
-## 四、对照我们在 `_digested/` 中已有的研究
+## 四、对照本专题库已有的源码研究
 
-| 上游现实 | 我们在哪里已经分析到 | 哪些是我们的盲区 |
+| 上游现实 | 本专题库已覆盖位置 | 尚待跟踪的盲区 |
 |----------|---------------------|-----------------|
-| spec-code 漂移是核心问题 | `_digested/specs_truth/` 专题 + `_faq_on_digested/11` | 上游没有自动化方案，我们也没有 |
-| v1.0.0 OPSX 迁移与 v2.0.0 Skills-Only | `_faq_on_digested/04–07` 与 `_faq_on_digested/16` | 第 5 步的 `/openspec` router（v2.2.0 `#2287`）与 Explore 瘦身（v2.4.2 `#2454`）已交付，其余 skill 瘦身仍在推进 |
-| Profile 与 Skills 投递机制（`delivery` 已退役） | `_digested/spec_cli/05-config-profile-delivery.md` + `_faq_on_digested/16` | 各宿主对全局/项目级 skills 软链的真实边缘行为没有端到端宿主回归矩阵 |
-| Store 模型 | `_digested/multi-repo/02-store-把规划搬出代码仓.md` | Initiative 跨 repo 协调层我们没研究 |
-| SDD 工具对比 | `_digested/system/08-对照常见-SDD-与-AI-Coding.md` | 和 SpecKit/Kiro 的具体对比我们已有 |
-| Config 怎么配 | `_faq_on_digested/08_config-yaml-growth/` | `project.md` → `config.yaml` 的迁移痛点和我们问的"普通程序员怎么配 config"是同一个问题的不同阶段 |
+| spec-code 漂移是核心问题 | [`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) + [`17_review-and-validation-surface/`](../17_review-and-validation-surface/answer.md) | 上游没有自动化对账方案，仍靠人+巡检 |
+| v1.0.0 OPSX 迁移与 v2.0.0 Skills-Only | [`04`–`07`](../04_propose-to-apply-ready/answer.md) 与 [`16_upgrade-openspec-cli-and-projects/`](../16_upgrade-openspec-cli-and-projects/answer.md) | 第 5 步的 `/openspec` router（v2.2.0 `#2287`）与 Explore 瘦身（v2.4.2 `#2454`）已交付，其余 skill 瘦身仍在推进 |
+| Profile 与 Skills 投递机制（`delivery` 已退役） | [`16_upgrade-openspec-cli-and-projects/`](../16_upgrade-openspec-cli-and-projects/answer.md) + `src/core/profiles.ts` | 各宿主对全局/项目级 skills 软链的真实边缘行为没有端到端宿主回归矩阵 |
+| Store 与多仓模型 | [`19_multi-repo-in-practice/`](../19_multi-repo-in-practice/answer.md) | Initiative 跨 repo 协调层尚未纳入实战专题 |
+| 上下文腐化与方向漂移边界 | [`14`](../14_main_specs_context_scaling/answer.md) + [`18`](../18_context-rot-and-direction-drift/answer.md) | 跨 change 依赖/重叠检测与自动 local spec retrieval 仍属上游缺口 |
+| Config 怎么配 | [`08_config-yaml-growth/`](../08_config-yaml-growth/answer.md) + [`13_how_to_design_maintain_config_yaml/`](../13_how_to_design_maintain_config_yaml/README.md) | `project.md` → `config.yaml` 的迁移痛点和"普通程序员怎么配 config"是同一个问题的不同阶段 |
 
 ---
 
@@ -235,7 +235,7 @@ v1.0.0 是第一次重大 breaking change：
 
 4. **早期社区 fork（如 `openspec-plus`）暴露的定制诉求已被上游部分吸收，但编写门槛仍在**：早期 `openspec-plus` 为补齐 apply/archive 的配置注入而 fork；上游自 v1.7.0 起已在原生 `openspec/config.yaml` 中交付 `context` + `operations.{apply,archive}.guidance`（分别注入 `instructions apply` 与 `instructions archive`），收掉了机制缺口，但“普通用户如何写出高质量 config”仍是 `_faq_on_digested/08` 与 `13` 讨论的工程实践问题。
 
-5. **我们的研究整体超前于社区平均水平**：`_digested/specs_truth/` 对 spec 漂移机理的分析、`_digested/system/08` 的 SDD 框架对照、`_faq_on_digested/` 对每一步工作流的深挖——这些内容在社区里（包括官方文档里）都还没有同等深度的材料。我们走在前面。
+5. **我们的研究整体超前于社区平均水平**：本专题库对每一步核心工作流（`03`–`07`）、防漂移治理（`11`/`17`/`18`）、`config.yaml` 10 字段与多行业设计（`08`/`13`）以及多仓实战（`19`）的源码级深挖——这些内容在社区里（包括官方文档里）都还没有同等深度的材料。我们走在前面。
 
 ---
 
@@ -263,4 +263,4 @@ v1.0.0 是第一次重大 breaking change：
 - [v1.6.0-beta.1 Release Notes](https://newreleases.io/project/github/Fission-AI/OpenSpec/release/v1.6.0-beta.1)
 - [Community schemas repo](https://github.com/JiangWay/openspec-schemas)
 
-以及我们自己的研究（交叉引用）：`_digested/system/`、`_digested/specs_truth/`、`_digested/spec_cli/`、`_digested/mechanisms/`、`_faq_on_digested/04–11/`
+以及本专题库内的相关研究：[`03`–`07`](../03_explore-to-propose-change/answer.md)、[`11`](../11_keep-specs-aligned/answer.md)、[`14`](../14_main_specs_context_scaling/answer.md)、[`16`](../16_upgrade-openspec-cli-and-projects/answer.md)、[`17`](../17_review-and-validation-surface/answer.md)、[`18`](../18_context-rot-and-direction-drift/answer.md)、[`19`](../19_multi-repo-in-practice/answer.md)

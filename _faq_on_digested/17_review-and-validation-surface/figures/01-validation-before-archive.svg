@@ -42,8 +42,8 @@
   <rect x="58" y="358" width="56" height="22" rx="6" fill="#d97706"/>
   <text class="pill" x="86" y="373" text-anchor="middle">闸门</text>
   <text class="card-t" x="128" y="374">坏 config / 格式瑕疵要直接红灯？</text>
-  <text class="code" x="128" y="396" fill="#92400e">openspec validate --changes --strict</text>
-  <text class="m" x="468" y="396">坏 YAML、lifecycle 错、缺 WHEN/THEN、未识别段均拦</text>
+  <text class="code" x="128" y="396" fill="#92400e">openspec validate --all --strict</text>
+  <text class="m" x="468" y="396">坏 YAML、lifecycle 错（仅 --all）、缺 WHEN/THEN 均拦</text>
 
   <rect x="42" y="422" width="764" height="68" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
   <rect x="58" y="438" width="56" height="22" rx="6" fill="#16a34a"/>

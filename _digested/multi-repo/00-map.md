@@ -60,7 +60,6 @@
 ```
 
 - **第一次接触 OpenSpec 多仓** → 顺着 `01 → 02 → 03 → 04 → 06 → 05` 读完，前四篇图文并茂就能建立完整心智模型。
-- **已经决定落地，想直接看“实战方方面面怎么做”** → 配套实战问答见 [`_faq_on_digested/19_multi-repo-in-practice/`](../../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
 - **被某个报错码或配置不生效卡住了** → 先看 [`05`](./05-硬核-根解析与失败语义.md) 的排查清单，或看 [`02`](./02-store-把规划搬出代码仓.md) 的指针仓真值表。
 - **只想查字段、路径和命令** → 直接翻 [`appendix`](./appendix-对象与命令速查.md)。
 
@@ -81,7 +80,7 @@
 
 ---
 
-## 与仓库内其他资料的关系
+## 与本目录其他专题的关系
 
 跨仓原理已统一收口到本目录：
 
@@ -89,8 +88,6 @@
 |---|---|
 | `system/03-planning-home-与-store-模型.md` | 已迁出，仅保留兼容跳转表 |
 | `mechanisms/01-store-模型与仓库协同.md` | 已迁出，仅保留兼容跳转表 |
-| [`_faq_on_digested/19_multi-repo-in-practice/`](../../_faq_on_digested/19_multi-repo-in-practice/answer.md) | 实战落地方方面面的 FAQ（选型、Git 协同、多 Agent 并行、排错） |
-| [`_openspec_handbook/32-规模化-多仓协作-store-presets-与并行-checkout.md`](../../_openspec_handbook/32-规模化-多仓协作-store-presets-与并行-checkout.md) | 用户手册侧的操作主章；底层机制口径以本系列为准 |
 
 ---
 

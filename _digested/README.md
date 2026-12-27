@@ -1,6 +1,6 @@
 # _digested — OpenSpec 源码消化
 
-这个目录是对 OpenSpec 源码的**消化分析**：从 TypeScript 源码出发，理解机制、架构和设计意图。它不是用户指南——想学怎么用 OpenSpec 去 `_openspec_handbook/`。
+这个目录是对 OpenSpec 源码的**消化分析**：从 TypeScript 源码出发，理解机制、架构和设计意图。它不是面向终端用户的使用教程，而是独立维护的源码剖析资料集。
 
 > **当前源码基线**：本文档集以 OpenSpec `v2.4.2`（upstream/release tag `v2.4.2` = `f90c4279`）为准。版本演进和旧行为只记录在 [`_change_log/`](./_change_log/README.md)；正文中的机制结论描述当前 release。
 
@@ -20,15 +20,6 @@
 | `spec-driven-capability/_research-long-term-capability-governance.md` | 固定 v1.7.0 |
 
 更准确地说，`_digested/` 面向已熟悉 SDD、AI Coding、CLI/agent 工程，但尚未建立 OpenSpec 概念体系的读者。这里先带你抓住 OpenSpec 的思想主轴，再进入源码机制——而不是把源码目录平铺成分类货架。
-
-## 与同级目录的关系
-
-| 目录 | 本质 | 受众 |
-|------|------|------|
-| **`_digested/`** | 源码消化，机制剖析 | 想彻底搞懂背后发生了什么的人 |
-| `_openspec_handbook/` | 按工程成长五部曲组织的学习手册 | 想用好 OpenSpec 的开发者 |
-| `_faq_on_digested/` | 跨消化材料的二次研究 | 我自己（产出者） |
-| `_digested_v1.3/` | v1.3.0 时代的初代消化材料（已归档） | 历史参考 |
 
 ## 子目录
 

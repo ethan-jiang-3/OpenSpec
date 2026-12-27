@@ -131,15 +131,15 @@ never write to a glob `resolvedOutputPath`.
 
 创建那个文件时的路径校验也写死在 step 4 的第 2 步里：路径必须匹配 `artifactPaths.<id>.outputPath`、不得已存在、且**在解析 symlinked 父目录后**仍在 `changeRoot` 内。
 
-## 和 `05_iterate-to-apply-ready` 的关系
+## 在迭代修订循环中的位置
 
-我们 `_faq_on_digested/05_iterate-to-apply-ready/` 描述的迭代循环：
+在 planning artifact 的迭代循环中：
 
 ```text
 Explore 审视 artifacts → 发现 gap → 修 gap → 再审
 ```
 
-update workflow，就是这个循环中**"修 gap"**步骤的官方 workflow。它提供了：
+update workflow 就是这个循环中**"修 gap"**步骤的官方 workflow。它提供了：
 
 - artifact 修订的正式操作协议（读→改→一致性检查→确认→写）
 - "update vs start fresh" 判断（修改意图 vs 精炼细节）

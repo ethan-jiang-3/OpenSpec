@@ -190,6 +190,6 @@
   <rect x="312" y="594" width="24" height="20" rx="4" fill="#dbeafe"/>
   <text class="leg" x="344" y="609">作为叠加源（preset 先、项目后）</text>
   <text class="leg" x="564" y="609">｜</text>
-  <text class="leg" x="586" y="609" font-weight="700" fill="#b45309">50KB 共享硬预算：</text>
-  <text class="leg" x="706" y="609">context 与 references 索引各自上限均为 50 KiB（MAX_CONTEXT_SIZE）</text>
+  <text class="leg" x="586" y="609" font-weight="700" fill="#b45309">各自独立 50KB 上限：</text>
+  <text class="leg" x="718" y="609">context 与 references 索引各自独立上限 50 KiB（MAX_CONTEXT_SIZE）</text>
 </svg>

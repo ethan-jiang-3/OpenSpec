@@ -123,5 +123,5 @@
   <!-- ==================== 底部红线条 ==================== -->
   <rect x="42" y="592" width="1196" height="74" rx="10" fill="#0f172a"/>
   <text class="bar-h" x="64" y="622">Pointer-only 仓库红线（仅写 store:，无本地 specs/ 与 changes/）：</text>
-  <text class="bar-b" x="64" y="646">store 自己的 openspec/config.yaml 才是唯一权威——指针仓本地写的 schema/context/rules/references 会被忽略（doctor 报 inert），写 lifecycle:/presets: 会直接报错。</text>
+  <text class="bar-b" x="64" y="646">store 自己的 openspec/config.yaml 才是唯一权威——指针仓本地写的 schema/context/rules/operations/references 会被忽略（doctor 仅对 references 报 inert），写 lifecycle:/presets: 直接报错。</text>
 </svg>

@@ -23,7 +23,7 @@
 
 ## A. 已确认的机制边界
 
-这不是一份待执行的研究计划。内置 `spec-driven` 的 config 消费路径已经汇总在 [`07-config-yaml-上下文路由源码深挖.md`](../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md)；root/store 等通用诊断则由 [`02-diagnose-maintain-config-yaml.md`](02-diagnose-maintain-config-yaml.md) 与 [`sources.md`](sources.md) 索引。设计和诊断时必须接受以下边界：
+这不是一份待执行的研究计划。内置 `spec-driven` 的 config 消费路径、root/store 等通用诊断与源码证据已统一汇总在 [`02-diagnose-maintain-config-yaml.md`](02-diagnose-maintain-config-yaml.md)、[`03-config-yaml-fields-reference.md`](03-config-yaml-fields-reference.md) 与 [`sources.md`](sources.md)。设计和诊断时必须接受以下边界：
 
 | 事实 | 对配置决策的影响 |
 |---|---|
@@ -127,5 +127,5 @@ v2.4.1（`d9dd5d3` #2414）起，`openspec` router 的触发词扩容到“任�
 - 信息归位与 rule 设计：[`01-design-config-yaml.md`](01-design-config-yaml.md)
 - 配置不生效、schema 切换与维护：[`02-diagnose-maintain-config-yaml.md`](02-diagnose-maintain-config-yaml.md)
 - 三个项目特定案例及其适用边界：[`project-cases/README.md`](project-cases/README.md)
-- 源码深挖与阶段路由证据：[`../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md`](../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md)
+- 10 字段解析规格与消费者路由矩阵：[`03-config-yaml-fields-reference.md`](03-config-yaml-fields-reference.md)（源码锚点见 [`sources.md`](sources.md)）
 - 源码与材料索引：[`sources.md`](sources.md)

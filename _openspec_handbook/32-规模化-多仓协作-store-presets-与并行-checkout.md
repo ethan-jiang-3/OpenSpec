@@ -1,16 +1,14 @@
 # 32 · 规模化：多仓协作（Store / Presets / 并行 Checkout）
 
-> **本章是 OpenSpec 多仓内容的唯一入口**（对齐 openspec 2.4.2；建议先了解 `config.yaml` [21](21-定制-config-yaml-高杠杆写作指南.md)、工作流钩子 [22](22-定制-工作流钩子与扩展注入.md) 与自定义 Schema [23](23-定制-自定义-schema-改造工作流骨架.md)）。它回答三个**不同**的问题，别把它们混成一件事：
->
-> | 问题 | 用什么 | 移动的是什么 |
-> |---|---|---|
-> | 一个 feature 要改几个仓库，规划文件该住哪？ | **store** | 规划文件的位置 |
-> | 十二个项目想用同一套 schema / 规则 / 检查？ | **presets** | 配置从哪来 |
-> | 两个 agent 各在自己的 worktree 里，怎么写同一份规划？ | **dedicated checkout** | 你用的是哪一份副本 |
->
-> 三件事都作用在同一个对象上——**root（根）**。所以看懂多仓 = 看懂 root 是怎么选出来的，本章「根解析」一节是枢纽。
->
-> 深度源码机制与错误码见 [`_digested/multi-repo/`](../_digested/multi-repo/00-map.md)；27 问生产踩坑、PR-before-archive 协作流与 preset 离线缓存预热实战见 [`_faq_on_digested/19_multi-repo-in-practice/answer.md`](../_faq_on_digested/19_multi-repo-in-practice/answer.md)；本章只讲怎么选、怎么配、怎么排错。
+> **本章是 OpenSpec 多仓内容的唯一入口**（适用 openspec 2.4.2；建议先了解 `config.yaml` [21](21-定制-config-yaml-高杠杆写作指南.md)、工作流钩子 [22](22-定制-工作流钩子与扩展注入.md) 与自定义 Schema [23](23-定制-自定义-schema-改造工作流骨架.md)）。底层解析与错误码实现以 `src/core/root-selection.ts`、`src/core/presets/` 与 `src/core/store/` 为准。
+
+先分清多仓解决的**三个正交问题**（它们都作用在同一个核心对象 **root（规划根）** 上，读懂第四节「根解析」就读懂了多仓）：
+
+| 问题 | 用什么 | 移动的是什么 |
+|---|---|---|
+| 一个 feature 要改几个仓库，规划文件该住哪？ | **store** | 规划文件的位置 |
+| 十二个项目想用同一套 schema / 规则 / 检查？ | **presets** | 配置从哪来 |
+| 两个 agent 各在自己的 worktree 里，怎么写同一份规划？ | **dedicated checkout** | 你用的是哪一份副本 |
 
 ---
 
@@ -24,7 +22,7 @@
 | **store-only** | 只有 `config.yaml`，里面一行 `store: <id>` | 独立 store 仓库 | 一个团队所有仓库在一个地方规划 |
 | **store-optional** | 完整，但另有 `references:` 或必要时 `--store` | 自己的在本仓，共享的在 store | 老项目偶尔参与跨仓工作 |
 
-**只有 `config.yaml`、没有 `specs/` 或 `changes/` 的那个 `openspec/`，叫"指针仓"（pointer repo）。** 判断方法只有一条：**看 `openspec/` 里有没有 `specs/` 或 `changes/`**，有就是规划本体，没有就是指针。
+**只有 `config.yaml`、没有 `specs/` 或 `changes/` 的那个 `openspec/`，叫“指针仓（pointer-only）”。** 判断方法只有一条：**看 `openspec/` 里有没有 `specs/` 或 `changes/`**，有就是规划本体，没有就是指针。
 
 ![三种项目形态：repo-local、store-only、store-optional](figures/32-three-setups.svg)
 
@@ -97,7 +95,7 @@ openspec store doctor [id] [--json]                                             
 - **A. 带 `--store <id>`**：① **外层 store checkout**（`source: "store"`，若命令就跑在 store 目录里）→ ② **当前项目 `checkout: dedicated` 绑定**（`source: "declared"` 附 `binding`，共享 `store:` 不参与；指针格式损坏报 `invalid_store_pointer` 绝不回退注册表）→ ③ **本机注册表**（`source: "store"`）。
 - **B. 不带 `--store`**：① **最近合格 `openspec/`**（含 `specs/`/`changes/` 则本地胜出 `source: "nearest"` 且忽略并警告同文件 `store:`；仅 config-only 指针则走 `source: "declared"`）→ ② **机器级 `defaultStore`**（`source: "global_default"`）→ ③ **候选提示**（`no_root_with_registered_stores`，即使 Git `origin` 同名也只建议、绝不自动选中）→ ④ **隐式当前目录**（`source: "implicit"`）或对显式要求真实 root 的命令报 `no_openspec_root`。
 
-随时跑 `openspec view [--store <id>]` 验证最终命中的 root。
+随时跑 `openspec view [--store <id>]` 验证最终命中的 root。**两条目录向上查找暗坑**：① 向上查找会**跨越 `.git` 边界**——在嵌套 submodule 或未初始化的子仓库里，`repo-local` 与共享 `store` 会静默命中外层仓库的 `openspec/`（仅 `dedicated` 模式会报 `store_checkout_project_mismatch`）；② 切勿在主目录 `$HOME` 下运行 `openspec init --scope project`，否则生成的 `~/openspec/config.yaml` 会静默接管 `$HOME` 下所有未初始化的仓库。
 
 ### 指针仓红线、初始化与 `planningHome.root`
 
@@ -130,15 +128,16 @@ presets:
 ```bash
 openspec preset add strict-tdd https://github.com/acme/openspec-presets   # 关联并下载
 openspec preset update                                                    # 前移到最新 commit 并打印 diff
-openspec preset extract strict-tdd ../openspec-presets                    # 抽离本项目规约成 preset（保留项目 context，失败可回滚）
+openspec preset extract strict-tdd ../openspec-presets                    # 抽离本项目规约成 preset（保留 context；见下方副作用提示）
 ```
 
-**五条必记边界**：
-1. **列表首项为新 change 默认值**（优先于同文件 `schema:`）；按 change 另选传 **`openspec new change <name> --preset <name>`**（单条 change 最多绑定一个 preset，不能在同一 change 上叠加两个 preset），`.openspec.yaml` 只写 `preset: <name>` 不写 `schema:`。
-2. **不追溯改写已有 change**：把 preset link 进项目不会改变既有无 preset 的 change；只有 `openspec preset update` 前移 collection commit 时，才带着已绑定该 preset 的 change 一起前进。
-3. **preset 文件仅允许 5 个键**：`schema`（必填）+ `context`/`rules`/`operations`/`lifecycle`；写入 `store`/`references`/`presets`/`skillsScope`/`githubCopilot` 等项目边界键直接报错。
-4. **合并规则**：`schema` 由 preset 覆盖项目；`context`/`rules` 拼接且 **preset 在前**；`operations` 只合并 `guidance`；`lifecycle` 按 `[...preset.triggers, ...project.triggers]` 拼接，**同名 action ID 报错**（CI 用 `validate --all` 拦截，详见 [22](22-定制-工作流钩子与扩展注入.md)）。
-5. **升级门控**：link preset 前**全员与 CI 必须先升级到 OpenSpec `>= 2.4.0`**——老版本会静默忽略 `presets:`，甚至在不带 preset 的情况下把校验和归档跑完！
+**六条必记边界与生产暗坑**：
+1. **列表首项为新 change 默认值**（优先于同文件 `schema:`）；按 change 另选传 **`openspec new change <name> --preset <name>`**（单条 change 最多绑定一个 preset，不能在同一 change 上叠加两个 preset），`.openspec.yaml` 只写 `preset: <name>` 不写 `schema:`。（注：内置 `propose`/`new`/`ff` 技能模板仅传 `--schema` 不主动传 `--preset`，按非默认 preset 建单请先在终端跑 `openspec new change <name> --preset <name>`。）
+2. **`preset add` 不改已有 change，但 `preset extract` 会改写项目与活跃 change**：用 `openspec preset add` link 外部 preset 不会追溯改写既有 change；而运行 **`openspec preset extract`** 会将使用默认 schema 的活跃 change `.openspec.yaml` **回写为 `preset:`**，从项目 `config.yaml` **移除** `schema`/`rules`/`operations`/`lifecycle`（其他 schema 的活跃 change 会失去这些设置），若为项目本地 schema 还会将其拷出后**删除原 `openspec/schemas/<name>`**，并写入本地 `path:` 链接（须推送至 Git 并改用 `preset add` 后再给队友拉取）；执行中途失败可自动回滚。
+3. **preset 文件仅允许 5 个键且严格 fail-closed**：仅支持 `.yaml`（不认 `.yml`），仅允许 `schema`（必填，且**只查找本 collection 的 `schemas/` 与内置 schema，不查项目或用户目录**）+ `context`/`rules`/`operations`/`lifecycle`；写入 `store`/`references`/`presets`/`skillsScope`/`githubCopilot` 等项目边界键，或任何在 `config.yaml` 原本只报 warning 的问题（空 rules、`context > 50 KB`、未知 `operations` 键）均直接报 `preset_invalid`；纯数字 SHA 需加引号。
+4. **合并规则**：`schema` 由 preset 覆盖项目；`context`/`rules` 拼接且 **preset 在前**（注意 `/openspec-explore` 直读项目本地 `config.yaml`，不会看到已 link preset 的 `context`/`rules`）；`operations` 只合并 `guidance`；`lifecycle` 按 `[...preset.triggers, ...project.triggers]` 拼接，**同名 action ID 报错**（CI 用 `validate --all` 拦截，详见 [22](22-定制-工作流钩子与扩展注入.md)）。
+5. **企业 Git 网络与离线 CI 边界**：下载 preset 强制 `GIT_ALLOW_PROTOCOL=https:ssh`（禁用 `http://`/`file://`/`git://`）、**拒绝含 `user@` / `user:token@` 的 HTTPS URL**（如 GitLab/Azure DevOps 内嵌凭证链接），且全程非交互（`GIT_TERMINAL_PROMPT=0`、`ssh BatchMode=yes`，须配好 credential helper 或 `ssh-agent`）。此外，本地缓存（`<globalDataDir>/presets/`）未命中时，连 **`list` / `status` / `validate` 这类只读命令也会触发 `git fetch`**（单仓超时 2 分钟），离线/内网 CI 须提前预热缓存目录。
+6. **升级门控**：link preset 前**全员与 CI 必须先升级到 OpenSpec `>= 2.4.0`**——老版本会静默忽略 `presets:`，甚至在不带 preset 的情况下把校验和归档跑完！
 
 ---
 

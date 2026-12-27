@@ -27,8 +27,8 @@
 | **`project` 落盘**（`--scope project`） | `.agents/skills/` 真身 + 相对软链至 **`.claude/skills/`**；`.openspec-target` 记 **`claude own-files`** | 直读 **`.agents/skills/`**（无 `.codex/skills/`）；`.openspec-target` 记 **`codex`** | 直读 **`.agents/skills/`**（无 `.dsh/skills/`）；`.openspec-target` 记 **`dsh`** |
 | **技能调用写法** | **`/openspec-propose`**、`/openspec`（或自然语言） | **`$openspec-propose`**、**`$openspec`**、`/skills` 或 Desktop 侧栏（**不认 `/openspec-*`**） | **`/openspec-propose`**、`/openspec` 或自然语言自动匹配 |
 | **宿主项目指令文件** | `CLAUDE.md`（OpenSpec 绝不创建或改写） | `AGENTS.md` 与 `~/.codex/AGENTS.md`（OpenSpec 绝不改写） | 原生同时读取 **`AGENTS.md` & `CLAUDE.md`**（OpenSpec 绝不改写） |
-| **宿主硬门禁 / 钩子** | `.claude/settings.json` / `~/.claude/settings.json`（`exit 2` 阻断） | `.codex/hooks.json`（`exit 2` 阻断 + `/hooks` 哈希信任）+ `~/.codex/config.toml` | `cordis.patch.yml` 挂载 `dsh-hook-protocol` 或 **`dsh-hooks-claude-code` / `dsh-hooks-codex`** 桥接包 |
-| **旧版历史目录迁移** | `update` 按指纹清理 1.x `.claude/commands/opsx/*` | `update` 自动迁移旧 `.codex/skills/` 至 `.agents/skills/`（并按指纹清理旧 `~/.codex/prompts/`） | **旧 `.dsh/skills/` 优先级高于 `.agents/skills/`**；`update` 自动清理未改动旧副本并报告手改文件 |
+| **宿主硬门禁 / 钩子** | `.claude/settings.json` / `settings.local.json`（`exit 2` 阻断） | `.codex/hooks.json`（`exit 2` 阻断 + `/hooks` 哈希信任）+ `config.toml` | Cordis 补丁文件 `cordis.patch.yml` 挂载钩子协议或 Claude/Codex 桥接包（详见下文 DSH 节与 [22](22-定制-工作流钩子与扩展注入.md)） |
+| **旧版历史目录迁移** | `update` 按指纹清理 1.x `.claude/commands/opsx/*` | `update` 自动迁移旧 `.codex/skills/` 至 `.agents/skills/`（交互清理 `~/.codex/prompts/`） | **旧 `.dsh/skills/` 优先级高于 `.agents/skills/`**；⚠️ `update` 会**无条件删除**非软链的 `.dsh/skills/openspec-*`（不检查手改，跑前先备份！） |
 
 ---
 
@@ -96,7 +96,9 @@ buildflow/
 两条工程细节务必记准：
 
 - **`.agents/skills/.openspec-target`**：告诉后续 `openspec update` 本仓启用了哪些工具——带独立目录链接的记为 `claude own-files`（删掉 `.claude/skills/` 后重跑 `update` 会自动移除该工具），直读共享目录的仅记工具名 `codex`、`dsh`。
-- **`skillsScope: project` 自动持久化与严格隔离**：在常规规划仓运行 `openspec init --scope project`（且安装至少一个工具；多仓纯指针仓除外，见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)）时，CLI 自动把 `skillsScope: project` 写入 `openspec/config.yaml`；已有项目级技能的仓库在交互运行 `openspec update` 并选择 **Keep in this project** 时同样会写入该字段。队友 fresh checkout 后跑 `openspec update` 会直接沿用项目作用域，且**严格只刷新本项目、绝不触碰本机全局技能**。机器级默认作用域可用 `openspec config set skillsScope project|global` 设定，单次命令可用环境变量 `OPENSPEC_SKILLS_SCOPE=project|global` 覆盖。
+- **`skillsScope: project` 自动持久化与严格隔离**：
+  - 在常规规划仓运行 `openspec init --scope project`（安装至少一个工具；多仓纯指针仓——即仅含 `store:` 指针、无本地 `specs/`/`changes/` 的仓库——除外，见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)）时，CLI 自动将 `skillsScope: project` 写入 `openspec/config.yaml`；已有项目级技能的仓库在交互运行 `openspec update` 并选 **Keep in this project** 时同样会写入该字段。
+  - 队友 fresh checkout 后跑 `openspec update` 会直接沿用项目作用域，且**严格只刷新本项目、绝不触碰本机全局技能**。机器级默认作用域可用 `openspec config set skillsScope project|global` 设定，单次命令可用 `OPENSPEC_SKILLS_SCOPE=project|global` 覆盖（注意：若仓库已含本地技能或 `skillsScope: project`，需显式传 `--scope global` 才可切回全局，完整优先级见 [91](91-附录-核心术语与命令技能速查.md)）。
 
 | 团队场景 | 推荐作用域 | 原因 |
 |---|---|---|
@@ -112,7 +114,7 @@ buildflow/
 
 - **链接与 Windows 协同**：项目作用域下 `.claude/skills/openspec*` 是指向 `../../.agents/skills/openspec*` 的相对软链；Windows 本机 `init --scope project` 会自动退化为普通文件拷贝，如果由 macOS/Linux 提交了软链进 Git，Windows 队友 clone 前需开启 `git config --global core.symlinks true` 与系统开发者模式（否则 `openspec update` 会自动把文本指针替换为文件拷贝）。
 - **`CLAUDE.md` 与 `openspec/` 分工**：`CLAUDE.md` 写通用开发习惯、构建命令与仓库结构导航；项目级 OpenSpec 长期规范写 `openspec/config.yaml`；正式系统行为合同归 `openspec/specs/`。OpenSpec 永不触碰 `CLAUDE.md`。
-- **硬门禁落点**：不可绕过的安全红线（禁改 `.env`、写后自动格式化/typecheck、拦截高危 Bash 命令）放进 `.claude/settings.json` 或 `~/.claude/settings.json` 的 `PreToolUse` / `PostToolUse` / `Stop` Hooks。**特别注意退出码语义**：Claude Code 中**仅退出码 `2`** 会物理阻断工具调用并把 `stderr` 反馈给模型；`exit 1` 等其余非零退出码默认属于**非阻断错误（fail-open）**，安全脚本务必显式 `exit 2`。
+- **硬门禁落点**：不可绕过的安全红线（禁改 `.env`、写后自动格式化/typecheck、拦截高危 Bash 命令）放进 `.claude/settings.json`（入 Git 团队共享）、`.claude/settings.local.json`（个人未入库覆盖）或 `~/.claude/settings.json` 的 `PreToolUse` / `PostToolUse` / `Stop` Hooks。**特别注意退出码语义**：Claude Code 中**仅退出码 `2`** 会物理阻断工具调用并把 `stderr` 反馈给模型；`exit 1` 等其余非零退出码默认属于**非阻断错误（fail-open）**，安全脚本务必显式 `exit 2`。
 
 ### 2. Codex（`--tools codex`）
 
@@ -133,8 +135,13 @@ DSH 基于 **Cordis 插件架构**，技能由 `@deepseek-ai/dsh-tool-skill` 与
    5. ~/.agents/skills/             ← OpenSpec global 默认写入位置
    ```
    **嵌套子项目必配 `customSkillDirs`**：DSH 永远以**最近的 `.git` 祖先目录**作为项目根（非 Git 目录才退回当前工作目录）。如果你的 OpenSpec 位于大型 Git 仓库的某个子目录（如 `packages/buildflow/`），在该子目录跑 `--scope project` 写出的 `packages/buildflow/.agents/skills/` 不会被 DSH 自动扫到——必须把它的**绝对路径**加进 DSH 的 `customSkillDirs`（且若 `.git` 根下存在同名技能，根级仍优先）。
-2. **旧版 `.dsh/skills/` 遮蔽风险（勿手动软链 `.dsh/skills/`）**：因为 `<gitRoot>/.dsh/skills/` 优先级高于 `.agents/skills/`，如果仓库里残留了 OpenSpec 2.0 之前写入的 `.dsh/skills/openspec-*`，DSH 会一直加载过期的旧技能——跑一次 `openspec update` 即可自动清理未改动旧副本并报告手改残留。同时注意：`openspec init --tools dsh` 因底层复用 `universal` 通道，结束时会打印一句通用的“若工具需要自有目录请参考软链文档”提示——**DSH 用户切勿据此手建 `.dsh/skills/` 软链**，它本身已原生读取 `.agents/skills/`。
-3. **配置分层与 Claude / Codex Hooks 零成本桥接**：DSH 运行时 profile 位于 `$DSH_HOME/profiles/<name>/`——其中的 **`cordis.yml` 属于自动管理文件，切勿直接手改**；所有自定义插件与覆盖项应写入同级 **`cordis.patch.yml`**（全局偏好在 `~/.dsh/settings.yaml`），排查生效配置直接跑 **`dsh --dump-config`**。更实用的是，DSH 官方提供了 **`@deepseek-ai/dsh-hooks-claude-code`** 与 **`@deepseek-ai/dsh-hooks-codex`** 两个兼容桥接插件：在 `cordis.patch.yml` 挂载后，DSH 可以直接执行团队仓库里现有的 `.claude/settings.json` 或 `.codex/hooks.json` 硬钩子，**多工具团队不必维护两套安全拦截脚本**。
+2. **旧版 `.dsh/skills/` 遮蔽与无条件清理警告（勿手动软链 `.dsh/skills/`）**：
+   - 因为 `<gitRoot>/.dsh/skills/` 优先级高于 `.agents/skills/`，如果仓库里残留了 OpenSpec 2.0 之前写入的 `.dsh/skills/openspec-*`，DSH 会一直加载过期的旧技能。
+   - ⚠️ **数据防丢警示**：由于 `dsh` 不在 OpenSpec 的旧目录指纹迁移白名单（`LEGACY_TOOL_ROOTS`）内，运行 `openspec update` 会**无条件删除**所有非软链的 `.dsh/skills/openspec-*` 目录，**不会核对或保留你手工改过的内容**（仅保留自定义非 `openspec-*` 技能目录与软链）。升级前如改过 `.dsh/skills/openspec-*`，请**先手动备份或迁入 `openspec/config.yaml`**，再跑 `openspec update`。
+   - 同时注意：`openspec init --tools dsh` 因底层走通用 `universal` 通道，结束时会打印一句通用软链提示——**DSH 用户切勿据此手建 `.dsh/skills/` 软链**，它本身已原生读取 `.agents/skills/`。
+3. **配置分层与 Claude / Codex Hooks 零成本桥接**：
+   - DSH 运行时 profile 位于 `$DSH_HOME/profiles/<name>/`——其中 **`cordis.yml` 属于自动管理文件，切勿直接手改**；所有自定义插件与覆盖项应写入同级 **`cordis.patch.yml`**（全局偏好在 `~/.dsh/settings.yaml`），排查生效配置直接跑 **`dsh --dump-config`**。
+   - 更实用的是，DSH 官方提供了 **`@deepseek-ai/dsh-hooks-claude-code`** 与 **`@deepseek-ai/dsh-hooks-codex`** 两个兼容桥接插件：在 `cordis.patch.yml` 挂载后，DSH 可以直接执行团队仓库里现有的 `.claude/settings.json` 或 `.codex/hooks.json` 硬钩子，**多工具团队不必维护两套安全拦截脚本**。
 
 ---
 
@@ -146,53 +153,20 @@ DSH 基于 **Cordis 插件架构**，技能由 `@deepseek-ai/dsh-tool-skill` 与
 |---|---|
 | **拿不准该用哪个 skill**：`/openspec 帮我给 BuildFlow 施工任务加 CSV 导出` | 按内置路由表识别意图，转交 `openspec-propose` 执行 |
 | **盘点项目现状**：`/openspec 现在进度到哪了？下一步做什么？` | 按需读 `references/where-things-stand.md`，跑 `openspec list --json` / `status --json` 汇总现状，**等你确认才动手** |
-| **问配置或改 `config.yaml`**：`/openspec 给 tasks 加一条必须含验收命令的规则` | 问答读 `references/answers.md`；凡写/改 `openspec/config.yaml` 一律改读 `references/project-config.md`（多仓外置 store 场景会先确认目标 `<store_id>`，见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)） |
+| **问配置或改 `config.yaml`**：`/openspec 给 tasks 加一条必须含验收命令的规则` | 问答读 `references/answers.md`；凡写/改 `openspec/config.yaml` 一律改读 `references/project-config.md`（多仓外置 store 场景会先确认目标 `<store_id>`；外置 store 机制见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)） |
 | **一次串跑多步**：`/openspec 把 add-task-csv-export 实现完，然后归档` | 依次执行 `apply-change` → `archive-change`；遇到需确认或阻塞立刻停步汇报 |
 
 > **缺失技能严停契约**：如果请求触发了当前 profile 未安装的技能（例如 `core` 下想跑 `verify`），路由会**停在该步**并提示你运行 `openspec config profile` + `openspec update` 补装，绝不私自用零散 CLI 硬替。
 
-*(以下时序图供想了解幕后机制的读者按需速览——初学阶段只需知道三款工具驱动同一条 CLI 链路即可；其中 `lifecycle:` 为可选的工作流检查点机制，详见 [22](22-定制-工作流钩子与扩展注入.md)。)*
+### 幕后统一调用链（为什么三款工具行为完全一致）
 
-无论你在 Claude Code / DSH 里输入 `/openspec-propose add-task-csv-export`，还是在 Codex 里输入 `$openspec-propose add-task-csv-export`，底层驱动的都是**完全一致的多步 CLI 交互链路**（并没有一条 `openspec propose` 子命令）：
+无论你在 Claude Code / DSH 里输入 `/openspec-propose add-task-csv-export`，还是在 Codex 里输入 `$openspec-propose add-task-csv-export`，宿主在后台驱动的都是**完全一致的 CLI JSON 状态链路**（终端并没有 `openspec propose` 子命令）：
 
-```mermaid
-sequenceDiagram
-    participant User as 用户
-    participant Agent as Claude Code / Codex / DSH
-    participant CLI as openspec CLI
-    participant Files as openspec/
+1. **`openspec instructions create --json`**：读取项目 `context`、定位权威规划根并获取可选 `lifecycle`（旧版 CLI 若省略 `root`，`propose` 回退 `openspec context --json`）；
+2. **`openspec new change <name>`**：落盘 `openspec/changes/<name>/` 与 `.openspec.yaml`；
+3. **`openspec status --change <name> --json` + `openspec instructions <artifact> --change <name> --json`**：按文件依赖图逐份拉取模板、`rules` 与绝对输出路径，写完四件套后**停在规划边界等待人工审阅**。
 
-    User->>Agent: /openspec-propose 或 $openspec-propose add-task-csv-export
-    Agent->>CLI: openspec instructions create --json
-    CLI->>Files: 读取 config.yaml（context 与可选 lifecycle）
-    CLI-->>Agent: 返回权威 root、context 与 create lifecycle 清单
-
-    opt 配置了 change.create.before
-        Agent->>Agent: 按 suggest/auto 执行创建前动作
-    end
-
-    Agent->>CLI: openspec new change add-task-csv-export
-    CLI->>Files: 创建 changes/add-task-csv-export/ 与 .openspec.yaml
-    CLI-->>Agent: 返回新 change 路径与 schema
-
-    opt 配置了 change.create.completed
-        Agent->>Agent: 写入任何 artifact 前执行创建后动作
-    end
-
-    Agent->>CLI: openspec status --change add-task-csv-export --json
-    CLI->>Files: 解析 schema DAG 与已完成 artifact
-    CLI-->>Agent: 返回 applyRequires 与当前 ready 列表
-
-    Agent->>CLI: openspec instructions proposal --change add-task-csv-export --json
-    CLI->>Files: 读取模板 + config.yaml 的 context/rules
-    CLI-->>Agent: 返回结构化写作任务单（含绝对输出路径）
-
-    Agent->>Agent: 结合真实代码库起草各份 artifact
-    Agent->>Files: 依次写入 proposal.md / specs / design.md / tasks.md
-    Agent-->>User: 汇报规划结果，停在规划边界等待审查（不直接改代码）
-```
-
-*(若面对旧版 CLI 返回的 `instructions create --json` 缺 `root` 字段，技能会自动回退至 `openspec context --json` 定位规划根。)*
+*(完整时序图与全部 `--json` 载荷字段详见 [90 · 给机器看的 Agent 协议](90-附录-给机器看的-agent-协议.md)；`lifecycle:` 检查点细则详见 [22 · 工作流钩子与扩展注入](22-定制-工作流钩子与扩展注入.md)。)*
 
 ---
 
@@ -223,7 +197,7 @@ openspec update             # 正式刷新技能并与当前 CLI 版本对齐
 3. **全局技能编辑保护**：`global` 作用域检测到手改过的内置技能时，覆盖或删除前默认询问确认（默认 `No`，仅 `--force` 强制；非交互模式拒覆并退出 `1`）；升级前可用 `openspec update --dry-run --json` 检查 `globalSkills` 字段。
 4. **项目级与全局严格隔离**：在项目级仓库运行 `openspec update` 绝不触碰本机全局技能；全局过期时只提醒到项目外单跑 `openspec update`。
 5. **按需提示重启与可选工作流提醒**：仅实际写入需要重载窗口的 IDE（如 Cursor、Kiro）时 CLI 才提示重启，终端 CLI 重开会话即可；`init` / `update` 结尾会列出未启用的可选工作流，提示按需用 `openspec config profile` 开启。切勿把模型密钥或代理写进 `openspec/config.yaml`。
-6. **完整升级流程参考**：两段式升级与逐版变化见 [`_faq_on_digested/16` · CLI 与项目升级指南](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)。
+6. **两段式升级顺序**：升级新版时先升级全局/本机 OpenSpec CLI（npm / Homebrew / Standalone），再在各项目执行 `openspec update --dry-run` → `openspec update` 刷新技能（1.x → 2.x 升级问答见 [99 · FAQ](99-FAQ-常见问题与升级迁移.md#从-1x-升级到-2x)）。
 
 ### 三工具落地最容易踩的 7 个坑
 
@@ -231,7 +205,7 @@ openspec update             # 正式刷新技能并与当前 CLI 版本对齐
 |---|---|---|---|
 | **在 Codex 里敲 `/openspec-propose` 没反应** | 斜杠输入被当普通文本或报未知命令 | Codex 不认 `/openspec-*` | 改用 **`$openspec-propose`**、`/skills` 或 Desktop 侧栏 |
 | **嵌套子项目里 DSH 找不到 OpenSpec 技能** | 子目录跑了 `--scope project`，DSH 里无技能 | DSH 只扫描最近 `.git` 根的 `.agents/skills/` | 把 `<nested>/.agents/skills/` 绝对路径加入 DSH 的 `customSkillDirs` |
-| **DSH 升级后一直跑旧版技能指令** | 跑完 `update` 行为仍是老版本 | 仓库残留 1.x `.dsh/skills/`，其优先级高于 `.agents/skills/` | 运行 `openspec update` 清理未改动旧副本，并手工核对手改残留 |
+| **DSH 升级后一直跑旧版技能指令** | 跑完 `update` 前行为仍是老版本 | 仓库残留 1.x `.dsh/skills/`，其优先级高于 `.agents/skills/` | 先备份 `.dsh/skills/openspec-*` 中任何手改内容，再运行 `openspec update` 清理旧副本 |
 | **脚本断言仓库里有 `.claude/skills/` 失败** | 新仓跑 `init --tools claude` 后工作树只有 `openspec/` | 默认采用 `global` 作用域，技能装在 `~/.agents/skills/` | 需随库提交或配云代理时显式加 `--scope project` |
 | **Codex 项目加了 `.codex/hooks.json` 却不触发** | 钩子脚本明明存在但完全没跑 | Codex 强制要求对新/改钩子做哈希审批 | 在 Codex 交互会话里运行 `/hooks` 完成信任确认 |
 | **手改 `cordis.yml` 或内置 `openspec-*/SKILL.md`** | 升级 DSH profile 或跑 `openspec update` 后改动全丢 | 两者均为受管自动生成文件 | DSH 覆写进 `cordis.patch.yml`；OpenSpec 定制写进 `config.yaml` 或新建独立 skill |

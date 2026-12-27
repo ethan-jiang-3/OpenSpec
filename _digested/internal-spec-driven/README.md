@@ -1,6 +1,6 @@
 # internal-spec-driven — spec-driven 工作流源码机制深挖
 
-这个目录是 `_digested/` 的"内核层"之一，**专门聚焦 spec-driven 这一条 schema 下的四条核心命令**（explore、propose、apply、archive）。`_digested/` 的其他子目录（`schema/`、`spec_cli/`）侧重**概念解释和架构解读**，而项目根目录的 `_openspec_handbook/` 是按工程成长五部曲组织的学习手册，这里聚焦于**从 TypeScript 源码出发的精确机制剖析**。
+这个目录是 `_digested/` 的"内核层"之一，**专门聚焦 spec-driven 这一条 schema 下的四条核心命令**（explore、propose、apply、archive）。`_digested/` 的其他子目录（`schema/`、`spec_cli/`）侧重**概念解释和架构解读**，这里聚焦于**从 TypeScript 源码出发的精确机制剖析**。
 
 ## 文件导航
 

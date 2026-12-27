@@ -4,7 +4,7 @@ OpenSpec 的 schema 系统能不能脱离代码实现，用来管理内容/文�
 
 ## 背景
 
-阅读 `_digested/` 中关于 schema、change/apply/archive 的材料时产生的疑问 —— OpenSpec 的 artifact 管线看起来很通用（定义 artifact → 声明依赖 → apply 按序生成），但它到底是为代码实现设计的还是可以泛化到其他生产流程？
+研读 OpenSpec 关于 schema、change/apply/archive 的源码机制时产生的疑问 —— OpenSpec 的 artifact 管线看起来很通用（定义 artifact → 声明依赖 → apply 按序生成），但它到底是为代码实现设计的还是可以泛化到其他生产流程？
 
 ## 答案摘要
 

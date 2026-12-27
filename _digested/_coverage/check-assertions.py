@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""复跑 `doc-assertions.md` 里的 7 条断言。
+"""复跑 `doc-assertions.md` 里的 8 条断言。
 
 用法（在仓库任意位置都可）：
     python3 _digested/_coverage/check-assertions.py
@@ -157,13 +157,56 @@ def main() -> int:
     problems += [f'#7 围栏 {f.relative_to(ROOT)}' for f in fence_bad[:10]]
     problems += [f'#7 SVG {s.relative_to(ROOT)}' for s, _ in svg_bad[:10]]
 
+    # ---- #8 跨目录隔离（三套独立消化资料互不依赖） ----
+    # 规则 A：任意 Markdown 的相对链接或图片嵌入均不得跨入另外两个资料目录（含历史目录）。
+    # 规则 B：各资料目录正文（.md / .svg，排除历史维护目录 _digested/_change_log 与 _digested/_coverage）
+    #         不得出现另外两个目录的名称（_digested / _faq_on_digested / _openspec_handbook）。
+    iso_link_bad: list[str] = []
+    iso_mention_bad: list[str] = []
+    dir_name_re = re.compile(r'(_openspec_handbook|_faq_on_digested|_digested)')
+    md_target_re = re.compile(r'\]\(([^)\s]+?)(?:#[^)\s]+)?\)')
+    iso_exclude_prefixes = ('_digested/_change_log/', '_digested/_coverage/')
+
+    def top_dir(p: pathlib.Path) -> str:
+        return p.relative_to(ROOT).parts[0]
+
+    for f, text in texts.items():
+        src_top = top_dir(f)
+        for m in md_target_re.finditer(text):
+            target = m.group(1)
+            if target.startswith(('http://', 'https://', 'mailto:', '#')):
+                continue
+            resolved = (f.parent / target).resolve()
+            try:
+                tgt_top = resolved.relative_to(ROOT).parts[0]
+            except (ValueError, IndexError):
+                continue
+            if tgt_top in DIRS and tgt_top != src_top:
+                iso_link_bad.append(f'{f.relative_to(ROOT)} -> {target}')
+
+    for f in [*md_files, *svgs]:
+        rel = f.relative_to(ROOT).as_posix()
+        if rel.startswith(iso_exclude_prefixes):
+            continue
+        src_top = top_dir(f)
+        raw = f.read_text(encoding='utf-8')
+        # 先剔除自身目录名，避免 _faq_on_digested 误命中 _digested
+        cleaned = raw.replace(src_top, '')
+        found = sorted({m.group(1) for m in dir_name_re.finditer(cleaned) if m.group(1) != src_top})
+        if found:
+            iso_mention_bad.append(f'{rel} 提及 {", ".join(found)}')
+
+    print(f'#8 跨目录隔离: 跨目录链接/嵌图 {len(iso_link_bad)} 处, 正文跨目录引用 {len(iso_mention_bad)} 处')
+    problems += [f'#8 跨目录链接 {x}' for x in iso_link_bad[:10]]
+    problems += [f'#8 跨目录引用 {x}' for x in iso_mention_bad[:10]]
+
     print()
     if problems:
         print(f'异常 {len(problems)} 条:')
         for p in problems:
             print('  ', p)
         return 1
-    print('7 条断言全部通过')
+    print('8 条断言全部通过')
     return 0
 
 

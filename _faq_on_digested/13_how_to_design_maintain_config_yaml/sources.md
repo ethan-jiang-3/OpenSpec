@@ -1,6 +1,6 @@
 # 证据索引
 
-本 FAQ 优先以当前仓库源码为机制事实来源；`_digested` 文档用于解释工作流语义和识别需要补充的视角。源码会演进，因此正文尽量以函数名和行为而非脆弱行号引用。
+本 FAQ 以当前仓库源码（基线见 [`../README.md`](../README.md)）为机制事实来源。源码会演进，因此正文尽量以函数名和行为而非脆弱行号引用。
 
 ## 当前 OpenSpec 源码
 
@@ -25,27 +25,14 @@
 | [`src/core/references.ts`](../../src/core/references.ts) | references 组装为 store/spec 索引，按需 fetch，且有独立 50 KiB rendered index budget。 |
 | [`test/core/project-config.test.ts`](../../test/core/project-config.test.ts) | parser 的 references、50 KiB、warning 和 unknown rule key 行为的回归证据。 |
 
-## 内部消化材料
+## 同库相关专题
 
 | 来源 | 用法 |
 |---|---|
-| [`../../_digested/internal-spec-driven/00-四条命令的共有机制.md`](../../_digested/internal-spec-driven/00-四条命令的共有机制.md) | schema/CLI/agent 分工、四层注入、DAG 和四条命令的共同基础。 |
-| [`../../_digested/internal-spec-driven/01-explore-探索模式.md`](../../_digested/internal-spec-driven/01-explore-探索模式.md) | Explore 的位置与边界。 |
-| [`../../_digested/internal-spec-driven/02-propose-提案生成.md`](../../_digested/internal-spec-driven/02-propose-提案生成.md) | artifact 生成与 dependency handoff。 |
-| [`../../_digested/internal-spec-driven/03-apply-实施执行.md`](../../_digested/internal-spec-driven/03-apply-实施执行.md) | apply gate、contextFiles 与任务追踪。 |
-| [`../../_digested/internal-spec-driven/04-archive-归档合并.md`](../../_digested/internal-spec-driven/04-archive-归档合并.md) | archive 的验证、同步与移动语义。 |
-| [`../../_digested/internal-spec-driven/05-schema-driven-控制面.md`](../../_digested/internal-spec-driven/05-schema-driven-控制面.md) | 内置 `spec-driven` 的四 artifact、真实 DAG、文件存在式 completion 与 Apply gate 边界。 |
-| [`../../_digested/internal-spec-driven/06-config-yaml-机制与约束.md`](../../_digested/internal-spec-driven/06-config-yaml-机制与约束.md) | 传统 config 模型、50KB、rules key、fail-open 的消化说明。该文未覆盖当前源码新增的 references/store，需按当前源码复核。 |
-| [`../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md`](../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md) | 内置 `spec-driven` 的四 artifact DAG、workflow × config consumer 边界、schema 名称固定与 Apply/contextFiles 行为；本 FAQ 的主要机制补充。 |
-
-## 既有项目内指导
-
-| 来源 | 用法 |
-|---|---|
-| [`../08_config-yaml-growth/answer.md`](../08_config-yaml-growth/answer.md) | 已有 FAQ 的总入口。 |
-| [`../08_config-yaml-growth/answer-expert.md`](../08_config-yaml-growth/answer-expert.md) | context/rules 的强规则、schema 术语和维护节奏。 |
-| [`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md) | config/specs/changes 的基本归位模型。 |
-| [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) | 高杠杆、可判断、长期稳定的 rule 写法。 |
+| [`../08_config-yaml-growth/answer.md`](../08_config-yaml-growth/answer.md) | 按入门/中级/专家/架构师四档渐进维护 `config.yaml` 的总入口。 |
+| [`../08_config-yaml-growth/answer-expert.md`](../08_config-yaml-growth/answer-expert.md) | `context`/`rules` 的强规则、schema 术语和维护节奏。 |
+| [`../03_explore-to-propose-change/answer.md`](../03_explore-to-propose-change/answer.md) · [`../04_propose-to-apply-ready/answer.md`](../04_propose-to-apply-ready/answer.md) · [`../06_apply-ready-to-archive-ready/answer.md`](../06_apply-ready-to-archive-ready/answer.md) · [`../07_archive-ready-to-archived/answer.md`](../07_archive-ready-to-archived/answer.md) | 四条核心工作流（Explore / Propose / Apply / Archive）消费 config 与上下文的阶段链路。 |
+| [`../19_multi-repo-in-practice/answer.md`](../19_multi-repo-in-practice/answer.md) | 多仓场景下 `store`、`references`、`presets` 与指针仓的配置边界。 |
 
 ## 用户提供的项目特定样例
 

@@ -1,9 +1,11 @@
 # 99 · FAQ：常见问题与升级迁移
 
 > 这一篇汇总了新手与进阶用户在落地时最常问的 45 个问题，下方总览图按六大主题区路由（正文拆分为 9 个细分子节，30 秒速查；适用 openspec 2.4.2）。
-> **阅读分工**：本页负责**快速定性与跳回手册章节**（并集中隔离 1.x → 2.x 历史迁移）；如需带源码锚点、43 张架构/流程 SVG 与生产踩坑深挖的专题解答，请直达 [`_faq_on_digested/README.md`](../_faq_on_digested/README.md)（19 个深度专题）。
+> **阅读分工**：本页负责**快速定性与跳回手册章节**（并集中隔离 1.x → 2.x 历史迁移）；每条速答末尾均标注对应的手册正文深读章节。
 
-![99 · FAQ 45 问六区速查地图与深度专题路由](figures/99-faq-router-map.svg)
+![99 · FAQ 45 问六区速查地图与手册章节回跳](figures/99-faq-router-map.svg)
+
+**页内快跳**：[基础 Q1–3](#基础概念) · [命令与工作流 Q4–8](#命令与工作流) · [Specs/Changes Q9–16](#specschanges-与-artifacts) · [Archive Q17–19](#archive-与冲突处理) · [Config/Lifecycle Q20–24](#configschema-与-lifecycle) · [演进协作 Q25–29](#演进与协作) · [安装与工具 Q30–36](#安装工具集成与疑难杂症) · [多仓 Q37–42](#多仓协作store--presets--并行-checkout) · [1.x 升级 Q43–45](#从-1x-升级到-2x)
 
 ---
 
@@ -74,7 +76,7 @@
 
 ### Q13: `/openspec-verify-change` 怎么核对 `REMOVED` 的基线？
 
-**A**: 按精确规范化名称（大小写敏感；仅剥离空白分隔的闭合 `#` 串，保留 `C#`）先查主 spec，再回查 Git 历史；都拿不到有效基线时标 **not verified** 并跳过代码搜索。详见 [33 · 治理边界](33-治理-硬软能力边界与长期防漂移.md) 与 [`_faq_on_digested/17` · 审阅与验证表面](../_faq_on_digested/17_review-and-validation-surface/answer.md)。
+**A**: 按精确规范化名称（大小写敏感；仅剥离空白分隔的闭合 `#` 串，保留 `C#`）先查主 spec，再回查 Git 历史；都拿不到有效基线时标 **not verified** 并跳过代码搜索（详见内置 `skills/openspec-verify-change/SKILL.md` 与 [33 · 治理边界](33-治理-硬软能力边界与长期防漂移.md)）。
 
 ### Q14: 为什么要有 `proposal` / `specs` / `design` / `tasks` 这四份文件？
 
@@ -102,7 +104,7 @@
 
 ### Q18: archive 时遇到冲突、告警或 capability 退役失败怎么办？
 
-**A**: OpenSpec 绝不往主 spec 写 `<<<<<<<` 冲突标记，预检不过会直接中止并保持文件不动。按最新主 spec 重写 delta、跑通 `validate --strict` 后重归档；退役被未归属内容阻断须先清理 main spec 的 `## Notes` 等杂项再声明 `retire_capabilities: true`。详见 [12](12-实战-变道修订-修改-artifacts-与在途收敛.md) 与 [30](30-规模化-团队协作与-git-工作流.md)。
+**A**: OpenSpec 绝不往主 spec 写 `<<<<<<<` 冲突标记，预检不过会直接中止并保持文件不动。按最新主 spec 重写 delta、跑通 `openspec validate <name> --type change --strict` 后重归档；退役被未归属内容阻断须先清理主 spec 的 `## Notes` 等杂项再声明 `retire_capabilities: true`。详见 [12](12-实战-变道修订-修改-artifacts-与在途收敛.md) 与 [30](30-规模化-团队协作与-git-工作流.md)。
 
 ### Q19: 代码写完了不 archive 会怎样？
 
@@ -114,7 +116,7 @@
 
 ### Q20: `config.yaml` 和 schema 有什么区别？
 
-**A**: `config.yaml` 是项目提示与检查点层（共 **10 个顶层字段**）；**schema** 定义 change 包含哪些 artifact、模板与 DAG 依赖。排查“改了 config 没生效”按顺序查：生效 root → `.yaml` 覆盖 `.yml` → `validate --all` → `.openspec.yaml` → `instructions --json`。详见 [20](20-定制-架构边界与约束归位.md)、[21](21-定制-config-yaml-高杠杆写作指南.md) 与 [`_faq_on_digested/13/03`](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)。
+**A**: `config.yaml` 是项目提示与检查点层（共 **10 个顶层字段**）；**schema** 定义 change 包含哪些 artifact、模板与 DAG 依赖。排查“改了 config 没生效”按顺序查：生效 root → `.yaml` 覆盖 `.yml` → `validate --all` → `.openspec.yaml` → `instructions --json`。详见 [20](20-定制-架构边界与约束归位.md) 与 [21](21-定制-config-yaml-高杠杆写作指南.md)。
 
 ### Q21: profile 和 schema 有什么区别？
 
@@ -170,7 +172,7 @@
 
 ### Q32: 全局安装和 `--scope project` 怎么选？`openspec update` 会互串吗？
 
-**A**: 新项目默认 **`global`**（装本机 `~/.agents/skills/`，业务仓干净）。需随库锁版本或接云端托管代理时用 **`--scope project`**（真实规划仓自动写回 `skillsScope: project`）。项目级仓跑 `openspec update` 严格不碰本机全局技能；全局覆写手改技能前默认询问确认（`--force` 覆盖，预演看 `update --dry-run --json` 的 `globalSkills`）。此外新版 `openspec-explore` 常驻正文已精简至约 1,002 词（两份按需 `references/` 437 词），升级 CLI 后跑 `openspec update` 即可生效。详见 [02](02-起步-claude-code-codex-与-dsh-多工具落地.md)、[30](30-规模化-团队协作与-git-工作流.md) 与 [`_faq_on_digested/16`](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)。
+**A**: 新项目默认 **`global`**（装本机 `~/.agents/skills/`，业务仓干净）。需随库锁版本或接云端托管代理时用 **`--scope project`**（真实规划仓自动写回 `skillsScope: project`）。项目级仓跑 `openspec update` 严格不碰本机全局技能；全局覆写手改技能前默认询问确认（`--force` 覆盖，预演看 `update --dry-run --json` 的 `globalSkills`）。详见 [02](02-起步-claude-code-codex-与-dsh-多工具落地.md) 与 [30](30-规模化-团队协作与-git-工作流.md)。
 
 ### Q33: 为什么除了 `openspec/` 还有 `.agents/skills/`？`.openspec-target` 是干什么的？
 
@@ -178,7 +180,7 @@
 
 ### Q34: 为什么全局安装后没有立刻弹出 shell completion 提示？
 
-**A**: Tab 补全路径跳过遥测与首次提示；在 `--json`、非 TTY、CI 或 `OPENSPEC_NO_COMPLETIONS=1` 下也会静默延后，仅在交互运行终端 CLI 时于 `stderr` 提示一次 `openspec completion install`。详见 [01](01-起步-控制环思维与快速上手.md)。
+**A**: Tab 补全路径跳过遥测与首次提示；在 `--json`、非 TTY、CI 或 `OPENSPEC_NO_COMPLETIONS=1` 下也会静默延后，仅在交互运行终端 CLI 时于 `stderr` 提示一次 `openspec completion install`。详见 [01](01-起步-控制环思维与快速上手.md)、[31](31-规模化-devops-发布验证与-ci-门禁.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
 
 ### Q35: change 卡在 `blocked` 或想跳过某个 artifact 怎么办？
 
@@ -198,7 +200,7 @@
 
 ### Q38: store、reference、context、workset 有什么区别？`references:` 会改上游仓库吗？
 
-**A**: `store` 是本机注册的规划仓库；`references:` 声明只读关注的上游 store（**绝不修改上游**）；`context` 输出跨仓只读 working set；`workset` 是纯本地个人多目录打开视图（不入 Git）。详见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md) 与 [`_faq_on_digested/19`](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
+**A**: `store` 是本机注册的规划仓库；`references:` 声明只读关注的上游 store（**绝不修改上游**）；`context` 输出跨仓只读 working set；`workset` 是纯本地个人多目录打开视图（不入 Git）。详见 [32 · 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md)。
 
 ### Q39: 怎么三步开始使用 store？
 
@@ -222,15 +224,15 @@
 
 ### Q43: 1.x 的 `/opsx:*` 命令文件去哪了？`delivery` 配置为什么被忽略？
 
-**A**: `opsx` 只是 1.x 时代部分工具斜杠命令文件（如 `.claude/commands/opsx/*.md`）的旧命名空间前缀，已在 2.0 移除；终端 `openspec` CLI 一个子命令都没少。2.x 统一采用 **skills-only** 投递（`/openspec-*` 或 `$openspec-*` 加上统一入口 `/openspec`），`delivery` 配置已退役为忽略项（`openspec config list` 标 `(retired in 2.0, ignored)`）。详见 [02](02-起步-claude-code-codex-与-dsh-多工具落地.md)。
+**A**: `opsx` 只是 1.x 时代部分工具斜杠命令文件（如 `.claude/commands/opsx/*.md`）的旧命名空间前缀，已在 2.0 移除；终端 `openspec` CLI 一个子命令都没少。2.x 统一采用 **skills-only** 投递（`/openspec-*` 或 `$openspec-*` 加上统一入口 `/openspec`），`delivery` 配置已退役为忽略项（`openspec config list` 标 `(retired in 2.0, ignored)`）。详见 [02](02-起步-claude-code-codex-与-dsh-多工具落地.md) 与 [90](90-附录-给机器看的-agent-协议.md)。
 
 ### Q44: 从 0.12 / 1.x 旧版本升级，`openspec update` 要分步跑很多次吗？
 
-**A**: 不用。`openspec update` 支持从 **0.12 以来任意旧版本一次升级到位**，无需 `--force`：内置历史指纹库会自动清理未改动的原厂旧命令文件、保留并列出手工改动文件，且绝不跨符号链接误删目标。详见 [90](90-附录-给机器看的-agent-协议.md) 与 [`_faq_on_digested/16`](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)。
+**A**: 不用。交互式 `openspec update` 支持从 **0.12 以来任意旧版本一次升级到位**：内置历史指纹库会自动清理未改动的原厂旧命令文件、保留并列出手工改动文件，且绝不跨符号链接误删目标。注意几条边界：① 非交互环境下清理旧 `~/.codex/prompts/opsx-*.md`、已手改项目旧文件或损坏/过旧的 `.skill-lock.json` 时仍需显式 `--force`；② 仅默认 registry 的全局 npm 安装会在交互 `update` 中提供 CLI 自升级（Homebrew/Standalone/Nix 等需按 `openspec version --check` 提示升级）；③ `.dsh/skills/openspec-*` 属于无条件清理目录，升级前请先备份手改内容。详见 [02](02-起步-claude-code-codex-与-dsh-多工具落地.md) 与 [90 · 机器协议](90-附录-给机器看的-agent-协议.md)。
 
 ### Q45: 升级后 `openspec validate` 突然报错了，是回归吗？
 
-**A**: 多半是更严格的校验拦住了原先静默漏检的问题：损坏的 `config.yaml` 或非法 `lifecycle:`（ERROR 退出 `1`）、非标 delta 段头如 `## DEPRECATED Requirements`（ERROR）、delta 未归属自由正文或无意义块（WARNING；顶部 YAML frontmatter 在 `validate --strict` 下已豁免）、scenario 缺 `WHEN`/`GIVEN` 或 `THEN`（WARNING，`--strict` 失败）、`MODIFIED` 超 500 字符且比主 spec 更长（WARNING）。详见 [33](33-治理-硬软能力边界与长期防漂移.md) 与 [`v2.2–v2.4` 发布变化](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)。
+**A**: 多半是更严格的校验拦住了原先静默漏检的问题：损坏的 `config.yaml` 或非法 `lifecycle:`（ERROR 退出 `1`）、非标 delta 段头如 `## DEPRECATED Requirements`（ERROR）、delta 未归属自由正文或无意义块（WARNING；顶部 YAML frontmatter 在 `validate --strict` 下已豁免）、scenario 缺 `WHEN`/`GIVEN` 或 `THEN`（WARNING，`--strict` 失败）、`MODIFIED` 超 500 字符且比主 spec 更长（WARNING）。另外新版 `openspec-explore` 已将常驻正文精简至约 1,002 词（拆出两份按需 `references/` 437 词），升级 CLI 后跑 `openspec update` 即可生效。详见 [33 · 治理与防漂移](33-治理-硬软能力边界与长期防漂移.md) 与 [90 · 机器协议](90-附录-给机器看的-agent-协议.md)。
 
 ---
 
@@ -238,4 +240,4 @@
 
 1. **核心资产永远在 `openspec/`**，三款主力工具（Claude Code / Codex / DSH）共享同一份项目事实与技能真身。
 2. **日常先用 `/openspec`（`$openspec`）统一路由**，升级 CLI 后用 `openspec update --dry-run` 预演再刷新技能。
-3. **本页定性、正文学透、`_faq_on_digested/` 深挖**：系统上手看 `01`–`04`，实战看 `10`–`12`，定制看 `20`–`23`，规模化与治理看 `30`–`33`，查命令看 `91`。
+3. **本页定性、正文学透**：系统上手看 `01`–`04`，实战看 `10`–`12`，定制看 `20`–`23`，规模化与治理看 `30`–`33`，查命令与协议看 `90`–`91`。

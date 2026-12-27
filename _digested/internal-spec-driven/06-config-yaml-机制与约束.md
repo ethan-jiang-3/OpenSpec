@@ -69,7 +69,7 @@ const ProjectConfigSchema = z.object({
 | `rules` | 否 | `Record<string, string[]>` | key 应为合法的 artifact ID；值必须是字符串数组 | 无 |
 | `operations` | 否 | object | 只接受 `apply` / `archive`；各自只接受字符串数组 `guidance` | 无 |
 | `store` | 否 | `string` | config-only root 的默认 store 指针；根解析走严格的 `readStorePointer()` | 无 |
-| `references` | 否 | string 或 `{id, remote}` 数组 | 由 `readProjectConfig()` 手工解析；渲染出的索引共享 **50KB** 上限（`MAX_RENDERED_INDEX_SIZE`） | 无 |
+| `references` | 否 | string 或 `{id, remote}` 数组 | 由 `readProjectConfig()` 手工解析；所有 referenced stores 渲染出的索引合计受独立 **50KB** 上限约束（`MAX_RENDERED_INDEX_SIZE`，与 `context` 各自独立） | 无 |
 | `githubCopilot` | 否 | `{ cloudAgent?: boolean }` | GitHub Copilot cloud coding-agent 生成开关 | 无 |
 | `skillsScope` | 否 | `'project' \| 'global'` | 项目 OpenSpec skills 的存放作用域（项目内 `.agents/skills/` 或本机 `~/.agents/skills/`） | 无 |
 | `presets` | 否 | `Array<{repo, sha, use} \| {path, use}>` | **v2.4.0**。link 哪些 preset collection。走**独立严格读取**（`readPresetLinks()`），任一结构/URL/sha/`use`/路径不合法即报错，不像其它字段那样「警告并丢弃」——因为一条坏链会让团队的 rules 从所有 change 上消失 | 无 |

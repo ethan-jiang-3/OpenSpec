@@ -162,7 +162,7 @@ fallback 失败会清理不完整目标并恢复 active source；若 destination
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|

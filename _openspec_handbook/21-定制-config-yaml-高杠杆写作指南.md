@@ -2,7 +2,7 @@
 
 > 定制阶梯 **Level 1**：已经知道哪些约束该进 `openspec/config.yaml` 后，本章专注解决一个最现实的问题——**怎么把 `config.yaml` 从“写了等于没写”的空口号，写成真正能改变 agent 判断的高杠杆强配置？**（适用 openspec 2.4.2）
 
-> **边界与权威外链**：10 个顶层字段的完整解析器宽严差异、边界值与逐字段参考卡统一维护在 [`_faq_on_digested/13` · `config.yaml` 顶级字段全览](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；检查点钩子 `lifecycle:` 专章见 [22 · 工作流钩子与扩展注入](22-定制-工作流钩子与扩展注入.md)；对象归位边界见 [20](20-定制-架构边界与约束归位.md)。
+> **章节分工**：10 个顶层字段的职责总览与对象归位见 [20 · 架构边界与约束归位](20-定制-架构边界与约束归位.md)；检查点钩子 `lifecycle:` 专章见 [22 · 工作流钩子与扩展注入](22-定制-工作流钩子与扩展注入.md)；多仓 `store`/`references`/`presets` 见 [32 · 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md)（解析器校验以 `src/core/project-config.ts` 为准）。
 
 ---
 
@@ -22,19 +22,19 @@ CLI 优先读取 `openspec/config.yaml`（覆盖同目录 `.yml`）。大多数�
 
 | 消费者阶段 | 自动拿到什么 | 极易误解的边界 |
 |---|---|---|
-| **Explore** | 直读生效 root 的 `context` 与 `rules`；确认新建时调 `instructions create` | 没有 `operations.explore` |
-| **Create**（`instructions create`） | `context` + `root` + `change.create.*` `lifecycle` / `lifecycleError` | **无 `operationGuidance`，无 `references`** |
-| **Artifact 生成**（`proposal`/`specs`/`design`/`tasks`） | `context` + **仅同名 artifact** 的 `rules` + 上游依赖 + 跨仓 `references` 摘要 | 不会收到 `operations` 或 `lifecycle`；`rules` 必须为对象而非数组/纯文本 |
-| **Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `change.apply.*` `lifecycle` / `lifecycleError` + `contextFiles` + `references` 摘要 | **不会收到 `rules.tasks`**；`/openspec-verify-change` 复用本接口作为第 5 类只读消费端，显式忽略 `lifecycle` 与 `lifecycleError` |
-| **Archive**（`instructions archive`） | `changeName` + 可选 `preset` + `context` + `operations.archive.guidance` + `root` + `change.archive.*` `lifecycle` / `lifecycleError` | **无 `references`、无 tasks/delta**（内联 `sync-specs` 时再单独拉取 `rules.specs`） |
+| **① Create**（`instructions create`） | 可选 `preset` + `context` + `root` + `change.create.*` `lifecycle` / `lifecycleError` | **无 `operationGuidance`，无 `references`** |
+| **② Artifact 生成**（`proposal`/`specs`/`design`/`tasks`） | `context` + **仅同名 artifact** 的 `rules` + 上游依赖 + 跨仓 `references` 摘要 | 不会收到 `operations` 或 `lifecycle`；`rules` 必须为对象而非数组/纯文本 |
+| **③ Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `change.apply.*` `lifecycle` / `lifecycleError` + `contextFiles` + `references` 摘要 | **不会收到 `rules.tasks`**；单任务重跑与 `blocked` 状态忽略 `lifecycle` |
+| **④ Archive**（`instructions archive`） | `changeName` + 可选 `preset` + `context` + `operations.archive.guidance` + `root` + `change.archive.*` `lifecycle` / `lifecycleError` | **无 `references`、无 tasks/delta**（内联 `sync-specs` 时再单独拉取 `rules.specs`） |
+| **⑤ Verify**（`/openspec-verify-change`） | 复用 `instructions apply` 的上下文、任务与路径 | 纯只读核验消费端，**显式忽略 `lifecycle` 与 `lifecycleError`** |
 
-> **语法损坏 CI 硬拦截**：普通命令遇到坏 YAML 仅告警跳过，但 **`openspec validate` 会直接以退出码 `1` 硬失败**（`unreadable_config` / `unparseable_config`），防止配置损坏导致全部规则在 CI 静默失效。
+> **另注（Explore 与语法门禁）**：`/openspec-explore` 直接从磁盘只读当前 root 的 `openspec/config.yaml`（消费 `context` 与 `rules`，**没有 `operations.explore`，也不会读取已 link `presets:` 里的 `context`/`rules`**，且严禁编辑配置）；确认新建 change 时才调 `instructions create`。普通命令遇到坏 YAML 仅告警跳过，但 **`openspec validate` 会直接以退出码 `1` 硬失败**（`unreadable_config` / `unparseable_config`），防止配置损坏导致全部规则在 CI 静默失效。
 
 ---
 
 ## 二、`context` 怎么写：高信号背景 + 多语言 SSOT
 
-`context` 注入所有 artifact 与 `create`/`apply`/`archive` 指令，硬上限 **50 KB（超限整段丢弃而非截断）**。只装**读代码推断不出的长期约束**——领域定位、质量优先级、兼容/审计红线与输出语言；**绝不要抄录 agent 读 `package.json` 就能推导的常规技术栈清单，也不要把几十份 main specs 抄成第二目录**（薄导航放 `openspec/specs/README.md`）。
+`context` 注入所有 artifact 与 `create`/`apply`/`archive` 指令，硬上限 **50 KB（按 UTF-8 字节计，中文约 1.7 万字；超限整段丢弃而非截断；与 `presets` 拼接时双方各自校验、拼接后无联合 50 KB 上限）**。只装**读代码推断不出的长期约束**——领域定位、质量优先级、兼容/审计红线与输出语言；**绝不要抄录 agent 读 `package.json` 就能推导的常规技术栈清单，也不要把几十份 main specs 抄成第二目录**（薄导航放 `openspec/specs/README.md`）。
 
 ```yaml
 # ❌ 弱 context：无任何判断锚点
@@ -174,8 +174,6 @@ operations:
 
 ### 按项目形态选轻重（五类重心速查）
 
-*(各类系统的完整可复制配置样例与真实项目审计见 [`_faq_on_digested/13/.../project-cases/`](../_faq_on_digested/13_how_to_design_maintain_config_yaml/README.md)。)*
-
 | 项目形态 | `context` 核心重点 | 最关键的 `rules` 落点 |
 |---|---|---|
 | **高审计业务平台（如 BuildFlow）** | 审批正确性、审计不可变、领域边界 | `rules.proposal`（权限/审计评估）+ `rules.tasks`（授权回归）+ `lifecycle:` |
@@ -195,7 +193,7 @@ operations:
 
 ---
 
-## 五、提示层 vs 钩子层分流与 6 步验证闭环
+## 五、提示层 vs 钩子层分流与 7 步验证闭环
 
 别把静态提示和检查点钩子写串：
 

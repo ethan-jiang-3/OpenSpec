@@ -112,11 +112,10 @@ Options:
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
 | `src/core/templates/workflows/apply-change.ts` | blocked/all_done、暂停条件、输出格式 |
 | `src/commands/workflow/instructions.ts` | blocked/all_done/ready 判定、missingArtifacts 语义 |
 | `src/core/change-status-policy.ts` | actionContext（repo-local）和 allowedEditRoots |
-| `_digested/internal-spec-driven/03-apply-实施执行.md` | apply gate 和 fluid workflow 解释 |

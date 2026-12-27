@@ -60,7 +60,7 @@
 
 ## 补 `schema`
 
-一行：默认就是 `spec-driven`，绝大多数项目不用动。只有当你 fork/建了自定义 schema 才需要改（那走 `openspec schema` 那条路，见 [`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md)）。
+一行：默认就是 `spec-driven`，绝大多数项目不用动。只有当你 fork/建了自定义 schema 才需要改（那走 `openspec schema` 那条路，详见 [`answer-guru.md`](answer-guru.md) 与 [`../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md`](../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md)）。
 
 ## 补 `context`（项目背景）
 
@@ -129,7 +129,7 @@ reactive 比 proactive 靠谱——因为它是真实使用反馈沉淀的，不
               ↑ 没对象、没约束方向，agent 本来就会做，白占每个 artifact 的 token。
 ```
 
-**按 artifact 角色给方向**（让 agent 知道每个 artifact 该约束什么，细节见 [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md)）：
+**按 artifact 角色给方向**（让 agent 知道每个 artifact 该约束什么，完整设计指南见 [`../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md`](../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md)）：
 
 | artifact | 该约束什么 | 强规则示例 |
 |---|---|---|

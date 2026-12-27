@@ -379,7 +379,7 @@ Claude 的 `/openspec-archive-change`（Codex 写作 `$openspec-archive-change`�
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
@@ -394,7 +394,6 @@ Claude 的 `/openspec-archive-change`（Codex 写作 `$openspec-archive-change`�
 | `src/cli/index.ts` | `archive [change-name]` command 和 flags |
 | `src/core/templates/workflows/archive-change.ts` | `/openspec-archive-change` 模板层行为 |
 | `src/core/templates/workflows/sync-specs.ts` | agent-driven sync 模板 |
-| [`../../_digested/internal-spec-driven/04-archive-归档合并.md`](../../_digested/internal-spec-driven/04-archive-归档合并.md) | archive validate/merge/move 机制消化 |
 | [`../06_apply-ready-to-archive-ready/answer.md`](../06_apply-ready-to-archive-ready/answer.md) | archive-ready 的前置状态 |
 
 <details>

@@ -49,7 +49,7 @@
   <rect x="52" y="458" width="596" height="92" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
   <text class="card-h" x="68" y="482" fill="#14532d">④ lifecycle: 与 presets: 严格 fail-closed 解析（只验配置）</text>
   <text class="body" x="68" y="506">· 独立校验钩子名、preset 源/SHA 及指针仓禁写约束，绝不静默跳过</text>
-  <text class="muted" x="68" y="530">· validate --all / lifecycle actions / preset 解析出错直接阻断退出 1</text>
+  <text class="muted" x="68" y="530">· validate --all / preset 解析出错退出 1（lifecycle actions 仅 preset 错仍退出 0）</text>
 
   <!-- Hard Item 5 -->
   <rect x="52" y="562" width="596" height="92" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3"/>

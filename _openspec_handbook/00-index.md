@@ -22,47 +22,18 @@
 4. **单仓团队到多仓规模化**：`1 change = 1 分支` + capability path 并行边界 → DevOps/CI 门禁 → `store` / `presets` / `dedicated checkout` 多仓协作。
 5. **硬软治理边界与防漂移**：代码判定的硬门控（Hard）与 prompt 软引导（Soft）泾渭分明，三级按需过滤读避免上下文膨胀。
 
-> **全仓三层资料分工**：本目录 **`_openspec_handbook/`** 是体系化工程教程（20 篇、22 张图）；遇单点难题、10 字段全量参考或 27 问多仓排坑直达 [`_faq_on_digested/README.md`](../_faq_on_digested/README.md)（19 个深度专题、43 张图）；逐模块啃 TypeScript 源码去 [`_digested/README.md`](../_digested/README.md)。
-
 ---
 
 ## 二、按角色与目标选阅读路线（6 条）
 
-### 路线 1：今天就要在 Claude Code / Codex / DSH 里用起来
-```mermaid
-graph LR
-    A[01 上手与控制环] --> B[02 三工具落地] --> C[03 核心模型] --> D[10 棕地实战]
-```
-
-### 路线 2：从头系统吃透 OpenSpec 方法论与日常实战
-```mermaid
-graph LR
-    A[01–04 第一部<br/>起步与心智模型] --> B[10–12 第二部<br/>棕地 / 绿地 / 变道修订]
-```
-
-### 路线 3：想把团队规约、钩子或自定义流程配强
-```mermaid
-graph LR
-    A[20 架构边界] --> B[21 config写作] --> C[22 钩子与宿主Hooks] --> D[23 自定义Schema]
-```
-
-### 路线 4：带团队落地 Git 协作、DevOps 与 CI 硬门禁
-```mermaid
-graph LR
-    A[02 三工具落地] --> B[30 团队Git协作] --> C[31 DevOps与CI] --> D[33 治理与防漂移]
-```
-
-### 路线 5：跨仓库共享规划、分发配置或并发 Worktree
-```mermaid
-graph LR
-    A[20 架构边界] --> B[22 钩子 / 23 Schema] --> C[32 多仓: Store / Presets / Checkout]
-```
-
-### 路线 6：深挖机器协议与硬软治理底线
-```mermaid
-graph LR
-    A[03 核心模型] --> B[20 架构边界] --> C[33 治理与防漂移] --> D[90 机器协议]
-```
+| # | 你的目标 | 推荐阅读路径（点击直达） |
+|---|---|---|
+| **路线 1** | 今天就要在 Claude Code / Codex / DSH 里用起来 | [01 上手与控制环](01-起步-控制环思维与快速上手.md) → [02 三工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md) → [03 核心模型](03-起步-核心模型-三层事实-dag-与-delta-spec.md) → [10 棕地实战](10-实战-棕地主线-从探索到归档全周期.md) |
+| **路线 2** | 从头系统吃透方法论与核心实战 | [01](01-起步-控制环思维与快速上手.md) → [02](02-起步-claude-code-codex-与-dsh-多工具落地.md) → [03](03-起步-核心模型-三层事实-dag-与-delta-spec.md) → [04](04-起步-设计思想-brownfield-actions-与短反馈环.md) → [10](10-实战-棕地主线-从探索到归档全周期.md) → [11](11-实战-绿地设计-从零切分系统与首版基线.md) → [12](12-实战-变道修订-修改-artifacts-与在途收敛.md) |
+| **路线 3** | 把团队规约、钩子或自定义流程配强 | [20 架构边界](20-定制-架构边界与约束归位.md) → [21 `config.yaml` 写作](21-定制-config-yaml-高杠杆写作指南.md) → [22 钩子与宿主 Hooks](22-定制-工作流钩子与扩展注入.md) → [23 自定义 Schema](23-定制-自定义-schema-改造工作流骨架.md) |
+| **路线 4** | 带团队落地 Git 协作、DevOps 与 CI 硬门禁 | [02 三工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md) → [30 团队 Git 协作](30-规模化-团队协作与-git-工作流.md) → [31 DevOps 与 CI](31-规模化-devops-发布验证与-ci-门禁.md) → [33 治理与防漂移](33-治理-硬软能力边界与长期防漂移.md) |
+| **路线 5** | 跨仓库共享规划、分发配置或并发 Worktree | [20 架构边界](20-定制-架构边界与约束归位.md) → [22 钩子](22-定制-工作流钩子与扩展注入.md) / [23 Schema](23-定制-自定义-schema-改造工作流骨架.md) → [32 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md) |
+| **路线 6** | 深挖机器协议与硬软治理底线 | [03 核心模型](03-起步-核心模型-三层事实-dag-与-delta-spec.md) → [20 架构边界](20-定制-架构边界与约束归位.md) → [33 治理与防漂移](33-治理-硬软能力边界与长期防漂移.md) → [90 机器协议](90-附录-给机器看的-agent-协议.md) |
 
 ---
 
@@ -116,7 +87,7 @@ graph LR
 
 | 图解文件 | 宿主章节 | 覆盖主题 |
 |---|---|---|
-| [`01-workflow-and-router.svg`](figures/01-workflow-and-router.svg) | [01](01-起步-控制环思维与快速上手.md) | `/openspec` 统一路由、四动词与三目录真相源 |
+| [`01-workflow-and-router.svg`](figures/01-workflow-and-router.svg) | [01](01-起步-控制环思维与快速上手.md) | `/openspec` 统一路由、四动词与三类事实源 |
 | [`02-three-agents-delivery.svg`](figures/02-three-agents-delivery.svg) | [02](02-起步-claude-code-codex-与-dsh-多工具落地.md) | Claude Code、Codex 与 DSH 双作用域投递拓扑与四方钩子分工 |
 | [`03-three-layer-model.svg`](figures/03-three-layer-model.svg) | [03](03-起步-核心模型-三层事实-dag-与-delta-spec.md) | 三层纯文本事实模型与归档收敛路径 |
 | [`04-sdlc-to-openspec-loop.svg`](figures/04-sdlc-to-openspec-loop.svg) | [04](04-起步-设计思想-brownfield-actions-与短反馈环.md) | 三代 SDLC 演进到四动词短反馈环与完成新定义 |
@@ -137,13 +108,13 @@ graph LR
 | [`32-store-two-patterns.svg`](figures/32-store-two-patterns.svg) | [32](32-规模化-多仓协作-store-presets-与并行-checkout.md) | Store 双模式协同与诊断边界 |
 | [`33-hard-vs-soft-governance.svg`](figures/33-hard-vs-soft-governance.svg) | [33](33-治理-硬软能力边界与长期防漂移.md) | 硬能力与软能力治理边界全景 |
 | [`90-agent-protocol-loop.svg`](figures/90-agent-protocol-loop.svg) | [90](90-附录-给机器看的-agent-协议.md) | 机器协议运行时闭环 |
-| [`99-faq-router-map.svg`](figures/99-faq-router-map.svg) | [99](99-FAQ-常见问题与升级迁移.md) | 45 问六区速查地图与 `_faq_on_digested/` 深度专题路由 |
+| [`99-faq-router-map.svg`](figures/99-faq-router-map.svg) | [99](99-FAQ-常见问题与升级迁移.md) | 45 问六区速查地图与五部曲章节回跳 |
 
 ---
 
 ## 内容宪章（写作规范）
 
-1. **一处教透（Teach Once）**：每个核心机制只由一个权威章承担教学，其余章节只链不复抄；全量 10 字段解析规格、27 问多仓踩坑等百科参考统一 SSOT 外链至 `_faq_on_digested/`。
+1. **一处教透（Teach Once）与目录独立**：每个核心机制只由一个权威章承担教学，其余章节只链不复抄；本手册保持完全自洽独立，只链接本目录章节或仓库源码/命令，不跨目录依赖其他消化资料集。
 2. **五部曲编号区间**：导读 `00` · 起步与模型 `01–09` · 核心实战 `10–19` · 渐进定制 `20–29` · 规模化与治理 `30–39` · 参考与速查 `90–99`。
 3. **章节通用脚手架**：H1 下首行必有 `>` 定位句；前 1–2 节给出加粗主轴句；统一以 `## 压缩结论` 收尾，普通正文章不设 `## 下一步` 跳转（导航集中在 `README.md` 与 `00-index.md`）。
 4. **术语与样例统一**：OpenSpec 核心术语保持英文原词（`spec`/`specs`、`change`、`artifact`、`capability`、`requirement`、`scenario`、`delta spec`）；跨篇长案例统一使用建筑工程管理平台 **BuildFlow**；正文用现在时态，版本敏感页在定位句标明适用版本，不堆积历史 PR 编号。
@@ -161,4 +132,11 @@ graph LR
 | v1.6–v1.13 | 2026-08 – 10 | 1.8.0 – 1.14.3 | 引入 vendor-neutral `.agents/skills/`、standalone 安装、`validate --archived`、Hard vs Soft 治理轴与初代四层级重编号。 |
 | v1.14–v2.1 | 2026-10 – 12 | 1.15.0 – 2.4.0 | 对齐 OpenSpec 2.0 skills-only 投递、`global`/`project` 双作用域、`/openspec` 统一路由、`lifecycle:` 工作流钩子、`presets:` 与 `dedicated checkout`；建立 13 张架构 SVG 体系与现在时态正文规范。 |
 | v2.2 | 2026-12 | 2.4.2 | 全册对齐 v2.4.1/v2.4.2（全局技能编辑保护、`skillsScope: project` 自动持久化、`project-config.md` 路由、Explore 瘦身、`skills@1.10.1`），新增旗舰工作流钩子专章并将 SVG 扩至 22 张。 |
-| **v3.0** | **2026-12** | **2.4.2** | **彻底走出 1.x 历史分桶的五部曲体系重构**：① 重排为「起步与心智模型（`01`–`04`）→ 核心实战（`10`–`12`）→ 渐进定制阶梯（`20`–`23`）→ 规模化与治理（`30`–`33`）→ 工程参考（`90`/`91`/`99`）」；② `01` 正面回答「Plan Mode 时代为什么还要 OpenSpec（控制环视角）」；③ 原第 50 章升级扩展为 **Claude Code + Codex + DSH 三工具落地指南** 并前移至 `02`（重绘 `02-three-agents-delivery.svg`），`22` 钩子章同步补齐 DSH `cordis.patch.yml` 与 `dsh-hooks-*` 桥接；④ 合并原 `10`/`11`/`20` 消除 4 次重复哲学，合并原 `52`+`11后` 为 `12`（变道修订与在途收敛），`10` 补入「2 分钟 Plan Review」与归档前 `show --diff` / `verify` 双检，`21`（`config.yaml`）与 `31`（DevOps）瘦身去重；⑤ 从 `00-index.md` 剥离独立 [`91-附录-核心术语与命令技能速查.md`](91-附录-核心术语与命令技能速查.md)，将 1.x `/opsx:*` 历史彻底隔离进 `99-FAQ`。 |
+| **v3.0** | **2026-12** | **2.4.2** | 走出 1.x 历史分桶的五部曲体系重构（详见下方要点）。 |
+
+### v3.0 重构要点
+
+- **五部曲重排**：重构为「起步与心智模型（`01`–`04`）→ 核心实战（`10`–`12`）→ 渐进定制阶梯（`20`–`23`）→ 规模化与治理（`30`–`33`）→ 工程参考（`90`/`91`/`99`）」。
+- **正面回应 Plan Mode 与三工具落地**：`01` 以控制环视角正面回答 Plan Mode 时代为何仍需 OpenSpec；原第 50 章扩展为 **Claude Code + Codex + DSH 三工具落地指南**并前移至 `02`（重绘 `02-three-agents-delivery.svg`），`22` 同步补齐 DSH `cordis.patch.yml` 与 `dsh-hooks-*` 桥接。
+- **合并去重与补强实战**：合并旧版重复哲学篇、合并变道修订与在途收敛为 `12`，`10` 补入「2 分钟 Plan Review」与归档前 `show --diff` / `verify` 双检，`21` 与 `31` 瘦身去重。
+- **纯速查与历史隔离**：剥离独立 [`91-附录-核心术语与命令技能速查.md`](91-附录-核心术语与命令技能速查.md)，将 1.x `/opsx:*` 迁移彻底隔离进 `99-FAQ`。

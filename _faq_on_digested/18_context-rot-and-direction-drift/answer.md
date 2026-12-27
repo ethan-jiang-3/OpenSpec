@@ -2,7 +2,7 @@
 
 [问题与背景 →](question.md)
 
-> 源码锚点以 [`_digested/README.md`](../../_digested/README.md) 的「当前源码基线」为准；当前工作树的 `src/`、`bin/`、`openspec/` 与该基线 tag **逐字节一致**（复跑命令见 [05 · 可复跑验证](05-verification.md) §5.1）。
+> 源码锚点以 [`../README.md`](../README.md) 的「当前源码基线」为准；当前工作树的 `src/`、`bin/`、`openspec/` 与该基线 tag **逐字节一致**（复跑命令见 [05 · 可复跑验证](05-verification.md) §5.1）。
 > 命令输出、字节数、通过/失败数均为实测；复跑命令见 [05 · 可复跑验证](05-verification.md)。
 
 ---

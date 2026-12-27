@@ -6,7 +6,7 @@
 
 ## 为什么会想到这个
 
-阅读 `_digested/schema/` 系列时，有一个越来越强烈的感受：OpenSpec 的 artifact 管线在概念上非常通用 —— 定义 artifact → 声明依赖 → CLI 解释状态 → agent 按序生成 —— 但它从命名到默认 schema（spec-driven）都带着浓重的"代码实现"气味。自然会追问：换个 schema，能不能管别的事？
+研读 OpenSpec 的 schema 系统源码（`src/core/artifact-graph/`）时，有一个越来越强烈的感受：OpenSpec 的 artifact 管线在概念上非常通用 —— 定义 artifact → 声明依赖 → CLI 解释状态 → agent 按序生成 —— 但它从命名到默认 schema（spec-driven）都带着浓重的"代码实现"气味。自然会追问：换个 schema，能不能管别的事？
 
 这个追问不是假设性问题。如果 schema 系统真的通用，它应该不需要修改 TypeScript 源码就能定义完全不同形状的工作流。article-driven schema 就是这个假设的概念验证。
 
@@ -72,7 +72,7 @@ article-driven 仍把 artifact id 叫 `tasks`、文件名写 `tasks.md`，理由
 
 ## 这验证了什么
 
-从 `_digested/` 对 OpenSpec 整体架构的解读来看，article-driven schema 验证了几个关键设计假设：
+从 OpenSpec 的整体分层架构来看，article-driven schema 验证了几个关键设计假设：
 
 - **schema 作为 artifact DAG 的通用性**：`spec-driven` 只是内置实例，不是唯一可能的形状。artifact 的 id、依赖、输出、instruction 全部由 YAML 定义，换一套定义就是另一套工作流。
 - **模板作为输出骨架的独立性**：templates 里的 Markdown 从"proposal / design / specs"换成"brief / outline / draft"，CLI 照常渲染。模板只解决"输出长什么样"，不参与工作流语义。

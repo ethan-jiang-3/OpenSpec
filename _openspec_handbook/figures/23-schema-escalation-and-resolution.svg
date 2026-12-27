@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="780" viewBox="0 0 1360 780" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec 自定义 Schema 四级递进阶梯与三层解析优先级</title>
-  <desc id="desc">上半部分展示 OpenSpec 自定义工作流的四级递进选型阶梯：Level 1 不动 schema（通过 config.yaml 的 context、rules、operations、lifecycle 含 custom.* 满足绝大多数需求）；Level 2 使用 openspec schema fork spec-driven 微调默认模板与指令；Level 3 增删 artifact 与改写 DAG（移除 specs/ 节点自动触发 skip_specs: true，如需 delta 同步回主 specs/ 必须保留 id: specs）；Level 4 使用 openspec schema init 手工定制专有领域流（配合 apply.tracks 与 custom.*）。下半部分展示三层 Schema 同名解析优先级（Tier 1 project &gt; Tier 2 user &gt; Tier 3 package 内置 spec-driven）及 schema which / schema validate 排查校验命令。</desc>
+  <title id="title">OpenSpec 自定义 Schema 四档升级路径与三层解析优先级</title>
+  <desc id="desc">上半部分展示 OpenSpec 自定义工作流的四档升级路径：档位 1 不动 schema（通过 config.yaml 的 context、rules、operations、lifecycle 含 custom.* 满足绝大多数需求）；档位 2 使用 openspec schema fork spec-driven 微调默认模板与指令；档位 3 增删 artifact 与改写 DAG（移除 specs/ 节点自动触发 skip_specs: true，如需 delta 同步回主 specs/ 必须保留 id: specs）；档位 4 使用 openspec schema init 手工定制专有领域流（配合 apply.tracks 与 custom.*）。下半部分展示三层 Schema 同名解析优先级（Tier 1 project &gt; Tier 2 user &gt; Tier 3 package 内置 spec-driven）及 schema which / schema validate 排查校验命令。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -33,17 +33,17 @@
   <rect class="bg" x="1" y="1" width="1358" height="778" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">自定义 Schema 四级递进选型阶梯 · 三层解析优先级</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">自定义 Schema 四档升级路径 · 三层解析优先级</text>
   <text class="sub" x="680" y="64" text-anchor="middle">优先用 config.yaml 解决约定，确有结构差异再升级；本地按 project &gt; user &gt; package 解析，跨仓复用走 presets</text>
 
   <!-- ==================== TOP BAND: 4-LEVEL ESCALATION ==================== -->
   <rect class="panel" x="32" y="84" width="1296" height="368" rx="14"/>
-  <text class="band-h" x="52" y="114">Part 1 · 四级递进选型阶梯（Level 1 → Level 4 · 成本与维护面逐级递增）</text>
+  <text class="band-h" x="52" y="114">Part 1 · 四档升级路径（档位 1 → 档位 4 · 成本与维护面逐档递增）</text>
 
-  <!-- Level 1 -->
+  <!-- Tier 1 -->
   <rect x="52" y="132" width="292" height="300" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
   <rect x="52" y="132" width="292" height="38" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text class="card-h" x="68" y="156" fill="#14532d">Level 1 · 不动 schema</text>
+  <text class="card-h" x="68" y="156" fill="#14532d">档位 1 · 不动 schema</text>
   <rect x="252" y="140" width="80" height="22" rx="11" fill="#16a34a"/>
   <text class="badge-t" x="292" y="155" text-anchor="middle" fill="#ffffff">首选默认</text>
 
@@ -66,7 +66,7 @@
   <!-- Level 2 -->
   <rect x="370" y="132" width="292" height="300" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <rect x="370" y="132" width="292" height="38" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text class="card-h" x="386" y="156" fill="#1e40af">Level 2 · Fork 微调模板</text>
+  <text class="card-h" x="386" y="156" fill="#1e40af">档位 2 · Fork 微调模板</text>
   <rect x="570" y="140" width="80" height="22" rx="11" fill="#2563eb"/>
   <text class="badge-t" x="610" y="155" text-anchor="middle" fill="#ffffff">轻量定制</text>
 
@@ -89,7 +89,7 @@
   <!-- Level 3 -->
   <rect x="688" y="132" width="292" height="300" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
   <rect x="688" y="132" width="292" height="38" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-  <text class="card-h" x="704" y="156" fill="#4c1d95">Level 3 · 裁剪 DAG 拓扑</text>
+  <text class="card-h" x="704" y="156" fill="#4c1d95">档位 3 · 裁剪 DAG 拓扑</text>
   <rect x="888" y="140" width="80" height="22" rx="11" fill="#7c3aed"/>
   <text class="badge-t" x="928" y="155" text-anchor="middle" fill="#ffffff">结构调整</text>
 
@@ -112,7 +112,7 @@
   <!-- Level 4 -->
   <rect x="1006" y="132" width="302" height="300" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
   <rect x="1006" y="132" width="302" height="38" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
-  <text class="card-h" x="1022" y="156" fill="#9a3412">Level 4 · 全新领域工作流</text>
+  <text class="card-h" x="1022" y="156" fill="#9a3412">档位 4 · 全新领域工作流</text>
   <rect x="1216" y="140" width="80" height="22" rx="11" fill="#ea580c"/>
   <text class="badge-t" x="1256" y="155" text-anchor="middle" fill="#ffffff">完全自建</text>
 

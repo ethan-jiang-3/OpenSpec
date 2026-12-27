@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="720" viewBox="0 0 1360 720" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="730" viewBox="0 0 1360 730" role="img" aria-labelledby="title desc">
   <title id="title">Delta Spec 归档合并前后对照：ADDED / MODIFIED / REMOVED 更新主 Spec 机制</title>
   <desc id="desc">以 BuildFlow 的 task-tracking capability 为例，三列对比归档前主 spec（含 Task List Visibility、Task Filtering、Legacy Task PDF Export）、本次 change 的 delta spec（ADDED Filtered Task CSV Export、MODIFIED 整块替换 Task List Visibility 并完整保留原有 scenario、REMOVED 精确匹配下线 Legacy Task PDF Export），以及归档合并后的新主 spec（保留未触及的 Task Filtering、更新 Task List Visibility、合入 CSV 导出并移除旧 PDF 导出），底部列出三条核心合并安全规则。</desc>
   <style>
@@ -22,115 +22,115 @@
     </marker>
   </defs>
 
-  <rect class="bg" x="1" y="1" width="1358" height="718" rx="16"/>
+  <rect class="bg" x="1" y="1" width="1358" height="728" rx="16"/>
 
   <!-- Header -->
   <text class="h1" x="680" y="38" text-anchor="middle">Delta Spec 归档合并前后对照：ADDED · MODIFIED · REMOVED</text>
   <text class="sub" x="680" y="64" text-anchor="middle">以 BuildFlow task-tracking 为例：只描述本次增量，归档时按精确 requirement 名安全收敛回正式主 spec</text>
 
   <!-- ==================== COL 1: BEFORE MAIN SPEC ==================== -->
-  <rect x="32" y="88" width="384" height="516" rx="14" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
-  <rect x="32" y="88" width="384" height="44" rx="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
-  <text class="col-h" x="50" y="110" fill="#0f172a">① 归档前：主 Spec 基线</text>
-  <text class="mono" x="50" y="126" fill="#475569">openspec/specs/task-tracking/spec.md</text>
+  <rect x="32" y="88" width="384" height="524" rx="14" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <rect x="32" y="88" width="384" height="52" rx="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text class="col-h" x="50" y="112" fill="#0f172a">① 归档前：主 Spec 基线</text>
+  <text class="mono" x="50" y="131" fill="#475569">openspec/specs/task-tracking/spec.md</text>
 
-  <rect x="48" y="148" width="352" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
-  <text class="mono-h" x="62" y="170" fill="#334155">## Purpose</text>
-  <text class="muted" x="62" y="192">Tracks construction tasks across BuildFlow...</text>
+  <rect x="48" y="156" width="352" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text class="mono-h" x="62" y="178" fill="#334155">## Purpose</text>
+  <text class="muted" x="62" y="200">Tracks construction tasks across BuildFlow...</text>
 
-  <rect x="48" y="218" width="352" height="110" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
-  <text class="mono-h" x="62" y="240" fill="#1e40af">Req 1: Task List Visibility</text>
-  <text class="body" x="62" y="264">允许授权项目人员查看施工任务列表。</text>
-  <text class="muted" x="62" y="288">Scenario: Staff user opens task list</text>
-  <text class="muted" x="62" y="308">（当前仅展示列表，无导出入口）</text>
+  <rect x="48" y="226" width="352" height="110" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text class="mono-h" x="62" y="248" fill="#1e40af">Req 1: Task List Visibility</text>
+  <text class="body" x="62" y="272">允许授权项目人员查看施工任务列表。</text>
+  <text class="muted" x="62" y="296">Scenario: Staff user opens task list</text>
+  <text class="muted" x="62" y="316">（当前仅展示列表，无导出入口）</text>
 
-  <rect x="48" y="340" width="352" height="106" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
-  <text class="mono-h" x="62" y="362" fill="#334155">Req 2: Task Filtering</text>
-  <text class="body" x="62" y="386">允许按日期范围与状态筛选施工任务。</text>
-  <text class="muted" x="62" y="410">Scenario: Filter tasks by status</text>
-  <text class="muted" x="62" y="430">（本次未触及，保持不动）</text>
+  <rect x="48" y="348" width="352" height="106" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text class="mono-h" x="62" y="370" fill="#334155">Req 2: Task Filtering</text>
+  <text class="body" x="62" y="394">允许按日期范围与状态筛选施工任务。</text>
+  <text class="muted" x="62" y="418">Scenario: Filter tasks by status</text>
+  <text class="muted" x="62" y="438">（本次未触及，保持不动）</text>
 
-  <rect x="48" y="458" width="352" height="126" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
-  <text class="mono-h" x="62" y="480" fill="#991b1b">Req 3: Legacy Task PDF Export</text>
-  <text class="body" x="62" y="504">允许下载当前页的静态 PDF 截图。</text>
-  <text class="muted" x="62" y="528">Scenario: Export current page as PDF</text>
-  <text class="muted" x="62" y="552" fill="#991b1b">（只导首页且几乎无人使用，待下线）</text>
+  <rect x="48" y="466" width="352" height="126" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text class="mono-h" x="62" y="488" fill="#991b1b">Req 3: Legacy Task PDF Export</text>
+  <text class="body" x="62" y="512">允许下载当前页的静态 PDF 截图。</text>
+  <text class="muted" x="62" y="536">Scenario: Export current page as PDF</text>
+  <text class="muted" x="62" y="560" fill="#991b1b">（只导首页且几乎无人使用，待下线）</text>
 
   <!-- Plus symbol between Col 1 and Col 2 -->
-  <circle cx="446" cy="346" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text class="h1" x="446" y="353" text-anchor="middle" fill="#1e40af">+</text>
+  <circle cx="446" cy="350" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="h1" x="446" y="357" text-anchor="middle" fill="#1e40af">+</text>
 
   <!-- ==================== COL 2: DELTA SPEC ==================== -->
-  <rect x="476" y="88" width="408" height="516" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-  <rect x="476" y="88" width="408" height="44" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text class="col-h" x="494" y="110" fill="#1e40af">② 本次增量：Delta Spec</text>
-  <text class="mono" x="494" y="126" fill="#1d4ed8">changes/add-task-csv-export/specs/.../spec.md</text>
+  <rect x="476" y="88" width="408" height="524" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="476" y="88" width="408" height="52" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text class="col-h" x="494" y="112" fill="#1e40af">② 本次增量：Delta Spec</text>
+  <text class="mono" x="494" y="131" fill="#1d4ed8">changes/add-task-csv-export/specs/.../spec.md</text>
 
-  <rect x="492" y="148" width="376" height="44" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
-  <text class="muted" x="506" y="175">修改已有 capability 时不写 ## Purpose（写了会忽略）</text>
+  <rect x="492" y="156" width="376" height="44" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text class="muted" x="506" y="183">修改已有 capability 勿写 ## Purpose（告警且不覆写）</text>
 
   <!-- ADDED -->
-  <rect x="492" y="204" width="376" height="122" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
-  <rect x="504" y="214" width="166" height="22" rx="6" fill="#16a34a"/>
-  <text class="badge-t" x="587" y="229" text-anchor="middle" fill="#ffffff">## ADDED Requirements</text>
-  <text class="mono-h" x="504" y="256" fill="#14532d">Filtered Task CSV Export</text>
-  <text class="body" x="504" y="278">· 新增全量筛选结果 CSV 导出合同</text>
-  <text class="muted" x="504" y="300">· 附 2 条 WHEN/THEN 验收 Scenarios</text>
-  <text class="muted" x="504" y="317">→ 归档后直接追加进主 spec</text>
+  <rect x="492" y="212" width="376" height="122" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <rect x="504" y="222" width="166" height="22" rx="6" fill="#16a34a"/>
+  <text class="badge-t" x="587" y="237" text-anchor="middle" fill="#ffffff">## ADDED Requirements</text>
+  <text class="mono-h" x="504" y="264" fill="#14532d">Filtered Task CSV Export</text>
+  <text class="body" x="504" y="286">· 新增全量筛选结果 CSV 导出合同</text>
+  <text class="muted" x="504" y="308">· 附 2 条 WHEN/THEN 验收 Scenarios</text>
+  <text class="muted" x="504" y="325">→ 归档后直接追加进主 spec</text>
 
   <!-- MODIFIED -->
-  <rect x="492" y="338" width="376" height="122" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-  <rect x="504" y="348" width="194" height="22" rx="6" fill="#2563eb"/>
-  <text class="badge-t" x="601" y="363" text-anchor="middle" fill="#ffffff">## MODIFIED Requirements</text>
-  <text class="mono-h" x="504" y="390" fill="#1e40af">Task List Visibility（整块替换）</text>
-  <text class="body" x="504" y="412">· 必须完整抄入原有 Scenario + 新 AND</text>
-  <text class="muted" x="504" y="434">· 漏抄旧 Scenario 将触发 scenario-loss</text>
-  <text class="muted" x="514" y="451">硬错误，validate 与 archive 双重拦截</text>
+  <rect x="492" y="346" width="376" height="122" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <rect x="504" y="356" width="194" height="22" rx="6" fill="#2563eb"/>
+  <text class="badge-t" x="601" y="371" text-anchor="middle" fill="#ffffff">## MODIFIED Requirements</text>
+  <text class="mono-h" x="504" y="398" fill="#1e40af">Task List Visibility（整块替换）</text>
+  <text class="body" x="504" y="420">· 必须完整抄入原有 Scenario + 新 AND</text>
+  <text class="muted" x="504" y="442">· 漏抄旧 Scenario 将触发 scenario-loss</text>
+  <text class="muted" x="514" y="459">硬错误，validate 与 archive 双重拦截</text>
 
   <!-- REMOVED -->
-  <rect x="492" y="472" width="376" height="116" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
-  <rect x="504" y="482" width="188" height="22" rx="6" fill="#dc2626"/>
-  <text class="badge-t" x="598" y="497" text-anchor="middle" fill="#ffffff">## REMOVED Requirements</text>
-  <text class="mono-h" x="504" y="524" fill="#991b1b">Legacy Task PDF Export</text>
-  <text class="body" x="504" y="546">· 名称须与主 spec 精确一致（区分大小写）</text>
-  <text class="muted" x="504" y="568">· 必填 **Reason** 与 **Migration** 说明</text>
+  <rect x="492" y="480" width="376" height="116" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <rect x="504" y="490" width="188" height="22" rx="6" fill="#dc2626"/>
+  <text class="badge-t" x="598" y="505" text-anchor="middle" fill="#ffffff">## REMOVED Requirements</text>
+  <text class="mono-h" x="504" y="532" fill="#991b1b">Legacy Task PDF Export</text>
+  <text class="body" x="504" y="554">· 名称须与主 spec 精确一致（区分大小写）</text>
+  <text class="muted" x="504" y="576">· 必填 **Reason** 与 **Migration** 说明</text>
 
   <!-- Arrow from Col 2 to Col 3 -->
-  <line x1="884" y1="346" x2="942" y2="346" stroke="#16a34a" stroke-width="2.8" marker-end="url(#arr-green)"/>
-  <text class="edge-t" x="913" y="334" text-anchor="middle" fill="#15803d">sync</text>
+  <line x1="884" y1="350" x2="942" y2="350" stroke="#16a34a" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <text class="edge-t" x="913" y="338" text-anchor="middle" fill="#15803d">sync</text>
 
   <!-- ==================== COL 3: AFTER MAIN SPEC ==================== -->
-  <rect x="944" y="88" width="384" height="516" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-  <rect x="944" y="88" width="384" height="44" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text class="col-h" x="962" y="110" fill="#14532d">③ 归档后：新主 Spec 基线</text>
-  <text class="mono" x="962" y="126" fill="#15803d">openspec/specs/task-tracking/spec.md</text>
+  <rect x="944" y="88" width="384" height="524" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="944" y="88" width="384" height="52" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text class="col-h" x="962" y="112" fill="#14532d">③ 归档后：新主 Spec 基线</text>
+  <text class="mono" x="962" y="131" fill="#15803d">openspec/specs/task-tracking/spec.md</text>
 
-  <rect x="960" y="148" width="352" height="50" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.3"/>
-  <text class="mono-h" x="974" y="170" fill="#334155">## Purpose（原样保留）</text>
-  <text class="muted" x="974" y="189">Tracks construction tasks across BuildFlow...</text>
+  <rect x="960" y="156" width="352" height="50" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.3"/>
+  <text class="mono-h" x="974" y="178" fill="#334155">## Purpose（原样保留）</text>
+  <text class="muted" x="974" y="197">Tracks construction tasks across BuildFlow...</text>
 
-  <rect x="960" y="208" width="352" height="92" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-  <text class="mono-h" x="974" y="230" fill="#1e40af">Req 1: Task List Visibility [已更新]</text>
-  <text class="body" x="974" y="252">查看任务列表 + 授权用户可见 CSV 导出入口</text>
-  <text class="muted" x="974" y="274">✓ 原有 Scenario 完整保留并追加 AND 断言</text>
+  <rect x="960" y="216" width="352" height="92" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="mono-h" x="974" y="238" fill="#1e40af">Req 1: Task List Visibility [已更新]</text>
+  <text class="body" x="974" y="260">查看任务列表 + 授权用户可见 CSV 导出入口</text>
+  <text class="muted" x="974" y="282">✓ 原有 Scenario 完整保留并追加 AND 断言</text>
 
-  <rect x="960" y="310" width="352" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-  <text class="mono-h" x="974" y="332" fill="#334155">Req 2: Task Filtering [未触及保留]</text>
-  <text class="body" x="974" y="354">delta 未提及的既有需求，合并器原样保留</text>
-  <text class="muted" x="974" y="376">无需也不该在 delta 里重复抄写</text>
+  <rect x="960" y="318" width="352" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text class="mono-h" x="974" y="340" fill="#334155">Req 2: Task Filtering [未触及保留]</text>
+  <text class="body" x="974" y="362">delta 未提及的既有需求，合并器原样保留</text>
+  <text class="muted" x="974" y="384">无需也不该在 delta 里重复抄写</text>
 
-  <rect x="960" y="400" width="352" height="96" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
-  <text class="mono-h" x="974" y="422" fill="#14532d">Req 3: Filtered Task CSV Export [新增]</text>
-  <text class="body" x="974" y="444">全量筛选结果 CSV 导出 + 2 条验收场景</text>
-  <text class="muted" x="974" y="468">✓ 已正式合入系统基线，后续 change 可见</text>
+  <rect x="960" y="408" width="352" height="96" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text class="mono-h" x="974" y="430" fill="#14532d">Req 3: Filtered Task CSV Export [新增]</text>
+  <text class="body" x="974" y="452">全量筛选结果 CSV 导出 + 2 条验收场景</text>
+  <text class="muted" x="974" y="476">✓ 已正式合入系统基线，后续 change 可见</text>
 
-  <rect x="960" y="506" width="352" height="82" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,3"/>
-  <text class="mono-h" x="974" y="528" fill="#64748b">Legacy Task PDF Export [已移除]</text>
-  <text class="muted" x="974" y="552">已从正式基线删除；退场理由与迁移路径</text>
-  <text class="muted" x="974" y="572">完整保存在 changes/archive/ 历史目录中</text>
+  <rect x="960" y="514" width="352" height="82" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text class="mono-h" x="974" y="536" fill="#64748b">Legacy Task PDF Export [已移除]</text>
+  <text class="muted" x="974" y="560">已从正式基线删除；退场理由与迁移路径</text>
+  <text class="muted" x="974" y="580">完整保存在 changes/archive/ 历史目录中</text>
 
   <!-- ==================== BOTTOM SAFETY RULES STRIP ==================== -->
-  <rect x="32" y="622" width="1296" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
-  <text class="col-h" x="52" y="648" fill="#92400e">三条必须守住的 Delta 合并底线（改名走 RENAMED，绝不靠删旧+加新凑合）</text>
-  <text class="body" x="52" y="676" fill="#78350f">① 只写增量不抄全量 · ② MODIFIED 整块替换须带全量旧 Scenario（否则硬拦截） · ③ REMOVED 标题须与 openspec show 输出的规范化名称精确一致。</text>
+  <rect x="32" y="630" width="1296" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text class="col-h" x="52" y="656" fill="#92400e">三条必须守住的 Delta 合并底线（改名走 RENAMED，绝不靠删旧+加新凑合）</text>
+  <text class="body" x="52" y="684" fill="#78350f">① 只写增量不抄全量 · ② MODIFIED 整块替换须带全量旧 Scenario（否则硬拦截） · ③ REMOVED 标题须与 openspec show 输出的规范化名称精确一致。</text>
 </svg>

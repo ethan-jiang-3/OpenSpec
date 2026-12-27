@@ -28,15 +28,13 @@
 
 日常工作流圈 **explore → propose → apply → archive**：前三步在 `openspec-*` 技能层（agent 驱动），**archive 是 CLI**（也可由 `openspec-archive-change` 技能编排调用，把 delta 合进 specs 那一步）。`validate`/`list`/`view` 是另一类——**CLI 工具命令，只读不写、偶尔用，不在工作流圈里**。`validate` 是结构 linter，**抓不出 specs↔代码漂移**（见 `02`/`06`）。
 
-## 与同级目录的关系
+## 与本目录其他专题的关系
 
 | 目录 | 关系 |
 |------|------|
 | `../internal-spec-driven/04-archive-归档合并.md` | 讲**单次** archive merge 算法。本专题讲**长期**下来 specs 为什么失真、怎么治 |
 | `../mechanisms/03-spec-model.md` | 讲 spec/change 的 parser/schema/validator 模型。本专题追问这套身份模型的长期脆弱性 |
 | `../system/02-目录与状态边界.md` | 讲"哪个目录是 source of truth"。本专题追问：目录判对了，内容还对得上代码吗 |
-| `../../_openspec_handbook/` | 面向学习者的使用手册。本专题面向"想搞懂背后机理"的人 |
-| `../../_faq_on_digested/11_keep-specs-aligned/` | **通俗版**："平时习惯 / 怎么发现要修 / 最常见几招"，看不懂或嫌重就先去这 |
 
 ## 阅读路径（按受众）
 

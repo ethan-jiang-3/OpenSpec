@@ -49,7 +49,7 @@
 | 命令 | 机器拿来做什么 | 人类可理解成 |
 |------|---------------|-------------|
 | `openspec status --change "<name>" --json` | 查询单个 change 的 schema、绝对路径表、DAG 状态与下一步命令（批量巡检用 `status --all --json`） | 看单个 change 的仪表盘 |
-| `openspec instructions create [--schema <name>\|--preset <name>] --json` | 创建 change 前获取可选 `preset`、项目 `context`、`root` 与 `change.create.*` 生命周期动作（或 `lifecycleError`）；**绝不可传 `--change`**（`--schema` 与 `--preset` 互斥），且强制要求显式 root（`allowImplicitRoot: false`）；若面对旧版 CLI 省略 `root`，技能回退调用 `openspec context --json` | 拿到一份“立项前置任务单” |
+| `openspec instructions create [--schema <name>\|--preset <name>] --json` | 创建 change 前获取可选 `preset`、项目 `context`、`root` 与 `change.create.*` 生命周期动作（或 `lifecycleError`）；**绝不可传 `--change`**（`--schema` 与 `--preset` 互斥），且强制要求显式 root（`allowImplicitRoot: false`）；旧版 CLI 省略 `root` 时，`propose` 回退 `openspec context --json`，`new`/`ff`/`onboard` 回退 `openspec list --json` | 拿到一份“立项前置任务单” |
 | `openspec instructions <artifact> --change "<name>" --json` | 生成某个规划 artifact 时获取模板、`context`、`rules`、跨仓 `references` 摘要、依赖状态与绝对输出路径 | 拿到一份“写作任务单” |
 | `openspec instructions apply --change "<name>" --json` | 获取实施阶段状态（`blocked` / `ready` / `all_done`）、带行号的任务列表、`contextFiles`、`operationGuidance`、跨仓 `references` 摘要与 `change.apply.*` 生命周期动作 | 拿到一份“施工任务单” |
 | `openspec instructions archive --change "<name>" --json` | 只读获取归档前的 `changeName`、可选 `preset`、`context`、`operationGuidance`（来自 `operations.archive.guidance`）、`root` 与 `change.archive.*` 生命周期动作（**不返回 `references`、task 清单或 delta**） | 拿到一份“归档前置提醒” |
@@ -65,7 +65,7 @@
 {
   "changes": [],
   "message": "No active changes.",
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+  "root": { "path": "/workspace/buildflow", "source": "nearest" }
 }
 ```
 
@@ -125,21 +125,21 @@ sequenceDiagram
   "schemaName": "spec-driven",
   "planningHome": {
     "kind": "repo",
-    "root": "/srv/stores/platform-api",
-    "changesDir": "/srv/stores/platform-api/openspec/changes",
+    "root": "/workspace/buildflow",
+    "changesDir": "/workspace/buildflow/openspec/changes",
     "defaultSchema": "spec-driven"
   },
-  "changeRoot": "/srv/stores/platform-api/openspec/changes/add-task-csv-export",
+  "changeRoot": "/workspace/buildflow/openspec/changes/add-task-csv-export",
   "artifactPaths": {
     "proposal": {
       "outputPath": "proposal.md",
-      "resolvedOutputPath": "/srv/stores/platform-api/openspec/changes/add-task-csv-export/proposal.md",
-      "existingOutputPaths": ["/srv/stores/platform-api/openspec/changes/add-task-csv-export/proposal.md"]
+      "resolvedOutputPath": "/workspace/buildflow/openspec/changes/add-task-csv-export/proposal.md",
+      "existingOutputPaths": ["/workspace/buildflow/openspec/changes/add-task-csv-export/proposal.md"]
     },
     "specs": {
       "outputPath": "specs/**/*.md",
-      "resolvedOutputPath": "/srv/stores/platform-api/openspec/changes/add-task-csv-export/specs/**/*.md",
-      "existingOutputPaths": ["/srv/stores/platform-api/openspec/changes/add-task-csv-export/specs/task-tracking/spec.md"]
+      "resolvedOutputPath": "/workspace/buildflow/openspec/changes/add-task-csv-export/specs/**/*.md",
+      "existingOutputPaths": ["/workspace/buildflow/openspec/changes/add-task-csv-export/specs/task-tracking/spec.md"]
     }
   },
   "isPlanningComplete": false,
@@ -153,7 +153,7 @@ sequenceDiagram
     "sourceOfTruth": "repo",
     "planningArtifacts": ["proposal", "specs", "design", "tasks"],
     "linkedContext": [],
-    "allowedEditRoots": ["/srv/stores/platform-api"],
+    "allowedEditRoots": ["/workspace/buildflow"],
     "requiresAffectedAreaSelection": false,
     "constraints": ["Repo-local change artifacts and implementation edits are scoped to this project."]
   },
@@ -163,7 +163,7 @@ sequenceDiagram
     { "id": "design", "outputPath": "design.md", "status": "ready", "requires": ["proposal"] },
     { "id": "tasks", "outputPath": "tasks.md", "status": "blocked", "requires": ["specs", "design"], "missingDeps": ["design"] }
   ],
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+  "root": { "path": "/workspace/buildflow", "source": "nearest" }
 }
 ```
 
@@ -196,7 +196,7 @@ sequenceDiagram
     }
   ],
   "metadata": { "version": "1.0.0", "format": "openspec" },
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+  "root": { "path": "/workspace/buildflow", "source": "nearest" }
 }
 ```
 
@@ -211,15 +211,15 @@ sequenceDiagram
   "changeName": "add-task-csv-export",
   "artifactId": "design",
   "schemaName": "spec-driven",
-  "changeDir": "/srv/stores/platform-api/openspec/changes/add-task-csv-export",
+  "changeDir": "/workspace/buildflow/openspec/changes/add-task-csv-export",
   "planningHome": {
     "kind": "repo",
-    "root": "/srv/stores/platform-api",
-    "changesDir": "/srv/stores/platform-api/openspec/changes",
+    "root": "/workspace/buildflow",
+    "changesDir": "/workspace/buildflow/openspec/changes",
     "defaultSchema": "spec-driven"
   },
   "outputPath": "design.md",
-  "resolvedOutputPath": "/srv/stores/platform-api/openspec/changes/add-task-csv-export/design.md",
+  "resolvedOutputPath": "/workspace/buildflow/openspec/changes/add-task-csv-export/design.md",
   "existingOutputPaths": [],
   "description": "Technical design document with implementation details",
   "instruction": "Create the design document that explains HOW to implement the change...",
@@ -238,7 +238,7 @@ sequenceDiagram
     }
   ],
   "unlocks": ["tasks"],
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+  "root": { "path": "/workspace/buildflow", "source": "nearest" }
 }
 ```
 
@@ -253,13 +253,13 @@ sequenceDiagram
 ```json
 {
   "changeName": "add-task-csv-export",
-  "changeDir": "/srv/stores/platform-api/openspec/changes/add-task-csv-export",
+  "changeDir": "/workspace/buildflow/openspec/changes/add-task-csv-export",
   "schemaName": "spec-driven",
   "contextFiles": {
-    "proposal": ["/srv/stores/platform-api/openspec/changes/add-task-csv-export/proposal.md"],
-    "specs": ["/srv/stores/platform-api/openspec/changes/add-task-csv-export/specs/task-tracking/spec.md"],
-    "design": ["/srv/stores/platform-api/openspec/changes/add-task-csv-export/design.md"],
-    "tasks": ["/srv/stores/platform-api/openspec/changes/add-task-csv-export/tasks.md"]
+    "proposal": ["/workspace/buildflow/openspec/changes/add-task-csv-export/proposal.md"],
+    "specs": ["/workspace/buildflow/openspec/changes/add-task-csv-export/specs/task-tracking/spec.md"],
+    "design": ["/workspace/buildflow/openspec/changes/add-task-csv-export/design.md"],
+    "tasks": ["/workspace/buildflow/openspec/changes/add-task-csv-export/tasks.md"]
   },
   "progress": { "total": 2, "complete": 1, "remaining": 1 },
   "tasks": [
@@ -267,14 +267,14 @@ sequenceDiagram
       "id": "1",
       "description": "1.1 Add export endpoint for filtered construction tasks — verify: endpoint integration test returns a CSV response",
       "done": true,
-      "sourcePath": "/srv/stores/platform-api/openspec/changes/add-task-csv-export/tasks.md",
+      "sourcePath": "/workspace/buildflow/openspec/changes/add-task-csv-export/tasks.md",
       "line": 4
     },
     {
       "id": "2",
       "description": "1.2 Reuse existing task filter parsing — verify: filter parity test covers status and date range",
       "done": false,
-      "sourcePath": "/srv/stores/platform-api/openspec/changes/add-task-csv-export/tasks.md",
+      "sourcePath": "/workspace/buildflow/openspec/changes/add-task-csv-export/tasks.md",
       "line": 5
     }
   ],
@@ -285,7 +285,7 @@ sequenceDiagram
   "operationGuidance": [
     "Run targeted unit tests before marking any backend task complete."
   ],
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+  "root": { "path": "/workspace/buildflow", "source": "nearest" }
 }
 ```
 
@@ -322,12 +322,12 @@ sequenceDiagram
     ],
     "handling": "Handle `before` actions once, before you change any files for this operation. Handle `completed` actions once after `openspec new change` succeeds, before writing any planning artifacts. Keep the listed order. `suggest`: offer the action by its title and description, then stop and wait for the user's answer before doing anything else, including later actions and any file changes. Follow its instructions only if the user accepts. `auto`: follow its instructions without asking first. Your normal tool permissions still apply."
   },
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+  "root": { "path": "/workspace/buildflow", "source": "nearest" }
 }
 ```
 
 **字段说明**：
-- **触发条件与失败形态**：只要未传 `--change` 即命中 `create` 分支（传 `--change` 会转入 `<artifact>` 分支）；接受互斥的 `--schema <name>` 或 `--preset <name>`，命中 preset 时 payload 额外返回 `preset: "<name>"` 并合并 preset 与项目的 `context`/`lifecycle`。强制 `allowImplicitRoot: false`，在非 OpenSpec 项目外失败返回 `{ "root": null, "status": [diagnostic] }` 并退出 `1`（若 root 有效但 `--schema`/`--preset` 无效，则带回有效 `root` 与 `status` 并退出 `1`）。不携带 `operationGuidance` 也不返回 `references`（兼容旧版 CLI 时若响应缺少 `root`，工作流技能回退调用 `openspec context --json`）。
+- **触发条件与失败形态**：只要未传 `--change` 即命中 `create` 分支（传 `--change` 会转入 `<artifact>` 分支）；接受互斥的 `--schema <name>` 或 `--preset <name>`，命中 preset 时 payload 额外返回 `preset: "<name>"` 并合并 preset 与项目的 `context`/`lifecycle`。强制 `allowImplicitRoot: false`，在非 OpenSpec 项目外失败返回 `{ "root": null, "status": [diagnostic] }` 并退出 `1`（若 root 有效但 `--schema`/`--preset` 无效，则带回有效 `root` 与 `status` 并退出 `1`）。不携带 `operationGuidance` 也不返回 `references`（兼容旧版 CLI 省略 `root` 时，`propose` 回退调用 `openspec context --json`，`new`/`ff`/`onboard` 回退调用 `openspec list --json`）。
 - **`lifecycle` 对象**：仅当至少有一个 `change.create.before` 或 `change.create.completed` 触发器匹配时出现；`before` / `completed` 均为 `LifecycleActionItem[]`，每项形状为 `{ "id": string, "mode": "suggest" | "auto", "title": string, "description"?: string, "instructions": string }`；`handling` 为 CLI 按实际出现的检查点与模式动态生成的执行纪律说明（`create` 的 `completed` 明确落在 `openspec new change` 成功之后、写入任何规划 artifact 之前）。
 - **`lifecycleError` 对象**：若 `openspec/config.yaml` 中的 `lifecycle:` 块配置损坏（如引用未定义 action、无效 hook 名），响应省略 `lifecycle` 并改为返回 `"lifecycleError": { "message": string, "issues": string[], "fix": string }`；宿主技能见到 `lifecycleError` 时必须汇报 `issues` 与 `fix` 并中止本次操作，绝不静默跳过。
 
@@ -338,22 +338,22 @@ sequenceDiagram
 ```json
 {
   "hook": "change.apply.completed",
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" },
+  "root": { "path": "/workspace/buildflow", "source": "nearest" },
   "actions": [
     {
       "id": "run-task-export-tests",
       "mode": "auto",
       "title": "Run BuildFlow backend test suite",
       "description": "Verify task-tracking API tests pass before concluding apply.",
-      "instructions": "Run `pnpm test -- filter task-tracking` and summarize any failures."
+      "instructions": "Run `pnpm test --filter task-tracking` and summarize any failures."
     }
   ]
 }
 ```
 
-不带 `--at` 时列出全部已配置钩子，返回 `{ "root": RootOutput, "hooks": [{ "hook": "<hook>", "actions": LifecycleActionItem[] }], "presets"?: [...] }`（钩子按首个触发器声明序排列，同钩子内动作按触发器顺序排列；未配置时 `hooks` 为 `[]`）。当项目链接了至少一个 preset 时，无论是否带 `--at` 都会附带顶层 **`"presets"` 数组**：
-- 不带 `--at`：每项为 `{ "name": "<preset>", "hooks": [{ "hook", "actions" }] }` 或 `{ "name": "<preset>", "error": "<reason>" }`。
-- 带 `--at <hook>`：每项为 `{ "name": "<preset>", "actions": LifecycleActionItem[] }` 或 `{ "name": "<preset>", "error": "<reason>" }`。
+不带 `--at` 时列出全部已配置钩子，返回 `{ "root": RootOutput, "hooks": [{ "hook": "<hook>", "actions": LifecycleActionItem[] }], "presets"?: [...] }`（钩子按首个触发器声明序排列，同钩子内动作按触发器顺序排列；未配置时 `hooks` 为 `[]`）。当项目链接了至少一个 preset 时，无论是否带 `--at` 都会附带顶层 **`"presets"` 数组**（其中 `error` 为与 `lifecycleError` 同形的 **`LifecycleError` 对象 `{ "message", "issues", "fix" }`**，而非字符串）：
+- 不带 `--at`：每项为 `{ "name": "<preset>", "hooks": [{ "hook", "actions" }] }` 或 `{ "name": "<preset>", "error": LifecycleError }`。
+- 带 `--at <hook>`：每项为 `{ "name": "<preset>", "actions": LifecycleActionItem[] }` 或 `{ "name": "<preset>", "error": LifecycleError }`。
 
 配置无效或钩子名非法时以退出码 `1` 输出错误信封（传了 `--at` 时携带 `"hook"` 键，未传时省略）：
 
@@ -364,7 +364,7 @@ sequenceDiagram
     {
       "severity": "error",
       "code": "invalid_lifecycle_hook",
-      "message": "Unknown lifecycle hook \"change.unknown.before\".",
+      "message": "Unknown hook 'change.unknown.before'. Use a built-in hook (change.create.before, change.create.completed, change.apply.before, change.apply.completed, change.archive.before, change.archive.completed) or a custom hook starting with 'custom.'.",
       "target": "hook",
       "fix": "Pass a built-in hook such as change.apply.before, or a custom hook such as custom.security-review.completed."
     }
@@ -397,7 +397,7 @@ sequenceDiagram
     }
   },
   "version": "1.0",
-  "root": { "path": "/srv/stores/platform-api", "source": "nearest" }
+  "root": { "path": "/workspace/buildflow", "source": "nearest" }
 }
 ```
 
@@ -440,7 +440,7 @@ sequenceDiagram
 | `openspec store bind <path> [--json]` / `store unbind [--json]` | 管理 `store: { id, checkout: dedicated }` 模式下本目录的独立 checkout 绑定（落盘 `openspec/.local/store-checkout.yaml`，命中时 `root` 对象额外附带 `binding` 字段，详见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)） | `bind`/`unbind` 自身报 `store_bind_*` 码（`store_bind_no_project`、`store_bind_not_a_pointer_project`、`store_bind_not_dedicated`、`store_bind_not_a_checkout`、`store_bind_registered_checkout`、`store_bind_already_bound`）；其他命令根解析遇缺绑/坏绑/跨项报 `store_checkout_unbound`（`recovery: "agent"`）、`store_checkout_binding_invalid`（`recovery: "user"`）或 `store_checkout_project_mismatch`，退出 `1` |
 | `openspec preset add\|update\|extract` | 将共享 preset collection 链接进 `config.yaml`、前移 pinned commit SHA 或从现有项目抽取为 preset（绑定 preset 的 change 在 `.openspec.yaml` 写 `preset:`，`status` / `instructions` 返回该 `preset` 名并按「preset 在前、项目在后」合并配置）；**三个子命令均不支持 `--json`** | 指针仓写 `presets:` 报 `preset_link_invalid`；同名 lifecycle action 报冲突错误，写 `stderr` 并退出 `1` |
 | `openspec config path\|list\|get` | 只读轻路径（绕过 `config-schema.ts` / Zod / `@inquirer/prompts` 与工具发现，仍经由 Commander 与遥测框架；`config list --json` 输出全局配置 JSON） | 全局 JSON 损坏时 `path`/`list` 在 `stderr` 告警并按默认值退出 `0`；仅 `config get <key>` 在键不存在时无输出并退出 `1` |
-| `openspec schemas --json` / `openspec templates --json` | `schemas` 保持兼容**顶层裸数组** `[{ name, description, artifacts, source }]`（支持 `--store <id>`）；`templates` 基于当前目录返回 `{ "<artifactId>": { path, source } }` | `schemas` 解析 root 失败输出 `{ schemas: [], root: null, status: [d] }`，退出 `1` |
+| `openspec schemas --json` / `openspec templates --json` | `schemas` 保持兼容**顶层裸数组** `[{ name, description, artifacts, source }]`（支持 `--store <id>`）；`templates` 恒基于 `process.cwd()`（不做 root 向上查找、无 `--store`）返回 `{ "<artifactId>": { path, source } }` | `schemas` 解析 root 失败输出 `{ schemas: [], root: null, status: [d] }`，退出 `1`；`templates` 失败时向 `stderr` 打印纯文本（无 JSON 信封）并退出 `1` |
 | `openspec workset create\|list\|remove --json` | 分别返回 `{ workset, status }`、`{ worksets, status }`、`{ removed: { name }, status }`（非交互 `remove` 须带 `--yes`） | `workset open` 不支持 `--json`，传入即报 `workset_open_json_unsupported` 并退出 `1` |
 
 **退出码契约（Exit-code contract）**：
@@ -466,19 +466,23 @@ sequenceDiagram
 
 **`/openspec` 与 `openspec-explore` 的按需 `references/` 契约**：
 - 随任意非空 profile 自动安装的 `skills/openspec/references/` 包含 **3 个按需文件**：`answers.md`、`project-config.md`（凡写入或编辑 `openspec/config.yaml` 必读）与 `where-things-stand.md`。当用户请求某个未安装的 workflow skill 时，`/openspec` 路由器**必须停下来并引导用户运行 `openspec config profile` 与 `openspec update` 补装该技能**，绝不用裸 CLI 步骤代跑缺失的工作流；若用户在一条消息里串联了多步请求（例如“实现然后验证”），路由器会停在**第一个缺失技能**之前，完整保留已完成步骤的改动。
-- `skills/openspec-explore/references/` 包含 **2 个按需文件**：`create-change.md`（确认立项时才读）与 `project-recovery.md`（项目根恢复时才读），使 `openspec-explore/SKILL.md` 常驻正文控制在约 1,002 词（详见 [`_faq_on_digested/03` · Explore 到 Propose](../_faq_on_digested/03_explore-to-propose-change/answer.md) 与 [`_faq_on_digested/16` · v2.2–v2.4 变更日志](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)）。
+- `skills/openspec-explore/references/` 包含 **2 个按需文件**：`create-change.md`（确认立项时才读）与 `project-recovery.md`（项目根恢复时才读），使 `openspec-explore/SKILL.md` 常驻正文控制在约 1,002 词（源码见 `src/core/templates/workflows/explore.ts`）。
 
-当前 `src/core/config.ts` 的 `AI_TOOLS` 共暴露 **87 个工具目标**，按 `skills@1.10.1` 的 `universal` 标志分为两类：
+当前 `src/core/config.ts` 的 `AI_TOOLS` 共暴露 **87 个公开 `--tools` 目标**，按 `skills@1.10.1` 的 `universal` 标志分为两类：
 
-1. **33 个通用目录工具（universal tools）**：在**项目级**原生直接读取 `.agents/skills/`，无需额外建链接——包括 `codex`（`$openspec-*` 调用）、`dsh`、`cline`、`zed`、`opencode`、`cursor`、`gemini-cli`、`github-copilot`、`antigravity`、`antigravity-cli`、`amp`、`gsd`、`warp`、`veai`、`promptscript`（仅支持项目作用域，`globalSkillsDir: null`）以及兜底的 vendor-neutral 目标 `agents` 等。在**全局级**，OpenSpec 与 `skills@1.10.1` 对绝大多数 universal 工具（含 Cursor、Gemini、GitHub Copilot、Codex、DSH、Cline、Zed 等）都**只写入共享规范目录 `~/.agents/skills/`**；唯一使用专用全局目录的 universal 工具只有 `antigravity` 与 `antigravity-cli`（`~/.gemini/config/skills/`）。
-2. **54 个独立目录链接工具（`SKILL_LINKED_TOOL_IDS`）**：工具只读自己的技能目录（如 Claude Code 读 `.claude/skills/`、Kiro 读 `.kiro/skills/`、Devin Desktop 读 `.devin/skills/`、Command Code 读 `.commandcode/skills/`、Code Studio 读 `.codestudio/skills/`、Grok Build 读 `.grok/skills/`）。OpenSpec 仍在 `.agents/skills/`（或全局 `~/.agents/skills/`）写唯一真身，再在工具目录下为每个技能创建指向真身的**相对符号链接**（Windows 项目级安装或文件系统不支持符号链接时自动退化为普通文件拷贝；唯一无 `globalSkillsDir` 的 skill-linked 工具是 `eve`，仅支持项目级并在 `agent/skills/` 写入剥离 `allowed-tools` 后的专用副本）。多工具实战配置详见 [02 · 多工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md)，命令与环境全表详见 [91 · 速查](91-附录-核心术语与命令技能速查.md)。
+- **33 个通用目录工具（universal tools）**：
+  - **项目级**：原生直读 `.agents/skills/`，无需额外建链——包括 `codex`（`$openspec-*` 调用）、`dsh`、`cline`、`zed`、`opencode`、`cursor`、`gemini`（内部映射 `skills` 的 `gemini-cli`）、`github-copilot`、`antigravity`、`antigravity-cli`、`amp`、`gsd`、`warp`、`veai`、`promptscript`（仅支持项目级，`globalSkillsDir: null`）以及兜底通用目标 `agents` 等。
+  - **全局级**：绝大多数 universal 工具（含 Cursor、Gemini、GitHub Copilot、Codex、DSH、Cline、Zed 等）均**统一写入共享规范目录 `~/.agents/skills/`**；唯一使用专用全局目录的 universal 工具只有 `antigravity` 与 `antigravity-cli`（`~/.gemini/config/skills/`）。
+- **54 个独立目录链接工具（`SKILL_LINKED_TOOL_IDS`）**：
+  - 工具只读各自技能目录（如 Claude Code 读 `.claude/skills/`、Kiro 读 `.kiro/skills/`、Devin Desktop 读 `.devin/skills/`、Command Code 读 `.commandcode/skills/`、Code Studio 读 `.codestudio/skills/`、Grok Build 读 `.grok/skills/`）。
+  - OpenSpec 仍在 `.agents/skills/`（或全局 `~/.agents/skills/`）写唯一真身，再在工具目录下创建指向真身的**相对符号链接**（Windows 项目级安装或文件系统不支持符号链接时退化为普通文件拷贝；唯一无 `globalSkillsDir` 的 skill-linked 工具是 `eve`，仅支持项目级并在 `agent/skills/` 写入剥离 `allowed-tools` 后的专用副本）。多工具实战配置详见 [02 · 多工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md)，命令与环境全表详见 [91 · 速查](91-附录-核心术语与命令技能速查.md)。
 
 <details>
-<summary>展开查看：底层落盘、自动持久化与 1.x 兼容清理细节</summary>
+<summary>展开查看：底层落盘、自动持久化与 0.12+/1.x 兼容清理细节</summary>
 
 - **`global` vs `project` 作用域**：新项目 `openspec init` 默认走 `global`（写 `~/.agents/skills/` + 各工具 `globalSkillsDir` 链接 + `~/.agents/.skill-lock.json` 或 `$XDG_STATE_HOME/skills/.skill-lock.json`）；加 `--scope project` 则写入仓库 `.agents/skills/`，在 `.agents/skills/.openspec-target` 按行记录已配置工具（带自有链接的工具标 `claude own-files`），并在真实规划仓（安装至少一个工具、非 pointer-only `integrationsOnly` 场景）**自动将 `skillsScope: project` 写入 `openspec/config.yaml`**。在全局作用域覆盖或删除已被手改的技能前，CLI 默认先确认（`--force` 覆盖），预演状态通过 `update --dry-run --json` 的 `globalSkills` 字段上报。
 - **剥离易变头部（`stripVolatileFrontmatter`）**：写入磁盘的 `SKILL.md` 移除了 `generatedBy:` 版本号行，只要工作流正文没变，跨小版本 `openspec update` 不会制造无意义的 Git diff。
-- **保留的 34 个命令适配器（`src/core/command-generation/adapters/`）**：命令生成逻辑已移除，但这 34 个适配器文件仍保留在源码中——唯一职责是告诉清理器 1.x 旧命令文件的历史路径，配合历史发布指纹库安全删除未改动的旧文件、保留用户手改文件。
+- **保留的 34 个命令适配器（`src/core/command-generation/adapters/`）与 0.12+ 历史指纹库**：命令生成逻辑已移除，但这 34 个适配器文件仍保留在源码中——配合覆盖 0.12 以来各发行版的历史指纹库，在 `openspec update` 时安全删除未改动的旧命令文件、保留用户手改文件（注：`dsh` 等未进 `LEGACY_TOOL_ROOTS` 的旧技能目录为直接清理，见 [02](02-起步-claude-code-codex-与-dsh-多工具落地.md)）。
 - **结构化工具退役（`RETIRED_TOOLS`）与改名别名（`TOOL_ID_ALIASES`）**：无法加载 skills 的 `amazon-q` 已退役，`init --tools amazon-q` 直接报错并指引改用 `openspec init --tools kiro`；已更名的 `--tools windsurf` 则自动解析到 `devin`。
 
 </details>

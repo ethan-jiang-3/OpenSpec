@@ -84,7 +84,7 @@
 
 ### 2026-07-29 — 重新打开：capability 专题的 handbook 落地
 
-复查后确认，上一轮 handbook 只有 108 行级别的修订，其中多数是版本边界提示；这不足以把新建的 [`../spec-driven-capability/`](../spec-driven-capability/README.md) 专题转化为用户能实际采用的能力规划方法。该专题带来的不是“允许嵌套目录”这一条 API 信息，而是一条完整主线：**行为合同切分 → 浅 taxonomy → path identity → discovery/catalog → 同路径 delta/archive → 结构迁移与并发治理**。同时，[FAQ 13 的 config 归位/诊断材料](../../_faq_on_digested/13_how_to_design_maintain_config_yaml/answer.md) 必须回灌 handbook：它补充了“谁消费哪条 guidance、如何让条件化知识沿 artifact DAG 留痕、何时改 schema/AGENTS/CI、配置为何看似不生效”的实践主线。
+复查后确认，上一轮 handbook 只有 108 行级别的修订，其中多数是版本边界提示；这不足以把新建的 [`../spec-driven-capability/`](../spec-driven-capability/README.md) 专题转化为用户能实际采用的能力规划方法。该专题带来的不是“允许嵌套目录”这一条 API 信息，而是一条完整主线：**行为合同切分 → 浅 taxonomy → path identity → discovery/catalog → 同路径 delta/archive → 结构迁移与并发治理**。同时，FAQ 13（`13_how_to_design_maintain_config_yaml/answer.md`）的 config 归位/诊断材料当时同步回灌 handbook：它补充了“谁消费哪条 guidance、如何让条件化知识沿 artifact DAG 留痕、何时改 schema/AGENTS/CI、配置为何看似不生效”的实践主线。
 
 本补充阶段将直接改正文和案例，重点不是重复专题细节：
 

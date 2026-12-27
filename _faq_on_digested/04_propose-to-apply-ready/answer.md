@@ -410,7 +410,7 @@ planning artifacts 已经足够让 apply skill 读取上下文和任务清单
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
@@ -427,7 +427,6 @@ planning artifacts 已经足够让 apply skill 读取上下文和任务清单
 | `src/core/artifact-graph/outputs.ts` | artifact 完成判定：普通文件和 glob 输出 |
 | `schemas/spec-driven/schema.yaml` | 默认 proposal/specs/design/tasks DAG 和 apply gate |
 | `src/core/templates/workflows/apply-change.ts` | apply skill 如何消费 apply instructions、contextFiles 和 tasks |
-| [`../../_digested/internal-spec-driven/02-propose-提案生成.md`](../../_digested/internal-spec-driven/02-propose-提案生成.md) | propose 主流程和 artifact 细节 |
 
 <details>
 <summary>硬核依据：glob 展开引擎细节（outputs.ts）</summary>

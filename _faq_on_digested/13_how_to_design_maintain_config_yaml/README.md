@@ -27,6 +27,6 @@
 
 这些字段是本 FAQ 的阅读路由 metadata，不是 OpenSpec 的 `config.yaml` 字段。维护时只更新文档的适用边界、阅读重点和跳转关系；不要把正文摘要、研究历史或运行时事实再次复制进 frontmatter。案例的项目介绍、证据边界与可借鉴方法统一由 [`project-cases/README.md`](project-cases/README.md) 导航。
 
-内置 `spec-driven` 的源码层上下文路由说明在 [`../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md`](../../_digested/internal-spec-driven/07-config-yaml-上下文路由源码深挖.md)；root/store 等通用证据由 [`02-diagnose-maintain-config-yaml.md`](02-diagnose-maintain-config-yaml.md) 与 [`sources.md`](sources.md) 索引。运行时模型术语见 [`../../CONTEXT.md`](../../CONTEXT.md)。本目录不保留已经完成的研究日志或计划；新证据应直接更新相应的最终指导与来源索引。
+内置 `spec-driven` 的上下文路由、root/store 诊断与源码证据统一由 [`02-diagnose-maintain-config-yaml.md`](02-diagnose-maintain-config-yaml.md)、[`03-config-yaml-fields-reference.md`](03-config-yaml-fields-reference.md) 与 [`sources.md`](sources.md) 索引。运行时模型术语见 [`../../CONTEXT.md`](../../CONTEXT.md)。本目录不保留已经完成的研究日志或计划；新证据应直接更新相应的最终指导与来源索引。
 
 核心结论：`config.yaml` 是“项目 profile + 单 artifact 指导”的提示层，不是工作流状态机、change 记录、apply playbook 或 deterministic enforcement 的替代品。

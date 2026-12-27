@@ -23,7 +23,7 @@
 
 ## 日常就一个圈：explore → propose → apply → archive
 
-不用记复杂规则。日常就一个圈：**explore → propose → apply → archive**——由宿主 workflow 推进，`archive` CLI 完成程序化归档（Claude 的 `/openspec-*` 与 Codex 的 `$openspec-*` 只是不同入口）。`validate`/`list`/`view` 是只读的 CLI 工具命令，偶尔用，**不在圈里**。（CLI 命令 vs host workflow 的完整对照见 [`../../_digested/specs_truth/README.md`](../../_digested/specs_truth/README.md)；`validate` 查什么见 [`06`](../../_digested/specs_truth/06-源码锚点与缺口.md)。）
+不用记复杂规则。日常就一个圈：**explore → propose → apply → archive**——由宿主 workflow 推进，`archive` CLI 完成程序化归档（Claude 的 `/openspec-*` 与 Codex 的 `$openspec-*` 只是不同入口）。`validate`/`list`/`view` 是只读的 CLI 工具命令，偶尔用，**不在圈里**（`validate` 与审阅工具面详解见 [`../17_review-and-validation-surface/answer.md`](../17_review-and-validation-surface/answer.md)）。
 
 ```text
 explore    感觉要改、读代码判断要不要动          ← "spec 可能要修" 的入口
@@ -51,10 +51,10 @@ archive    校验 + 把 delta 合进主 spec + 收档      ← ★ specs 只在�
 - **apply 完就 archive，别卡着** —— specs 只在 archive 时更新。change 停在 apply 之后不归档，是最常见的失真 + 噪声源（它要么指向早不存在的方向，要么没建完）。走完圈、到 archive 收尾。
 - **改 requirement 名字走 RENAMED，别"删旧 + 加新"** —— requirement 没有稳定 ID，身份就是它的标题。删了再加等于把历史连续性掐断，以后任何指向旧名字的 delta 都失配。
 - **apply 改代码时，顺手想一句"这段 spec 还准吗"** —— 最廉价的对齐动作。改完一个行为，花 10 秒问：spec 里有没有描述这个？我这一改让它更准还是更不准？不准就在下一个 propose 的 delta 里带上。
-- **capability relative path = 它的身份，别随意搬** —— `openspec/specs/<capability-path>/spec.md` 的相对 path（可嵌套）就是 capability ID，也是 delta 的靶心。requirement 改名还有 `RENAMED`；capability path 仍没有独立 rename operation，裸搬会让旧 path 的 delta 悬空。所以完整 path 当稳定性契约对待。（详见 [`../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移`](../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移.md)。）
+- **capability relative path = 它的身份，别随意搬** —— `openspec/specs/<capability-path>/spec.md` 的相对 path（可嵌套）就是 capability ID，也是 delta 的靶心。requirement 改名还有 `RENAMED`；capability path 仍没有独立 rename operation，裸搬会让旧 path 的 delta 悬空。所以完整 path 当稳定性契约对待（真要做大规模目录迁徙，详见 [`../15_nested_capability_migration/answer.md`](../15_nested_capability_migration/answer.md)）。
 - **别手改主 spec** —— 要改就走 propose（写 delta）再 archive。手改是核选项，而且改完没有任何工具知道你动过。
 
-（`openspec validate` 是真实的 CLI 命令（和 `archive` 同列），但**不是工作流一步**——archive 自己会先校验，平时不用单独跑它；而且它只查结构、查不出 specs↔代码漂移，见误区 1 和 [`06` validate 命令参考](../../_digested/specs_truth/06-源码锚点与缺口.md)。）
+（`openspec validate` 是真实的 CLI 命令（和 `archive` 同列），但**不是工作流一步**——archive 自己会先校验，平时不用单独跑它；而且它只查结构、查不出 specs↔代码漂移，见下文误区 1 与 [`../17_review-and-validation-surface/answer.md`](../17_review-and-validation-surface/answer.md)。）
 
 ## 2）怎么感觉 main spec 要修了
 
@@ -68,7 +68,7 @@ archive    校验 + 把 delta 合进主 spec + 收档      ← ★ specs 只在�
 
 ## 3）怎么修（最常见的几种）
 
-修 specs 的正道就是回到那个圈：用 **propose 写 delta，再 archive**。这里只给平时最常用的**四招**（修复原语 + 清除原语的短版）；另外还有 `/openspec-sync-specs`（LLM 重对齐）、手改再基线（核选项）、前置纪律、巡检——日常用不到，全貌见 [`03`](../../_digested/specs_truth/03-手段清单-到底有多少种修法.md)。
+修 specs 的正道就是回到那个圈：用 **propose 写 delta，再 archive**。这里只给平时最常用的**四招**（修复原语 + 清除原语的短版）；另外还有 `/openspec-sync-specs`（LLM 重对齐）、手改再基线（核选项）、前置纪律与定期巡检——日常多数情况用不到。
 
 ### 招一：内容失准（spec 说错了 / 说多了）→ propose 改，再 archive
 
@@ -130,7 +130,7 @@ openspec archive <change> -y
 
 ### 误区 1：以为 `validate` 能查出 specs 和代码对不上
 
-`validate` 是**真实的 `openspec` CLI 命令**（和 `archive` 同列，**不是** 技能（1.x 的 `/opsx:` 命令文件））——别误以为它不存在或是什么隐藏功能。但它只是**结构 linter**：只查文件结构（段头/`SHALL`/`MUST`/scenario/僵尸 change），**不跨文件对账、抓不出 specs↔代码漂移**（唯一例外：`validate <change>` 能拿到主 spec 时会对 MODIFIED 块做 scenario-loss 前置检测；任何 `#### ` 子标题都算 scenario。`--archived` 另查 archive 里未勾完的 tasks，仍然不是代码对账）；而且 `archive` 自己默认就先校验，平时不用单独跑它。所以"specs 对不对得上代码"靠走完四步圈的习惯，不是 `validate`。（完整边界见 [`02` 缺口一](../../_digested/specs_truth/02-漂移与噪声-为什么主specs会失真.md) 和 [`06` validate 参考](../../_digested/specs_truth/06-源码锚点与缺口.md)。）
+`validate` 是**真实的 `openspec` CLI 命令**（和 `archive` 同列，**不是** 技能（1.x 的 `/opsx:` 命令文件））——别误以为它不存在或是什么隐藏功能。但它只是**结构 linter**：只查文件结构（段头/`SHALL`/`MUST`/scenario/僵尸 change），**不跨文件对账、抓不出 specs↔代码漂移**（唯一例外：`validate <change>` 能拿到主 spec 时会对 MODIFIED 块做 scenario-loss 前置检测；任何 `#### ` 子标题都算 scenario。`--archived` 另查 archive 里未勾完的 tasks，仍然不是代码对账）；而且 `archive` 自己默认就先校验，平时不用单独跑它。所以"specs 对不对得上代码"靠走完四步圈的习惯，不是 `validate`（完整审阅与校验面见 [`../17_review-and-validation-surface/answer.md`](../17_review-and-validation-surface/answer.md)）。
 
 ### 误区 2：手改主 spec 最快
 
@@ -152,21 +152,19 @@ apply 只改代码，**specs 只在 archive 时才更新**。不 archive，spec 
 - **会看信号**：agent 自相矛盾、apply 时发现 spec 说 X 你改 Y、archive 报 not found、新功能没进 spec。
 - **会用圈来修**：内容失准/漏能力 → propose 写 delta 再 archive；噪声 change → 挪走。
 
-想看全貌（机理、六类噪声、原语、决策矩阵、实战走查），去 [`../../_digested/specs_truth/`](../../_digested/specs_truth/)。
+如需进一步了解归档前审阅校验与硬/软能力边界，见 [`../17_review-and-validation-surface/answer.md`](../17_review-and-validation-surface/answer.md) 与 [`../18_context-rot-and-direction-drift/answer.md`](../18_context-rot-and-direction-drift/answer.md)。
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
-| [`../../_digested/internal-spec-driven/00-四条命令的共有机制.md`](../../_digested/internal-spec-driven/00-四条命令的共有机制.md) | 四步圈 explore/propose/apply/archive 是核心工作流 |
-| [`../../_digested/specs_truth/01-机理-主specs如何被delta构造.md`](../../_digested/specs_truth/01-机理-主specs如何被delta构造.md) | specs 由 delta 经 archive 累加；requirement 无 ID、身份=标题；archive 是唯一写入动词 |
-| [`../../_digested/specs_truth/02-漂移与噪声-为什么主specs会失真.md`](../../_digested/specs_truth/02-漂移与噪声-为什么主specs会失真.md) | 失真信号：悬空目标、有代码无 spec、冻结 spec、废弃 change、身份脆弱性 |
-| [`../../_digested/specs_truth/03-手段清单-到底有多少种修法.md`](../../_digested/specs_truth/03-手段清单-到底有多少种修法.md) | 修法：纠正型 delta、AUTHOR-NEW、DELETE/SHELVE |
-| [`../../_digested/specs_truth/04-问题到方法-决策矩阵与排错.md`](../../_digested/specs_truth/04-问题到方法-决策矩阵与排错.md) | `archive ... not found` 怎么排错 |
-| [`../../_digested/specs_truth/06-源码锚点与缺口.md`](../../_digested/specs_truth/06-源码锚点与缺口.md)（validate 命令参考） | `validate` 是 CLI 命令（非 slash）、结构 linter、抓不出漂移；archive 自校验使单独 validate 冗余 |
-| [`../../_digested/specs_truth/06-源码锚点与缺口.md`](../../_digested/specs_truth/06-源码锚点与缺口.md)（delta 文本边界） | `unappliedContent` 三处边界、WARNING 口径（v1.14.2）及顶部 frontmatter 豁免（v2.1.1 `#2273`） |
-| [`../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移.md`](../../_openspec_handbook/33-治理-硬软能力边界与长期防漂移.md) | capability=specs 相对 path=身份、无独立 rename，及用户向的归属判断与漂移维护 |
 | `src/core/specs-apply.ts:273-278` | `buildUpdatedSpec`：MODIFIED 整块替换、按标题精确匹配、丢弃内容与顶部 frontmatter 提示 |
 | `src/core/validation/validator.ts:274-281` | `validateChangeDeltaSpecs` 只做结构校验与主 spec 合并预检/scenario-loss 检查，从不读业务源码（误区 1 的根） |
+| `src/core/archive.ts` | `archive` 是程序化合并 delta 回主 `specs/` 的核心写入路径，且默认自带前置结构校验 |
+| `src/utils/item-discovery.ts` | capability ID 即 `openspec/specs/` 下的递归相对路径，无独立 rename 原语 |
+| [`../07_archive-ready-to-archived/answer.md`](../07_archive-ready-to-archived/answer.md) | 单次 archive 合并算法、幂等 sync 与 `retire_capabilities` 边界 |
+| [`../15_nested_capability_migration/answer.md`](../15_nested_capability_migration/answer.md) | 嵌套 capability path 身份契约与受控迁移流程 |
+| [`../17_review-and-validation-surface/answer.md`](../17_review-and-validation-surface/answer.md) | `show --diff` / `validate --report findings` / `unappliedContent` 校验工具面 |
+| [`../18_context-rot-and-direction-drift/answer.md`](../18_context-rot-and-direction-drift/answer.md) | 硬能力（代码）与软能力（prompt）边界分析 |

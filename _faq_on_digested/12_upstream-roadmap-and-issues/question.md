@@ -2,7 +2,7 @@
 
 ## 背景
 
-我们在 `_digested/` 和 `_faq_on_digested/` 里已经深度消化了 OpenSpec 的内部机制——从 explore→propose→apply→archive 的完整生命周期、schema 系统、CLI 三层架构、spec 漂移问题等等。但这些研究全部基于**当前已发布的代码和文档**。
+我们在本专题库（`_faq_on_digested/`）里已经深度研究了 OpenSpec 的内部机制——从 explore→propose→apply→archive 的完整生命周期、schema 系统、配置治理、spec 漂移问题等等。但这些研究全部基于**当前已发布的代码和文档**。
 
 我们的视角缺少一个关键维度：**上游项目的走向和已知问题**。具体说：
 
@@ -12,7 +12,7 @@
 
 ## 为什么要探究这个
 
-- 我们的 `_digested/` 消化材料是基于当前版本的静态分析。不了解上游走向，我们就不知道哪些机制是"稳定核心"、哪些是"正在剧烈演变的表面 API"。
+- 现有专题分析大多基于当前版本的静态源码快照。不了解上游走向，我们就不知道哪些机制是"稳定核心"、哪些是"正在剧烈演变的表面 API"。
 - 我们在 `_faq_on_digested/11_keep-specs-aligned/` 里已经识别了 spec 漂移问题，但上游是否有计划解决？有没有相关的 issue/discussion？
 - `_faq_on_digested/08_config-yaml-growth/` 问的是 config 怎么配——但上游 v1.0.0 大版本迁移有没有造成更大的 config 断裂？
 - 我们写了大量关于 explore/propose/apply/archive 的研究，但上游是否在改变这四个动词的语义？workspace/initiative 概念是否会让现有模型过时？

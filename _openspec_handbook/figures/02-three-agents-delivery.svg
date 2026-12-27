@@ -112,10 +112,10 @@
   <text class="mono-h" x="1074" y="302" fill="#0f766e">无 .codex/ 或 .dsh/ 链接</text>
   <text class="body" x="1074" y="324">DSH 仅扫最近 .git 祖先根</text>
   <text class="muted" x="1074" y="344">嵌套项目加 customSkillDirs</text>
-  <text class="muted" x="1074" y="362">旧 .dsh/skills 遮蔽须 update 清</text>
+  <text class="muted" x="1074" y="362">旧 .dsh/skills 先备份再 update 清</text>
 
   <text class="mono" x="712" y="400" fill="#1e40af">openspec init --scope project --tools claude,codex,dsh</text>
-  <text class="muted" x="712" y="424">真实规划仓自动写 skillsScope: project（指针仓除外）；旧 .codex/ 与 .dsh/ 副本由 update 清理。</text>
+  <text class="muted" x="712" y="424">真实规划仓写 skillsScope: project；旧 .dsh/skills/ 非软链会被 update 无条件删除，手改过须先备份。</text>
 
   <!-- Isolation Callout Strip -->
   <rect x="52" y="462" width="1256" height="62" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
@@ -130,8 +130,8 @@
   <rect x="52" y="600" width="302" height="242" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
   <rect x="52" y="600" width="302" height="38" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
   <text class="mono-h" x="66" y="623" fill="#92400e">OpenSpec lifecycle:</text>
-  <rect x="246" y="608" width="98" height="22" rx="11" fill="#d97706"/>
-  <text class="badge-t" x="295" y="623" text-anchor="middle" fill="#ffffff">Soft · 跨工具</text>
+  <rect x="230" y="608" width="114" height="22" rx="11" fill="#d97706"/>
+  <text class="badge-t" x="287" y="623" text-anchor="middle" fill="#ffffff">Soft · 跨工具</text>
   <text class="mono" x="66" y="660" fill="#92400e">openspec/config.yaml</text>
   <text class="body" x="66" y="684">· 覆盖：Claude / Codex / DSH</text>
   <text class="body" x="66" y="708">· 节点：create / apply / archive</text>
@@ -145,8 +145,8 @@
   <rect x="370" y="600" width="302" height="242" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <rect x="370" y="600" width="302" height="38" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
   <text class="mono-h" x="384" y="623" fill="#1e40af">Claude Code Hooks</text>
-  <rect x="564" y="608" width="98" height="22" rx="11" fill="#2563eb"/>
-  <text class="badge-t" x="613" y="623" text-anchor="middle" fill="#ffffff">Hard · 硬拦截</text>
+  <rect x="548" y="608" width="114" height="22" rx="11" fill="#2563eb"/>
+  <text class="badge-t" x="605" y="623" text-anchor="middle" fill="#ffffff">Hard · 硬拦截</text>
   <text class="mono" x="384" y="660" fill="#1d4ed8">.claude/settings.json</text>
   <text class="body" x="384" y="684">· 事件：PreToolUse / PostToolUse</text>
   <text class="body" x="394" y="708">Stop / UserPromptSubmit</text>
@@ -160,8 +160,8 @@
   <rect x="688" y="600" width="302" height="242" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
   <rect x="688" y="600" width="302" height="38" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
   <text class="mono-h" x="702" y="623" fill="#4c1d95">Codex Hooks &amp; 沙箱</text>
-  <rect x="882" y="608" width="98" height="22" rx="11" fill="#7c3aed"/>
-  <text class="badge-t" x="931" y="623" text-anchor="middle" fill="#ffffff">Hard · 硬拦截</text>
+  <rect x="866" y="608" width="114" height="22" rx="11" fill="#7c3aed"/>
+  <text class="badge-t" x="923" y="623" text-anchor="middle" fill="#ffffff">Hard · 硬拦截</text>
   <text class="mono" x="702" y="660" fill="#5b21b6">.codex/hooks.json + config.toml</text>
   <text class="body" x="702" y="684">· 事件：SessionStart / PreToolUse</text>
   <text class="body" x="712" y="708">PostToolUse / Stop</text>
@@ -175,8 +175,8 @@
   <rect x="1006" y="600" width="302" height="242" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
   <rect x="1006" y="600" width="302" height="38" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
   <text class="mono-h" x="1020" y="623" fill="#115e59">DSH Cordis 与桥接</text>
-  <rect x="1200" y="608" width="98" height="22" rx="11" fill="#0d9488"/>
-  <text class="badge-t" x="1249" y="623" text-anchor="middle" fill="#ffffff">Hard · 桥接复用</text>
+  <rect x="1184" y="608" width="114" height="22" rx="11" fill="#0d9488"/>
+  <text class="badge-t" x="1241" y="623" text-anchor="middle" fill="#ffffff">Hard · 桥接复用</text>
   <text class="mono" x="1020" y="660" fill="#0f766e">cordis.patch.yml (勿改 cordis.yml)</text>
   <text class="body" x="1020" y="684">· 协议：dsh-hook-protocol 插件</text>
   <text class="body" x="1020" y="708">· 官方桥接包可直接挂载：</text>

@@ -67,7 +67,7 @@ agent 会先把这些词转成候选搜索：
 ```bash
 rg -n "auth|session|oauth|permission" .
 rg -n "store|references|registry.yaml" src test docs
-rg -n "archive|apply|tasks.md|checkbox" src test _digested
+rg -n "archive|apply|tasks.md|checkbox" src test docs
 rg -n "schema|artifact|requires|generates" src schemas test
 ```
 
@@ -269,12 +269,11 @@ EXP-05 不应该输出：
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
 | `src/core/templates/workflows/explore.ts` | Explore 是 thinking stance；可以读文件、搜索代码、调查 codebase，但不能实现功能 |
 | `src/core/templates/workflows/propose.ts` | Propose 才进入 change 创建和 artifact generation |
 | `src/core/templates/workflows/apply-change.ts` | 真实实现属于 apply 阶段，不属于 Explore |
-| [`../../_digested/system/07-OpenSpec-工程思想.md`](../../_digested/system/07-OpenSpec-工程思想.md) | CLI 解释状态，agent 负责推理和工程判断 |
 | [`answer-exp04.md`](answer-exp04.md) | EXP-04 提供 planning context，EXP-05 接续读取 implementation context |

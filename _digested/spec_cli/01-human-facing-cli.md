@@ -45,7 +45,7 @@
 - 若已有 config，`--language` 拒绝覆盖并要求手工把语言说明加入 `context`；空值、多行、控制/不可见格式字符以及导致 context 超过 50KB 的值会在写文件前失败。
 - v1.12.0 起 init 给空的 openspec/ 子目录写 `.gitkeep`，空目录会被 Git 跟踪；重跑 init 会安全恢复缺失的 marker 文件。
 - v1.13.0 起 init/update 会点名 profile 没装的 workflow（如 core 之外的 new/continue/ff 等），不再让缺失的 `/opsx:` 命令读起来像安装坏了。
-- v1.14.0 曾新增 10 个 `--tools` 目标（`dsh`、`codestudio`、`gigacode`、`atomcode`、`easycode`、`gsd`、`amp`、`grok`、`warp`、`veai`），并将 "Bob Shell" 更名为 "IBM Bob"（tool id `bob` 不变）；Kilo Code 1.x 命令目录修正为 `.kilo/command/`。**注意 v2.x 演进**：v2.0.0 起已全面移除 command 文件生成；v2.1 接入 `skills@1.8.1` 包后，`AI_TOOLS` 共 **87 个工具**（49 个 `existingTools` + 38 个从 `skills` 包自动追加；33 个 `universal` 工具直读 `.agents/skills/`，54 个工具建相对链接/拷贝），其中 `atomcode`、`costrict`、`dsh`、`easycode`、`gigacode`、`gsd`、`oh-my-pi`、`codeassistant`、`veai` 9 个工具回退到 `'universal'` `.agents/skills/`（不再创建 `.dsh/skills/` 或 `.veai/skills/`），仅 `eve` 与 `promptscript` 不支持全局技能。
+- v1.14.0 曾新增 10 个 `--tools` 目标（`dsh`、`codestudio`、`gigacode`、`atomcode`、`easycode`、`gsd`、`amp`、`grok`、`warp`、`veai`），并将 "Bob Shell" 更名为 "IBM Bob"（tool id `bob` 不变）；Kilo Code 1.x 命令目录修正为 `.kilo/command/`。**注意 v2.x 演进**：v2.0.0 起已全面移除 command 文件生成；v2.4.2 搭载 `skills@1.10.1` 包后，`AI_TOOLS` 共 **87 个工具**（49 个 `existingTools` + 38 个从 `skills` 包自动追加；33 个 `universal` 工具直读 `.agents/skills/`，54 个工具建相对链接/拷贝），其中 `atomcode`、`costrict`、`dsh`、`easycode`、`gigacode`、`gsd`、`oh-my-pi`、`codeassistant`、`veai` 9 个工具回退到 `'universal'` `.agents/skills/`（不再创建 `.dsh/skills/` 或 `.veai/skills/`），仅 `eve` 与 `promptscript` 不支持全局技能。
 
 ### `openspec update`
 

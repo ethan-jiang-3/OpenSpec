@@ -131,7 +131,9 @@ export PATH="$HOME/.local/bin:$PATH"
 
 #### 两条核心 CI 校验命令（切勿把 `--archived` 与 `--all` 拼在同一条命令！）
 
-> **隐蔽坑警告**：带 `--report` 时同时传 `--archived` 与 `--all` 会直接报错（`invalid_validation_report_request`）；**不带 `--report` 时，`--archived` 会抢先短路返回并静默跳过 `--all` 对活跃 changes、主 specs 与 `lifecycle:` 的全部校验（退出码仍可能为 `0`）！** 因此 CI 务必拆成两步运行：
+> **两条 CI 隐蔽坑警告**：
+> 1. **切勿混用 `--archived` 与 `--all`**：带 `--report` 时同时传会直接报错（`invalid_validation_report_request`）；**不带 `--report` 时，`--archived` 会抢先短路返回并静默跳过 `--all` 对活跃 changes、主 specs 与 `lifecycle:` 的全部校验（退出码仍可能为 `0`）！**
+> 2. **`--archived` 在非 OpenSpec 目录会静默退出 `0`**：`--all`/`--changes`/`--specs` 在项目外会报 `no_openspec_root` 退出 `1`，但 `--archived` 允许隐式 root，若 CI 工作目录配错会输出 `No archived changes found.` 并返回 **`0`**——务必把门禁 1 放在门禁 2 之前兜底。
 
 ```bash
 # 门禁 1：覆盖 config.yaml 语法、lifecycle: 严格结构、全部活跃 changes 与主 specs（仅 --all 校验 lifecycle:！）
@@ -143,14 +145,14 @@ openspec validate --archived --report findings --json
 
 #### 无头 CI 环境变量与 GitHub Actions 模板
 
-| 环境变量 | 作用 |
+| 环境变量 | 作用与取值细节 |
 |---|---|
-| `CI=true` | 关闭交互提示、spinner、遥测、后台更新检查与首次补全提示 |
+| `CI=true` | 关闭交互提示、spinner、遥测、后台更新检查与首次补全提示（⚠️ 交互判定只看环境变量是否存在，**`CI=false` / `CI=0` / `CI=""` 同样会关闭交互提示**，恢复交互须 `unset CI`） |
 | `OPEN_SPEC_INTERACTIVE=0` | 显式禁用交互提示（**注意前缀带下划线 `OPEN_SPEC_`**） |
-| `OPENSPEC_TELEMETRY=0` / `DO_NOT_TRACK=1` | 禁用匿名遥测 |
-| `OPENSPEC_NO_UPDATE_CHECK=1` | 彻底禁用版本检查（含显式 `version --check`） |
+| `OPENSPEC_TELEMETRY=0` / `DO_NOT_TRACK=1` | 禁用匿名遥测（`DO_NOT_TRACK` 除空值与 `0/false/no/off` 外任一值均生效） |
+| `OPENSPEC_NO_UPDATE_CHECK=1` | 彻底禁用版本检查（含显式 `version --check`；**存在即生效**，设为 `0`/`false` 仍会禁用，须 `unset` 恢复） |
 | `OPENSPEC_CONCURRENCY` | 覆盖 `validate` 批量校验并发数（默认 `6`，也可传 `--concurrency <n>`） |
-| `OPENSPEC_NO_COMPLETIONS=1` / `OPENSPEC_NO_ANIMATION=1` / `NO_COLOR=1` | 保持 CI 日志干净无动画与 ANSI 颜色 |
+| `OPENSPEC_NO_COMPLETIONS=1` / `OPENSPEC_NO_ANIMATION=1` / `NO_COLOR=1` | 保持 CI 日志干净无动画与 ANSI 颜色（`OPENSPEC_NO_ANIMATION` 同样为存在即生效） |
 
 ```yaml
 name: OpenSpec Gate
@@ -181,7 +183,7 @@ jobs:
         run: openspec validate --archived --report findings --json
 ```
 
-*(定时巡检 CI 固定版本是否落后时，可单独取消 `OPENSPEC_NO_UPDATE_CHECK` 运行 `openspec version --check --json`；审阅与校验工具面深挖见 [33](33-治理-硬软能力边界与长期防漂移.md) 与 [`_faq_on_digested/17`](../_faq_on_digested/17_review-and-validation-surface/answer.md)。)*
+*(定时巡检 CI 固定版本是否落后时，可单独取消 `OPENSPEC_NO_UPDATE_CHECK` 运行 `openspec version --check --json`；审阅与校验硬软边界详见 [33 · 治理与防漂移](33-治理-硬软能力边界与长期防漂移.md)。)*
 
 ---
 

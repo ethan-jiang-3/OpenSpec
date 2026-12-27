@@ -189,13 +189,6 @@ v2.3.0 起，`openspec/config.yaml` 中配置的 `lifecycle:` 动作通过 `open
 
 template 不直接操作文件系统——它通过 CLI 命令获取路径，再由 agent 用自己的文件工具去读写。
 
-## 和 `_faq_on_digested/` 的关系
-
-FAQ 里的四条核心命令（explore→propose→apply→archive）是从**问题驱动**的视角分析的。本目录是从**模板源码**的视角分析的。两者互补：
-
-- FAQ 回答 "这个阶段发生了什么，MD 和 TS 怎么交替"
-- 本目录回答 "template 里写了什么指令，agent 看到后会做什么"
-
 ## 源码锚点
 
 | 机制 | 路径 |

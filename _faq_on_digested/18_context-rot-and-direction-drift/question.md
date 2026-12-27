@@ -12,7 +12,7 @@ Specs 越堆越多之后，喂给 agent 的上下文会**腐化**（无关/陈�
 
 ## 背景
 
-`_digested/specs_truth/` 与 [`../14_main_specs_context_scaling/`](../14_main_specs_context_scaling/question.md) 已经建立了"主 specs 增长 → 按需读取"的视角，[`../11_keep-specs-aligned/`](../11_keep-specs-aligned/question.md) 讲了"怎么别让 main specs 和代码对不上"，[`../17_review-and-validation-surface/`](../17_review-and-validation-surface/question.md) 拆了"归档前的审阅/校验面"。
+[`../14_main_specs_context_scaling/`](../14_main_specs_context_scaling/question.md) 已经建立了"主 specs 增长 → 按需读取"的视角，[`../11_keep-specs-aligned/`](../11_keep-specs-aligned/question.md) 讲了"怎么别让 main specs 和代码对不上"，[`../17_review-and-validation-surface/`](../17_review-and-validation-surface/question.md) 拆了"归档前的审阅/校验面"。
 
 本篇换一个切法：不再问"有哪些命令"，而把问题压成**两条正交的线**——
 

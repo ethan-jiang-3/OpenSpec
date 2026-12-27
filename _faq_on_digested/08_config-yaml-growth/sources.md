@@ -2,7 +2,7 @@
 
 本 FAQ 的 answer（hub [`answer.md`](answer.md) + 四条路 [`answer-beginner.md`](answer-beginner.md) / [`answer-intermediate.md`](answer-intermediate.md) / [`answer-expert.md`](answer-expert.md) / [`answer-guru.md`](answer-guru.md)）用到的所有源码与文档引用，集中在这里，避免分散在正文干扰阅读。
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准。`openspec/config.yaml` 共支持 **10 个顶层配置字段**：`ProjectConfigSchema`（`src/core/project-config.ts:34-102`）定义 7 个字段（`schema`、`context`、`rules`、`operations`、`store`、`githubCopilot`、`skillsScope`），`references` 在同文件独立手解析，`lifecycle` 与 `presets` 分别由 `src/core/lifecycle.ts` 与 `src/core/presets/links.ts` 独立严格解析；Apply/Archive instructions 会接收 project `context` 和对应 `operations.*.guidance`（字段名 `operationGuidance`）。
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准。`openspec/config.yaml` 共支持 **10 个顶层配置字段**：`ProjectConfigSchema`（`src/core/project-config.ts:34-102`）定义 7 个字段（`schema`、`context`、`rules`、`operations`、`store`、`githubCopilot`、`skillsScope`），`references` 在同文件独立手解析，`lifecycle` 与 `presets` 分别由 `src/core/lifecycle.ts` 与 `src/core/presets/links.ts` 独立严格解析；Apply/Archive instructions 会接收 project `context` 和对应 `operations.*.guidance`（字段名 `operationGuidance`）。
 
 ## 源码（OpenSpec CLI）
 
@@ -40,16 +40,10 @@
 |---|---|
 | [`../../docs/customization.md`](../../docs/customization.md) | 官方手动写 config 的例子（`:29-46`）；`:22-27` 含 doc bug（虚假声称 init 交互式） |
 
-## _digested 消化材料
+## 同库相关专题
 
 | 来源 | 用到的结论 |
 |---|---|
-| [`../../_digested/internal-spec-driven/06-config-yaml-机制与约束.md`](../../_digested/internal-spec-driven/06-config-yaml-机制与约束.md) | config.yaml 完整机制（Zod、读取时机、注入、50KB、fail-open、误用） |
-
-## _openspec_handbook 手册
-
-| 来源 | 用到的结论 |
-|---|---|
-| [`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md) | config（提示层）vs schema（结构层）四对象边界与 7 槽位约束归位 |
-| [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) | 怎么写好：强规则公式、5 类重心速查、6 bad smell、BuildFlow 基准强配置、context 三特质 |
-| [`../../_openspec_handbook/22-定制-工作流钩子与扩展注入.md`](../../_openspec_handbook/22-定制-工作流钩子与扩展注入.md) | `operations` / `lifecycle:` / `custom.*` 流程注入与宿主 Hooks / CI 横评 |
+| [`../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md`](../13_how_to_design_maintain_config_yaml/01-design-config-yaml.md) | config（提示层）vs schema（结构层）归位边界与高杠杆 rule 写法 |
+| [`../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md`](../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md) | `config.yaml` 全 10 顶层字段解析宽严边界、`operations` / `lifecycle` / `presets` 注入与校验规格 |
+| [`../13_how_to_design_maintain_config_yaml/project-cases/README.md`](../13_how_to_design_maintain_config_yaml/project-cases/README.md) | 多行业可参考配置样例与真实项目审计 |

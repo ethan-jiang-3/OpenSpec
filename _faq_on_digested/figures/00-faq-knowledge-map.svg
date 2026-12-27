@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec 三层文档分工与 FAQ 五大主题域知识地图</title>
-  <desc id="desc">顶部展示三层资料分工（Handbook 学会用、FAQ 搞透难题、Digested 读源码），主体按五大主题域组织全部 19 个 FAQ 专题：核心工作流链路、配置与自定义 Schema、规模化与治理、多仓协作实战、安装升级与生态。</desc>
+  <title id="title">OpenSpec 专题研究库（_faq_on_digested）五大主题域知识地图</title>
+  <desc id="desc">展示 _faq_on_digested 专题研究库中四类内容标签与五大主题域共 19 个专题（44 张 SVG）的知识地图：核心工作流链路、配置与自定义 Schema、规模化与治理、多仓协作实战、安装升级与生态。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
@@ -14,21 +14,21 @@
   </style>
 
   <rect class="bg" x="1" y="1" width="1278" height="678" rx="14"/>
-  <text class="h1" x="42" y="44">OpenSpec 知识地图：先选对资料层，再按主题域进 FAQ（共 19 个专题）</text>
-  <text class="sub" x="42" y="70">告别按创建编号 01–19 盲翻——这里按真实工程问题聚类成 5 大主题域，一眼找到你要看的那一篇</text>
+  <text class="h1" x="42" y="44">OpenSpec 专题研究库知识地图：按五大工程主题域定位（19 专题 · 44 SVG）</text>
+  <text class="sub" x="42" y="70">告别按创建编号 01–19 盲翻——按真实工程问题聚类成 5 大主题域，直接对照当前 OpenSpec v2.4.2 源码独立维护</text>
 
-  <!-- 顶部三层分工 -->
-  <rect x="42" y="92" width="380" height="72" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
-  <text class="t-h" x="62" y="119" fill="#166534">1 · _openspec_handbook/（学会用）</text>
-  <text class="muted" x="62" y="142">20 篇体系化教程 · 22 张图 · 起步→实战→定制→治理</text>
+  <!-- 顶部三类专题定位 -->
+  <rect x="42" y="92" width="380" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text class="t-h" x="62" y="119" fill="#1d4ed8">深挖 · 机制剖析（7 专题）</text>
+  <text class="muted" x="62" y="142">03–07 核心链路 · 14 上下文缩放 · 18 硬软边界</text>
 
-  <rect x="450" y="92" width="380" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
-  <text class="t-h" x="470" y="119" fill="#1d4ed8">2 · _faq_on_digested/（★ 你在这里）</text>
-  <text class="muted" x="470" y="142">19 个专题 · 跨源码直击难题 · 配决策图与范本</text>
+  <rect x="450" y="92" width="380" height="72" rx="10" fill="#ecfdf5" stroke="#0d9488" stroke-width="1.5"/>
+  <text class="t-h" x="470" y="119" fill="#0f766e">实操 · 指南与范本（6 专题）</text>
+  <text class="muted" x="470" y="142">08/13 config · 11 防漂移 · 15 迁移 · 17 审阅 · 19 多仓</text>
 
-  <rect x="858" y="92" width="380" height="72" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-  <text class="t-h" x="878" y="119" fill="#5b21b6">3 · _digested/（读透源码）</text>
-  <text class="muted" x="878" y="142">TS 源码机制剖析 · 覆盖矩阵 · 上游同步台账</text>
+  <rect x="858" y="92" width="380" height="72" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text class="t-h" x="878" y="119" fill="#b91c1c">PoC &amp; 运维 · 扩展与升级（6 专题）</text>
+  <text class="muted" x="878" y="142">02/09/10 自定义 Schema · 01 启动 · 16 升级 · 12 路线图</text>
 
   <!-- 域 A：核心工作流链路（顶部通栏） -->
   <rect x="42" y="186" width="1196" height="114" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
@@ -118,7 +118,7 @@
   <text class="pill" x="957" y="351" text-anchor="middle">域 D · 多仓协作实战（1）</text>
   <rect x="874" y="366" width="344" height="36" rx="7" fill="#fff" stroke="#c4b5fd" stroke-width="1.2"/>
   <text class="item" x="888" y="388">19 · 多仓实战 27 问（store / presets）</text>
-  <text class="tag" x="1144" y="388">5 SVG</text>
+  <text class="tag" x="1144" y="388">6 SVG</text>
 
   <rect x="854" y="430" width="384" height="150" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
   <rect x="874" y="446" width="176" height="22" rx="11" fill="#dc2626"/>
@@ -140,5 +140,5 @@
   <rect x="42" y="598" width="1196" height="62" rx="10" fill="#0f172a"/>
   <text x="64" y="625" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">新手推荐阅读顺序：</text>
   <text x="206" y="625" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="13" fill="#e2e8f0">16（升到最新） → 13/03（把 config.yaml 配对） → 17（归档前怎么查） → 11（怎么不漂移） → 按需进 03–07 / 19</text>
-  <text x="64" y="646" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="11.8" fill="#94a3b8">当前全部 FAQ 基线统一对齐 _digested/README.md（SSOT）；本目录共 43 张 SVG（19/19 专题全覆盖）</text>
+  <text x="64" y="646" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="11.8" fill="#94a3b8">当前全部 FAQ 基线统一对齐本目录 README.md（OpenSpec v2.4.2 / f90c4279）；本目录共 44 张 SVG（19/19 专题全覆盖）</text>
 </svg>

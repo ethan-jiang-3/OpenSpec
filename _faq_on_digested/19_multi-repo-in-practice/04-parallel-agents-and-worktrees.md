@@ -4,7 +4,7 @@
 
 > 本篇专门面向现代 AI Coding 高频工作流：**同时开多个 `git worktree`、并行跑多个 Claude Code / Codex 会话时，怎么让 `store` 不撞车、不丢改动。**
 
-![并行 Agent 下的 recovery 协议闭环：缺可自动补，坏必问人](../../_digested/multi-repo/figures/04b-recovery-agent-loop.svg)
+![并行 Agent 下的 recovery 协议闭环：缺可自动补，坏必问人](figures/06-recovery-agent-loop.svg)
 
 ---
 

@@ -1,6 +1,6 @@
 # 04 · 起步：设计思想——Brownfield、Actions 与短反馈环
 
-> 前 3 篇让你跑通了工具、配好了多 Agent 环境、摸清了三层模型与 Delta Spec。这一篇把视角抬高一层，回答底层方法论问题：**为什么 OpenSpec 坚持 Brownfield-first、拒绝阶段锁（Actions, not phases），并把 `explore` 放进四动词短反馈环？**
+> 前 3 篇让你跑通了工具、配好了多 Agent 环境、摸清了三层模型与 Delta Spec。这一篇把视角抬高一层，回答底层方法论问题：**为什么 OpenSpec 坚持 Brownfield-first、拒绝阶段锁（Actions, not phases），并把 `explore` 放进四动词短反馈环？**（适用 openspec 2.4.2）
 
 ---
 
@@ -51,7 +51,7 @@ OpenSpec 反其道而行之：**先承认老系统现在的样子，只要求你
 OpenSpec 的核心信条是 **Actions, not phases**：
 
 - `explore`、`propose`、`apply`、`archive` 是**随时可往返的动作**，不是过了就不能回头的单向闸门；
-- Artifact DAG 里的依赖是**使能条件（enabler）**而非组织官僚锁——写代码本身是最直接的验证手段，实现中途撞见性能瓶颈或接口现实，随时用 `/openspec-update-change` 回头修订 `design.md`、`specs/` 或 `tasks.md` 再继续 `apply`。
+- Artifact DAG 里的依赖是**使能条件**（enabler），而非组织官僚锁——写代码本身是最直接的验证手段，实现中途撞见性能瓶颈或接口现实，随时用 `/openspec-update-change` 回头修订 `design.md`、`specs/` 或 `tasks.md` 再继续 `apply`。
 
 ```mermaid
 gantt
@@ -87,13 +87,9 @@ gantt
 
 ---
 
-## 五、为什么流程扩展选声明式 `lifecycle:`，而不是 shell-hook runner
+## 五、为什么流程扩展选声明式检查点，而不是 shell-hook runner
 
-顺着 *Actions, not phases* 往前走，团队常希望在建单、实施、归档前后插入固定检查或提醒。很多工具会做成刚性的 shell-hook runner（CLI 在后台暗自起子进程跑脚本、失败即卡死），OpenSpec 却刻意拒绝这条路线：
-
-1. **CLI 坚持只读解释与投递、零子进程**：不绕过宿主 coding agent 的命令审批与沙箱信任链；
-2. **跨 87 款 AI 工具可移植**：把检查点指令声明在 `openspec/config.yaml` 的 `lifecycle:` 里，由当前宿主按 `suggest`（暂停问人）或 `auto`（权限内直跑）推进；
-3. **硬红线归位给专门工具**：需要物理阻断的安全底线、格式化与测试门禁，交由宿主原生 Hooks（Claude Code / Codex / DSH）与 CI 承担——详见 [22 · 工作流钩子与扩展注入](22-定制-工作流钩子与扩展注入.md)。
+顺着 *Actions, not phases* 往前走，OpenSpec 刻意拒绝把 CLI 做成后台暗自起子进程的刚性 shell-hook runner：**CLI 只做只读解释与投递、零子进程**，把跨 87 款工具的协作提醒收进声明式检查点，而把需要物理阻断的安全底线留给宿主原生 Hooks 与 CI——完整设计边界与配置方法见 [22 · 工作流钩子与扩展注入](22-定制-工作流钩子与扩展注入.md)。
 
 ---
 
@@ -135,4 +131,4 @@ OpenSpec 不把 AI 当作无约束的“自动码农”，而是给它搭建了�
 2. **Brownfield-first 是现实主义选择**：不要求先画完整个老系统的完美蓝图，只围绕“这次要动的那一块”做精确增量。
 3. **Actions, not phases**：动作随时可往返，实现中途回头修正 `design`、`specs` 或 `tasks` 是正常工程反馈，不是流程失败。
 4. **`change` 既是交付物，也是 `explore` 的打磨围栏**：`propose` 出初稿、`explore` 捉接缝幻觉，两者交替直到规划经得起推敲。
-5. **重新定义完成**：代码落地 + 校验通过 + `archive` 沉淀回正式 `specs/` 基线，才算真正闭环。
+5. **重新定义完成并坚持零子进程扩展哲学**：代码落地 + 校验通过 + `archive` 沉淀回正式 `specs/` 基线才算真正闭环；流程扩展走声明式检查点而非刚性 shell runner，硬门禁交给宿主 Hooks 与 CI。

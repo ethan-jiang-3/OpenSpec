@@ -129,7 +129,7 @@ references:
 ```
 
 1. **`openspec context`**：输出 working set（root + referenced stores 路径/诊断/通用拉取命令），不可解析时只告警 `reference_unresolved` 不阻断命令。
-2. **`openspec instructions`**（artifact 生成面与 `apply` 面）：扫描每个可用 referenced store 的**正式 `openspec/specs/`**（不扫活跃 `changes/`），注入 `<referenced_stores>` 单行摘要索引，与 `context:` 共享 **50KB** 预算（超限截断并提示），Agent 再按需运行 `openspec show <spec-id> --type spec --store <id>`。
+2. **`openspec instructions`**（artifact 生成面与 `apply` 面）：扫描每个可用 referenced store 的**正式 `openspec/specs/`**（不扫活跃 `changes/`），注入 `<referenced_stores>` 单行摘要索引，与 `context:` 各自独立 **50KB** 上限（超限按二分查找截断条目并提示），Agent 再按需运行 `openspec show <spec-id> --type spec --store <id>`。
 
 ---
 
@@ -197,4 +197,4 @@ interface PlanningHome { kind; root; changesDir; defaultSchema }  // defaultSche
 
 ---
 
-**回到**：[`00` 读法与全景图](./00-map.md) · **实战问答**：[`_faq_on_digested/19_multi-repo-in-practice/`](../../_faq_on_digested/19_multi-repo-in-practice/answer.md)
+**回到**：[`00` 读法与全景图](./00-map.md) · **源码排错**：[`05` 硬核：根解析与失败语义](./05-硬核-根解析与失败语义.md)

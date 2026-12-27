@@ -11,7 +11,7 @@
 | 手上有好几个 change，分别卡在哪？ | `openspec status --all` | 单进程全扫；单个损坏不拖垮其余 |
 | `MODIFIED` 块太长，我只想知道到底改了哪几行？ | `openspec show <change> --diff` | 把整块变成绿增红删的 unified diff |
 | CI 批量校验，不想被一堆绿色“通过”刷屏？ | `openspec validate --all --report findings` | 只输出 error / warning / merge preflight |
-| 想把坏 `config.yaml`、`lifecycle` 错、缺 WHEN/THEN 全拦成红灯？ | `openspec validate --changes --strict` | 退出码非 0，适合接进 CI 门禁 |
+| 想把坏 `config.yaml`、`lifecycle` 错、缺 WHEN/THEN 全拦成红灯？ | `openspec validate --all --strict` | **仅 `--all` 会校验 `lifecycle:`**（`--changes` 不查 `lifecycle`）；退出码非 0，适合接进 CI 门禁 |
 | 代码写完了，真和 specs/tasks 一致吗？ | `/openspec-verify-change`（需 `custom` profile） | 唯一会读源码做语义核验的入口 |
 
 > **阅读提示**：如果你只是想立刻学会归档前检查，看上面的图和表就能出发；下面把**底层硬核机制**（为什么早期会出现“命令报绿但需求没生效”、各个报告面的精确契约与 blind spot）逐层拆开。
@@ -97,7 +97,7 @@
 
 ## 三、它们补上了什么、没补上什么
 
-对照 [`../../_digested/specs_truth/`](../../_digested/specs_truth/) 的缺口清单：
+对照长期防漂移与失真的核心缺口（参见 [`../11_keep-specs-aligned/answer.md`](../11_keep-specs-aligned/answer.md)）：
 
 **补上了**：
 
@@ -153,7 +153,7 @@
 <summary>展开硬核机制细节（verify 语义、unappliedContent 与 parser 边界说明）</summary>
 
 - **verify 的 `Not applicable` / `Not verified`**：`skip_specs: true`、可选 design、仅含 `REMOVED`/`RENAMED` 的 delta 均标 `Not applicable`；`unavailableTrackingFiles` 非空或 `taskTrackingConfigured: true` 但 `tasks` 为空时标 `Not verified`。`REMOVED` 基线先查主 spec，再翻 `git log`，按精确规范化标题匹配（`#2114`）。
-- **`.openspec.yaml` 白名单**：`schema`、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（另接受小写 `x-` 扩展键）。
+- **`.openspec.yaml` 白名单（8 个已知键）**：`schema`、`preset`、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`（另接受小写 `x-` 扩展键）。
 - **归档前的最小审阅动作**：`validate <change>` → `show <change> --diff` → 处理超长/unapplied WARNING → `archive`（或 `openspec-archive-change`）。
 - **`config.yaml` 坏格式只在 `validate` 退出 1**：以免 `list`/`status` 因单个配置 typo 全线罢工，同时给 CI 留出硬门禁。
 
@@ -163,9 +163,6 @@
 
 ## 参考来源
 
-- 变更史：[`../../_digested/_change_log/0008-v1.10.0-to-v1.11.0.md`](../../_digested/_change_log/0008-v1.10.0-to-v1.11.0.md)、[`0009`](../../_digested/_change_log/0009-v1.11.0-to-v1.13.1.md)、[`0011-v1.13.1-to-v1.14.0.md`](../../_digested/_change_log/0011-v1.13.1-to-v1.14.0.md)、[`0012-v1.14.0-to-v1.14.3.md`](../../_digested/_change_log/0012-v1.14.0-to-v1.14.3.md)、[`0013-v1.14.3-to-v1.15.0.md`](../../_digested/_change_log/0013-v1.14.3-to-v1.15.0.md)、[`0014-v1.15.0-to-v1.17.0.md`](../../_digested/_change_log/0014-v1.15.0-to-v1.17.0.md)、[`0015-v1.17.0-to-v2.1.1.md`](../../_digested/_change_log/0015-v1.17.0-to-v2.1.1.md)、[`0016-v2.1.1-to-v2.3.0.md`](../../_digested/_change_log/0016-v2.1.1-to-v2.3.0.md)、[`0017-v2.3.0-to-v2.4.0.md`](../../_digested/_change_log/0017-v2.3.0-to-v2.4.0.md)、[`0018-v2.4.0-to-v2.4.2.md`](../../_digested/_change_log/0018-v2.4.0-to-v2.4.2.md)
-- 机制：[`../../_digested/mechanisms/03-spec-model.md`](../../_digested/mechanisms/03-spec-model.md)（parser/validator 分工、Purpose 占位符、advisory preflight）
-- 命令面：[`../../_digested/spec_cli/01-human-facing-cli.md`](../../_digested/spec_cli/01-human-facing-cli.md)、[`02-machine-facing-cli.md`](../../_digested/spec_cli/02-machine-facing-cli.md)
-- 失真治理：[`../../_digested/specs_truth/00-map.md`](../../_digested/specs_truth/00-map.md)
+- 源码基线：统一对齐 [`../README.md`](../README.md) 声明的当前版本基线。
 - 源码：`src/utils/requirement-diff.ts`、`src/core/validation/purpose-placeholder.ts`、`src/core/validation/constants.ts`（`MAX_REQUIREMENT_TEXT_LENGTH`）、`src/core/validation/validator.ts:788-789`、`src/core/parsers/requirement-blocks.ts`、`src/core/specs-apply.ts`、`src/commands/validate.ts`、`src/commands/config-read.ts`、`src/core/global-skill-changes.ts`、`src/utils/change-metadata.ts`（未知键白名单）、`src/core/templates/workflows/verify-change.ts`（status 契约）
-- 手册：[`../../_openspec_handbook/12-实战-变道修订-修改-artifacts-与在途收敛.md`](../../_openspec_handbook/12-实战-变道修订-修改-artifacts-与在途收敛.md)、[`90-附录-给机器看的-agent-协议.md`](../../_openspec_handbook/90-附录-给机器看的-agent-协议.md)
+- 同库相关专题：[`../11_keep-specs-aligned/answer.md`](../11_keep-specs-aligned/answer.md)（防漂移日常闭环）、[`../18_context-rot-and-direction-drift/answer.md`](../18_context-rot-and-direction-drift/answer.md)（硬/软能力边界）、[`../16_upgrade-openspec-cli-and-projects/answer.md`](../16_upgrade-openspec-cli-and-projects/answer.md)（升级与版本差异）

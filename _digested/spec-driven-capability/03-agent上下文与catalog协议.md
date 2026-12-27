@@ -93,6 +93,6 @@ catalog 是收缩局部上下文的工具，不是掩盖全局影响面的借口
 
 但要区分开：**external store 的 `references:` 已经把 index-then-fetch 做出来了**——一跳、只读、50KB 预算，超了会发 `reference_index_truncated` warning（`src/core/references.ts:514`，预算常量与 `config.context` 共用 `MAX_CONTEXT_SIZE = 50 * 1024`）。所以"按需 fetch + 预算控制"在跨 store 场景是已实现能力，缺的是本地 main spec 的那一层。
 
-所以本文的 protocol 是今天项目可以采用的治理层，而不是声称 OpenSpec 已经自动保证它。详细的上游研究、外部 reference 的 index-then-fetch 模型及其限制见 [FAQ 14](../../_faq_on_digested/14_main_specs_context_scaling/answer.md)。
+所以本文的 protocol 是今天项目可以采用的治理层，而不是声称 OpenSpec 已经自动保证它。主 spec 增长研究见 [`_research-main-spec-context-growth.md`](../specs_truth/_research-main-spec-context-growth.md)，外部 `references:` 机制见 [`../multi-repo/02-store-把规划搬出代码仓.md`](../multi-repo/02-store-把规划搬出代码仓.md)。
 
 下一步读 [04-演进与治理.md](04-演进与治理.md)：发现和命名不是一次性工作，系统增长后还要防止 path identity 失控。

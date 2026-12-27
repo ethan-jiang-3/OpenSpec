@@ -22,7 +22,7 @@
 
 ### Layer 1 速览：`config.yaml` 如何主动影响每一次推理
 
-三层里只有 `openspec/config.yaml` 会被 CLI **主动注入**到每一次 agent 推理请求中。入门阶段只需先认识最常用的两个字段（完整 10 顶层字段与强配置写法见 [21 · `config.yaml` 高杠杆写作指南](21-定制-config-yaml-高杠杆写作指南.md)）：
+三层里只有 `openspec/config.yaml` 会被 CLI **主动注入**到每一次 agent 推理请求中。入门阶段只需先认识最常用的两个字段（完整 10 顶层字段归位见 [20 · 架构边界与约束归位](20-定制-架构边界与约束归位.md)，强配置写法见 [21 · `config.yaml` 高杠杆写作指南](21-定制-config-yaml-高杠杆写作指南.md)）：
 
 ```yaml
 schema: spec-driven
@@ -56,7 +56,7 @@ openspec/specs/
 │   ├── login/spec.md             ← capability ID = identity/login
 │   └── session/spec.md           ← capability ID = identity/session
 ├── inspection/reports/spec.md    ← capability ID = inspection/reports
-└── data-export/spec.md           ← capability ID = data-export
+└── task-tracking/spec.md         ← capability ID = task-tracking
 ```
 
 三条关于 `specs/` 的核心事实，一次记清：
@@ -78,7 +78,7 @@ openspec/specs/
 
 `openspec/changes/<name>/` 是针对当前基线的一次隔离增量工作包。除了四份核心规划文件，每个 change 根目录都有一份元数据文件 **`.openspec.yaml`**（通常由 CLI 自动生成）：
 
-- 默认只含 `schema: spec-driven`（若项目使用共享 preset，则只写 `preset: <name>`；`.openspec.yaml` 至少必填其一，若两键同时存在则 `preset` 优先并忽略 `schema`，而 CLI 建单参数 `--schema` 与 `--preset` 严格互斥）。
+- 默认只含 `schema: spec-driven`（若项目使用跨仓复用的配置包 **preset**，详见 [20](20-定制-架构边界与约束归位.md) 与 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)，则只写 `preset: <name>`；`.openspec.yaml` 至少必填其一，若两键同时存在则 `preset` 优先并忽略 `schema`，而 CLI 建单参数 `--schema` 与 `--preset` 严格互斥）。
 - **纯内部重构 / 工具 / 文档改动且无外部可观察行为变化**时，可显式声明 `skip_specs: true`（此时该 change 下不得存在任何 delta spec 文件），让状态机明确标记 `specs` 为 `skipped`，避免为了过校验而硬编虚假 requirement。
 - **彻底下线某个 capability**（`REMOVED` 移除其最后一条 requirement）时，须显式声明 `retire_capabilities: true` 才会授权删除对应主 spec 文件（完整 8 键白名单与 `x-*` 自定义扩展键见 [20](20-定制-架构边界与约束归位.md)）。
 
@@ -103,7 +103,7 @@ graph LR
 
 ## 四、Delta Spec：OpenSpec 最核心的增量契约
 
-如果没有 **delta spec（增量 spec）**，OpenSpec 只是一套普通规划模板。真正让它适配老项目与多人并行的关键，是它要求每次 change 只精确表达**“这次改了哪里”**，绝不整份重写整个系统规格。
+如果没有 **delta spec（增量 spec）**，OpenSpec 只是一套普通规划模板。真正让它适配老项目与多人并行的关键，是它要求每次 change 只精确表达“**这次改了哪里**”，绝不整份重写整个系统规格。
 
 ```text
   整份重写                           Delta Spec（增量变更单）
@@ -122,39 +122,39 @@ delta spec 位于 `openspec/changes/<name>/specs/<capability-path>/spec.md`，�
 ## RENAMED Requirements     ← 改名用 FROM/TO（注：只有 requirement 支持 rename，capability 没有）
 ```
 
-### BuildFlow 真实对照：给施工日志新增 CSV 导出
+### BuildFlow 真实对照：给施工巡检报告新增 CSV 导出
 
-以 BuildFlow 工程管理系统为例——系统已支持 PDF 与 XLSX 导出，现需新增 CSV 格式。不用重写整份 20 个模块的文档，只需写一份聚焦的 delta spec：
+以 BuildFlow 工程管理系统为例——`inspection/reports` 已支持 PDF 与 XLSX 导出，现需新增 CSV 格式。不用重写整份 20 个模块的文档，也不随手造一个近义 `export` capability，只需在已有 capability 路径下写一份聚焦的 delta spec：
 
 ```markdown
-<!-- openspec/changes/add-diary-export/specs/export/spec.md -->
-# Spec Delta: 施工日志导出
+<!-- openspec/changes/add-report-csv-export/specs/inspection/reports/spec.md -->
+# Spec Delta: 施工巡检报告导出
 
 ## MODIFIED Requirements
 
 ### Requirement: Supported Export Formats
-系统 SHALL 允许有权限的项目成员将施工日志导出为 PDF、XLSX 和 CSV 三种格式。
+系统 SHALL 允许有权限的项目成员将施工巡检报告导出为 PDF、XLSX 和 CSV 三种格式。
 
 #### Scenario: 导出为 PDF 或 XLSX
-- **WHEN** 有权限的项目成员选择 PDF 或 XLSX 格式导出施工日志
+- **WHEN** 有权限的项目成员选择 PDF 或 XLSX 格式导出施工巡检报告
 - **THEN** 系统生成所选格式的可下载文件
 
 #### Scenario: 导出为 CSV 供甲方审阅
-- **WHEN** 有权限的项目成员选择 CSV 格式导出施工日志
+- **WHEN** 有权限的项目成员选择 CSV 格式导出施工巡检报告
 - **THEN** 系统返回与当前筛选条件一致的 CSV 文件
 
 ## ADDED Requirements
 
 ### Requirement: CSV Export Format
-系统 SHALL 以首行列标题、UTF-8 编码以及 `YYYY-MM-DD` 日期格式生成施工日志 CSV 文件。
+系统 SHALL 以首行列标题、UTF-8 编码以及 `YYYY-MM-DD` 日期格式生成施工巡检报告 CSV 文件。
 
 #### Scenario: CSV 表头与日期编码
-- **WHEN** 系统生成施工日志 CSV 导出文件
+- **WHEN** 系统生成施工巡检报告 CSV 导出文件
 - **THEN** 第一行为列标题，全文使用 UTF-8 编码且所有日期字段格式为 `YYYY-MM-DD`
 ```
 
 写 delta spec 务必守住三条硬契约：
-1. **文件路径必须带 capability 目录**：必须是 `specs/<capability-path>/spec.md`，不能直接平铺成 `specs/export.md`。
+1. **文件路径必须带 capability 目录**：必须是 `specs/<capability-path>/spec.md`，不能直接平铺成 `specs/reports.md`。
 2. **`MODIFIED` 是整块替换**：必须写出完整正文并**保留主 spec 中所有仍然成立的旧 `#### Scenario:`**，否则 `validate` 与 `archive` 都会因 scenario 丢失直接拒绝合并。
 3. **`## Purpose` 按新旧区分**：修改已有 capability 不写 `## Purpose`（沿用主 spec）；**新建 capability** 必须写明不少于 50 字符的 `## Purpose`，归档生成新主 spec 时会自动带入，不留 `TBD` 占位符。
 

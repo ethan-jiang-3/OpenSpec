@@ -138,11 +138,10 @@ CLI archive 则调用 `moveDirectory()`，优先 `fs.rename()`；EPERM/EXDEV 时
 
 ## 参考来源
 
-源码引用以 [`../../_digested/README.md`](../../_digested/README.md) 声明的「当前源码基线」为准：
+源码引用以 [`../README.md`](../README.md) 声明的「当前源码基线」为准：
 
 | 来源 | 用到的结论 |
 |---|---|
 | `src/core/templates/workflows/archive-change.ts` | `/openspec-archive-change` 模板步骤、sync assessment、manual move |
 | `src/core/templates/workflows/sync-specs.ts` | agent-driven spec sync 语义 |
 | `src/core/archive.ts` | CLI archive 与模板路径的差异 |
-| `_digested/internal-spec-driven/04-archive-归档合并.md` | CLI 和 OPSX 两条路径的分层说明 |

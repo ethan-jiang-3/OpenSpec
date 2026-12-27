@@ -14,7 +14,7 @@ Explore 到底是怎么一步步 figure out 是否应该 propose change 的？
 
 ## 背景
 
-前面的 `_digested/` 已经消化过 `explore` 和 `propose` 的机制：`explore` 是 stance，不是固定 workflow；`propose` 是创建 change 并生成 artifacts 的 workflow。
+从源码定位上看，`explore` 与 `propose` 的机制边界很清晰：`explore` 是 stance，不是固定 workflow；`propose` 是创建 change 并生成 artifacts 的 workflow。
 
 但这里还缺一个更精确的桥接解释：**从用户意图到 change 边界，中间到底发生了什么判断？**
 

@@ -25,7 +25,7 @@
 | 用户级 schema | 可跨项目复用 | 容易污染多个项目，调试“为什么生效”更麻烦 |
 | OpenSpec package 内置 schema | 可作为官方能力分发 | 迭代慢，需要发布/安装，第一版不适合放这里 |
 
-项目级 schema 的解析优先级最高。源码 `getSchemaDir()` 和 `_digested/schema/04-schema-解析优先级.md` 都说明顺序是：
+项目级 schema 的解析优先级最高。源码 `getSchemaDir()`（`src/core/artifact-graph/resolver.ts`）定义的查找顺序是：
 
 ```text
 project openspec/schemas/<name>/
@@ -33,7 +33,7 @@ project openspec/schemas/<name>/
   -> package built-in schemas
 ```
 
-> v2.4.0 补充：这条三层顺序只适用于**没用 preset** 的 change。用了 preset 的 change 只查「该 preset 的 collection `schemas/<name>/` → 包内置」两层，项目级和用户级**不参与**。见 `_digested/schema/04-schema-解析优先级.md`。
+> v2.4.0 补充：这条三层顺序只适用于**没用 preset** 的 change。用了 preset 的 change 只查「该 preset 的 collection `schemas/<name>/` → 包内置」两层，项目级和用户级**不参与**（`src/core/artifact-graph/instruction-loader.ts`）。
 
 验证命令：
 

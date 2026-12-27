@@ -79,12 +79,13 @@
   <text class="body" x="556" y="370">· 向申请人展示最新审批结论与拒绝无效重复操作</text>
 
   <!-- Event Fan-out from submission & decision to Cap 4 & Cap 5 -->
+  <path d="M 360,398 L 360,450 L 672,450 L 672,466" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="5,3" fill="none" marker-end="url(#arr-orange)"/>
   <line x1="741" y1="398" x2="741" y2="432" stroke="#16a34a" stroke-width="2.2"/>
   <line x1="270" y1="432" x2="741" y2="432" stroke="#16a34a" stroke-width="2.2"/>
   <line x1="270" y1="432" x2="270" y2="466" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
   <line x1="741" y1="432" x2="741" y2="466" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-orange)"/>
-  <rect x="394" y="420" width="256" height="24" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
-  <text class="edge-t" x="522" y="436" text-anchor="middle" fill="#14532d">写入通知 Outbox &amp; 生命周期审计事件</text>
+  <rect x="408" y="416" width="256" height="24" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text class="edge-t" x="536" y="432" text-anchor="middle" fill="#14532d">写入通知 Outbox &amp; 生命周期审计事件</text>
 
   <!-- Cap 4: notifications/decision-events -->
   <rect x="56" y="468" width="430" height="142" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
