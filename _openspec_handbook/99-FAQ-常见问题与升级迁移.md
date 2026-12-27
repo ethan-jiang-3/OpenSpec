@@ -1,6 +1,6 @@
 # 99 · FAQ：常见问题与升级迁移
 
-> 这一篇汇总了新手与进阶用户在落地时最常问的 45 个问题，按六大主题 30 秒速查（适用 openspec 2.4.2）。
+> 这一篇汇总了新手与进阶用户在落地时最常问的 45 个问题，下方总览图按六大主题区路由（正文拆分为 9 个细分子节，30 秒速查；适用 openspec 2.4.2）。
 > **阅读分工**：本页负责**快速定性与跳回手册章节**（并集中隔离 1.x → 2.x 历史迁移）；如需带源码锚点、43 张架构/流程 SVG 与生产踩坑深挖的专题解答，请直达 [`_faq_on_digested/README.md`](../_faq_on_digested/README.md)（19 个深度专题）。
 
 ![99 · FAQ 45 问六区速查地图与深度专题路由](figures/99-faq-router-map.svg)
@@ -74,7 +74,7 @@
 
 ### Q13: `/openspec-verify-change` 怎么核对 `REMOVED` 的基线？
 
-**A**: 按精确规范化名称（大小写敏感；仅剥离空白分隔的闭合 `#` 串，保留 `C#`）先查主 spec，再回查 Git 历史；都拿不到有效基线时标 **not verified** 并跳过代码搜索。详见 [33 · 治理边界](33-治理-硬软能力边界与长期防漂移.md)。
+**A**: 按精确规范化名称（大小写敏感；仅剥离空白分隔的闭合 `#` 串，保留 `C#`）先查主 spec，再回查 Git 历史；都拿不到有效基线时标 **not verified** 并跳过代码搜索。详见 [33 · 治理边界](33-治理-硬软能力边界与长期防漂移.md) 与 [`_faq_on_digested/17` · 审阅与验证表面](../_faq_on_digested/17_review-and-validation-surface/answer.md)。
 
 ### Q14: 为什么要有 `proposal` / `specs` / `design` / `tasks` 这四份文件？
 
@@ -126,7 +126,7 @@
 
 ### Q23: `.openspec.yaml` 是什么？能放自定义工单号吗？
 
-**A**: 单条 change 的元数据文件，白名单共 **8 键**：`schema`/`preset`（二选一互斥必填）、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`。自定义追踪键必须用**小写 `x-`** 开头且紧跟非空白字符（如 `x-tracker: BF-412`；大写 `X-Tracker` 会在 `--strict` 失败）。详见 [12](12-实战-变道修订-修改-artifacts-与在途收敛.md) 与 [20](20-定制-架构边界与约束归位.md)。
+**A**: 单条 change 的元数据文件，白名单共 **8 键**：`schema`/`preset`（至少填其一；同时存在时以 `preset` 为准，而 CLI `--schema`/`--preset` 严格互斥）、`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`。自定义追踪键必须用**小写 `x-`** 开头且紧跟非空白字符（如 `x-tracker: BF-412`；大写 `X-Tracker` 会在 `--strict` 失败）。详见 [12](12-实战-变道修订-修改-artifacts-与在途收敛.md) 与 [20](20-定制-架构边界与约束归位.md)。
 
 ### Q24: 怎样让项目用中文或其他语言写 artifacts？
 
@@ -142,7 +142,7 @@
 
 ### Q26: 怎么回滚一个已经归档的 change？
 
-**A**: 绝不手删 `changes/archive/`。对照原归档 delta 新开一条反向回滚 change（用 `REMOVED`/`MODIFIED` 恢复基线），连同代码回滚一起评审并 archive。详见 [10](10-实战-棕地主线-从探索到归档全周期.md)。
+**A**: 绝不手删 `changes/archive/`（归档目录是不可变历史记录）。对照原归档目录里的 delta 新开一条反向回滚 change（原 `ADDED` 用 `REMOVED` 撤回，原 `MODIFIED` 改回旧合同，原 `REMOVED` 用 `ADDED` 补回），连同代码回滚一起评审并 archive。在途修订与主线合并协作见 [12](12-实战-变道修订-修改-artifacts-与在途收敛.md) 与 [30](30-规模化-团队协作与-git-工作流.md)。
 
 ### Q27: 怎么处理 breaking change？
 
@@ -230,7 +230,7 @@
 
 ### Q45: 升级后 `openspec validate` 突然报错了，是回归吗？
 
-**A**: 多半是更严格的校验拦住了原先静默漏检的问题：损坏的 `config.yaml` 或非法 `lifecycle:`（ERROR 退出 `1`）、非标 delta 段头如 `## DEPRECATED Requirements`（ERROR）、scenario 缺 `WHEN`/`GIVEN` 或 `THEN`（WARNING，`--strict` 失败）、`MODIFIED` 超 500 字符且比主 spec 更长（WARNING；顶部 YAML frontmatter 已豁免）。详见 [33](33-治理-硬软能力边界与长期防漂移.md) 与 [`v2.2–v2.4` 发布变化](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)。
+**A**: 多半是更严格的校验拦住了原先静默漏检的问题：损坏的 `config.yaml` 或非法 `lifecycle:`（ERROR 退出 `1`）、非标 delta 段头如 `## DEPRECATED Requirements`（ERROR）、delta 未归属自由正文或无意义块（WARNING；顶部 YAML frontmatter 在 `validate --strict` 下已豁免）、scenario 缺 `WHEN`/`GIVEN` 或 `THEN`（WARNING，`--strict` 失败）、`MODIFIED` 超 500 字符且比主 spec 更长（WARNING）。详见 [33](33-治理-硬软能力边界与长期防漂移.md) 与 [`v2.2–v2.4` 发布变化](../_faq_on_digested/16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)。
 
 ---
 

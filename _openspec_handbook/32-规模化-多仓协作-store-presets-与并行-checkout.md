@@ -63,27 +63,29 @@ references:
   - shared-schemas
 ```
 
-**`openspec context` vs `openspec instructions` 引用分工**：`context` 只输出工作集路径与 `openspec show <spec-id> --type spec --store <id>` 获取入口；`instructions <artifact>` 与 `instructions apply` 在运行时为每个可用 referenced store 组装实时 **per-spec 单行摘要索引**（仅扫主 `specs/`，不含活跃 `changes/`，与项目 `context:` 共享 50 KB 预算）。
+**`openspec context` vs `openspec instructions` 引用分工**：`context` 只输出工作集路径与 `openspec show <spec-id> --type spec --store <id>` 获取入口；`instructions <artifact>` 与 `instructions apply` 在运行时为每个可用 referenced store 组装实时 **per-spec 单行摘要索引**（仅扫主 `specs/`，不含活跃 `changes/`；索引拥有**独立 50 KB 上限**，超限按二分查找截断并告警，与项目 `context:` 的 50 KB 上限各自独立计算）。
 
 ### 常用命令速览
 
 ```bash
 # Store 管理
-openspec store register /path/to/checkout --id platform-api          # 注册已有 checkout（有 store.yaml 可省 --id）
-openspec store setup platform-api --path /path/to/new                # 从零创建并注册（--no-init-git 用于已有 Git 仓内）
-openspec store setup platform-api --remote git@github.com:org/s.git  # 仅写 store.yaml，绝不运行 git remote add
+openspec store register /path/to/checkout --id platform-api                     # 注册已有 checkout（有 store.yaml 可省 --id）
+openspec store setup platform-api --path /path/to/new                           # 从零创建并注册（--no-init-git 用于已有 Git 仓内）
+openspec store setup platform-api --path /path/to/new --remote git@github.com:org/s.git
+# ↑ 仅写 store.yaml，绝不运行 git remote add；若 store.yaml 已存在则报 store_remote_requires_hand_edit；非交互须带 --path
 openspec store list
-openspec store unregister platform-api                               # 仅删注册表，保留本地目录
-openspec store remove platform-api --yes                             # 连本地目录一起删（含嵌套已注册 store 时拒绝）
+openspec store unregister platform-api                                          # 仅删注册表，保留本地目录
+openspec store remove platform-api --yes                                        # 连本地目录一起删（含嵌套已注册 store 时拒绝）
 
 # 上下文与个人工作视图
 openspec context [--code-workspace ./related.code-workspace [--force]] [--json]
 openspec workset create my-session --member app=. --member platform-api=/path/to/api --tool code
-openspec workset open my-session                                     # 不支持 --json；claude/codex CLI opener 默认禁用，需 OPENSPEC_ENABLE_CLI_AGENT_OPENERS=1
+openspec workset open my-session
+# ↑ 传 --json 报 workset_open_json_unsupported；claude/codex opener 默认报 workset_cli_opener_disabled，需 OPENSPEC_ENABLE_CLI_AGENT_OPENERS=1
 
 # 双视角只读体检
-openspec doctor [--store <id>] [--json]                              # 当前工作 root 关系健康度（store-backed 时另查 remote/checkout 漂移）
-openspec store doctor [id] [--json]                                  # 本机 store 注册表与仓库本体完整性
+openspec doctor [--store <id>] [--json]                                         # 当前 root 关系健康度（仅 store-backed 当前 root 查 remote/checkout 漂移，不对 references: 逐个跑漂移检查）
+openspec store doctor [id] [--json]                                             # 本机 store 注册表与仓库本体完整性
 ```
 
 ---
@@ -92,7 +94,7 @@ openspec store doctor [id] [--json]                                  # 本机 st
 
 所有命令统一按下面顺序解析唯一生效 root（旧 `--store-path` 直接报 `store_path_not_supported`）：
 
-- **A. 带 `--store <id>`**：① **外层 store checkout**（`source: "store"`，若命令就跑在 store 目录里）→ ② **当前项目 `checkout: dedicated` 绑定**（共享 `store:` 不参与）→ ③ **本机注册表**。
+- **A. 带 `--store <id>`**：① **外层 store checkout**（`source: "store"`，若命令就跑在 store 目录里）→ ② **当前项目 `checkout: dedicated` 绑定**（`source: "declared"` 附 `binding`，共享 `store:` 不参与；指针格式损坏报 `invalid_store_pointer` 绝不回退注册表）→ ③ **本机注册表**（`source: "store"`）。
 - **B. 不带 `--store`**：① **最近合格 `openspec/`**（含 `specs/`/`changes/` 则本地胜出 `source: "nearest"` 且忽略并警告同文件 `store:`；仅 config-only 指针则走 `source: "declared"`）→ ② **机器级 `defaultStore`**（`source: "global_default"`）→ ③ **候选提示**（`no_root_with_registered_stores`，即使 Git `origin` 同名也只建议、绝不自动选中）→ ④ **隐式当前目录**（`source: "implicit"`）或对显式要求真实 root 的命令报 `no_openspec_root`。
 
 随时跑 `openspec view [--store <id>]` 验证最终命中的 root。
@@ -132,9 +134,11 @@ openspec preset extract strict-tdd ../openspec-presets                    # 抽�
 ```
 
 **五条必记边界**：
-- **列表首项为新 change 默认值**（优先于同文件 `schema:`）；单个 change 最多绑定一个 preset，`.openspec.yaml` 只存 `preset: <name>` 不存 `schema:`；
-- **合并规则**：`schema` 由 preset 覆盖项目；`context`/`rules` 拼接且 **preset 在前**；`operations` 只合并 `guidance`；`lifecycle` 按 `[...preset.triggers, ...project.triggers]` 拼接，**同名 action ID 直接 fail-closed 报错**（见 [22](22-定制-工作流钩子与扩展注入.md)）；
-- **升级门控**：link preset 前**全员与 CI 必须先升级到 OpenSpec `>= 2.4.0`**——老版本会静默忽略 `presets:`，甚至在不带 preset 的情况下把活干完！
+1. **列表首项为新 change 默认值**（优先于同文件 `schema:`）；按 change 另选传 **`openspec new change <name> --preset <name>`**（单条 change 最多绑定一个 preset，不能在同一 change 上叠加两个 preset），`.openspec.yaml` 只写 `preset: <name>` 不写 `schema:`。
+2. **不追溯改写已有 change**：把 preset link 进项目不会改变既有无 preset 的 change；只有 `openspec preset update` 前移 collection commit 时，才带着已绑定该 preset 的 change 一起前进。
+3. **preset 文件仅允许 5 个键**：`schema`（必填）+ `context`/`rules`/`operations`/`lifecycle`；写入 `store`/`references`/`presets`/`skillsScope`/`githubCopilot` 等项目边界键直接报错。
+4. **合并规则**：`schema` 由 preset 覆盖项目；`context`/`rules` 拼接且 **preset 在前**；`operations` 只合并 `guidance`；`lifecycle` 按 `[...preset.triggers, ...project.triggers]` 拼接，**同名 action ID 报错**（CI 用 `validate --all` 拦截，详见 [22](22-定制-工作流钩子与扩展注入.md)）。
+5. **升级门控**：link preset 前**全员与 CI 必须先升级到 OpenSpec `>= 2.4.0`**——老版本会静默忽略 `presets:`，甚至在不带 preset 的情况下把校验和归档跑完！
 
 ---
 
@@ -150,9 +154,11 @@ store:
 ```
 
 ```bash
-openspec store bind ~/openspec/team-plans-auth   # 校验并写入 openspec/.local/store-checkout.yaml（不入 Git，不 clone）
+openspec store bind ~/openspec/team-plans-auth   # 校验并写入本地绑定文件（不入 Git，不 clone）
 openspec store unbind                            # 解绑，绝不删目录
 ```
+
+绑定记录写在 **`openspec/.local/store-checkout.yaml`**（含 `version`/`store`/`path`/`project` 四字段，同目录配 `*` 的 `.gitignore` 不入 Git）；其中 `project` 路径用于防呆——一旦目录被整份复制到别处，路径失配立刻报错；且 `openspec store bind` 拒绝把已登记在全局注册表里的共享 checkout 绑给 dedicated 项目（报 `store_bind_registered_checkout`）。
 
 **三种失败、两种责任（“缺”可自补，“坏”必问人）**：
 - `store_checkout_unbound` → **`recovery: agent`**（还没绑，agent 可按报错里给出的 `fix` 自行 clone 并 `bind`）；

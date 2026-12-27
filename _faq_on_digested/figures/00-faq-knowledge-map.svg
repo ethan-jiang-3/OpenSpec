@@ -34,7 +34,7 @@
   <rect x="42" y="186" width="1196" height="114" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
   <rect x="62" y="202" width="176" height="22" rx="11" fill="#2563eb"/>
   <text class="pill" x="150" y="217" text-anchor="middle">域 A · 核心工作流链路（5）</text>
-  <text class="muted" x="252" y="217">一次 change 从模糊想法走到正式归档的源码级 5 段拆解（6 SVG）</text>
+  <text class="muted" x="252" y="217">一次 change 从模糊想法走到正式归档的源码级 5 段拆解（11 SVG）</text>
 
   <rect x="62" y="236" width="214" height="48" rx="8" fill="#fff" stroke="#93c5fd" stroke-width="1.3"/>
   <text class="item" x="76" y="257">03 · explore → propose</text>
@@ -64,16 +64,16 @@
 
   <!-- 中排左：域 B 配置与自定义 Schema -->
   <rect x="42" y="320" width="386" height="260" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-  <rect x="62" y="338" width="186" height="22" rx="11" fill="#0d9488"/>
-  <text class="pill" x="155" y="353" text-anchor="middle">域 B · 配置与自定义 Schema（5）</text>
+  <rect x="62" y="338" width="212" height="22" rx="11" fill="#0d9488"/>
+  <text class="pill" x="168" y="353" text-anchor="middle">域 B · 配置与自定义 Schema（5）</text>
 
   <rect x="62" y="372" width="346" height="36" rx="7" fill="#fff" stroke="#5eead4" stroke-width="1.1"/>
   <text class="item" x="76" y="394">08 · 怎么上手养 config.yaml</text>
-  <text class="tag" x="342" y="394">1 SVG</text>
+  <text class="tag" x="342" y="394">2 SVG</text>
 
   <rect x="62" y="415" width="346" height="40" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.3"/>
   <text class="item" x="76" y="439">13 · 设计/诊断 + 03 全 10 字段范本</text>
-  <text class="tag" x="332" y="439">3 SVG</text>
+  <text class="tag" x="332" y="439">4 SVG</text>
 
   <rect x="62" y="462" width="346" height="32" rx="7" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
   <text class="item" x="76" y="482">02 · article-driven（写文章）</text>
@@ -102,7 +102,7 @@
 
   <rect x="468" y="456" width="346" height="36" rx="7" fill="#fff" stroke="#fcd34d" stroke-width="1.1"/>
   <text class="item" x="482" y="478">15 · Flat → Nested 迁移指南</text>
-  <text class="tag" x="740" y="478">1 SVG</text>
+  <text class="tag" x="740" y="478">2 SVG</text>
 
   <rect x="468" y="498" width="346" height="36" rx="7" fill="#fff" stroke="#fcd34d" stroke-width="1.1"/>
   <text class="item" x="482" y="520">17 · 归档前审阅与校验工具面</text>
@@ -110,7 +110,7 @@
 
   <rect x="468" y="540" width="346" height="32" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
   <text class="item" x="482" y="560">18 · 上下文腐化与方向漂移边界</text>
-  <text class="tag" x="740" y="560">6 SVG</text>
+  <text class="tag" x="740" y="560">7 SVG</text>
 
   <!-- 中排右：域 D + 域 E -->
   <rect x="854" y="320" width="384" height="94" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
@@ -118,7 +118,7 @@
   <text class="pill" x="957" y="351" text-anchor="middle">域 D · 多仓协作实战（1）</text>
   <rect x="874" y="366" width="344" height="36" rx="7" fill="#fff" stroke="#c4b5fd" stroke-width="1.2"/>
   <text class="item" x="888" y="388">19 · 多仓实战 27 问（store / presets）</text>
-  <text class="tag" x="1144" y="388">4 SVG</text>
+  <text class="tag" x="1144" y="388">5 SVG</text>
 
   <rect x="854" y="430" width="384" height="150" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
   <rect x="874" y="446" width="176" height="22" rx="11" fill="#dc2626"/>
@@ -126,11 +126,11 @@
 
   <rect x="874" y="476" width="344" height="30" rx="6" fill="#fff" stroke="#fca5a5" stroke-width="1"/>
   <text class="item" x="888" y="495">01 · npm vs standalone 启动链路</text>
-  <text class="tag" x="1144" y="495">1 SVG</text>
+  <text class="tag" x="1144" y="495">2 SVG</text>
 
   <rect x="874" y="511" width="344" height="30" rx="6" fill="#fff" stroke="#fca5a5" stroke-width="1"/>
   <text class="item" x="888" y="530">16 · 两段式升级与全局技能保护</text>
-  <text class="tag" x="1144" y="530">1 SVG</text>
+  <text class="tag" x="1144" y="530">2 SVG</text>
 
   <rect x="874" y="546" width="344" height="26" rx="6" fill="#fff" stroke="#fca5a5" stroke-width="1"/>
   <text class="item" x="888" y="563">12 · 上游路线图与版本演进表</text>

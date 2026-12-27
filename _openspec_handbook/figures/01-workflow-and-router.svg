@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="750" viewBox="0 0 1320 750" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步核心工作流 · 三目录真相源</title>
-  <desc id="desc">展示 OpenSpec v2.4.2 面向初学者的整体工作流：顶部 /openspec 统一路由技能承接模糊意图、进度盘点、配置编辑与多步串联，向下分发至 explore（可选调研）、propose（规划 artifact 与人工审阅停顿点）、apply（按 tasks 实现）与 archive（内联同步 specs/ 并归档）四个核心动词，并映射到底部 openspec/ 目录下的 config.yaml、specs/ 与 changes/ 三大事实源。</desc>
+  <title id="title">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步核心工作流 · 三类事实源</title>
+  <desc id="desc">展示 OpenSpec v2.4.2 面向初学者的整体工作流：顶部 /openspec（Codex 用 $openspec）统一路由技能承接模糊意图、进度盘点、配置编辑与多步串联，向下分发至 explore（可选调研）、propose（规划 artifact 与人工审阅停顿点）、apply（按 tasks 实现）与 archive（内联同步 specs/ 并归档）四个核心动词，并映射到底部 openspec/ 目录下的 config.yaml、specs/ 与 changes/ 三类核心事实源。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -37,13 +37,13 @@
   <rect class="bg" x="1" y="1" width="1318" height="748" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步工作流 · 三目录结构</text>
-  <text class="sub" x="660" y="64" text-anchor="middle">日常只记一个入口 /openspec；核心协作由 4 个动词串联，全部状态沉淀在仓库内 openspec/ 三个目录中</text>
+  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步工作流 · 三类事实源</text>
+  <text class="sub" x="660" y="64" text-anchor="middle">日常只记一个入口 /openspec（Codex 用 $openspec）；核心协作由 4 个动词串联，状态沉淀在 openspec/ 三类事实源</text>
 
   <!-- ==================== TOP ENTRY BAR: /openspec ROUTER ==================== -->
   <rect x="32" y="84" width="1256" height="114" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
   <rect x="32" y="84" width="1256" height="36" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-  <text class="mono-h" x="52" y="107" fill="#4c1d95">/openspec 统一路由技能（Core Profile 内置 · 含问答、进度盘点与配置编辑 3 份按需速查指南）</text>
+  <text class="mono-h" x="52" y="107" fill="#4c1d95">/openspec（Codex: $openspec）统一路由技能（Core Profile 内置 · 含问答、进度盘点与配置编辑 3 份速查指南）</text>
 
   <!-- 4 entry use-case pills -->
   <rect x="52" y="134" width="294" height="48" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
@@ -136,7 +136,8 @@
   <!-- Mapping connectors from 4 verbs down to 3 openspec/ folders -->
   <!-- explore reads specs & config -->
   <path d="M 176,466 L 176,512 L 560,512 L 560,540" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,3" fill="none" marker-end="url(#arr-slate)"/>
-  <text class="edge-t" x="280" y="504" fill="#475569">只读基线与配置</text>
+  <path d="M 242,512 L 242,540" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,3" fill="none" marker-end="url(#arr-slate)"/>
+  <text class="edge-t" x="346" y="504" fill="#475569">只读 config.yaml 与 specs/ 基线</text>
 
   <!-- propose & apply write changes/<name>/ -->
   <path d="M 498,466 L 498,494 L 990,494 L 990,540" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arr-blue)"/>
@@ -153,22 +154,22 @@
   <text class="band-h" x="52" y="568">仓库内 openspec/ 三大事实源（全部纯文本入 Git，无数据库、无隐藏状态文件）</text>
 
   <!-- Folder 1: config.yaml -->
-  <rect x="52" y="582" width="380" height="86" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-  <text class="mono-h" x="70" y="606" fill="#92400e">openspec/config.yaml（10 顶层字段）</text>
-  <text class="body" x="70" y="629" fill="#78350f">项目约定与工作流配置：schema / context / rules</text>
-  <text class="muted" x="70" y="650" fill="#78350f">operations / lifecycle / presets / store / references</text>
+  <rect x="52" y="582" width="404" height="86" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text class="mono-h" x="68" y="606" fill="#92400e">openspec/config.yaml（10 顶层字段）</text>
+  <text class="muted" x="68" y="629" fill="#78350f">schema / context / rules / operations / lifecycle</text>
+  <text class="muted" x="68" y="650" fill="#78350f">presets / store / references / skillsScope / githubCopilot</text>
 
   <!-- Folder 2: specs/ -->
-  <rect x="454" y="582" width="390" height="86" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
-  <text class="mono-h" x="472" y="606" fill="#14532d">openspec/specs/&lt;capability&gt;/</text>
-  <text class="body" x="472" y="629" fill="#166534">系统当前已实现的 capability spec（长期事实基线）</text>
-  <text class="muted" x="472" y="650" fill="#166534">随每次 archive 持续演进，成为后续开发上下文</text>
+  <rect x="472" y="582" width="382" height="86" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="mono-h" x="488" y="606" fill="#14532d">openspec/specs/&lt;capability&gt;/</text>
+  <text class="body" x="488" y="629" fill="#166534">系统当前已实现的 capability spec（长期基线）</text>
+  <text class="muted" x="488" y="650" fill="#166534">随每次 archive 持续演进，成为后续开发上下文</text>
 
   <!-- Folder 3: changes/<name>/ -->
-  <rect x="866" y="582" width="402" height="86" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
-  <text class="mono-h" x="884" y="606" fill="#1e40af">openspec/changes/&lt;name&gt;/</text>
-  <text class="body" x="884" y="629" fill="#1e3a8a">单次 change 工作区：proposal / specs / design / tasks</text>
-  <text class="muted" x="884" y="650" fill="#1e3a8a">完成后移入 changes/archive/YYYY-MM-DD-&lt;name&gt;/</text>
+  <rect x="870" y="582" width="398" height="86" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text class="mono-h" x="886" y="606" fill="#1e40af">openspec/changes/&lt;name&gt;/</text>
+  <text class="body" x="886" y="629" fill="#1e3a8a">单次 change 工作区：proposal / specs / design / tasks</text>
+  <text class="muted" x="886" y="650" fill="#1e3a8a">完成后移入 changes/archive/YYYY-MM-DD-&lt;name&gt;/</text>
 
   <!-- Footer -->
   <rect class="footer-box" x="32" y="698" width="1256" height="36" rx="10"/>

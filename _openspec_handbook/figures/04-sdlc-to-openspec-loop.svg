@@ -89,7 +89,7 @@
   <text class="mono-h" x="90" y="430" fill="#4c1d95">① explore · 勘测现状 &amp; 围栏内打磨</text>
   <text class="body" x="90" y="454">· 建 change 前：探老代码与现有 specs/ 坐标系</text>
   <text class="body" x="90" y="476">· 建 change 后：在四件套围栏内反复核对自洽，</text>
-  <text class="muted" x="90" y="496">  捉出多文档接缝处的 AI 幻觉与矛盾</text>
+  <text class="muted" x="100" y="496">捉出多文档接缝处的 AI 幻觉与矛盾</text>
 
   <!-- Arrow explore <-> propose -->
   <line x1="426" y1="446" x2="474" y2="446" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
@@ -111,7 +111,7 @@
   <rect x="476" y="564" width="352" height="114" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
   <text class="mono-h" x="492" y="588" fill="#14532d">③ apply · 边实现、边学习、边修正</text>
   <text class="body" x="492" y="612">· 写代码是最直接的验证：发现设计不成立时，</text>
-  <text class="body" x="492" y="634">  用 /openspec-update-change 当场修正规划</text>
+  <text class="body" x="502" y="634">用 /openspec-update-change 当场修正规划</text>
   <text class="muted" x="492" y="660">· 声明式 lifecycle: 挂接检查点（非刚性 shell hook）</text>
 
   <!-- Arrow apply -> archive -->
@@ -134,7 +134,7 @@
   <text class="card-h" x="884" y="406" fill="#14532d">重新定义「完成」（Code ≠ Done）</text>
   <text class="body" x="884" y="440">1. <tspan font-weight="700">代码写完 ≠ 完成</tspan>：未归档则 specs/ 仍是旧基线</text>
   <text class="body" x="884" y="466">2. <tspan font-weight="700">all_done ≠ 直接归档</tspan>：checkbox 全勾后仍需</text>
-  <text class="body" x="884" y="488">   人工复核或运行 /openspec-verify-change</text>
+  <text class="body" x="900" y="488">人工复核或运行 /openspec-verify-change</text>
   <text class="body" x="884" y="516">3. <tspan font-weight="700">真正闭环</tspan>：表达清楚 + 实现清楚 + 沉淀回基线</text>
 
   <rect x="866" y="560" width="442" height="138" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>

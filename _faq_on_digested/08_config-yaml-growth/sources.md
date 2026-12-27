@@ -51,5 +51,5 @@
 | 来源 | 用到的结论 |
 |---|---|
 | [`../../_openspec_handbook/20-定制-架构边界与约束归位.md`](../../_openspec_handbook/20-定制-架构边界与约束归位.md) | config（提示层）vs schema（结构层）四对象边界与 7 槽位约束归位 |
-| [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) | 怎么写好：强规则公式、4 类规则、6 bad smell、4 种项目 sample、context 三特质 |
+| [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) | 怎么写好：强规则公式、5 类重心速查、6 bad smell、BuildFlow 基准强配置、context 三特质 |
 | [`../../_openspec_handbook/22-定制-工作流钩子与扩展注入.md`](../../_openspec_handbook/22-定制-工作流钩子与扩展注入.md) | `operations` / `lifecycle:` / `custom.*` 流程注入与宿主 Hooks / CI 横评 |

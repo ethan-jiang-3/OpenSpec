@@ -26,7 +26,7 @@
 > **v2.4.0 增量（2026-12-13）**：对比区间 `1cd87c4e`（v2.3.0）→ `ba2f20bb`（v2.4.0），共 7 提交（含 `v2.4.0`；tag 后 `05124771` 为发版基建，不纳入）。本轮结构性改动最大的是**多仓叙事收口**：新增 `_digested/multi-repo/` 八篇、`system/03` 与 `mechanisms/01` 降为跳转、手册 24 章改名并扩写。断言口径新增三条可机械核验项，供下轮复跑：
 >
 > 1. **指针仓红线**：`src/core/lifecycle.ts:181-196` 与 `src/core/presets/project.ts:90-108` 必须仍对 pointer-only 仓库的 `lifecycle:` / `presets:` 抛错——这是「写在这里会被静默忽略所以我们直接拒绝」的两条断言出处。
-> 2. **`--store` 三段顺序**：`src/core/root-selection.ts:667-695` 依次为「外层 checkout → `checkout: dedicated` 绑定 → 注册表」。若这段顺序变更，`multi-repo/05` 与 handbook 24 需同改。
+> 2. **`--store` 三段顺序**：`src/core/root-selection.ts:667-695` 依次为「外层 checkout → `checkout: dedicated` 绑定 → 注册表」。若这段顺序变更，`multi-repo/05` 与 handbook 24（v3.0 为 32）需同改。
 > 3. **`recovery` 只在三个 dedicated 错误上**：`grep -c "recovery:" src/core/root-selection.ts` 应为 3；新增可恢复错误属于 #2393 的范围，届时同步 `multi-repo/04`。
 >
 > 本轮实测：`_digested`/`_faq_on_digested`/`_openspec_handbook` 相对链接 **0 断链**；`_digested` 126 篇 21785 行、`_faq` 109 篇 14694 行、handbook 20 篇 7819 行。下表 #1/#2/#3/#4 的计数是 v2.1.1 轮全量基线，尚未重跑，**不应视为本轮结论**。

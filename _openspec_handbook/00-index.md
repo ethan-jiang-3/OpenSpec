@@ -100,7 +100,7 @@ graph LR
 |---|---|---|
 | 30 | [30-规模化-团队协作与-git-工作流.md](30-规模化-团队协作与-git-工作流.md) | 单仓多人：1 change = 1 分支、capability path 并行、`sync-specs` vs 重基线 |
 | 31 | [31-规模化-devops-发布验证与-ci-门禁.md](31-规模化-devops-发布验证与-ci-门禁.md) | 发布/验证/回滚装进 change + Standalone 二进制 CI 硬门禁 |
-| 32 | [32-规模化-多仓协作-store-presets-与并行-checkout.md](32-规模化-多仓协作-store-presets-与并行-checkout.md) | 多仓唯一入口：三形态、Store 双模式、Root 5 步解析、Presets 与 Dedicated Checkout |
+| 32 | [32-规模化-多仓协作-store-presets-与并行-checkout.md](32-规模化-多仓协作-store-presets-与并行-checkout.md) | 多仓唯一入口：三形态、Store 双模式、Root 解析顺序、Presets 与 Dedicated Checkout |
 | 33 | [33-治理-硬软能力边界与长期防漂移.md](33-治理-硬软能力边界与长期防漂移.md) | Hard vs Soft 轴、四张简报与三级按需读、归档双轨五闸门、退役与受控 Rebaseline |
 
 ### 第五部 · 工程参考与速查附录（`90`–`99`）

@@ -46,12 +46,12 @@
   <!-- Stage 0: Discovery -->
   <rect x="52" y="130" width="268" height="202" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
   <rect x="52" y="130" width="268" height="36" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
-  <text class="card-h" x="68" y="153" fill="#0f172a">第 0–0.5 步 · 探索与定位</text>
+  <text class="card-h" x="68" y="153" fill="#0f172a">阶段 1 · 探索与锁 Capability</text>
   <text class="mono" x="68" y="186" fill="#334155">/openspec-explore</text>
   <text class="mono" x="68" y="206" fill="#475569">openspec list --specs --json</text>
   <text class="body" x="68" y="232">· 盘点现有 task-tracking 合同</text>
   <text class="body" x="68" y="254">· 证明属于 Modified 而非新建</text>
-  <text class="body" x="68" y="276">  近义 export capability</text>
+  <text class="body" x="78" y="276">近义 export capability</text>
   <text class="muted" x="68" y="308">产出：候选 path 判断表</text>
 
   <line x1="320" y1="230" x2="352" y2="230" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
@@ -59,26 +59,26 @@
   <!-- Stage 1: Propose -->
   <rect x="354" y="130" width="298" height="202" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <rect x="354" y="130" width="298" height="36" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text class="card-h" x="370" y="153" fill="#1e40af">第 1–6 步 · /openspec-propose</text>
+  <text class="card-h" x="370" y="153" fill="#1e40af">阶段 2 · Propose + 2 分钟审阅</text>
   <text class="mono" x="370" y="186" fill="#1d4ed8">instructions create → new change</text>
   <text class="body" x="370" y="210">· 按 DAG 依次生成四份规划产物：</text>
-  <text class="mono" x="370" y="232" fill="#1e3a8a">  proposal / delta / design / tasks</text>
-  <text class="body" x="370" y="256">· 反复 explore 查四件套接缝</text>
+  <text class="mono" x="380" y="232" fill="#1e3a8a">proposal / delta / design / tasks</text>
+  <text class="body" x="370" y="256">· 跑 show --diff 审阅四件套接缝</text>
   <rect x="368" y="270" width="270" height="48" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
   <text class="badge-t" x="380" y="290" fill="#92400e">⏸ 规划边界停顿：等待人工审查</text>
-  <text class="muted" x="380" y="308" fill="#78350f">跑 validate --strict 过关再进 apply</text>
+  <text class="muted" x="380" y="308" fill="#78350f">validate --type change --strict 再开工</text>
 
   <line x1="652" y1="230" x2="684" y2="230" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
 
   <!-- Stage 2: Apply -->
   <rect x="686" y="130" width="298" height="202" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
   <rect x="686" y="130" width="298" height="36" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text class="card-h" x="702" y="153" fill="#14532d">第 7–9 步 · /openspec-apply-change</text>
+  <text class="card-h" x="702" y="153" fill="#14532d">阶段 3 · Apply 与反咬回修</text>
   <text class="mono" x="702" y="186" fill="#15803d">instructions apply --change ... --json</text>
   <text class="body" x="702" y="210">· 读 contextFiles，按 tasks 逐项写码</text>
   <text class="body" x="702" y="232">· 每项过 verify 后勾选 [ ] → [x]</text>
   <text class="body" x="702" y="256">· 撞见 LIMIT 20 分页反咬原设计：</text>
-  <text class="mono" x="702" y="278" fill="#6d28d9">  /openspec-update-change 联动回修</text>
+  <text class="mono" x="712" y="278" fill="#6d28d9">/openspec-update-change 联动回修</text>
   <text class="muted" x="702" y="310">全勾完达 all_done（可选 verify 核查）</text>
 
   <line x1="984" y1="230" x2="1016" y2="230" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
@@ -86,11 +86,11 @@
   <!-- Stage 3: Archive -->
   <rect x="1018" y="130" width="290" height="202" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
   <rect x="1018" y="130" width="290" height="36" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
-  <text class="card-h" x="1034" y="153" fill="#9a3412">第 10 步 · /openspec-archive-change</text>
+  <text class="card-h" x="1034" y="153" fill="#9a3412">阶段 4 · Diff · Verify · Archive</text>
   <text class="mono" x="1034" y="186" fill="#c2410c">instructions archive + status + list</text>
-  <text class="body" x="1034" y="210">· 确认：Sync now / Skip / Cancel</text>
-  <text class="body" x="1034" y="232">· 内联 openspec-sync-specs 合并</text>
-  <text class="body" x="1034" y="254">· sync 跑 validate --specs 校验</text>
+  <text class="body" x="1034" y="210">· 选 Sync now / Archive without</text>
+  <text class="body" x="1044" y="230">syncing / Cancel（按需同步）</text>
+  <text class="body" x="1034" y="254">· 内联 sync-specs + validate --specs</text>
   <text class="body" x="1034" y="276">· mv 移入 changes/archive/ 封存</text>
   <text class="muted" x="1034" y="310">注：CLI openspec archive 维护模式</text>
 
@@ -123,11 +123,11 @@
   <text class="mono-h" x="914" y="489" fill="#991b1b">Archive 阶段（无论是否 sync 都触发！）</text>
   <text class="mono" x="914" y="512" fill="#7f1d1d">⑤ change.archive.before    → 同步选择停顿后</text>
   <text class="mono" x="914" y="534" fill="#7f1d1d">⑥ change.archive.completed → mv 移入 archive/ 后</text>
-  <text class="muted" x="914" y="558" fill="#991b1b">选 Skip sync 照常触发；终端 CLI openspec archive 不执行</text>
+  <text class="muted" x="914" y="558" fill="#991b1b">不 sync 照常触发；终端 CLI openspec archive 不执行</text>
 
   <!-- ==================== LANE 3: STATE TRANSITION ==================== -->
   <rect class="panel" x="32" y="606" width="1296" height="150" rx="14"/>
-  <text class="band-h" x="52" y="632">Lane 3 · 第 11 步归档前后：项目目录从「活跃增量」跃迁为「正式基线 + 历史账本」</text>
+  <text class="band-h" x="52" y="632">Lane 3 · 归档前后目录跃迁：从「活跃增量」收敛为「正式基线 + 历史账本」</text>
 
   <!-- Before -->
   <rect x="52" y="646" width="560" height="94" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>

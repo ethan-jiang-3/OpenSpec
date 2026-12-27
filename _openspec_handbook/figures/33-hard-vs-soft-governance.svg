@@ -35,7 +35,7 @@
 
   <!-- Hard Item 2 -->
   <rect x="52" y="250" width="596" height="92" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
-  <text class="card-h" x="68" y="274" fill="#1e3a8a">② 50KB context / references 硬预算上限</text>
+  <text class="card-h" x="68" y="274" fill="#1e3a8a">② 独立 50KB context / references 硬上限</text>
   <text class="body" x="68" y="298">· CLI 确定性计量字节数：context 超 50KB 整段丢弃，references 超限截断</text>
   <text class="muted" x="68" y="322">· 超限即裁切/丢弃超额片段并输出明确告警，防止上下文无限膨胀</text>
 
@@ -53,7 +53,7 @@
 
   <!-- Hard Item 5 -->
   <rect x="52" y="562" width="596" height="92" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text class="card-h" x="68" y="586" fill="#334155">⑤ CLI openspec archive 5 道硬门控（维护模式 #2033）</text>
+  <text class="card-h" x="68" y="586" fill="#334155">⑤ CLI openspec archive 5 道硬门控（维护模式）</text>
   <text class="body" x="68" y="610">· ① validate 规则集 · ② scenario 丢失双闸 · ③ 干跑合并预检</text>
   <text class="muted" x="68" y="634">· ④ 全或无指纹写入 · ⑤ retire_capabilities 退场门控（不执行 lifecycle）</text>
 
@@ -98,6 +98,6 @@
   <rect x="32" y="690" width="1296" height="90" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
   <rect x="32" y="690" width="12" height="90" rx="4" fill="#dc2626"/>
   <text class="anchor-h" x="62" y="720">架构铁律：不可绕过的硬纪律，严禁仅靠 Soft Prompt 兜底</text>
-  <text class="body" x="62" y="746" fill="#7f1d1d">· 凡涉及构建通过、单测覆盖、类型检查、密钥防泄漏、敏感目录写保护或发布阻断 → 一律放进 Tests / Lint / CI 流水线 或 宿主原生 Hooks（如 Claude Code PreToolUse）。</text>
+  <text class="body" x="62" y="746" fill="#7f1d1d">· 凡涉及构建通过、单测覆盖、类型检查、密钥防泄漏、敏感目录写保护或发布阻断 → 一律放进 Tests / Lint / CI 流水线 或 宿主原生 Hooks（Claude Code / Codex / DSH）。</text>
   <text class="muted" x="62" y="768" fill="#991b1b">· OpenSpec Soft 层负责「把对的事情变简单、早提醒」；工程 Hard 层负责「让错的事情无法合入主干」。</text>
 </svg>

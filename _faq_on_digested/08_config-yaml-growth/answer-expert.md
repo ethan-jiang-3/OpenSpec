@@ -42,7 +42,7 @@ openspec init                → 不动 config（schema: spec-driven 一行够�
 
 `context` 有 **50KB 硬上限**，超了整段被忽略并 warning（`src/core/project-config.ts:311` `MAX_CONTEXT_SIZE`，超限 warn 并丢弃在 `:391-395`）。实践上控制在半屏以内。
 
-写得好不好，套 handbook 22 的三个特质（见 [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md)）：**高杠杆**（一条影响很多 change）、**可判断**（有对象和方向）、**长期稳定**（不是一次性的）。6 个 bad smell（太 PRD / 太口号 / 太一次性 / 太像能力清单 / 太像 schema 定义 / 又长又稀）也都在那。
+写得好不好，套 handbook 21 的三个特质（见 [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md)）：**高杠杆**（一条影响很多 change）、**可判断**（有对象和方向）、**长期稳定**（不是一次性的）。6 个 bad smell（太 PRD / 太口号 / 太一次性 / 太像能力清单 / 太像 schema 定义 / 又长又稀）也都在那。
 
 范例：这个 repo 自己的 [`../../openspec/config.yaml`](../../openspec/config.yaml)——context 分两块（产品语言 + 跨平台要求），每行都密。
 
@@ -66,7 +66,7 @@ Do not <危险行为> unless <例外>.
 | `design` | 技术决策质量 | `Design decisions must note the rejected alternative and why.` |
 | `tasks` | 可追踪性 | `Each task group must reference the spec requirement it implements.` |
 
-砍掉一切口号（`clean` / `proper` / `best practice`）——它们没判断力，白占每个 artifact 的 token。4 类规则（结构 / artifact / 测试 / 风险）的完整展开见 handbook 23。
+砍掉一切口号（`clean` / `proper` / `best practice`）——它们没判断力，白占每个 artifact 的 token。强规则写作与五类项目重心速查见 handbook 21，多行业完整样例见 [`../13_how_to_design_maintain_config_yaml/project-cases/`](../13_how_to_design_maintain_config_yaml/project-cases/README.md)。
 
 **key 必须合法**。写成 `all` / `general` → 每次生成指令 warning 且规则永不注入（`src/core/project-config.ts:586` 的 `validateConfigRules`，由 `instruction-loader.ts:403-408` 用**所有已安装 schema 的 artifact ID 并集**校对）。
 

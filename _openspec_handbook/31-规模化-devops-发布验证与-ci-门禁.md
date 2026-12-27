@@ -117,9 +117,9 @@ lifecycle:
       mode: suggest
 ```
 
-记住核心分工：OpenSpec CLI 只解析校验、绝不执行外部部署脚本，且终端 `openspec archive` 不消费 `lifecycle:`；真正不可绕过的合入拦截交给下面的 CI 硬门禁。
+记住核心分工：OpenSpec CLI 只解析校验、绝不执行外部部署脚本，且终端 `openspec archive`（维护模式）不消费 `lifecycle:`；真正不可绕过的合入与发布门禁交给下面的 CI 硬门禁。
 
-### 2. CI/CD 硬门禁：独立二进制 + 两条互斥校验命令
+### 2. CI/CD 硬门禁：独立二进制 + 两条必须拆开的校验命令
 
 #### 安装无需 Node.js 的独立二进制（钉死版本并自动核对 `SHA256SUMS`）
 
@@ -129,7 +129,9 @@ export PATH="$HOME/.local/bin:$PATH"
 # 注：Alpine Linux (musl) 需先执行 apk add --no-cache libstdc++ libgcc
 ```
 
-#### 两条核心 CI 校验命令（`--archived` 与 `--all` 互斥，须分两步跑）
+#### 两条核心 CI 校验命令（切勿把 `--archived` 与 `--all` 拼在同一条命令！）
+
+> **隐蔽坑警告**：带 `--report` 时同时传 `--archived` 与 `--all` 会直接报错（`invalid_validation_report_request`）；**不带 `--report` 时，`--archived` 会抢先短路返回并静默跳过 `--all` 对活跃 changes、主 specs 与 `lifecycle:` 的全部校验（退出码仍可能为 `0`）！** 因此 CI 务必拆成两步运行：
 
 ```bash
 # 门禁 1：覆盖 config.yaml 语法、lifecycle: 严格结构、全部活跃 changes 与主 specs（仅 --all 校验 lifecycle:！）
@@ -147,6 +149,7 @@ openspec validate --archived --report findings --json
 | `OPEN_SPEC_INTERACTIVE=0` | 显式禁用交互提示（**注意前缀带下划线 `OPEN_SPEC_`**） |
 | `OPENSPEC_TELEMETRY=0` / `DO_NOT_TRACK=1` | 禁用匿名遥测 |
 | `OPENSPEC_NO_UPDATE_CHECK=1` | 彻底禁用版本检查（含显式 `version --check`） |
+| `OPENSPEC_CONCURRENCY` | 覆盖 `validate` 批量校验并发数（默认 `6`，也可传 `--concurrency <n>`） |
 | `OPENSPEC_NO_COMPLETIONS=1` / `OPENSPEC_NO_ANIMATION=1` / `NO_COLOR=1` | 保持 CI 日志干净无动画与 ANSI 颜色 |
 
 ```yaml
@@ -178,14 +181,21 @@ jobs:
         run: openspec validate --archived --report findings --json
 ```
 
-*(若流水线另跑无人值守 `openspec archive <name> --yes --json`，请牢记 CLI 确定性合并处于维护模式且不执行 `lifecycle:`，硬门禁必须写成独立 CI step；治理边界见 [33](33-治理-硬软能力边界与长期防漂移.md)，审阅面深挖见 [`_faq_on_digested/17`](../_faq_on_digested/17_review-and-validation-surface/answer.md)。)*
+*(定时巡检 CI 固定版本是否落后时，可单独取消 `OPENSPEC_NO_UPDATE_CHECK` 运行 `openspec version --check --json`；审阅与校验工具面深挖见 [33](33-治理-硬软能力边界与长期防漂移.md) 与 [`_faq_on_digested/17`](../_faq_on_digested/17_review-and-validation-surface/answer.md)。)*
 
 ---
 
 ## 四、独立开 Change 判据、失败处置与踩坑表
 
 - **何时单独为部署开 change**：普通发版跟原 feature change 即可；**高风险数据库 migration、基础设施改造、多阶段灰度或复杂回滚**值得独立开 change（跨仓多服务联动配合 Store `references:`，见 [32](32-规模化-多仓协作-store-presets-与并行-checkout.md)）。
-- **高风险发布追加项**：在 `tasks.md` 补上 staging migration 干跑与回滚脚本演练、金丝雀分批放量（10%→50%→100%）指标核对、feature flag kill-switch 演练；观察期后清理临时开关放入 `## Workflow follow-up` 另开清理 change。
+- **高风险发布追加项**（直接拼入上述 `tasks.md`）：
+  ```markdown
+  ## High-risk rollout additions
+  - [ ] Run migration dry-run on staging snapshot & verify rollback script — verify: schema diff matches design
+  - [ ] Ramp canary (10% → 50% → 100%) with alert guard — verify: error rate & p95 latency stay within thresholds
+  - [ ] Verify feature-flag kill switch in staging — verify: disabling flag hides entry point cleanly
+  ```
+  观察期后清理临时开关放入 `## Workflow follow-up` 另开清理 change。
 - **部署失败怎么处理**：CI/staging 失败则不勾任务直接修复；production 回滚则记录回滚结论并**保持 change 为 active**——失败与回滚本身就是待消化的工程事实，切勿绕过 OpenSpec 提前归档。
 
 | 常见踩坑 | 后果 | 正确做法 |

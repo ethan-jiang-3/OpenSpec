@@ -139,7 +139,7 @@ schema: spec-driven
 2. **抄一个有经验的人的 config.yaml，改成你的项目。** 这是最现实的路——让别人踩过的坑、沉淀的 context/rules 给你打底，你只改技术栈/领域。去哪找：
    - 这个 repo 自己的 [`../../openspec/config.yaml`](../../openspec/config.yaml)——OpenSpec 团队 dogfood 的成品，最现成的范本（就是上面那段）。
    - 你团队里已经在用 openspec 的项目，或同事的 config。
-   - [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) 末尾有 4 种项目类型（审批系统 / API 平台 / SaaS 控制台 / 数据编排）的完整 sample config，挑最像你项目的抄。
+   - [`../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md`](../../_openspec_handbook/21-定制-config-yaml-高杠杆写作指南.md) 的 BuildFlow 基准强配置与五类项目重心速查；如需按行业直接抄多套完整样例（Web/API/AI Agent/SaaS 等），直达 [`../13_how_to_design_maintain_config_yaml/project-cases/`](../13_how_to_design_maintain_config_yaml/project-cases/README.md)。
 
    抄来后只改 `context` 里的技术栈/领域/质量优先级；`rules` 先原样保留，等你用一阵、看懂每条在卡什么，再动。
 3. **rules 先别自己发明。** 抄来的先用着；真要加新规则，照着抄来的格式写——key 用真实的 artifact ID（`proposal`/`specs`/`design`/`tasks`），别发明 `all`/`general`/`apply`/`archive` 这种（不会作为 artifact rule 生效）。Apply/Archive 的稳定步骤放到上面的 `operations.*.guidance`。
@@ -190,7 +190,7 @@ schema: spec-driven
 ```text
 1. config.yaml 是项目全局层：定义 context（所有 artifact 共享，也给 Apply/Archive）+ rules（按 artifact）+ operations guidance（仅 Apply/Archive）。
 2. 新项目可用 init --language 种入语言 context；显式保存规则可交由 /openspec（project-config.md）；仍缺交互式 CLI 向导和“空 context 主动提醒”。
-3. 最省力的路：别从零写，抄一个有经验的人的 config.yaml（dogfood 范本 / 同事的 / handbook 23 的 sample），改改技术栈和领域先用着。
+3. 最省力的路：别从零写，抄一个有经验的人的 config.yaml（dogfood 范本 / 同事的 / handbook 21 或 FAQ 13 的样例），改改技术栈和领域先用着。
 4. config 基本为空也能跑；撞墙了（要精确控制 / agent 老犯同类错）再升级 intermediate（agent 帮你建）或 expert（自己写）。
 5. 怎么从产品源头补这个缺口（给 skill 加引导 / 加 CLI 命令）是 contributor 级的事，见 answer-expert.md。
 ```

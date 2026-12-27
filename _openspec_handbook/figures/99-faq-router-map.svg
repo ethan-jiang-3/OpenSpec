@@ -82,7 +82,7 @@
 
   <rect x="48" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
   <text class="mono-h" x="62" y="560" fill="#92400e">对应深读入口</text>
-  <text class="body" x="62" y="584">· 手册主线：20 边界 · 21 配置 · 22 钩子 · 23 Schema</text>
+  <text class="body" x="62" y="584">· 手册主线：10 · 20 · 21 · 22 · 23 · 33</text>
   <text class="mono" x="62" y="608" fill="#b45309">· 深度 FAQ：_faq_on_digested/07 · 13/03</text>
 
   <!-- Card 5: Q25-Q36 -->
@@ -93,12 +93,12 @@
   <text class="badge-t" x="828" y="402" text-anchor="middle" fill="#ffffff">Q25 – Q36</text>
 
   <text class="body" x="491" y="446">· Q25–Q29：依赖/回滚/破坏性变更与 capability 切分</text>
-  <text class="body" x="491" y="472">· Q30–Q33：Standalone、Claude / Codex / DSH 共仓</text>
-  <text class="body" x="491" y="498">· Q34–Q36：自动持久化、全局编辑保护与 blocked 排错</text>
+  <text class="body" x="491" y="472">· Q30–Q33：Standalone、三工具共仓、作用域与保护</text>
+  <text class="body" x="491" y="498">· Q34–Q36：补全提示、blocked 排错与空壳 config</text>
 
   <rect x="489" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#fb923c" stroke-width="1.4"/>
   <text class="mono-h" x="503" y="560" fill="#9a3412">对应深读入口</text>
-  <text class="body" x="503" y="584">· 手册主线：02 三工具 · 11 绿地 · 30 协作 · 31 DevOps</text>
+  <text class="body" x="503" y="584">· 手册主线：02 · 11 · 21 · 30 · 31 · 33</text>
   <text class="mono" x="503" y="608" fill="#c2410c">· 深度 FAQ：_faq_on_digested/14 · 15 · 16</text>
 
   <!-- Card 6: Q37-Q45 -->
@@ -115,7 +115,7 @@
   <rect x="930" y="536" width="382" height="96" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4"/>
   <text class="mono-h" x="944" y="560" fill="#991b1b">对应深读入口</text>
   <text class="body" x="944" y="584">· 手册主线：32 多仓协作 · 33 治理与防漂移</text>
-  <text class="mono" x="944" y="608" fill="#b91c1c">· 深度 FAQ：_faq_on_digested/19 · 16/v2.2-v2.4</text>
+  <text class="mono" x="944" y="608" fill="#b91c1c">· 深度 FAQ：19 · 16/releases/v2.2-v2.4</text>
 
   <!-- ==================== BOTTOM BOUNDARY STRIP ==================== -->
   <rect x="32" y="668" width="1296" height="72" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>

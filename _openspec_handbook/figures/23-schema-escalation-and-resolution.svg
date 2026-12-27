@@ -54,7 +54,7 @@
   <text class="body" x="68" y="266">· rules.&lt;artifact&gt; 约束写法</text>
   <text class="body" x="68" y="290">· operations.{apply,archive}</text>
   <text class="body" x="68" y="314">· lifecycle: 挂接检查点动作</text>
-  <text class="muted" x="68" y="336">  （含 custom.&lt;kebab&gt; 扩展点）</text>
+  <text class="muted" x="78" y="336">（含 custom.&lt;kebab&gt; 扩展点）</text>
 
   <rect x="68" y="366" width="260" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
   <text class="muted" x="80" y="387" fill="#14532d">✓ 80%+ 团队需求可在此解决</text>
@@ -72,7 +72,7 @@
 
   <rect x="386" y="184" width="260" height="46" rx="7" fill="#ffffff" stroke="#60a5fa" stroke-width="1.3"/>
   <text class="mono" x="398" y="203" fill="#1e40af">openspec schema fork</text>
-  <text class="mono" x="398" y="221" fill="#1d4ed8">  spec-driven &lt;name&gt;</text>
+  <text class="mono" x="410" y="221" fill="#1d4ed8">spec-driven &lt;name&gt;</text>
 
   <text class="body" x="386" y="254">· 拷贝内置 spec-driven 为基线</text>
   <text class="body" x="386" y="278">· 保持 4 个核心 artifact 不变</text>
@@ -98,9 +98,9 @@
 
   <text class="body" x="704" y="242">· 新增/删减 artifact 与前置依赖</text>
   <text class="body" x="704" y="266">· 若无 specs/ 节点，自动启用</text>
-  <text class="mono" x="704" y="288" fill="#5b21b6">  skip_specs: true</text>
+  <text class="mono" x="716" y="288" fill="#5b21b6">skip_specs: true</text>
   <text class="body" x="704" y="314">· 若仍需 delta 同步回主 specs/：</text>
-  <text class="mono" x="704" y="336" fill="#5b21b6">  必须保留 id: specs 节点</text>
+  <text class="mono" x="716" y="336" fill="#5b21b6">必须保留 id: specs 节点</text>
 
   <rect x="704" y="366" width="260" height="50" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
   <text class="muted" x="716" y="387" fill="#4c1d95">如插入安全评审 / 架构 ADR 前置</text>
@@ -120,7 +120,7 @@
   <text class="mono-h" x="1157" y="205" text-anchor="middle" fill="#c2410c">openspec schema init &lt;name&gt;</text>
 
   <text class="body" x="1022" y="242">· 从零编排专属领域研发/内容流</text>
-  <text class="muted" x="1022" y="264">  （合规审批 / 专栏文章 / 数据管道）</text>
+  <text class="muted" x="1032" y="264">（合规审批 / 专栏文章 / 数据管道）</text>
   <text class="body" x="1022" y="290">· 配置 apply.tracks 跟踪进度文件</text>
   <text class="body" x="1022" y="314">· 搭配 lifecycle custom.* 检查点</text>
   <text class="body" x="1022" y="338">· 自主维护全部模板与验证边界</text>

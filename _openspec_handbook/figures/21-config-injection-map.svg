@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1380" height="900" viewBox="0 0 1380 900" role="img" aria-labelledby="title desc">
   <title id="title">openspec/config.yaml 10 个顶层字段与 5 类指令消费端映射图（v2.4.2）</title>
-  <desc id="desc">展示 OpenSpec v2.4.2 中 openspec/config.yaml 的 10 个顶层字段（工作流与提示：schema、context、rules、operations、lifecycle；多仓与共享预设：presets、references、store；集成与作用域：skillsScope、githubCopilot）如何精确路由并注入到 instructions create、instructions &lt;artifact&gt;、instructions apply、instructions archive 与 verify 5 个消费端，同时标明 50KB 共享预算、presets 严格合并来源与非指令消费端职责。</desc>
+  <desc id="desc">展示 OpenSpec v2.4.2 中 openspec/config.yaml 的 10 个顶层字段（工作流与提示：schema、context、rules、operations、lifecycle；多仓与共享预设：presets、references、store；集成与作用域：skillsScope、githubCopilot）如何精确路由并注入到 instructions create、instructions &lt;artifact&gt;、instructions apply、instructions archive 与 verify 5 个消费端（另注 explore 直接只读 config.yaml），同时标明 context 与 references 各自独立 50KB 上限、presets 严格合并来源与非指令消费端职责。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
@@ -35,7 +35,7 @@
 
   <!-- Header -->
   <text class="h1" x="690" y="38" text-anchor="middle">openspec/config.yaml 10 个顶层字段 → 5 类指令消费端注入地图（v2.4.2）</text>
-  <text class="sub" x="690" y="64" text-anchor="middle">看清每个配置键归属哪类解析器、路由给谁消费、50KB 预算与忽略边界，避免配置写了却没生效</text>
+  <text class="sub" x="690" y="64" text-anchor="middle">看清每个配置键归属哪类解析器、路由给谁消费、各自独立 50KB 上限与忽略边界，避免配置写了却没生效</text>
 
   <!-- ==================== LEFT COLUMN: 10 TOP-LEVEL FIELDS ==================== -->
   <text class="group-h" x="36" y="96" fill="#0f172a">openspec/config.yaml（共 10 个顶层字段）</text>
@@ -52,7 +52,7 @@
 
   <rect x="48" y="204" width="478" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
   <text class="mono-h" x="60" y="224" fill="#1e40af">context</text>
-  <text class="body" x="136" y="224">项目领域、质量重心与隐性底线（共享 50KB 预算）</text>
+  <text class="body" x="136" y="224">项目领域、质量重心与隐性底线（独立 50KB 上限）</text>
   <text class="muted" x="60" y="241">注入所有 instructions 指令流（超 50KB 整段丢弃并告警）</text>
 
   <rect x="48" y="256" width="478" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
@@ -86,7 +86,7 @@
 
   <rect x="48" y="566" width="478" height="46" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
   <text class="mono-h" x="60" y="587" fill="#5b21b6">references</text>
-  <text class="body" x="154" y="587">只读外部 Store 摘要索引（与 context 共享 50KB）</text>
+  <text class="body" x="154" y="587">只读外部 Store 摘要索引（独立 50KB，二分截断）</text>
   <text class="muted" x="60" y="604">仅进 &lt;artifact&gt; / apply（create / archive 不返回）</text>
 
   <rect x="48" y="620" width="478" height="42" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.3"/>
@@ -148,8 +148,8 @@
   <text class="chip-t" x="834" y="298" text-anchor="middle" fill="#166534">rules.&lt;artifact&gt;</text>
   <rect x="924" y="282" width="154" height="24" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
   <text class="chip-t" x="1001" y="298" text-anchor="middle" fill="#5b21b6">references 索引</text>
-  <rect x="1088" y="282" width="154" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
-  <text class="chip-t" x="1165" y="298" text-anchor="middle" fill="#92400e">共享 50KB 预算</text>
+  <rect x="1088" y="282" width="168" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text class="chip-t" x="1172" y="298" text-anchor="middle" fill="#92400e">context/refs 各 50KB</text>
   <text class="body" x="654" y="340">仅按当前起草的 artifact ID 注入对应 rules，叠加绑定 preset 合并后的上下文与跨仓摘要索引。</text>
 
   <!-- Consumer 3: instructions apply -->
@@ -187,6 +187,7 @@
   <text class="chip-t" x="1085" y="712" text-anchor="middle" fill="#991b1b">✗ 显式忽略 lifecycle &amp; lifecycleError</text>
   <text class="body" x="654" y="752">保持纯只读核验语义：即使 lifecycle 配置报错或含动作，verify 也不触发钩子、不被阻断。</text>
   <text class="muted" x="654" y="778">若 task 追踪文件不可读（unavailableTrackingFiles），verify 将任务完成度标为 not verified。</text>
+  <text class="muted" x="654" y="800">另注：/openspec-explore 会直接只读 config.yaml 的 context/rules（不读 operations/presets，且严禁编辑）。</text>
 
   <!-- Footer -->
   <rect class="footer-box" x="32" y="836" width="1316" height="44" rx="10"/>

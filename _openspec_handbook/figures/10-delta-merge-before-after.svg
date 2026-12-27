@@ -85,7 +85,7 @@
   <text class="mono-h" x="504" y="390" fill="#1e40af">Task List Visibility（整块替换）</text>
   <text class="body" x="504" y="412">· 必须完整抄入原有 Scenario + 新 AND</text>
   <text class="muted" x="504" y="434">· 漏抄旧 Scenario 将触发 scenario-loss</text>
-  <text class="muted" x="504" y="451">  硬错误，validate 与 archive 双重拦截</text>
+  <text class="muted" x="514" y="451">硬错误，validate 与 archive 双重拦截</text>
 
   <!-- REMOVED -->
   <rect x="492" y="472" width="376" height="116" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>

@@ -26,7 +26,7 @@ bugfix/fix-approval-status-guard     ←→  changes/fix-approval-status-guard/
 |---|---|---|
 | **Git 提交内容** | 仅提交 `openspec/`（`config.yaml`、`specs/`、`changes/`） | 提交 `openspec/`（含自动写入的 `skillsScope: project`）+ `.agents/skills/` 与各工具链接/拷贝 |
 | **适用场景** | 绝大多数本地多工具混用团队 | 接入读不到开发者主目录的云端托管 agent，或按仓锁死技能文本 |
-| **新成员接入** | `git pull` 后跑 `openspec init --tools <ids>` 或交互 `openspec update` | `git pull` 即自带技能；升级 CLI 后由一人跑 `openspec update` 提交 |
+| **新成员接入** | `git pull` 后跑 `openspec init --tools <ids>`；若跑交互式 `openspec update`，询问是否本机安装技能时**默认 `No`**，需显式选 `Yes` | `git pull` 即自带技能；升级 CLI 后由一人跑 `openspec update` 提交 |
 
 两条关键隔离与跨平台细节：
 - **项目级 `openspec update` 严格隔离**：只要仓库有项目级技能或声明了 `skillsScope: project`，在项目内跑 `openspec update` 只刷新当前仓、绝不动个人全局技能。
@@ -46,8 +46,14 @@ bugfix/fix-approval-status-guard     ←→  changes/fix-approval-status-guard/
 ### 4. `/openspec-sync-specs`：单向推入主 spec，绝不反向拉取
 
 **`/openspec-sync-specs` 的唯一方向是 `changes/<id>/specs/` → `openspec/specs/`**（保持该 change 继续活跃、不归档目录）：
-- 语义合并而非整文件覆盖，支持多 capability 中只同步已定稿子集；幂等且不阻断后续 archive；
+- 语义合并而非整文件覆盖，支持多 capability 中只同步已定稿子集，幂等且不阻断后续 archive；注意同步工作流中若 `ADDED` 条目在主 spec 已存在会按隐式 `MODIFIED` 更新（而维护模式的终端 CLI `openspec archive` 遇同名且正文不同的 `ADDED` 会直接报错中止）；
 - **高危反模式警告**：**绝不要在落后于 `main` 的过期分支上执行 `/openspec-sync-specs`**——它不会把主 spec 拉进你的 change，反而会拿旧基线 delta 反向覆盖同事刚合入的新条款！落后时必须先 `git pull`，再用 **`/openspec-update-change`** 重基线自己的 delta。
+
+| 当前场景 | 要不要先跑 `/openspec-sync-specs` |
+|---|---|
+| 你的 spec 已定稿，同事马上要改同一 capability，或代码还需数天 | **要**——提前推入主线并提交 PR，让队友基于最新主 spec 开工 |
+| 代码与 spec 都已完成并验证通过 | 不必单独 sync，直接 `/openspec-archive-change` |
+| 你的分支 delta 已经落后于最新 `main` | **绝对不要**——先 `git pull`，再用 `/openspec-update-change` 重基线 |
 
 ---
 
@@ -108,7 +114,7 @@ git add openspec/changes/add-rejection-rework-items/
 git commit -m "Rebaseline approvals/decision delta"
 ```
 
-*(多人改同 capability 优先走 `/openspec-archive-change`，多条重叠 change 收尾可开 custom profile 的 `/openspec-bulk-archive-change`；切勿用 symlink 共享 `openspec/specs/` 企图绕开冲突。)*
+*(多人改同 capability 优先走 `/openspec-archive-change`，多条重叠 change 收尾可开 custom profile 的 `/openspec-bulk-archive-change`；若某 PR 要用 `retire_capabilities: true` 退役整个 capability，须先排空同 path 下队友的所有活跃 change 再归档；切勿用 symlink 共享 `openspec/specs/` 企图绕开冲突。)*
 
 ### 场景 4：开发中途插队紧急 Bugfix
 
@@ -160,7 +166,7 @@ gitGraph
 - [ ] Ready to archive on `main` immediately after merge
 ```
 
-> **多仓库协同提示**：本篇聚焦单仓多人协作；若系统跨多个代码库需共享规划仓、跨仓只读引用 specs、分发共享配置集或双 worktree 并发写规划，见 [32 · 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)（牢记 config-only 指针仓禁止本地声明 `lifecycle:` 与 `presets:`）。
+> **多仓库协同提示**：本篇聚焦单仓多人协作；若系统跨多个代码库需共享规划仓、跨仓只读引用 specs、分发共享配置集或双 worktree 并发写规划（含指针仓配置红线），详见 [32 · 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md) 与 [`_faq_on_digested/19` · 多仓协作 27 问实战](../_faq_on_digested/19_multi-repo-in-practice/answer.md)。
 
 ---
 

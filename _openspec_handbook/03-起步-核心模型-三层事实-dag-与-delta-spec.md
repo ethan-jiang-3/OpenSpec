@@ -1,6 +1,6 @@
 # 03 · 起步：核心模型——三层事实、Artifact DAG 与 Delta Spec
 
-> 这一篇解决的不是“怎么敲命令”或“怎么配工具”，而是把 OpenSpec 管理的底层数据模型一次串透：**`config.yaml` 管“项目怎么做”、`specs/` 管“系统现在会什么”、`changes/` 管“这次怎么改”。**
+> 这一篇解决的不是“怎么敲命令”或“怎么配工具”，而是把 OpenSpec 管理的底层数据模型一次串透：**`config.yaml` 管“项目怎么做”、`specs/` 管“系统现在会什么”、`changes/` 管“这次怎么改”**（适用 openspec 2.4.2）。
 
 ---
 
@@ -61,8 +61,15 @@ openspec/specs/
 
 三条关于 `specs/` 的核心事实，一次记清：
 
-1. **完整相对路径就是 capability 身份**：OpenSpec 递归发现任意深度的 `spec.md`，`proposal`、delta spec、`show`、`validate` 与 `archive` 全部靠完整相对路径精准寻址。中间目录（如 `identity/`）只是帮助导航的 **domain**，不是父合同，不发生继承，也不会被自动整组读进上下文。
-2. **按行为合同切片，而非按代码目录切片**：一个好 capability 应能**独立说明用途、独立承受行为变化、独立用 scenarios 验证**；不要机械照搬 `src/` 目录、数据库表或页面路由。能修改已有 requirement 表达的，就改已有 capability，别临时造近义目录。
+1. **完整相对路径就是 capability 身份**：OpenSpec 递归发现任意深度的 `spec.md`，`proposal`、delta spec、`show`、`validate` 与 `archive` 全部靠完整相对路径精准寻址。中间目录（如 `identity/`）只是帮助导航的 **domain**，不是父合同，不发生继承，也**不会替 agent 自动检索当前相关的 specs**（按需发现协议见 [33](33-治理-硬软能力边界与长期防漂移.md)）。
+2. **按行为合同切片，而非按代码目录切片**：一个好 capability 应能**独立说明用途、独立承受行为变化、独立用 scenarios 验证**；不要机械照搬 `src/` 目录、数据库表或页面路由：
+
+| 信号 | 应该怎么决定 |
+|---|---|
+| 新行为能被现有 requirement 自然表达 | 修改已有 capability，绝不造近义目录 |
+| 有独立调用方合同、独立 scenarios 与独立演进节奏 | 新建 capability，并写清 ≥50 字符的 `## Purpose` |
+| 两组 requirement 总是同改、同测、无法分开理解 | 留在同一 capability，别为树形美观而硬拆 |
+
 3. **`specs/` 是长出来的，不是预先手写的**：`openspec init` 后它为空，每完成并归档一条 change，delta spec 就按相同相对路径自动合并进 `openspec/specs/<capability-path>/spec.md`。长期防漂移与 capability 重基线见 [33 · 治理边界与长期防漂移](33-治理-硬软能力边界与长期防漂移.md)。
 
 ---
@@ -71,7 +78,7 @@ openspec/specs/
 
 `openspec/changes/<name>/` 是针对当前基线的一次隔离增量工作包。除了四份核心规划文件，每个 change 根目录都有一份元数据文件 **`.openspec.yaml`**（通常由 CLI 自动生成）：
 
-- 默认只含 `schema: spec-driven`（若项目使用共享 preset，则写 `preset: <name>`，二者互斥二选一）。
+- 默认只含 `schema: spec-driven`（若项目使用共享 preset，则只写 `preset: <name>`；`.openspec.yaml` 至少必填其一，若两键同时存在则 `preset` 优先并忽略 `schema`，而 CLI 建单参数 `--schema` 与 `--preset` 严格互斥）。
 - **纯内部重构 / 工具 / 文档改动且无外部可观察行为变化**时，可显式声明 `skip_specs: true`（此时该 change 下不得存在任何 delta spec 文件），让状态机明确标记 `specs` 为 `skipped`，避免为了过校验而硬编虚假 requirement。
 - **彻底下线某个 capability**（`REMOVED` 移除其最后一条 requirement）时，须显式声明 `retire_capabilities: true` 才会授权删除对应主 spec 文件（完整 8 键白名单与 `x-*` 自定义扩展键见 [20](20-定制-架构边界与约束归位.md)）。
 
@@ -157,7 +164,7 @@ delta spec 位于 `openspec/changes/<name>/specs/<capability-path>/spec.md`，�
 
 运行 `/openspec-archive-change` 并选择同步时，agent 自动完成三步闭环：① 内联执行 `openspec-sync-specs`，按相同相对路径将 delta 语义合并进 `openspec/specs/`；② 运行 `openspec validate --specs` 确认主 spec 结构合规；③ 将整个 change 目录移入 `openspec/changes/archive/YYYY-MM-DD-<name>/` 封存。（终端 CLI `openspec archive` 的确定性合并处于维护模式，AI 协作场景请优先走技能路径；若两份并发 change 修改了同一 requirement 导致基线失配，OpenSpec 会中止归档而非写入 Git 冲突标记，重基线方法见 [30 · 团队协作与 Git 工作流](30-规模化-团队协作与-git-工作流.md)。）
 
-最后用一张速记表，把初学到中级最容易混为一谈的**四组边界**彻底钉死：
+最后用一张速记表，把日常最容易混为一谈的**四组边界**彻底钉死：
 
 | 容易混淆的一对 | 左边是什么 | 右边是什么 |
 |---|---|---|

@@ -62,7 +62,7 @@
   <text class="mono-h" x="550" y="155" fill="#991b1b">Slot 1 · tests / lint / CI 流水线 &amp; 宿主原生 Hooks</text>
   <rect x="1226" y="140" width="106" height="22" rx="11" fill="#dc2626"/>
   <text class="badge-t" x="1279" y="155" text-anchor="middle" fill="#ffffff">Hard · 硬拦截</text>
-  <text class="body" x="550" y="184" fill="#7f1d1d">由编译/单测/CI 退出码或 Claude Code PreToolUse 等宿主钩子确定性阻断，严禁仅靠 Prompt 兜底。</text>
+  <text class="body" x="550" y="184" fill="#7f1d1d">由编译/单测/CI 退出码或 Claude / Codex / DSH 等宿主钩子确定性阻断，严禁仅靠 Prompt 兜底。</text>
 
   <line x1="247" y1="200" x2="247" y2="216" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
   <text class="edge-no" x="262" y="212">否</text>
@@ -168,7 +168,7 @@
   <text class="mono" x="552" y="633" fill="#92400e">context</text>
   <text class="body" x="552" y="655">全量项目事实背景</text>
   <text class="muted" x="552" y="674">注入所有指令流</text>
-  <text class="muted" x="552" y="691">共享 50KB 预算</text>
+  <text class="muted" x="552" y="691">独立 50KB 上限</text>
 
   <!-- Sub-card 2: rules.<artifact> -->
   <rect x="730" y="612" width="186" height="88" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>

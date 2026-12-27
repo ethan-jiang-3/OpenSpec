@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="760" viewBox="0 0 1360 760" role="img" aria-labelledby="title desc">
   <title id="title">OpenSpec 四大结构对象边界与 Schema / Preset 解析优先级链（v2.4.2）</title>
-  <desc id="desc">上半部分区分 OpenSpec 四大核心对象与正交的 profile 维度：项目层包含 openspec/specs/（正式行为合同）、openspec/config.yaml（10 顶层字段提示与检查点层，不含全量 spec 抄录）、openspec/schemas/（工作流 DAG 骨架与模板）；单次 change 层包含 openspec/changes/&lt;name&gt;/ 与 8 键白名单的 .openspec.yaml（schema 与 preset 二选一必填，另豁免顶层小写 x-*）；右侧标出与 schema 正交的 profile（core 7 技能 vs custom 最多 13 技能）。下半部分展示 4 级 Schema/Preset 解析优先级链：CLI 参数 → .openspec.yaml（preset 或 schema）→ config.yaml（presets 首项优先于 schema）→ 内置 spec-driven。</desc>
+  <desc id="desc">上半部分区分 OpenSpec 四大核心对象与正交的 profile 维度：项目层包含 openspec/specs/（正式行为合同）、openspec/config.yaml（10 顶层字段提示与检查点层，不含全量 spec 抄录）、openspec/schemas/（工作流 DAG 骨架与模板）；单次 change 层包含 openspec/changes/&lt;name&gt;/ 与 8 键白名单的 .openspec.yaml（schema 与 preset 至少填其一，同时存在时 preset 优先，另豁免顶层小写 x-*）；右侧标出与 schema 正交的 profile（core 7 技能 vs custom 最多 13 技能）。下半部分展示 4 级 Schema/Preset 解析优先级链：CLI 参数 → .openspec.yaml（preset 或 schema）→ config.yaml（presets 首项优先于 schema）→ 内置 spec-driven。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -55,7 +55,7 @@
   <text class="mono-h" x="376" y="151" fill="#92400e">② openspec/config.yaml</text>
   <text class="card-h" x="376" y="186" fill="#92400e">提示层与检查点（10 顶层字段）</text>
   <text class="body" x="376" y="212">· 提示：schema / context / rules /</text>
-  <text class="body" x="376" y="234">  operations / lifecycle</text>
+  <text class="body" x="386" y="234">operations / lifecycle</text>
   <text class="body" x="376" y="260">· 多仓：presets / references / store</text>
   <text class="body" x="376" y="284">· 投递：skillsScope / githubCopilot</text>
   <rect x="374" y="320" width="272" height="62" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
@@ -79,9 +79,9 @@
   <rect x="986" y="128" width="322" height="170" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
   <rect x="986" y="128" width="322" height="36" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
   <text class="mono-h" x="1002" y="151" fill="#4c1d95">④ changes/&lt;name&gt;/.openspec.yaml</text>
-  <text class="body" x="1002" y="186">· 8 键白名单：schema / preset（二选一</text>
-  <text class="body" x="1002" y="208">  互斥必填）、created、goal、initiative、</text>
-  <text class="body" x="1002" y="230">  affected_areas、skip_specs、retire_...</text>
+  <text class="body" x="1002" y="186">· 8 键白名单：schema / preset（至少填</text>
+  <text class="body" x="1012" y="208">其一，preset 优先）、created、goal、</text>
+  <text class="body" x="1012" y="230">initiative、affected_areas、skip_specs等</text>
   <text class="muted" x="1002" y="256">· 顶层小写 x-* 扩展键放行（如 x-ticket）</text>
   <text class="muted" x="1002" y="278">· 钉住单次 change，不受项目默认变更影响</text>
 
@@ -123,7 +123,7 @@
   <text class="badge-t" x="790" y="514" text-anchor="middle" fill="#ffffff">3 · 项目默认层</text>
   <text class="card-h" x="730" y="548" fill="#92400e">openspec/config.yaml</text>
   <text class="body" x="730" y="574">· 有 presets: → 取列表首个 preset</text>
-  <text class="body" x="730" y="598">  （优先于同文件里的 schema:）</text>
+  <text class="body" x="740" y="598">（优先于同文件里的 schema:）</text>
   <text class="body" x="730" y="622">· 无 presets: → 取 config 的 schema:</text>
 
   <line x1="1024" y1="564" x2="1060" y2="564" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>

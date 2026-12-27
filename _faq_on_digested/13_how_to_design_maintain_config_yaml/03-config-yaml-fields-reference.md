@@ -19,7 +19,7 @@ next_read:
 
 # `openspec/config.yaml` 全字段参考（10 个顶级字段）
 
-> **本文定位**：FAQ 侧的 `openspec/config.yaml` 字段规格单点真相（SSOT）。其他文档（`08_config-yaml-growth`、手册 `23`）只做导航或教学，不重复维护全量字段规格。
+> **本文定位**：FAQ 侧的 `openspec/config.yaml` 字段规格单点真相（SSOT）。其他文档（`08_config-yaml-growth`、手册 `21` / `22`）只做导航或教学，不重复维护全量字段规格。
 
 很多人用不好 `openspec/config.yaml`，不是因为不会写 YAML，而是卡在三件事上：**不知道现在一共有哪 10 个顶级字段、不知道写错了会被谁静默吞掉、也不知道写了之后到底哪一步会读它**。这篇文档用三张图、一张总表和 10 组「合法例 vs 常见错误」把这三件事一次性讲透。
 

@@ -46,7 +46,7 @@
   <rect x="52" y="132" width="356" height="206" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <rect x="52" y="132" width="356" height="36" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
   <text class="card-h" x="70" y="155" fill="#1e40af">① Host Agent（宿主推理引擎）</text>
-  <text class="body" x="70" y="190">· Claude Code / Codex / Cursor / Gemini</text>
+  <text class="body" x="70" y="190">· Claude Code / Codex / DSH / Cursor / Gemini</text>
   <text class="body" x="70" y="216">· 接收用户意图，加载对应 SKILL.md 协议</text>
   <text class="body" x="70" y="242">· 只做推理、写代码、起草文档与勾选 [x]</text>
   <text class="body" x="70" y="268">· 遵循 status 返回的 allowedEditRoots</text>
@@ -127,7 +127,7 @@
   <text class="mono" x="920" y="576" fill="#9a3412">└── proposal / specs / design / tasks.md</text>
 
   <!-- Feedback arc from Agent writing to Filesystem -->
-  <path d="M 1096,396 L 1096,360 L 348,360 L 348,340" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,3" fill="none" marker-end="url(#arr-orange)"/>
+  <path d="M 348,338 L 348,360 L 1096,360 L 1096,394" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,3" fill="none" marker-end="url(#arr-orange)"/>
   <text class="edge-t" x="880" y="353" text-anchor="middle" fill="#c2410c">Agent 落盘 change 文件 / 勾选 tasks.md → 驱动下一轮 status 跃迁</text>
 
   <!-- ==================== BOTTOM PROTOCOL CONTRACT BAR ==================== -->

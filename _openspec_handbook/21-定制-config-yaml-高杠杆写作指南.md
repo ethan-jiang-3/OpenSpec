@@ -1,6 +1,6 @@
 # 21 · 定制：`config.yaml` 高杠杆写作指南
 
-> 定制阶梯 **Level 1**：已经知道哪些约束该进 `openspec/config.yaml` 后，本章专注解决一个最现实的问题——**怎么把 `config.yaml` 从“写了等于没写”的空口号，写成真正能改变 agent 判断的高杠杆强配置？**
+> 定制阶梯 **Level 1**：已经知道哪些约束该进 `openspec/config.yaml` 后，本章专注解决一个最现实的问题——**怎么把 `config.yaml` 从“写了等于没写”的空口号，写成真正能改变 agent 判断的高杠杆强配置？**（适用 openspec 2.4.2）
 
 > **边界与权威外链**：10 个顶层字段的完整解析器宽严差异、边界值与逐字段参考卡统一维护在 [`_faq_on_digested/13` · `config.yaml` 顶级字段全览](../_faq_on_digested/13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)；检查点钩子 `lifecycle:` 专章见 [22 · 工作流钩子与扩展注入](22-定制-工作流钩子与扩展注入.md)；对象归位边界见 [20](20-定制-架构边界与约束归位.md)。
 
@@ -25,8 +25,8 @@ CLI 优先读取 `openspec/config.yaml`（覆盖同目录 `.yml`）。大多数�
 | **Explore** | 直读生效 root 的 `context` 与 `rules`；确认新建时调 `instructions create` | 没有 `operations.explore` |
 | **Create**（`instructions create`） | `context` + `root` + `change.create.*` `lifecycle` / `lifecycleError` | **无 `operationGuidance`，无 `references`** |
 | **Artifact 生成**（`proposal`/`specs`/`design`/`tasks`） | `context` + **仅同名 artifact** 的 `rules` + 上游依赖 + 跨仓 `references` 摘要 | 不会收到 `operations` 或 `lifecycle`；`rules` 必须为对象而非数组/纯文本 |
-| **Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `change.apply.*` `lifecycle` + `contextFiles` + `references` 摘要 | **不会收到 `rules.tasks`**；`/openspec-verify-change` 显式忽略 `lifecycle` |
-| **Archive**（`instructions archive`） | `changeName` + `context` + `operations.archive.guidance` + `root` + `change.archive.*` `lifecycle` | **无 `references`、无 tasks/delta**（内联 `sync-specs` 时再单独拉取 `rules.specs`） |
+| **Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `change.apply.*` `lifecycle` / `lifecycleError` + `contextFiles` + `references` 摘要 | **不会收到 `rules.tasks`**；`/openspec-verify-change` 复用本接口作为第 5 类只读消费端，显式忽略 `lifecycle` 与 `lifecycleError` |
+| **Archive**（`instructions archive`） | `changeName` + 可选 `preset` + `context` + `operations.archive.guidance` + `root` + `change.archive.*` `lifecycle` / `lifecycleError` | **无 `references`、无 tasks/delta**（内联 `sync-specs` 时再单独拉取 `rules.specs`） |
 
 > **语法损坏 CI 硬拦截**：普通命令遇到坏 YAML 仅告警跳过，但 **`openspec validate` 会直接以退出码 `1` 硬失败**（`unreadable_config` / `unparseable_config`），防止配置损坏导致全部规则在 CI 静默失效。
 
@@ -58,7 +58,7 @@ context: |
 | 项目状态 | 正确做法 | 边界 |
 |---|---|---|
 | 尚无 `config.yaml`（greenfield） | `openspec init --language "简体中文"` | 自动写入三行标准语言指令；空值/多行/控制字符会报错 |
-| 已有 `config.yaml`（brownfield） | 手工把三行语言约定合入现有 `context: \|` | `--language` 拒绝覆盖已有配置（完全相同的三行种子除外） |
+| 已有 `config.yaml`（brownfield） | 手工把三行语言约定合入现有 `context: \|` | `--language` 拒绝覆盖已有配置（除非现有 `context` 已包含这三行语言种子，此时幂等跳过） |
 
 ```yaml
 context: |
@@ -68,7 +68,17 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 ```
 
-*(正文与描述可写中文，但 `## ADDED Requirements`、`### Requirement:`、`#### Scenario:`、`SHALL`/`MUST` 与 `WHEN`/`THEN` 必须保留英文供解析校验器识别。)*
+合法的双语 delta spec 示范（中文业务正文 + 英文结构词与规范关键词）：
+
+```markdown
+## ADDED Requirements
+### Requirement: 导出施工任务
+系统 SHALL 允许有权限的项目成员导出当前筛选结果。
+
+#### Scenario: 导出当前筛选结果
+- **WHEN** 有权限成员点击导出 CSV
+- **THEN** 系统返回与当前筛选条件一致的 CSV 文件
+```
 
 ---
 
@@ -89,9 +99,22 @@ context: |
 
 ### 2. 条件化知识：用 `proposal` Context Card 代替冗长 `context`
 
-合规等级、风控 policy 或跨域影响往往只命中部分 change。不要全塞进 `context` 拖累所有请求，而是在 `rules.proposal` 要求先分类并沉淀成 `proposal.md` 的一张 **Change Context Card**（标注 change 分类、受影响 capability、适用的 policy 来源、排除域与所需验证证据），随后让 `specs` 与 `design` 读取 `proposal` 将结论写实，再传给 `tasks` 与 `apply`。
+合规等级、风控 policy 或跨域影响往往只命中部分 change。不要全塞进 `context` 拖累所有请求，而是在 `rules.proposal` 要求先分类并沉淀成 `proposal.md` 的一张 **Change Context Card**：
+
+```markdown
+## Change Context Card
+- Change class: <domain / risk class>
+- Affected capabilities & authority owners: ...
+- Applicable policies / canonical sources read: ...
+- Excluded domains & why: ...
+- Required verification evidence: ...
+```
+
+**关键 DAG 边界**：`specs` 与 `design` 直接读 `proposal`，而 **`tasks` 只直接读 `specs` 与 `design`（不直读 `proposal`）**，因此必须把卡片里的分类与验收要求具体化进 `specs`/`design`，切勿指望它自动穿透 DAG。
 
 ### 3. 极易踩中的 YAML 坑：列表项里未加引号的 `": "`
+
+*(若 `rules:` 写成非对象会触发 `stderr` 告警 `Invalid 'rules' field in config (must be object)`；某条列表项含裸 `": "` 会报 `rules.tasks[0] is a mapping — an unquoted ": " ...` 并整组丢弃该 artifact 规则。)*
 
 ```yaml
 # ❌ 错误：YAML 把第 0 项解析为 mapping { Note: "run tests" }，导致整组 rules.tasks 全部被丢弃！
@@ -149,7 +172,9 @@ operations:
       - Confirm migration, rollback, and audit verification evidence before archive.
 ```
 
-### 按项目形态选轻重（四类重心速查）
+### 按项目形态选轻重（五类重心速查）
+
+*(各类系统的完整可复制配置样例与真实项目审计见 [`_faq_on_digested/13/.../project-cases/`](../_faq_on_digested/13_how_to_design_maintain_config_yaml/README.md)。)*
 
 | 项目形态 | `context` 核心重点 | 最关键的 `rules` 落点 |
 |---|---|---|
@@ -181,12 +206,13 @@ operations:
 | `operations.{apply,archive}.guidance` | 否（轻量静态提示） | Apply/Archive 常驻短提醒（不支持 `create`/`explore`） |
 | `lifecycle.{actions,triggers}` | **是**（6 内置点 + `custom.*`） | 需在节点按序触发的命名检查点动作（详见 [22](22-定制-工作流钩子与扩展注入.md)） |
 
-### 写完必跑的 6 条真实投递验效命令
+### 写完必跑的 7 条真实投递验效命令
 
 YAML 语法合法不代表配置落进了正确阶段。选一条代表性活跃 change 跑通验证闭环：
 
 ```bash
 openspec validate --all                                                              # 硬检查 config 语法与 lifecycle
+openspec status --change <name> --json                                               # 核对最终命中的 schema / preset
 openspec instructions create --json                                                  # 核对 context 与 create lifecycle（无 operationGuidance）
 openspec instructions proposal --change <name> --json | jq '{context, rules}'        # 核对 context + 仅 proposal rules
 openspec instructions apply --change <name> --json | jq '{operationGuidance, lifecycle}'

@@ -20,6 +20,14 @@ OpenSpec 背后的 5 条设计哲学——**fluid not rigid**（流动不僵化�
 | **敏捷 Sprint（2001）** | `plan → build → review → retro` 短反馈环 | 破除了阶段锁，但把文档降为次要；进入 AI 编码时代后，缺少结构化上下文围栏，极易滑向失控的 Vibe Coding |
 | **AI 时代 · OpenSpec** | **`explore ⇄ propose ⇄ apply → archive`** | **继承敏捷的短反馈环，同时把 `spec` 升格为人和 AI 共用的受控上下文围栏**，让增量变化既流动又可追溯 |
 
+在 AI 辅助语境下，Agile 的 Sprint 动作一一映射为 OpenSpec 的四个动词：
+
+| 敏捷 Sprint | OpenSpec 对应动词 | AI 时代的增量价值 |
+|---|---|---|
+| `plan`（规划） | `propose`（形成 change） | 产出结构化四件套作为人机对齐边界 |
+| `build`（构建） | `apply`（按单实施） | 在受控上下文内逐项落地并允许回头回修 |
+| `review` + `retro`（审视与复盘） | `explore`（围栏内打磨） + `archive`（沉淀基线） | 把 AI 拉进一致性审校，再把变更焊入长期 `specs/` 坐标 |
+
 ---
 
 ## 二、为什么坚持 Brownfield-first（棕地优先）
@@ -96,6 +104,8 @@ gantt
 很多团队默认把“功能跑起来、代码提交了”当作结束。OpenSpec 提出了更严谨的完成标准：
 
 > **真正的完成，不只是代码存在，而是这次 change 已被表达清楚、验证实现，并将行为变化沉淀回正式 `openspec/specs/` 基线。**
+
+> 以 BuildFlow 为例——AI 已经把“施工安全巡检”写出来了，代码也能跑，但回头一看：`tasks.md` 没勾完、delta spec 漏写了巡检记录与整改单的联动行为、`archive` 也没执行。三个月后团队没人说得清安全巡检到底承诺了什么——在 OpenSpec 眼里，这绝不算“完成”。
 
 这也是为什么在实现收尾处有两条重要护栏：
 - `apply` 的 `all_done` 只代表 `tasks.md` 里的 checkbox 全部打勾，不代表行为与边界已验收完毕（归档前仍应审阅 diff 或跑 `/openspec-verify-change`）；

@@ -66,19 +66,26 @@ rm openspec/changes/add-task-csv-export/proposal.md
 
 ### 2. 修改 `specs/`（Delta Spec 契约与 Capability 退役）
 
-改 spec 前先用 `openspec list --specs --json` 与 `openspec show <path> --type spec --json --requirements` 核准真实 path 与 requirement 标题：
+改 spec 前先用 `openspec list --specs --json`、`openspec show <path> --type spec --json --requirements` 与按需单条直取 `openspec show <path> --type spec --json --requirement <n>` 核准真实 path 与 requirement 标题：
 
-- **严守四类操作标题**：仅允许 `## ADDED` / `## MODIFIED` / `## REMOVED` / `## RENAMED Requirements`。自造 `## DEPRECATED Requirements`、`## Add Requirements` 这类类操作标题属于 **ERROR**（`validate` 与 `archive` 直接拒收）；已有 capability 的 delta 勿写 `## Purpose`（会被静默忽略）。
-- **Scenario 完整性与长度门禁**：每条 `#### Scenario:` 必须同时含触发步（`WHEN`/`GIVEN`）与结果步（`THEN`），缺任一为 WARNING（`--strict` 失败）；`ADDED` 正文超 500 字符，或 `MODIFIED` 正文超 500 字符且比主 spec 基线更长同样报 WARNING；delta 顶部合法 YAML frontmatter 豁免告警。
+- **严守四类操作标题**：仅允许 `## ADDED` / `## MODIFIED` / `## REMOVED` / `## RENAMED Requirements`。自造 `## DEPRECATED Requirements`、`## Add Requirements` 这类类操作标题属于 **ERROR**（`validate` 与 `archive` 直接拒收）；若是 `## Notes` / `## Behavior` 等普通散文段下孤立的 `### Requirement:` 则报 WARNING（`--strict` 失败）；已有 capability 的 delta 勿写 `## Purpose`（会被静默忽略）。
+- **Scenario 完整性与长度门禁**：每条 `#### Scenario:` 必须同时含触发步（`WHEN`/`GIVEN`）与结果步（`THEN`），缺任一为 WARNING（`--strict` 失败）；`ADDED` 正文超 500 字符，或 `MODIFIED` 正文超 500 字符且比主 spec 基线更长同样报 WARNING；`validate --strict` 豁免 delta 顶部合法 YAML frontmatter，但 CLI `openspec archive` 仍会提示该 frontmatter 保留在 change 中、不会带入主 spec（CLI 写回主 spec 时会自动保留原文件的 CRLF/LF 行尾）。
 - **Capability 退役（`retire_capabilities: true` 三分支排查）**：当 `REMOVED` 移除某主 spec 最后一条 requirement 时：
-  1. 主 spec 仅剩标准 `## Purpose` / 空壳且未授权 → 在 `.openspec.yaml` 加入 `retire_capabilities: true`；
-  2. 主 spec 仍残留 `## Notes`、孤立段落或非标准章节等**未归属内容** → 归档列出前 3 条 blocking lines 并**直接阻断**（此时强加 `retire_capabilities: true` 也不会放行）。必须打开 **main spec**（`openspec/specs/<path>/spec.md`）把有效内容迁入 `## Purpose` 或正式 requirement、经评审清理杂项后，再重跑归档（注：折行正文里以 `<` 开头的普通文本如 `<args> are passed on` 不会被误判为原始 HTML 块）。
+  1. 主 spec 仅剩标准 `## Purpose` / 空壳且未授权 → 在合法 `.openspec.yaml` 中加入 `retire_capabilities: true`；
+  2. 主 spec 仍残留 `## Notes`、孤立段落或非标准章节等**未归属内容** → 归档列出前 3 条 blocking lines 并**直接阻断**（此时强加 `retire_capabilities: true` 也不会放行）。必须打开 **main spec**（`openspec/specs/<path>/spec.md`）把有效内容迁入 `## Purpose` 或正式 requirement、经评审清理杂项后，再重跑归档（注：折行正文里以 `<` 开头的普通文本如 `<args> are passed on` 不会被误判为原始 HTML 块）；
+  3. 已写 `retire_capabilities: true`，但 `.openspec.yaml` 自身校验失败（坏 YAML、非法 `schema`、或写成非布尔值如 `"yes"`）→ 退役读取器 fail-closed 直接拒绝删除文件并报告元数据错误，须先修好 `.openspec.yaml`。
 
 ### 3. 修改 `design.md`、`tasks.md` 与 `.openspec.yaml`
 
-- **`design.md`**：记录代码现实反咬后的新决策与权衡（CLI 写回保留原文件 CRLF/LF 行尾，Windows 不产生整文件换行噪声）。
-- **`tasks.md`**：注意**缩进子任务 `  - [ ] 1.1.1` 同样计入完成进度**；每条实现任务同行写明 `— verify: <验证方式>`，把归档后才能做的观察/清理列进末尾 `## Workflow follow-up` 普通列表。
-- **`.openspec.yaml`**：官方白名单共 **8 键**（`schema`、`preset` 二选一必填且互斥，`created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`）；自定义追踪字段必须使用**小写 `x-`** 开头且紧跟非空白字符（如 `x-tracker: BF-412`；大写 `X-Tracker` 会导致 `validate --strict` 失败）。
+- **`design.md`**：记录代码现实反咬后的新决策与权衡（如列表分页 `LIMIT 20` 改为导出独立流式游标）。
+- **`tasks.md`**：注意**缩进子任务 `  - [ ] 1.1.1` 同样计入完成进度**；每条实现任务同行写明 `— verify: <验证方式>`（把归档后才能做的观察/清理列进末尾 `## Workflow follow-up` 普通列表）：
+  ```markdown
+  <!-- ❌ 只可追踪，不可验证 -->
+  - [ ] 1.1 Implement CSV export
+  <!-- ✅ 同行内嵌验证契约 -->
+  - [ ] 1.1 Implement filtered CSV export — verify: API integration test returns only matching rows
+  ```
+- **`.openspec.yaml`**：官方白名单共 **8 键**（`schema`、`preset` 至少必填其一——用 preset 时只写 `preset:` 不写 `schema:`，若两键并存则 `preset` 优先并忽略 `schema`；CLI 建单参数 `--schema` 与 `--preset` 严格互斥；其余键为 `created`、`goal`、`affected_areas`、`initiative`、`skip_specs`、`retire_capabilities`）；自定义追踪字段必须使用**小写 `x-`** 开头且紧跟非空白字符（如 `x-tracker: BF-412`；大写 `X-Tracker` 会导致 `validate --strict` 失败）。
 
 ### 4. 改后验证闭环（含 `config.yaml` 速查）
 
@@ -88,7 +95,7 @@ openspec status --change add-task-csv-export --json
 openspec validate add-task-csv-export --type change --strict
 ```
 
-如果中途顺手改了项目级 **`openspec/config.yaml`**，记住两条：① `context`、`rules`、`operations`、`lifecycle` 实时对所有现存活跃 change 生效，只有 `schema:` / 默认 `presets:` 首项仅锁定新建 change；② `rules:` 中凡包含 **`": "`（冒号加空格）** 的条目必须整条加引号（否则 YAML 解析成 mapping 导致整组 rules 静默失效）。改后跑 `openspec validate --all`（抓配置语法与 `lifecycle:` fail-closed 错误）与 `openspec instructions <artifact> --change <name> --json` 验效。
+如果中途顺手改了项目级 **`openspec/config.yaml`**，记住 `context` / `rules` / `operations` / `lifecycle` 实时对所有现存活跃 change 生效，只有 `schema:` / 默认 `presets:` 首项仅锁定新建 change（`rules:` 含 `": "` 引号坑与 6 步验证详见 [21](21-定制-config-yaml-高杠杆写作指南.md)）；改后跑 `openspec validate --all` 与 `openspec instructions <artifact> --change <name> --json` 验效。
 
 ---
 
