@@ -318,10 +318,30 @@ openspec update
 
 顺带一条 v2.4.0 的新用法：`update --dry-run --json` 多了 `asks` 字段。批量升 14 个项目时，只有 `asks: true` 的项目需要开交互终端，其余可以直接非交互跑完。
 
-> 本 runbook 列出的 14 个项目**本轮未升级**（截至 2026-12-13 仍在 2.1.1）。要用 presets 时再按上一节动手。
+> **2026-12-13 更新**：v2.4.2 已执行，结果与今后的项目发现/自动升级协议见文末《2026-12-13 · v2.4.2 执行记录与项目发现协议》。
 
 ## 九、一句话策略
 
 > **先升 CLI（一次），再 `./upgrade-all.sh --apply --clean --commit` 一把推完。脚本会逐项目备份、清理、校验、独立提交；坏了用 `--restore` 回滚。**
 
 真正的风险不是 OpenSpec 会不会改坏东西，而是**你不留退路**——5 个项目的工具目录压根不在 git 里。备份就是那个退路。
+
+## 2026-12-13 · v2.4.2 执行记录与项目发现协议
+
+### 执行记录
+
+| 项 | 结果 |
+|---|---|
+| 全局 CLI | ✅ 2.1.1 → **2.4.2**（`npm install -g @fission-ai/openspec@latest`，在 nvm node v24.23.0 下执行；`config.json` 已按目录内 `.bak` 惯例备份） |
+| ✅ 已升级（6 仓） | `ai_deerflow_dr_v3`（练手）、`ai_deerflow_deep_research_v2`、`ai_pi_deep_research`、`ai_tool_bsimulation`、`ai_tool_deepresearch`、`ai_tool_ppt_maker`——各仓 `.agents/skills` 的 diff 由各仓自行提交；**注意 `ai_tool_bsimulation`、`ai_tool_ppt_maker` 两仓的 `.agents/skills` 在 `.gitignore` 里（技能不入库），更新只落盘、无提交动作** |
+| ⛔ 跳过（1 仓） | `ai_dsh_bsimulation`——dry-run `asks=true`，原因是 `[legacy-artifacts]`：1.x 遗留产物需终端确认或 `--force` 才清理，非交互跑不了。手动方式：在该仓终端交互确认，或核对产物无自定义内容后 `--force` |
+| 📋 留手动（5 仓） | `ait_exam_haitai`、`ait_exam_openspec_calender`、`ait_exam_openspec_demo`、`ait_exam_openspec_plms`、`openspec-schemas`（后者有自定义 schema/技能，升完需人工核对保留项）——用户决定不再由本流程代管 |
+| 🪦 视为消亡（1 仓） | `ai_deerflow_wiki`——目录已清空且无 `.git`。**项目不在了就直接跳过，不清理清单条目** |
+
+### 今后的项目发现与自动升级协议
+
+1. **清单来源**：`~/.local/share/openspec/projects.json`（CLI 自己维护的 known-projects）。它是记录不是开关——不会自动遍历，升级永远是逐仓显式执行。
+2. **探活过滤**：逐项检查目录是否存在且非空；**不存在/已清空 → 直接跳过**（不删清单条目）。排除三类：`ai_dev_spec`（源码拷贝非消费项目）、`OpenSpec` 本仓库（静态分发）、`~/.trae/worktrees/` 下副本。
+3. **状态探针（只读）**：`openspec/` 存在？`.agents/skills` 存在？`config.yaml` 的 `skillsScope`？`git status --porcelain` 脏度？
+4. **安全门（dry-run 三查）**：先 `openspec update --dry-run --json`，任一命中即跳过真跑、留人工——`asks=true`（含 legacy-artifacts）、`globalSkills.changes[]` 含 `edited/unknown`、`failures` 非空；全绿才真跑 `openspec update`。
+5. **升级后**：各仓提交 `.agents/skills` diff（`.gitignore` 仓无此动作）；两段式与 `--force` 口径见 [_faq_on_digested/16](../../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)。
