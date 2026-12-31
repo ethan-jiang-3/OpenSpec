@@ -1,6 +1,7 @@
 # 测试覆盖矩阵
 
-> **v2.4.2 基线**：测试文件总数 **250 `*.test.ts` files**（249 passed / 1 skipped；**5314 passed / 19 skipped**，共 5333 tests，263s）。相对 v2.4.0（272 / 7174）缩减来自 `198a4077` 精简冗余 provider / legacy delivery / prose 测试（见文末删除清单），非覆盖面收缩。
+> **v2.5.0 基线**：测试文件总数 **252 `*.test.ts` files**（v2.4.2 为 250；本轮新增 `test/core/templates/apply.test.ts`、`test/utils/edit-yaml.test.ts`）。通过数未在本轮重跑登记。
+> 历史基线：v2.4.2 = 250 / 5333（249 passed / 1 skipped；5314 passed / 19 skipped，263s）。相对 v2.4.0（272 / 7174）缩减来自 `198a4077` 精简冗余 provider / legacy delivery / prose 测试（见文末删除清单），非覆盖面收缩。
 > 历史基线：v2.4.0 = 272 / 7174；v2.3.0 = 254 / 6660；v2.1.1 = 249 / 6510；v1.17.0 = 241 / 6931；v1.15.0 = 229 / 6722；v1.14.3 = 223 / 6585。
 >
 > **注意测试总数反而下降**：通过数 6931 → 6491（−440），含 skipped 的总数 6947 → 6510（**−437**）。但同时新增了 **45 个测试文件**、+11,931 行测试代码、删了 5 个文件。原因是**命令生成能力整体删除**，对应覆盖随之消失；同时大量「一工具一用例」被改写成参数化与共享用例。**不要把这个下降读成覆盖变差。**
@@ -158,6 +159,13 @@
 | `test/commands/lifecycle.test.ts` | `openspec lifecycle actions [--at <hook>] [--json] [--store]` 文本与 JSON 输出及错误码 | `../spec_cli/02-machine-facing-cli.md`、`../spec_cli/07-command-io-matrix.md` |
 | `test/core/templates/apply-lifecycle-checkpoints.test.ts` | `apply` 消费 `before`/`completed`/`lifecycleError` 及 `verify` 忽略 Apply 生命周期动作 | `../workflows/06-apply.md`、`../workflows/08-verify.md` |
 | `test/core/templates/create-archive-lifecycle-checkpoints.test.ts` | Create（`new`/`propose`/`explore`/`ff`/`onboard`）与 Archive（`archive`/`bulk-archive`）检查点合约（**已在 v2.4.1 `198a4077` 删除**） | `../workflows/00-overview.md`、`../workflows/09-archive.md` |
+
+## v2.5.0 新增测试
+
+| 测试文件 | 覆盖什么 |
+|---|---|
+| `test/core/templates/apply.test.ts` | Apply skill 读 `trackingFiles`、循环结束重跑一次 apply |
+| `test/utils/edit-yaml.test.ts` | `changeSettings` 保真写入与新键位置 |
 
 ## v2.4.1–v2.4.2 测试精简与加固
 

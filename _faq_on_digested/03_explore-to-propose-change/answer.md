@@ -6,9 +6,9 @@
 
 ![Explore 到 propose 的总览流程](figures/explore-to-propose-overview.svg)
 
-> **关键边界**：Explore 会读取 `<root.path>/openspec/config.yaml`（或 `.yml`）的 `context` 与 `rules` 作约束（没有 `operations.explore`），且**严禁在 Explore 内改业务代码、schemas、templates 或 `openspec/config.yaml`**（哪怕配了 Create lifecycle action）。v2.4.2 起 `openspec-explore` 已瘦身为 1,002 词核心正文，“创建 change”和“项目未初始化恢复”按需加载 `references/create-change.md` / `references/project-recovery.md`。
+> **关键边界**：Explore 会读取 `<root.path>/openspec/config.yaml`（或 `.yml`）的 `context` 与 `rules` 作约束（没有 `operations.explore`），且**严禁在 Explore 内改业务代码、schemas、templates 或 `openspec/config.yaml`**（哪怕配了 Create lifecycle action）。`openspec-explore` 核心正文约 1,029 词，“创建 change”和“项目未初始化恢复”按需加载 `references/create-change.md` / `references/project-recovery.md`。v2.5.0 起：`new change` 失败即停；写规划文件时套用 `instructions` 返回的 context/rules（含 preset）。
 
-### 遇到 `root: null` 或创建新 change 怎么走？（v2.4.2 `references/` 速查）
+### 遇到 `root: null` 或创建新 change 怎么走？（`references/` 速查）
 
 | 触发条件（来自 `openspec-explore` 按需加载） | 动作 |
 |---|---|
@@ -17,7 +17,7 @@
 | `root: null` 且报错含 `Declared in` / `Invalid store declaration in` | 已声明的 store 不可解析：停下展示 `message` 与 `fix`，绝不走未初始化分支 |
 | `root: null`（无声明 store）· **agent 自行选中** | 安静退回普通回答，不提 OpenSpec 初始化 |
 | `root: null`（无声明 store）· **用户点名调用** | 停下询问：`openspec init` / `--store <id>` / 不用 OpenSpec；严禁手建 `openspec/` |
-| 用户要求或确认捕获新 change（`create-change.md`） | ① `openspec instructions create --json`（遇 `lifecycleError` 停下，遇 `lifecycle` 按 `handling` 执行）→ ② `openspec new change "<name>"` → ③ 按依赖序跑 `instructions` 并安全写入（glob 需解析 symlink 后仍在 `changeRoot` 内）→ ④ 只创建用户确认过的产物 |
+| 用户要求或确认捕获新 change（`create-change.md`） | ① `openspec instructions create --json`（遇 `lifecycleError` 停下，遇 `lifecycle` 按 `handling` 执行）→ ② `openspec new change "<name>"`（失败即停）→ ③ 按依赖序跑 `instructions`，套用返回的 context/rules，并安全写入（glob 需解析 symlink 后仍在 `changeRoot` 内；不假定 specs 一定在 `specs/`）→ ④ 只创建用户确认过的产物 |
 
 ## 先分清两件事
 
@@ -478,7 +478,7 @@ Explore 能 figure out 要 propose 什么 change，不是因为 OpenSpec 有一�
 <summary>硬核细节与源码依据（确认语义、耐久命名、symlink 安全写入与旧版差异）</summary>
 
 - **确认语义与工作流中立 handoff（v1.13.1 起，v2.4.2 精简保留）**：用户自己明确要求将探索结果 capture 为新 change，该请求本身即确认创建该 change 及点名 artifacts；若由 agent 主动提议 capture 或扩大范围，仍需点名产物、问单独的 yes/no 并等待确认。回答澄清问题或认可建议**绝不等于**允许写文件。`explore.ts:35-47` 保持工作流中立措辞（不硬编码点名 `/openspec-propose` 或 `/openspec-apply-change`）。
-- **只读配置护栏**：当前 skill 版 `explore.ts:90`（`IMPORTANT` 块）明确禁止写入业务代码或修改 workflow 配置（schemas、templates、`openspec/config.yaml`），即使触发 Create lifecycle action 也不例外。旧 1.x command 模板仍留在 `explore.ts:198-416`（含旧 `/opsx:explore`、capture 表 `:362` 和旧 Guardrails `:404-414`），**不应与 v2.4.2 skill 混淆**。
+- **只读配置护栏**：当前 skill 版 `explore.ts:90`（`IMPORTANT` 块）明确禁止写入业务代码或修改 workflow 配置（schemas、templates、`openspec/config.yaml`），即使触发 Create lifecycle action 也不例外。旧 1.x command 模板仍留在 `explore.ts:200-418`（含旧 `/opsx:explore`、capture 表 `:364-372` 和旧 Guardrails `:406` 起），**不应与当前 skill 混淆**。
 - **耐久行为型 capability 命名（v1.14.0）**：`proposal` 的 instruction 引导按耐久系统行为命名（如 `user-auth`），而不是本次工作项（如 `add-login-endpoint`）；change name 可任务式，capability path 必须描述行为边界。
 - **schema 决定产物 + symlink 安全写入（v1.14.2–v1.14.3）**：`create-change.md` 只创建当前 schema 定义且被用户确认的 artifact；对于 glob 产物，必须选定 `changeRoot` 内的具体路径，且解析 symlink 后仍留在 `changeRoot` 内，否则立即停止并告知用户。
 

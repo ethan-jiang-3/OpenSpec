@@ -188,4 +188,4 @@ Issue #901 / PR #902 已经覆盖了前两步和可选 sub-agent 的思路。它
 - [PR #700: list --specs JSON/detail](https://github.com/Fission-AI/OpenSpec/pull/700) — #901 的 `--detail` 实现，尚未进入 main。
 - [PR #902: sub-agent spec discovery](https://github.com/Fission-AI/OpenSpec/pull/902) — 社区实现和实验性 token 数据，未当作已发布能力。
 - [Issue #872: too many OpenSpec files](https://github.com/Fission-AI/OpenSpec/issues/872) — summarization 需求仍为 open 问题。
-- [upstream `0c737dc1`](https://github.com/Fission-AI/OpenSpec/tree/0c737dc1b543249b38b0f4716816fcf493d894dd) — 本回答撰写时（v2.1.1）核对的上游基线（现本专题库已同步至 `v2.4.2` / `4f28a56a`，见 [`../README.md`](../README.md)）；其 `list`、`references` 与 `project-config` 仍没有 local main-spec automatic retrieval。
+- [upstream `0c737dc1`](https://github.com/Fission-AI/OpenSpec/tree/0c737dc1b543249b38b0f4716816fcf493d894dd) — 本回答撰写时（v2.1.1）核对的上游基线（现本专题库已同步至 `v2.5.0` / `a36ec721`，见 [`../README.md`](../README.md)）；其 `list`、`references` 与 `project-config` 仍没有 local main-spec automatic retrieval。

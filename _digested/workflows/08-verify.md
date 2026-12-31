@@ -32,9 +32,9 @@ template 硬编码了三维验证结构：
    （提示列表显示全部 active changes，含 `status: "no-tasks"` 的 change；未完成任务标 "(In Progress)"）
 2. openspec status --change "<name>" --json  # 读 schemaName、planningHome/changeRoot/artifactPaths/actionContext
 3. openspec instructions apply --change "<name>" --json
-   # contextFiles + taskTrackingConfigured + 顶层 tasks/progress（按 apply.tracks 聚合）+ unavailableTrackingFiles
-4. [agent 读全部 contextFiles]
-5. [agent 逐维度检查：任务完成度用顶层 tasks/progress（不自己解析 checkbox）；
+   # contextFiles + trackingFiles + taskTrackingConfigured + progress + unavailableTrackingFiles
+4. [agent 读全部 contextFiles 与 trackingFiles]
+5. [agent 逐维度检查：任务描述与 checkbox 从 trackingFiles 读取，计数取 progress；
    specs 按 delta 分节（ADDED/MODIFIED/REMOVED/RENAMED）定语义；apply 的 state/instruction 只作 context]
 6. [输出三维度报告；每个被跳过的检查点名并给原因，不得计为通过]
 ```
@@ -61,14 +61,14 @@ sequenceDiagram
         MD->>TS: openspec status --change X --json
         TS-->>MD: schemaName, artifacts, paths
         MD->>TS: openspec instructions apply --change X --json
-        TS-->>MD: contextFiles
-        MD->>FS: 读全部 contextFiles
+        TS-->>MD: contextFiles, trackingFiles, progress
+        MD->>FS: 读全部 contextFiles 与 trackingFiles
     end
 
     rect rgb(255, 250, 240)
         Note over MD,FS: Step 5a · Completeness
         MD->>MD: taskTrackingConfigured=false →<br/>Task Completion 标 Not applicable
-        MD->>MD: 用 apply 输出的顶层 tasks/progress<br/>（已聚合 apply.tracks 匹配的全部追踪文件）
+        MD->>MD: 从 trackingFiles 读任务与 checkbox<br/>计数取 progress
         opt unavailableTrackingFiles 非空
             MD->>MD: Task Completion 记 not verified，<br/>列出每个不可读路径及原因
         end
@@ -101,10 +101,10 @@ sequenceDiagram
 
 verify 模板已按 status/apply 契约重写：任务完成度不再由 agent 数 `tasks.md` 的 checkbox。
 
-- `instructions apply --json` 返回顶层 `tasks` 与 `progress`——CLI 已按 schema 的 `apply.tracks` 聚合**所有**能读到的具体任务文件，与该 artifact 叫什么 id 无关；agent 不从 `contextFiles` 的 key 推断追踪关系。
-- `taskTrackingConfigured: false` → **Task Completion 标 Not applicable**；空 `tasks` 不算缺证据。
-- `unavailableTrackingFiles` 非空 → Task Completion 记 not verified，逐一列出不可读路径及原因；可读的部分仍可用，但不得用部分聚合的 `tasks`/`progress` 推断完成。
-- `taskTrackingConfigured: true` 且 `tasks` 为空 → not verified，并把 apply 的 `state`/`instruction` 记为原因（非零总数本身不等于可评估的任务描述）。
+- `instructions apply --json` 返回 `trackingFiles` 与 `progress`——`trackingFiles` 已覆盖 `apply.tracks` 匹配到的每一个具体任务文件，与该 artifact 叫什么 id 无关；agent 不从 `contextFiles` 的 key 推断追踪关系。任务描述与 checkbox 从这些文件读取，完成数取 `progress`。
+- `taskTrackingConfigured: false` → **Task Completion 标 Not applicable**。
+- `unavailableTrackingFiles` 非空 → Task Completion 记 not verified，逐一列出不可读路径及原因；可读的部分仍可用，但不得用部分文件加不完整的 `progress` 推断完成。
+- `taskTrackingConfigured: true` 且 `trackingFiles` 为空、或这些文件里没有任何带描述的任务 → not verified，并把 apply 的 `state`/`instruction` 记为原因（非零总数本身不等于可评估的任务描述）。
 - `progress.remaining > 0` → 每个列出的未完成任务报 CRITICAL；若 remaining 超过列出数，还要报无描述的未勾 checkbox 并建议补描述。
 
 ## apply 的 state/instruction 只是 context，不是 verdict
@@ -162,7 +162,7 @@ v1.15.0 起（#2114），“归一化名字”收紧为上述**精确规范化�
 | Guardrail | 含义 |
 |---|---|
 | Always use contextFiles from CLI, not assumptions | schema-agnostic |
-| Don't parse checkboxes yourself — use apply's top-level `tasks`/`progress` | 覆盖自定义任务文件/glob；`taskTrackingConfigured` 说了算 |
+| Don't parse checkboxes yourself — read `trackingFiles` and take counts from `progress` | 覆盖自定义任务文件/glob；`taskTrackingConfigured` 说了算 |
 | Mark schema-undefined or intentionally-skipped checks **Not applicable** | 既不算失败也不算通过 |
 | Never score a skipped check as passing; 有 skipped 检查时不宣称 ready for archive | 不虚报验证结论 |
 | Treat apply `state`/`instruction` as context, not a verdict | 不在验证中实施任务或归档 |
@@ -172,12 +172,12 @@ v1.15.0 起（#2114），“归一化名字”收紧为上述**精确规范化�
 
 ## 源码锚点
 
-| 内容 | 行号范围（`verify-change.ts`，共 431 行；skill 与 command 各有一份步骤文本） |
+| 内容 | 行号范围（`verify-change.ts`，共 409 行；skill 与 command 各有一份步骤文本） |
 |---|---|
 | `getVerifyChangeSkillTemplate()` / `getOpsxVerifyCommandTemplate()` | L11-L221 / L223-L431 |
 | Step 1: 选择 change（含 `no-tasks` 列表） | L25-L36 |
 | Step 2: 读取 `status --json` | L38-L46 |
-| Step 3: 读取 apply 契约（`tasks`/`progress`/`taskTrackingConfigured`） | L47-L56 |
+| Step 3: 读取 apply 契约（`trackingFiles`/`progress`/`taskTrackingConfigured`） | skill Step 3 |
 | Step 4: 报告初始化 + Not applicable 规则 | L57-L73 |
 | Step 5: Completeness（Task Completion L76；Spec Coverage 按 `outputPath` 发现 + REMOVED 基线） | L74-L115 |
 | Step 6: Correctness（removal-only → Not applicable） | L116-L137 |

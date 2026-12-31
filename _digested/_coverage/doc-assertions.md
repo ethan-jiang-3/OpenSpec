@@ -35,7 +35,7 @@
 
 > **v2.4.2 增量与二次深校（2026-12-27）**：对比区间 `ba2f20bb`（v2.4.0）→ `4f28a56a`（tag `f90c4279`，v2.4.2），共 16 提交（跨 `v2.4.1` `28818247` / tag `2b93533c`）。本轮二次复核清掉了首轮漏执行项（`_coverage/`、`mechanisms/`、`system/`、`spec_cli/05`、`internal-spec-driven/01`、router SVG）、修正了 `explore.ts` 行数（**608→416 行**、`+60/−252`）、tag vs commit SHA 混用、config 只读快路径归因、`removed-skills` note 去重、以及跨版本存量漂移（`config.yaml` 顶层键统一 10 个、FAQ08/03 失效行号、FAQ14 旧基线引用）。新增三条可机械核验项：
 >
-> 1. **Skill 静态产物哈希**：`skills/openspec/SKILL.md` 的 `metadata.references` 应为 `0d38a532e6f8`；`skills/openspec-explore/SKILL.md` 应为 `ca4737a31c3c`（两者均已列入 `#1/#2/#3` 豁免）。
+> 1. **Skill 静态产物哈希**：`skills/openspec/SKILL.md` 的 `metadata.references` 应为 `0d38a532e6f8`；`skills/openspec-explore/SKILL.md` 当前应为 `4855701395ca`（v2.4.2 为 `ca4737a31c3c`）。v2.5.0 其余带 references 的技能哈希见 `check-assertions.py` 的 `KNOWN_NON_COMMIT`。
 > 2. **config 只读依赖隔离**：`src/cli/commands/config.ts` 的 `path`/`list`/`get` 三个 action 必须只 `import('../../commands/config-read.js')`，`config-read.ts` 不得 import `config-schema.ts`。
 > 3. **项目 scope 双向契约**：`src/core/init.ts` 的 `resolveSkillScope()` 必须含 `projectHasOwnSkills(projectPath) || keepsProjectSkills(projectPath)`；`removeProjectSkills()` 必须在删除任何项目文件之前先调用 `forgetProjectSkills()`。
 >
@@ -52,11 +52,11 @@
 | 7 | 代码围栏与 SVG | **只统计行首** ``` 的配对（正文里描述围栏的 ``` 不算）；`.svg` 通过 XML 解析 | 267 MD / 105 SVG，0 异常 |
 | 8 | 跨目录隔离 | 三套独立消化目录（`_digested` / `_faq_on_digested` / `_openspec_handbook`）之间不得存在跨目录 Markdown 链接、跨目录图片嵌入，且正文（`.md` / `.svg`，排除历史台账 `_digested/_change_log/` 与 `_digested/_coverage/`）不得提及另外两个目录名 | 0 跨目录链接/嵌图，0 正文跨目录引用 |
 
-**#1 的八个合法例外**（不是错误，别"修"）：
+**#1 的合法例外**（不是错误，别"修"）：
 
 | 值 | 为什么不是 commit |
 |---|---|
-| `eac6a9f83d3b`、`e3c17f7c3bc4`、`0d38a532e6f8`、`ca4737a31c3c` | `SKILL.md` frontmatter 里 `metadata.references` 的 SHA-256 前缀（router v2.2/v2.4.0/v2.4.1 与 explore v2.4.2），不是 Git 对象 |
+| `eac6a9f83d3b`、`e3c17f7c3bc4`、`0d38a532e6f8`、`ca4737a31c3c`、`4855701395ca`、`e49c6c064d54`、`8d7133c6fe3a`、`b6ce419c4a62`、`a5b313975c28`、`3205fb803703`、`1a73ae295515`、`43aa10857a1d` | `SKILL.md` frontmatter 里 `metadata.references` 的 SHA-256 前缀（router、explore 及 v2.5.0 其余带 references 的工作流技能），不是 Git 对象 |
 | `6e62b5d5`、`db560a63`、`f2812f62`、`e7a951d` | 本节「历史修复记录」表里**故意保留的错误值**，真值分别是 `6e62b1d5` / `db560ae3` / `f2812f6d` / `e7a9512d` |
 
 **本轮修复**（v2.4.0 轮，除新增内容外还清了 2 处存量缺陷）：

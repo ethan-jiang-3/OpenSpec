@@ -22,6 +22,8 @@ DIRS = ['_digested', '_faq_on_digested', '_openspec_handbook']
 # #1 的合法例外：metadata.references 的 SHA-256 前缀，以及台账里故意保留的历史笔误。
 KNOWN_NON_COMMIT = {
     'eac6a9f83d3b', 'e3c17f7c3bc4', '0d38a532e6f8', 'ca4737a31c3c',  # metadata.references 哈希
+    '4855701395ca', 'e49c6c064d54', '8d7133c6fe3a', 'b6ce419c4a62',
+    'a5b313975c28', '3205fb803703', '1a73ae295515', '43aa10857a1d',
     '6e62b5d5', 'db560a63', 'f2812f62', 'e7a951d',                    # 「历史修复记录」里的错误值
 }
 

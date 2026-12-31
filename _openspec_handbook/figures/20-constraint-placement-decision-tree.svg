@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1380" height="820" viewBox="0 0 1380 820" role="img" aria-labelledby="title desc">
   <title id="title">OpenSpec 项目规则与约束落点决策树（7 类精准落槽）</title>
-  <desc id="desc">展示 OpenSpec v2.4.2 中项目规则与约束的 6 阶顺序判定决策树与 7 类落点：Q1 不可绕过硬底线落入 tests/lint/CI 与宿主 Hooks；Q2 系统对外行为合同落入 openspec/specs/&lt;capability&gt;/spec.md；Q3 仅作导航或发现索引落入 specs/README.md 或 AGENTS.md；Q4 单次迭代临时改动落入 openspec/changes/&lt;name&gt;/；Q5 需改动 artifact 种类、模板或依赖 DAG 落入 openspec/schemas/&lt;name&gt;/schema.yaml；Q6 长期项目约定与检查点动作落入 openspec/config.yaml 四路分流（context、rules.&lt;artifact&gt;、operations.{apply,archive}.guidance、lifecycle:，外置 pointer 仓禁写 lifecycle:/presets:）；底部兜底栏说明 6 阶均不满足时重新审视必要性，且复合约束应按层拆解。</desc>
+  <desc id="desc">展示 OpenSpec v2.5.0 中项目规则与约束的 6 阶顺序判定决策树与 7 类落点：Q1 不可绕过硬底线落入 tests/lint/CI 与宿主 Hooks；Q2 系统对外行为合同落入 openspec/specs/&lt;capability&gt;/spec.md；Q3 仅作导航或发现索引落入 specs/README.md 或 AGENTS.md；Q4 单次迭代临时改动落入 openspec/changes/&lt;name&gt;/；Q5 需改动 artifact 种类、模板或依赖 DAG 落入 openspec/schemas/&lt;name&gt;/schema.yaml；Q6 长期项目约定与检查点动作落入 openspec/config.yaml 四路分流（context、rules.&lt;artifact&gt;、operations.{apply,archive}.guidance、lifecycle:，外置 pointer 仓禁写 lifecycle:/presets:）；底部兜底栏说明 6 阶均不满足时重新审视必要性，且复合约束应按层拆解。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }

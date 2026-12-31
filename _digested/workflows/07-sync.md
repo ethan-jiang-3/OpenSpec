@@ -8,6 +8,7 @@
 > **agent 看到的名字**：`openspec-sync-specs`（skill）/ `OPSX: Sync`（command）
 > **独立 CLI 命令**：无——sync 是纯 agent-driven merge，和 `openspec archive` CLI 的 programmatic merge 是两条独立路径。sync 也会被 host archive workflow inline 调用（sync assessment 阶段）。
 > **profile**：core（大多数用户默认可见）
+> **v2.5.0 瘦身（`a3a5b04` #2503）**：`SKILL.md` 从 2,377 词缩到 1,298 词；退役 capability、点名 delta 路径、项目未初始化分别按需读 `references/retire-capability.md`、`named-delta-paths.md`、`project-recovery.md`。行为与原先一致。升级后需 `openspec update`。
 > **要点**：main spec 路径使用 store-aware `planningHome.root`（`<planningHome.root>/openspec/specs/`）；status 提供的 delta path 可为 nested capability path；sync 在写前读取一次 `openspec instructions specs`，把返回的 artifact rules 只用于被写入 main specs 的内容/形式。
 
 ## 一句话

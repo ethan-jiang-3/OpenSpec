@@ -18,6 +18,8 @@
 >
 > **v2.4.0**：新增 `store bind`/`unbind`、`preset add/update/extract`；`update --dry-run --json` 增加 `asks`；`config profile` 的参数由 `[preset]` 改名 `[name]`；根 JSON 在 dedicated 场景多 `binding` 字段。
 >
+> **v2.5.0**：`instructions apply --json` 新增 `trackingFiles`；`tasks[]` 标 deprecated。Propose/Apply/Update/Sync/Archive/Bulk archive/Verify 技能再瘦身，条件步骤入 `references/`。升级后需 `openspec update` 刷新已装技能。
+>
 > **v2.4.1/v2.4.2**：`init`/`update` 替换或删除**被编辑过**的全局技能文件前必须询问（默认 No；`--force` 批准；拒绝→不变、exit 1；`--tools` 不算批准）；`init --scope project` 的选择记入 `openspec/config.yaml` 的 `skillsScope: project`（队友 pull 后不再被问；存量项目跳过 welcome 直达工具选择）；`update --dry-run` 另出独立 `globalSkills` 段（`write: definite|possible` + 逐文件 `edit: clean|edited|unknown`）；`config path/list/get` 改走只读快路径（不再顺带 schema 校验与工具发现）；Explore 技能瘦身（升级后需 `openspec update` 刷新已装技能）。
 > **v1.14.0**：新增 `version [--json] [--check]`；`list` 支持 `--archived/--all`；`view` 加 workflow status 行与 "Archived Changes" 分区；`show --json` 的 requirement/scenario 带 `name`；`status --json` 的 `actionContext.allowedEditRoots` 纳入 store 声明项目；`instructions apply --json` 的任务项带 `sourcePath`/`line`。
 >
@@ -43,7 +45,7 @@
 | `new change` | 人类 + OPSX | change 名称、schema、项目根目录 | 新建 change 目录与元数据 | 开启一个新的 workflow 实例 | 是 |
 | `status` | 人类 + agent workflow | schema、artifact graph、已存在输出文件、`skip_specs` metadata、store/declaring project | artifact 状态图（可含 `skipped`）与 `actionContext`（`allowedEditRoots` 含 store 声明项目） | 决定下一步应推进哪个 artifact；store-only apply 的 edit scope | 否 |
 | `instructions <artifact>` | OPSX + 高级用户 | change context、template、rules、dependencies | artifact instruction 包 | 影响 artifact 文档生成质量与顺序 | 否 |
-| `instructions apply` | agent workflow + 高级用户 | apply config、context files、tasks、project context、operation guidance、lifecycle | apply instruction 包（任务项含 `sourcePath` + 1-based `line`，可选 `lifecycle`/`lifecycleError`） | 决定是否进入代码实施阶段；apply workflow 按定位勾选任务并处理 Apply 检查点 | 否 |
+| `instructions apply` | agent workflow + 高级用户 | apply config、context files、tracking files、project context、operation guidance、lifecycle | apply instruction 包（`trackingFiles` + `progress`；`tasks` 已 deprecated，可选 `lifecycle`/`lifecycleError`） | 决定是否进入代码实施阶段；apply skill 在任务文件里勾选并处理 Apply 检查点 | 否 |
 | `instructions archive` | agent workflow + 高级用户 | change、project context、`operations.archive.guidance`、lifecycle | archive operation input（可选 `lifecycle`/`lifecycleError`） | 为 archive skill 提供只读指引与 Archive 检查点 | 否 |
 | `instructions create` | agent workflow + 高级用户 | resolved root、project `context`、`lifecycle:` | `{ context?, lifecycle?, lifecycleError?, root }` | 为 create/propose/explore/ff/onboard 提供项目检查与 Create 检查点 | 否 |
 | `lifecycle actions` | 人类 + 编排器 | resolved root、`openspec/config.yaml` 的 `lifecycle:`、`--at <hook>` | 按 hook 列出的动作列表（加 `--at` 时含 `instructions`）或校验错误 | 调试与只读检查声明式生命周期动作；CLI 不执行动作 | 否 |

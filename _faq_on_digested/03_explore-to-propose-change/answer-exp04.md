@@ -70,7 +70,7 @@ This tells you:
 openspec list --json
 ```
 
-紧接着，同一个 skill 还要求盘点项目持久的 capability 基线（两步法）：先跑 `openspec list --specs` 看清既有 capability 清单，对可能相关的 spec 先用 `openspec show "<spec-id>" --type spec --json --no-scenarios` 取 `## Purpose` 与 requirement 文本概览（不把整份 scenarios 拉进上下文），确认要细看或准备修改前再用 `openspec show "<spec-id>" --type spec` 读完整内容；随后读取解析出的 `<root.path>/openspec/config.yaml`（`context` 与 `rules`）。v2.4.2 起，遇 `root: null` / `recovery` 会按需加载 `references/project-recovery.md`，确认捕获新 change 时按需加载 `references/create-change.md`（与仍保留在 `explore.ts:198-416` 的旧 `getOpsxExploreCommandTemplate()` 分离）。
+紧接着，同一个 skill 还要求盘点项目持久的 capability 基线（两步法）：先跑 `openspec list --specs` 看清既有 capability 清单，对可能相关的 spec 先用 `openspec show "<spec-id>" --type spec --json --no-scenarios` 取 `## Purpose` 与 requirement 文本概览（不把整份 scenarios 拉进上下文），确认要细看或准备修改前再用 `openspec show "<spec-id>" --type spec` 读完整内容；随后读取解析出的 `<root.path>/openspec/config.yaml`（`context` 与 `rules`）。v2.4.2 起，遇 `root: null` / `recovery` 会按需加载 `references/project-recovery.md`，确认捕获新 change 时按需加载 `references/create-change.md`（与仍保留在 `explore.ts:200-418` 的旧 `getOpsxExploreCommandTemplate()` 分离）。v2.5.0 起 `new change` 失败即停，写规划文件时套用 `instructions` 返回的 context/rules。
 
 同一个 skill 还规定了已有 change 场景：
 

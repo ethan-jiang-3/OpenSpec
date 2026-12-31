@@ -24,7 +24,7 @@
 | `existingOutputPaths` | 已存在产物（防重写） | — |
 | `planningHome` | store 感知的正确根 | — |
 | `state` / `missingPrerequisites` / `progress` | 门控状态（`instructions apply` 返回） | — |
-| `tasks[].done` + `sourcePath` + `line` | 逐任务状态与**精确行号**（`instructions apply` 返回） | — |
+| `trackingFiles` + `progress` | 任务文件路径与完成计数（`instructions apply` 返回；`tasks[]` 已 deprecated） | — |
 
 **`instructions specs` 全 JSON 合计 9,729 B**【实测】；`instructions apply` 是 **4,181 B**【实测】。
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="740" viewBox="0 0 1360 740" role="img" aria-labelledby="title desc">
-  <title id="title">从传统 SDLC 阶段锁到 OpenSpec 四动词短反馈环（v2.4.2）</title>
+  <title id="title">从传统 SDLC 阶段锁到 OpenSpec 四动词短反馈环（v2.5.0）</title>
   <desc id="desc">上半部分对比三代软件开发生命周期演进：1970s-1980s 瀑布与 V 模式（线性阶段锁、一次性蓝图）、2001 敏捷 Sprint（破除阶段锁但文档退居次位）、AI 时代 OpenSpec（继承短反馈环，将 spec 升格为给人和 AI 共用的受控上下文围栏，防止 Vibe Coding 跑飞）。下半部分展示 OpenSpec 四动词短反馈环（explore 勘测与围栏打磨、propose 建 change、apply 边实现边修正、archive 沉淀回 specs/ 基线），并强调声明式 lifecycle 替代刚性 shell-hook runner 以及「all_done 不等于完成，必须经归档沉淀回基线」的新完成定义。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }

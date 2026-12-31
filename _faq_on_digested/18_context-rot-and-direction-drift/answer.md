@@ -29,7 +29,7 @@
 
 ---
 
-**校验口径的区分**：必须分清非严格与严格口径——当前 v2.4.2 工作树（48 份主 spec + 6 个活跃 change = 54 项）下，非严格 **54 passed / 0 failed**，严格 **47 passed / 7 failed**（14 条 WARNING + 2 条归档预检 INFO；上游此前积压的 4 份 scenario 丢失旧 delta 已在 PR #2128 按此闸门重基线归档）。
+**校验口径的区分**：必须分清非严格与严格口径——v2.4.2 实测时工作树（48 份主 spec + 6 个活跃 change = 54 项）下，非严格 **54 passed / 0 failed**，严格 **47 passed / 7 failed**（14 条 WARNING + 2 条归档预检 INFO；上游此前积压的 4 份 scenario 丢失旧 delta 已在 PR #2128 按此闸门重基线归档）。
 
 <details>
 <summary>修订记录（两轮复核与新增发现）</summary>
@@ -57,7 +57,7 @@ dependencies: [{"id":"direction","done":false,"path":"direction.md", …}]
 1. **`operations:` 配置面此前全文未提**。它是除全局 `context` 外唯一能进入 apply/archive 指令输出的专属操作指导字段【实测】。补入 [04·10](04-usage.md) 与 [附录 A.3](appendix-a-cli-surface.md)。
 2. **`rules:` 的键支持自定义 schema 的 artifact id**【实测】——方向 artifact 也能挂约束。补入 [02·A4](02-context-rot.md)。
 3. **`rules:` 写错并不"总会 warning"**：只走 stderr、只由 `instructions` 触发，**`validate --all` 不报**【实测】（`validate` 只对不可读或非法 YAML 的 `config.yaml` 退出 1，#2127）。原句"不会静默失效"过强，已改。
-4. **当前 v2.4.2 工作树有 6 个活跃 change**（`add-presets`、`add-tool-command-surface-capabilities`、`install-skills-globally`、`remove-skill-cli-fallbacks`、`share-skills-in-agents-folder`、`simplify-skill-installation`）；其中 **`cli-init` 与 `cli-update` 各自被 4 个活跃 change 同时修改**，`cli-artifact-workflow` 被 2 个修改。
+4. **v2.4.2 实测时工作树有 6 个活跃 change**（`add-presets`、`add-tool-command-surface-capabilities`、`install-skills-globally`、`remove-skill-cli-fallbacks`、`share-skills-in-agents-folder`、`simplify-skill-installation`）；其中 **`cli-init` 与 `cli-update` 各自被 4 个活跃 change 同时修改**，`cli-artifact-workflow` 被 2 个修改。
 
 </details>
 

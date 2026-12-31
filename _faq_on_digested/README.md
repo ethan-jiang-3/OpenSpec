@@ -2,7 +2,7 @@
 
 这里沉淀的是**直接基于 OpenSpec 源码与实战问题、直击真实工程难题的深度专题解答**（19 个专题、44 张 SVG 图解，覆盖从安装启动、核心工作流、`config.yaml` 定制、漂移与上下文治理、到多仓实战与升级维护）。
 
-> **当前源码基线**：本专题库运行时行为结论统一以 OpenSpec **`v2.4.2`**（upstream/release tag `v2.4.2` = `f90c4279`）源码为准。历史版本溯源（如 `v1.15.0 起`）作为演变事实保留，不代表现在仍需按旧版操作。
+> **当前源码基线**：本专题库运行时行为结论统一以 OpenSpec **`v2.5.0`**（upstream/release tag `v2.5.0` = `a36ec721`）源码为准。历史版本溯源（如 `v1.15.0 起`）作为演变事实保留，不代表现在仍需按旧版操作。
 
 ![OpenSpec FAQ 五大主题域知识地图](figures/00-faq-knowledge-map.svg)
 
@@ -74,7 +74,7 @@
 |---|---|---|---|---|
 | 01 | [`01_openspec-executable/`](01_openspec-executable/answer.md) | 运维 | 2 SVG | npm 全局 `bin` 链路与 standalone 单文件二进制的启动原理对比 |
 | 16 | [`16_upgrade-openspec-cli-and-projects/`](16_upgrade-openspec-cli-and-projects/answer.md) | 运维 | 2 SVG | 两段式升级（CLI → 项目）、全局技能编辑保护、`releases/` 逐版变更档案 |
-| 12 | [`12_upstream-roadmap-and-issues/`](12_upstream-roadmap-and-issues/answer.md) | 运维 | 1 SVG | 上游路线图、关键版本演进表（至 v2.4.2）、结构性局限与社区高频问题 |
+| 12 | [`12_upstream-roadmap-and-issues/`](12_upstream-roadmap-and-issues/answer.md) | 运维 | 1 SVG | 上游路线图、关键版本演进表（至 v2.5.0）、结构性局限与社区高频问题 |
 
 ---
 

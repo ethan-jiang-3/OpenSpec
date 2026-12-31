@@ -1,6 +1,6 @@
 # 99 · FAQ：常见问题与升级迁移
 
-> 这一篇汇总了新手与进阶用户在落地时最常问的 45 个问题，下方总览图按六大主题区路由（正文拆分为 9 个细分子节，30 秒速查；适用 openspec 2.4.2）。
+> 这一篇汇总了新手与进阶用户在落地时最常问的 45 个问题，下方总览图按六大主题区路由（正文拆分为 9 个细分子节，30 秒速查；适用 openspec 2.5.0）。
 > **阅读分工**：本页负责**快速定性与跳回手册章节**（并集中隔离 1.x → 2.x 历史迁移）；每条速答末尾均标注对应的手册正文深读章节。
 
 ![99 · FAQ 45 问六区速查地图与手册章节回跳](figures/99-faq-router-map.svg)
@@ -21,7 +21,7 @@
 
 ### Q3: 我必须用 AI 工具吗？
 
-**A**: 不是必须的。你可以纯手工编辑 Markdown 并用终端 `openspec` CLI 校验和归档，但配合支持 Agent Skills 的 AI 工具效率最高。当前通过 `skills@1.10.1` 内置支持 **87 个 AI 工具目标**（含 Claude Code、Codex、DSH、Cursor、GitHub Copilot、Zed、OpenCode、Cline、Kiro、Devin Desktop、Antigravity、Amp、GSD、Warp 及通用目标 `--tools agents`）。详见 [02 · 多工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md) 与 [90 · 机器协议](90-附录-给机器看的-agent-协议.md)。
+**A**: 不是必须的。你可以纯手工编辑 Markdown 并用终端 `openspec` CLI 校验和归档，但配合支持 Agent Skills 的 AI 工具效率最高。当前通过 `skills@1.11.0` 内置支持 **87 个 AI 工具目标**（含 Claude Code、Codex、DSH、Cursor、GitHub Copilot、Zed、OpenCode、Cline、Kiro、Devin Desktop、Antigravity、Amp、GSD、Warp 及通用目标 `--tools agents`）。详见 [02 · 多工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md) 与 [90 · 机器协议](90-附录-给机器看的-agent-协议.md)。
 
 ---
 
@@ -168,7 +168,7 @@
 
 ### Q31: OpenSpec 怎么同时支持 Claude Code、Codex 和 DSH？
 
-**A**: 底层通过 `skills@1.10.1` 离线落盘：三款工具共用同一份 `openspec/` 事实层与单一 `.agents/skills/` 技能真身（Claude Code 在 `.claude/skills/` 建软链，Codex 与 DSH 原生直读）。注意 **Codex 必须用 `$openspec-*`**；**DSH 按最近 `.git` 根扫描**（嵌套子项目加 `customSkillDirs`，旧 `.dsh/skills/` 会遮蔽需跑 `update` 清理），且 DSH 可挂载 `dsh-hooks-claude-code` / `dsh-hooks-codex` 直接复用团队既有 Hooks。详见 [02 · 多工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md)。
+**A**: 底层通过 `skills@1.11.0` 离线落盘：三款工具共用同一份 `openspec/` 事实层与单一 `.agents/skills/` 技能真身（Claude Code 在 `.claude/skills/` 建软链，Codex 与 DSH 原生直读）。注意 **Codex 必须用 `$openspec-*`**；**DSH 按最近 `.git` 根扫描**（嵌套子项目加 `customSkillDirs`，旧 `.dsh/skills/` 会遮蔽需跑 `update` 清理），且 DSH 可挂载 `dsh-hooks-claude-code` / `dsh-hooks-codex` 直接复用团队既有 Hooks。详见 [02 · 多工具落地](02-起步-claude-code-codex-与-dsh-多工具落地.md)。
 
 ### Q32: 全局安装和 `--scope project` 怎么选？`openspec update` 会互串吗？
 
@@ -232,7 +232,7 @@
 
 ### Q45: 升级后 `openspec validate` 突然报错了，是回归吗？
 
-**A**: 多半是更严格的校验拦住了原先静默漏检的问题：损坏的 `config.yaml` 或非法 `lifecycle:`（ERROR 退出 `1`）、非标 delta 段头如 `## DEPRECATED Requirements`（ERROR）、delta 未归属自由正文或无意义块（WARNING；顶部 YAML frontmatter 在 `validate --strict` 下已豁免）、scenario 缺 `WHEN`/`GIVEN` 或 `THEN`（WARNING，`--strict` 失败）、`MODIFIED` 超 500 字符且比主 spec 更长（WARNING）。另外新版 `openspec-explore` 已将常驻正文精简至约 1,002 词（拆出两份按需 `references/` 437 词），升级 CLI 后跑 `openspec update` 即可生效。详见 [33 · 治理与防漂移](33-治理-硬软能力边界与长期防漂移.md) 与 [90 · 机器协议](90-附录-给机器看的-agent-协议.md)。
+**A**: 多半是更严格的校验拦住了原先静默漏检的问题：损坏的 `config.yaml` 或非法 `lifecycle:`（ERROR 退出 `1`）、非标 delta 段头如 `## DEPRECATED Requirements`（ERROR）、delta 未归属自由正文或无意义块（WARNING；顶部 YAML frontmatter 在 `validate --strict` 下已豁免）、scenario 缺 `WHEN`/`GIVEN` 或 `THEN`（WARNING，`--strict` 失败）、`MODIFIED` 超 500 字符且比主 spec 更长（WARNING）。另外 `openspec-explore` 常驻正文约 1,029 词（创建 change / 项目恢复拆到按需 `references/`）；v2.5.0 又缩短了 Propose/Apply/Verify 等技能。升级 CLI 后跑 `openspec update` 即可生效。详见 [33 · 治理与防漂移](33-治理-硬软能力边界与长期防漂移.md) 与 [90 · 机器协议](90-附录-给机器看的-agent-协议.md)。
 
 ---
 

@@ -104,6 +104,18 @@
 | `opsx-archive-skill`、`opsx-bulk-archive-skill` | 修订（+33 / +20 行） | 接入 `change.archive.{before,completed}` 检查点及暂停后重检归档目标规则 |
 | `opsx-onboard-skill`、`opsx-update-skill` | 修订（+8 / +2 行） | `onboard` 改由 `/opsx:apply` / `/opsx:archive` 技能执行并停止用 CLI 步骤替代（#2328）；`update` 恢复 `Ask to archive` 提示（#2326） |
 
+## v2.5.0 变更的 specs
+
+`git diff v2.4.2..v2.5.0 -- openspec/specs/` 涉及 **5** 个既有 spec（无新增 capability 目录，主 spec 总数仍为 48）：
+
+| spec | 变化 | 说明 |
+|---|---|---|
+| `cli-artifact-workflow` | 修订（+61 行） | 新增 `trackingFiles` Requirement；`tasks` 标 deprecated |
+| `opsx-apply-skill` | 修订 | Apply 读 `trackingFiles`，循环结束重跑一次 apply |
+| `opsx-verify-skill` | 修订 | Verify 从 `trackingFiles` 读任务，计数取 `progress` |
+| `opsx-archive-skill` | 修订 | 技能瘦身与 references |
+| `specs-sync-skill` | 修订 | 技能瘦身与 references |
+
 ## v2.4.1–v2.4.2 变更的 specs
 
 `git diff v2.4.0..v2.4.2 -- openspec/specs/` 涉及 **2** 个既有 spec（无新增 capability 目录，主 spec 总数仍为 48）：

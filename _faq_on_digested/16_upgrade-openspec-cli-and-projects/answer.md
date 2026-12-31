@@ -6,7 +6,7 @@
 
 ![OpenSpec 两段式安全升级决策流程](figures/01-two-step-upgrade-flow.svg)
 
-> **先记三条底线**：升级前**必须 `git commit`（别 `git stash`）**；v2.4.1 起覆盖手工改过的全局技能会先询问（拒绝则保持不变并 `exit 1`）；升到 v2.4.2 后**必须跑一次 `openspec update`**，否则本机跑的还是瘦身前的旧版 Explore 长文。
+> **先记三条底线**：升级前**必须 `git commit`（别 `git stash`）**；v2.4.1 起覆盖手工改过的全局技能会先询问（拒绝则保持不变并 `exit 1`）；升到 v2.5.0 后**必须跑一次 `openspec update`**，否则本机跑的还是旧版技能长文（Explore 之外，Propose/Apply/Verify 等也已再瘦身）。
 >
 > **源码基线**：统一对齐 [`../README.md`](../README.md)（核心实现：`src/core/version-check.ts`、`src/cli/index.ts`、`src/core/update.ts`）。
 
@@ -110,7 +110,7 @@ v1.15.0 起 CLI 也可能是 standalone 安装：`openspec version` 会标 `(sta
 
 投递到仓库或用户级目录的 `SKILL.md`（以及 1.x 曾生成的命令文件）是 CLI **用自己当前版本的模板生成**的。0.x/1.x 生成的 `SKILL.md` 在 frontmatter 里带 `generatedBy: "<version>"`；当前实现里 `expectedSkillFiles()` 调用 `stripVolatileFrontmatter()`（`src/core/skill-installer.ts`、`src/core/shared/skill-generation.ts`）**剥掉了 `generatedBy:` 行**（若技能含 `references/` 子文件如 `openspec` router，还会把内容哈希写入 `metadata.references`），安装出的技能目录与仓库内发布的文本逐字节一致。旧 CLI 留下的文件只描述旧工具、旧 workflow、旧语义——例如 v2.2.0 的 `/openspec` router、v2.3.0 的 Lifecycle Actions 检查点指令，或 v2.0/v2.1 的共享 `.agents/skills/`、全局作用域，旧 CLI 根本不知道。所以「升级全局 CLI」≠「项目和本机技能自动跟上」。
 
-**升到 2.4.2 后这一步不是可选的**：v2.4.2（`328b4e8` #2454）把 Explore 技能从约 3300 词砍到约 1400 词，并把“创建 change / 项目恢复”移入 `references/` 按需加载——上游 CHANGELOG 明确要求升级后跑 `openspec update` 刷新已装技能；不刷新的话，本机所有会话里跑的还是旧版长文。
+**升到 2.5.0 后这一步不是可选的**：v2.4.2 先瘦身 Explore；v2.5.0 又把 Propose / Apply / Update / Sync / Archive / Bulk archive / Verify 缩短，并把条件步骤移入 `references/`。上游 CHANGELOG 明确要求升级后跑 `openspec update` 刷新已装技能；不刷新的话，本机所有会话里跑的还是旧版长文。
 
 ### `openspec update` 做了什么（四阶段速览）
 
@@ -335,6 +335,7 @@ openspec config set skillsScope project              # 3) 全局 config.json 的
 
 | 版本 | 文件 | 关键内容 |
 |---|---|---|
+| v2.5.0 | [`releases/v2.5.md`](releases/v2.5.md) | `trackingFiles` 契约、七个工作流技能再瘦身、Explore 护栏回补、`config.yaml` 保真写入 |
 | v2.2.0 – v2.4.2 | [`releases/v2.2-v2.4.md`](releases/v2.2-v2.4.md) | `/openspec` router、`lifecycle`、作用域隔离、`presets`/`asks`、全局技能编辑保护、`skillsScope` 记忆、Explore 瘦身 |
 | v2.0.0 – v2.1.1 | [`releases/v2.0-v2.1.md`](releases/v2.0-v2.1.md) | 命令文件移除、skills 单份共享、delivery 退役、Amazon Q 退役、全局技能 |
 | v1.16.0 – v1.17.0 | [`releases/v1.16-v1.17.md`](releases/v1.16-v1.17.md) | 指纹库与旧文件清扫、`--force` 不再必需、validate 三条收紧 |

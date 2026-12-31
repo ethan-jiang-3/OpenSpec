@@ -8,9 +8,9 @@
 
 ## 一、Roadmap：上游在做什么
 
-![OpenSpec 从 v1.0 到 v2.4.2 的五个演进时代](figures/01-version-evolution-timeline.svg)
+![OpenSpec 从 v1.0 到 v2.5.0 的五个演进时代](figures/01-version-evolution-timeline.svg)
 
-### 1.1 已交付概览：五个演进时代（v1.0 → v2.4.2）
+### 1.1 已交付概览：五个演进时代（v1.0 → v2.5.0）
 
 > 上图把 25+ 个版本收束成 5 个时代，方便先建立整体印象；需要逐版核对某个特性在哪一版落地时，展开下面的明细表或参阅 [`../16_upgrade-openspec-cli-and-projects/answer.md`](../16_upgrade-openspec-cli-and-projects/answer.md) 与 [`CHANGELOG.md`](../../CHANGELOG.md)。
 
@@ -20,10 +20,10 @@
 | **2. 多域与校验夯实** | v1.7 – v1.13 | nested specs、`skip_specs`、`operations.*.guidance`、`.agents` 共享根、多语言 init、parser 大修 |
 | **3. 独立发布与迁移准备** | v1.14 – v1.17 | standalone 单文件、`update --dry-run`、Node 22.12+、validate 三收紧、4000 行历史指纹库 |
 | **4. Skills-Only 大转向** | v2.0 – v2.2 | 删除 command 文件与 `delivery`、默认全局 skills、Node 22.20+、离线 npm 装、`/openspec` router |
-| **5. 自动化与瘦身** | v2.3 – v2.4.2 | `lifecycle` 钩子、`presets`、dedicated store checkouts、全局技能编辑保护、`skillsScope` 记忆、Explore 瘦身 |
+| **5. 自动化与瘦身** | v2.3 – v2.5.0 | `lifecycle` 钩子、`presets`、dedicated store checkouts、全局技能编辑保护、`skillsScope` 记忆、Explore 与其余工作流技能瘦身、`trackingFiles` |
 
 <details>
-<summary>展开逐版本交付明细（v1.0.0 – v2.4.2）</summary>
+<summary>展开逐版本交付明细（v1.0.0 – v2.5.0）</summary>
 
 | 版本 | 关键交付 | 对应我们的研究 |
 |------|----------|---------------|
@@ -57,6 +57,7 @@
 | v2.4.0 | **多仓三件事**：① **presets**（`#2394`）把 schema + context/rules/operations/lifecycle 打包成可跨项目复用的 YAML，新增 `openspec preset add/update/extract`；change 改存 `preset:` 而非 `schema:`，schema 定位从按名字改为按目录；② **dedicated store checkouts**（`#2392`）用 `store: {id, checkout: dedicated}` + `openspec store bind/unbind` 让每个 worktree 用自己的 checkout，`--store` 改为「外层 checkout → 绑定 → 注册表」；③ 根错误引入 `recovery: agent \| user`，router 不再静默跳过断链 store（`#2365`）。另：`update --dry-run --json` 增 `asks`；`config profile [preset]` 参数改名 `[name]` | v2.4.0 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md) 与 [`19`](../19_multi-repo-in-practice/answer.md)） |
 | v2.4.1 | **行为补丁四件**：① **全局技能编辑保护**（`2f2ca62` `#2418`，新模块 `global-skill-changes.ts`）：init/update 替换或删除被编辑过/无法验证的全局技能文件前必须询问（默认 No，`--force` 才动，拒绝→不变、exit 1，`--tools` 不算批准）；② **`init --scope project` 记忆**（`f3909b9` `#2413`）：`skillsScope: project` 自动写入项目 config，存量项目跳过 welcome；③ **config 只读提速**（`01ceb8f` `#2417`）：`config path/list/get` 拆出只读快路径（不再顺带 schema 校验与工具发现）；④ **技能新增 config.yaml 编辑指引**（`d9dd5d3` `#2414`）：router 触发词扩容（“任何对 config.yaml 的编辑”）、新 reference `project-config.md`。另：发版 tag 恢复 v 前缀（`0512477`）；生产依赖 bump（`bedc65de`：`@inquirer/core` 12.1.2、`skills` 1.9.0→1.9.1） | v2.4.1 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)） |
 | v2.4.2 | **Explore 技能瘦身**（`328b4e8` `#2454`，唯一 feat）：`SKILL.md` 3,323→1,002 词（另 437 词入 references；模板 **608→416 行**，`+60/−252`，净减 192 行），“创建 change / 项目未初始化恢复”移入 `references/create-change.md`、`references/project-recovery.md` 按需加载；skill 版删捕获表与 8/9 条 guardrails（command 版保留）；**升级后需 `openspec update` 刷新已装技能**。另：依赖 bump（`f0c26a95`：`skills` 1.9.1→1.10.1、`@types/node` 22.20.8、传递 dev 依赖 `minimatch` 11.0.9→11.0.10） | v2.4.2 上游交付（见 [`16/releases/v2.2-v2.4.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.2-v2.4.md)） |
+| v2.5.0 | **Apply 契约改走 `trackingFiles`**（`33d82e12` `#2485`）：`instructions apply --json` 新增任务文件路径列表，`tasks` 标 deprecated。Propose/Apply/Update/Sync/Archive/Bulk archive/Verify 技能再瘦身，条件步骤入 `references/`。Explore 回补 2.4.2 丢掉的护栏（`cbd4eddf` `#2478`）。`config.yaml` 新键写到示例注释上方。**升级后需 `openspec update`**。依赖：`skills` 1.10.1→1.11.0、`ora` 9→10 | v2.5.0 上游交付（见 [`16/releases/v2.5.md`](../16_upgrade-openspec-cli-and-projects/releases/v2.5.md)） |
 
 </details>
 
@@ -66,7 +67,7 @@
 - **Interactive change walkthrough** — 渐进式 review，类似 PR review 的步骤体验。
 - **Roadmapping 功能** — 多 change 规划、优先级排序、依赖追踪。
 - **TUI dashboard** — 探索 `opentui` 做终端可视化。
-- **多工具原生集成转向统一 Skills 生态** — 早期路线图曾设想为所有工具维护自定义 slash command；v2.0.0–v2.4.2 已演进为 **skills-only**（退役 command 文件与 `delivery` 配置，通过 `skills@1.10.1` 覆盖 **87 个 `AI_TOOLS`**，并在 v2.2.0 交付 `/openspec` router skill）。
+- **多工具原生集成转向统一 Skills 生态** — 早期路线图曾设想为所有工具维护自定义 slash command；v2.0.0–v2.5.0 已演进为 **skills-only**（退役 command 文件与 `delivery` 配置，通过 `skills@1.11.0` 覆盖 **87 个 `AI_TOOLS`**，并在 v2.2.0 交付 `/openspec` router skill）。
 
 ### 1.2b OpenSpec 2.0 的五步分批计划（issue #2022）
 
@@ -154,7 +155,7 @@
 1.x 时代同时维护 `skills` 与各工具专属 `commands/opsx` 曾暴露出大量摩擦：
 
 - **1.x 历史痛点**：Windsurf 用 workflows 而非 commands（[#591](https://github.com/Fission-AI/OpenSpec/issues/591)，后更名为 Devin Desktop `devin`）；Cursor 同时读 `.claude/` 和 `.cursor/` 导致重复；Codex 旧 slash-command 回归（[#890](https://github.com/Fission-AI/OpenSpec/issues/890)，早在 v1.7–v1.8 已转 `$openspec-*` skills-only）；多项目配置冲突（[#195](https://github.com/Fission-AI/OpenSpec/issues/195)）。
-- **v2.0.0–v2.4.2 的结构性收敛**：v2.0.0（`#2223`）彻底**删除了 command 文件生成能力并退役 `delivery` 配置项**（不支持 skills 的 Amazon Q Developer 同步退役并转向 Kiro）；v2.1.0（`#2241`）将默认作用域切为**每机全局 skills**（项目内保留则记 `skillsScope: project`，项目级采用 `.agents/skills/` 单份真身 + 各工具目录软链/拷贝回退），并接入 `skills` 包（当前 `skills@1.10.1`）将支持目标扩展到 **87 个 `AI_TOOLS`**（`src/core/config.ts` 中 49 个精选目标 + `skills` 包的 38 个目标，另配 `agents` 通用兜底解决 `#653`）；v2.1.1（`#2283`）进一步改为直接从本地已安装的 npm 包拷贝/安装 skills（无需联网 git clone，离线可用）。
+- **v2.0.0–v2.5.0 的结构性收敛**：v2.0.0（`#2223`）彻底**删除了 command 文件生成能力并退役 `delivery` 配置项**（不支持 skills 的 Amazon Q Developer 同步退役并转向 Kiro）；v2.1.0（`#2241`）将默认作用域切为**每机全局 skills**（项目内保留则记 `skillsScope: project`，项目级采用 `.agents/skills/` 单份真身 + 各工具目录软链/拷贝回退），并接入 `skills` 包（当前 `skills@1.11.0`）将支持目标扩展到 **87 个 `AI_TOOLS`**（`src/core/config.ts` 中 49 个精选目标 + `skills` 包的 38 个目标，另配 `agents` 通用兜底解决 `#653`）；v2.1.1（`#2283`）进一步改为直接从本地已安装的 npm 包拷贝/安装 skills（无需联网 git clone，离线可用）。
 
 **当前剩余边界**：砍掉 command 双轨后，维护复杂度大幅下降，剩余摩擦主要集中在平台文件系统差异（如 Windows 创建项目级软链需开启 `core.symlinks` 与开发者模式，否则退化为文件拷贝）以及各宿主加载 skills 的机制差异（如部分 IDE 驻留工具更新后需重启 IDE、Hermes 需 `hermes skills trust`）。
 
@@ -189,7 +190,7 @@ v1.0.0 是第一次重大 breaking change：
 | Q | A | 对应本专题库 / 源码 |
 |---|---|---|
 | OpenSpec 是什么？ | 在 AI 写代码前让开发者和 AI 在 spec 上达成一致的轻量层 | [`03`–`07`](../03_explore-to-propose-change/answer.md) 全链路与 [`18`](../18_context-rot-and-direction-drift/answer.md) |
-| 绑死某个 AI 工具吗？ | 否，支持 **87 个 `AI_TOOLS` 目标**（49 个精选目标含 `agents` 通用目标 + `skills@1.10.1` 自动追加的 38 个目标） | `src/core/config.ts` 与 [`16`](../16_upgrade-openspec-cli-and-projects/answer.md) |
+| 绑死某个 AI 工具吗？ | 否，支持 **87 个 `AI_TOOLS` 目标**（49 个精选目标含 `agents` 通用目标 + `skills@1.11.0` 自动追加的 38 个目标） | `src/core/config.ts` 与 [`16`](../16_upgrade-openspec-cli-and-projects/answer.md) |
 | 能在已有大项目上用吗？ | 是，brownfield-first：只 spec 每次改动触及的部分 | [`11`](../11_keep-specs-aligned/answer.md) / [`14`](../14_main_specs_context_scaling/answer.md) / [`15`](../15_nested_capability_migration/answer.md) |
 | 最简单的用法是什么？ | explore（可选）→ propose → apply → archive；均以 skill 形态投递（Claude 等写作 `/openspec-*`，Codex 写作 `$openspec-*`，也可自然语言触发） | `_faq_on_digested/03` 到 `07` 覆盖了每一步 |
 
@@ -217,7 +218,7 @@ v1.0.0 是第一次重大 breaking change：
 | 上游现实 | 本专题库已覆盖位置 | 尚待跟踪的盲区 |
 |----------|---------------------|-----------------|
 | spec-code 漂移是核心问题 | [`11_keep-specs-aligned/`](../11_keep-specs-aligned/answer.md) + [`17_review-and-validation-surface/`](../17_review-and-validation-surface/answer.md) | 上游没有自动化对账方案，仍靠人+巡检 |
-| v1.0.0 OPSX 迁移与 v2.0.0 Skills-Only | [`04`–`07`](../04_propose-to-apply-ready/answer.md) 与 [`16_upgrade-openspec-cli-and-projects/`](../16_upgrade-openspec-cli-and-projects/answer.md) | 第 5 步的 `/openspec` router（v2.2.0 `#2287`）与 Explore 瘦身（v2.4.2 `#2454`）已交付，其余 skill 瘦身仍在推进 |
+| v1.0.0 OPSX 迁移与 v2.0.0 Skills-Only | [`04`–`07`](../04_propose-to-apply-ready/answer.md) 与 [`16_upgrade-openspec-cli-and-projects/`](../16_upgrade-openspec-cli-and-projects/answer.md) | 第 5 步的 `/openspec` router（v2.2.0 `#2287`）、Explore 瘦身（v2.4.2 `#2454`）与其余工作流技能瘦身（v2.5.0）已交付 |
 | Profile 与 Skills 投递机制（`delivery` 已退役） | [`16_upgrade-openspec-cli-and-projects/`](../16_upgrade-openspec-cli-and-projects/answer.md) + `src/core/profiles.ts` | 各宿主对全局/项目级 skills 软链的真实边缘行为没有端到端宿主回归矩阵 |
 | Store 与多仓模型 | [`19_multi-repo-in-practice/`](../19_multi-repo-in-practice/answer.md) | Initiative 跨 repo 协调层尚未纳入实战专题 |
 | 上下文腐化与方向漂移边界 | [`14`](../14_main_specs_context_scaling/answer.md) + [`18`](../18_context-rot-and-direction-drift/answer.md) | 跨 change 依赖/重叠检测与自动 local spec retrieval 仍属上游缺口 |
@@ -231,7 +232,7 @@ v1.0.0 是第一次重大 breaking change：
 
 2. **Initiative 概念会让现有模型变旧**：我们今天理解的 "一个 change 是一个 repo 内的修改" 是 Phase 1 产物。Phase 2 initiative 引入后，change 变成跨 repo 的子资源。`_faq_on_digested/` 里对 explore/propose/apply/archive 的分析到时候需要重新审视。
 
-3. **工具集成在 v2.0+ 已靠 Skills-Only 大幅收敛，但宿主侧边缘差异仍在**：v2.0.0–v2.4.2 砍掉 per-tool command 生成、统一收归 `.agents/skills/`（或每机全局 skills）+ `skills@1.10.1` 的 87 个工具目录映射，并改为从本地 npm 包离线安装（`#2283`），消除了 1.x 双轨适配器的主要断裂源；剩余成本转为 Windows 软链支持与少数宿主专属信任步骤。
+3. **工具集成在 v2.0+ 已靠 Skills-Only 大幅收敛，但宿主侧边缘差异仍在**：v2.0.0–v2.5.0 砍掉 per-tool command 生成、统一收归 `.agents/skills/`（或每机全局 skills）+ `skills@1.11.0` 的 87 个工具目录映射，并改为从本地 npm 包离线安装（`#2283`），消除了 1.x 双轨适配器的主要断裂源；剩余成本转为 Windows 软链支持与少数宿主专属信任步骤。
 
 4. **早期社区 fork（如 `openspec-plus`）暴露的定制诉求已被上游部分吸收，但编写门槛仍在**：早期 `openspec-plus` 为补齐 apply/archive 的配置注入而 fork；上游自 v1.7.0 起已在原生 `openspec/config.yaml` 中交付 `context` + `operations.{apply,archive}.guidance`（分别注入 `instructions apply` 与 `instructions archive`），收掉了机制缺口，但“普通用户如何写出高质量 config”仍是 `_faq_on_digested/08` 与 `13` 讨论的工程实践问题。
 

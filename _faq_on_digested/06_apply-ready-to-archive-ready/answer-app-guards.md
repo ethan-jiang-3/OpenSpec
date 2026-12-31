@@ -6,9 +6,9 @@
 
 ## lifecycle 检查点护栏（v2.3.0）
 
-- 若 `instructions apply --json` 返回 `lifecycleError`，**立即停下**并报告 `issues` 与 `fix`，不要继续实施（`apply-change.ts:105`）。
-- `lifecycle.before` 仅在首次进入 `state: "ready"` 执行一次（`:73,76,106`）；`lifecycle.completed` 仅在 `all_done` 执行一次（`:76,141-142,214`），中途 `pause` 不触发。
-- 每完成一个 task 后的重跑**忽略 `lifecycle` 与 `lifecycleError`**（`:127`），避免重复跑钩子。
+- 若 `instructions apply --json` 返回 `lifecycleError`，**立即停下**并报告 `issues` 与 `fix`，不要继续实施。
+- `lifecycle.before` 仅在首次进入 `state: "ready"` 执行一次；`lifecycle.completed` 仅在 `all_done` 执行一次，中途 `pause` 不触发。
+- 循环结束重跑 `instructions apply` 时**忽略 `lifecycle` 与 `lifecycleError`**，避免重复跑钩子。
 
 ## blocked：不能开始实施
 

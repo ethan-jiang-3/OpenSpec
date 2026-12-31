@@ -5,6 +5,8 @@ explore 是四条命令中最特殊的一个 —— 它不是工作流，默认�
 > **写入与交接语义演进**：v1.11.0 起写入需「命名 artifacts + 直接问 + 单独等确认」；v1.13.1（`b9281652`）上游修正了模板中「explore 绝不写文件」的过度承诺措辞；v1.13.1（`4c369e02`）起**用户主动明确要求把探索捕获为新 change 即视为该次写入的确认**，不再额外要一轮 yes/no。当前模板中的所有 handoff 常量（`explore.ts:35-47`）均采用工作流无关的自然语言表述（如 `offer to capture the discussion as a change`、`To implement, start from the tasks after leaving explore mode`），不再绑定 1.x 已移除的 `/opsx:*` 命令。
 >
 > **v2.4.2 瘦身与分叉（`328b4e85` `#2454`）**：`skills/openspec-explore/SKILL.md` 从 3,323 词缩减至 **1,002 词**（`explore.ts` 从 608 行缩至 416 行，净减 192 行），把“创建新 change”和“项目检查失败恢复”两段按需内容迁入 `references/create-change.md`（206 词）与 `references/project-recovery.md`（231 词）；**skill 版删掉了四种入口示例对话、默认捕获表和 8/9 条 Guardrails**（但核心硬边界仍在 `IMPORTANT` 块与 `The Stance` 内完整保留），而保留供历史清理比对的 1.x command 模板（`getOpsxExploreCommandTemplate()`）未做瘦身。下文中关于示例对话、捕获表与 9 条 Guardrails 的细目注明了这一分叉。
+>
+> **v2.5.0 护栏回补（`cbd4eddf` `#2478`）**：当前 `SKILL.md` 1,029 词，`explore.ts` 418 行。`new change` 失败即停；不假定自定义 schema 把 specs 放在 `specs/`；写规划文件时套用 `instructions` 返回的 context/rules（含 linked preset）。会话中读配置仍只读项目本地 `config.yaml`。
 
 ---
 

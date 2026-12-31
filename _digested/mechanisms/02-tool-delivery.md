@@ -28,15 +28,15 @@ profile / workflows
 
 | 层 | 源码 | 作用 |
 |----|------|------|
-| tool registry | `AI_TOOLS` in `src/core/config.ts` | **87 个工具**（49 个手工维护 `existingTools` + 38 个从 `skills@1.10.1` 自动追加）、`SKILL_LINKED_TOOL_IDS`、`RETIRED_TOOLS`、`TOOL_ID_ALIASES` |
+| tool registry | `AI_TOOLS` in `src/core/config.ts` | **87 个工具**（49 个手工维护 `existingTools` + 38 个从 `skills@1.11.0` 自动追加）、`SKILL_LINKED_TOOL_IDS`、`RETIRED_TOOLS`、`TOOL_ID_ALIASES` |
 | workflow content | `src/core/templates/workflows/`、`src/core/shared/skill-generation.ts` | 工具无关且与 profile 无关的单一恒定 skill 指令 |
 | skill 安装与旧壳清理 | `src/core/skill-installer.ts`、`src/core/global-skills.ts`、`src/core/shared/skill-links.ts` + `src/core/command-generation/adapters/` | `skills` 包离线安装与项目软链；34 个 1.x command adapters 仅留作旧命令文件路径识别与清理 |
 
 `src/core/config.ts` 构造 `AI_TOOLS` 的精确公式值得钉牢：
 
-- **87 个公开 `--tools` 目标 = 49 个 `existingTools` + 38 个从 `skills@1.10.1` `getSupportedAgents()`（共 79 个 agent）自动去重追加的工具**（过滤掉已在 `existingIds` 中的条目及 `windsurf`）。
+- **87 个公开 `--tools` 目标 = 49 个 `existingTools` + 38 个从 `skills@1.11.0` `getSupportedAgents()`（共 79 个 agent）自动去重追加的工具**（过滤掉已在 `existingIds` 中的条目及 `windsurf`）。
 - **14 个 `installerAliases`**：在 CLI 边界保留 OpenSpec 历史公开 ID，内部映射到 `skills` 包的 `agent.id`（`agents→universal`, `auggie→augment`, `claude→claude-code`, `codeartsagent→codearts-agent`, `factory→droid`, `gemini→gemini-cli`, `hermes→hermes-agent`, `iflow→iflow-cli`, `kilocode→kilo`, `kimi→kimi-code-cli`, `kiro→kiro-cli`, `qwen→qwen-code`, `roocode→roo`, `vibe→mistral-vibe`）。
-- **9 个回退到 `'universal'` 的 `existingTools`**：`atomcode`、`costrict`、`dsh`、`easycode`、`gigacode`、`gsd`、`oh-my-pi`、`codeassistant`、`veai` 在 `skills@1.10.1` 中无独立条目，`installerAgent(id)` 回退到 `'universal'`，因此 **v2.1+ 下它们只写 `.agents/skills/`（不再创建 `.dsh/skills/`、`.veai/skills/` 等目录）**，并在安装后附带 `setupNote` 提示如需专属目录可自行建立链接。
+- **9 个回退到 `'universal'` 的 `existingTools`**：`atomcode`、`costrict`、`dsh`、`easycode`、`gigacode`、`gsd`、`oh-my-pi`、`codeassistant`、`veai` 在 `skills@1.11.0` 中无独立条目，`installerAgent(id)` 回退到 `'universal'`，因此 **v2.1+ 下它们只写 `.agents/skills/`（不再创建 `.dsh/skills/`、`.veai/skills/` 等目录）**，并在安装后附带 `setupNote` 提示如需专属目录可自行建立链接。
 - **别名与退役工具**：`TOOL_ID_ALIASES` 将 `--tools windsurf` 透明解析为 `devin`（Devin Desktop）；`RETIRED_TOOLS`（配合 `src/core/retired-tools.ts`）将 `amazon-q` 标记为已退役并指路 `kiro`（`openspec init --tools kiro`），`update` 会按指纹清理 `.amazonq` 遗留文件。
 
 这几层拆开后：新增 workflow 主要改模板与 `profiles.ts`；新增工具主要由 `skills` 包或 `config.ts` 承接，**不再新增 command adapter**。
@@ -87,7 +87,8 @@ SkillTemplate
 - **v2.4.0：根检查收归一处（`#2365` / `#2392`）**：`src/core/templates/workflows/project-root.ts` 的 `buildProjectRootGuard()` 生成 11 个常规 workflow skill 的 `PROJECT_ROOT_GUARD` 与 router 的 `ROUTER_PROJECT_ROOT_GUARD`。此前每个 skill 各写一段 project check（措辞还不一致），router 只有末尾一段简短说明；改后设计意图是：**技能只学一条 `recovery` 规则，不学每个错误码**，这样新增可恢复错误不必改所有技能文件。
 - **v2.4.1 / v2.4.2：router 与 explore 的 references 演进**：
   - **router 新增 `references/project-config.md`（v2.4.1 `d9dd5d39` `#2414`）**：`router.ts` 的 `description` 新增 `"Use for any edit to openspec/config.yaml, even a single rule."`；`references/answers.md` 删掉旧的“往 `context` 写一行”段，把配置写入分流到 `project-config.md`（显式请求即写、不需二次批准；`root.store_id` 已设时作用于整个 store 须先确认；只收改变 agent 行为的约束；三分法：`context` / `rules` / `operations.{apply,archive}.guidance`；优先读 `config.yaml` 再 `config.yml` 并保留无关设置）。router 的 `metadata.references` 哈希随三次演进从 `eac6a9f83d3b` → `e3c17f7c3bc4`（v2.4.0）→ **`0d38a532e6f8`**（v2.4.1）。
-  - **explore 瘦身并脱离共享守卫（v2.4.2 `328b4e85` `#2454`）**：`openspec-explore` 的 `SKILL.md` 从 3,323 词缩至 1,002 词，把创建 change 与项目检查失败恢复拆成 `references/create-change.md`（206 词）和 `references/project-recovery.md`（231 词）；同时改用自有的精简版 `EXPLORE_STORE_SELECTION` / `EXPLORE_PROJECT_CHECK`（其余 11 个 workflow skill 仍共用 `PROJECT_ROOT_GUARD` 与 `STORE_SELECTION_GUIDANCE`）。`openspec-explore` 的 `metadata.references` 哈希为 **`ca4737a31c3c`**。
+  - **explore 瘦身并脱离共享守卫（v2.4.2 `328b4e85` `#2454`）**：`openspec-explore` 的 `SKILL.md` 从 3,323 词缩至 1,002 词，把创建 change 与项目检查失败恢复拆成 `references/create-change.md` 和 `references/project-recovery.md`；同时改用自有的精简版 `EXPLORE_STORE_SELECTION` / `EXPLORE_PROJECT_CHECK`。
+  - **v2.5.0：其余工作流技能也带 `references/`，Explore 回补护栏**：Propose/Apply/Update/Sync/Archive/Bulk archive/Verify 的条件步骤移入各自 `references/`。`openspec-explore` 当前 `metadata.references` 为 **`4855701395ca`**（v2.4.2 为 `ca4737a31c3c`）。
 
 - **v2.4.1：全局技能编辑保护（`2f2ca621` `#2418`，`src/core/global-skill-changes.ts`）**：因为 `skills` 安装器会**整目录替换**技能文件夹（含 `references/` 与非上游随附的个人文件），下一次 `init`/`update` 可能静默冲掉用户手工修改。新模块 `globalSkillChanges()` 在写入前逐 destination 枚举受影响文件，给出三态 `edit: 'clean' | 'edited' | 'unknown'`：
   - **为什么有 `unknown`**：`.skill-lock.json` 只存**整目录 Git tree hash**（40 位 SHA-1），不存逐文件基线。当 `sameRelease === false`（跨版本升级）且目录下无不可读/特殊文件时，若重算 `skillFolderHash(files)` 等于 `installedHash`，整目录判定 `pristine`（全员 `clean`）；但只要跨版本时哪怕改过 1 个文件或旁放了个人文件，整目录哈希失效，无法区分哪些差异来自新旧版本更迭、哪些来自用户改动——于是保守标 `unknown` 并触发确认。只有在 `sameRelease === true` 且文件可读时，内容不符才标 `edited`。

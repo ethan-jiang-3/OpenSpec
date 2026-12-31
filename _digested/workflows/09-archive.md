@@ -8,6 +8,7 @@
 > **agent 看到的名字**：`openspec-archive-change`（skill）/ `OPSX: Archive`（command）
 > **独立 CLI 命令**：**有**——`openspec archive <name>` 做 programmatic validate → merge → move。host archive workflow 做 pre-flight checks + agent-driven sync + 手动 mv。**两条路径不同**：CLI 做完整替换式合并，agent workflow 做智能合并。
 > **profile**：core（大多数用户默认可见）
+> **v2.5.0 瘦身（`4457532` #2504）**：`SKILL.md` 从 2,871 词缩到 1,529 词；项目未初始化、context/archive guidance、缺失主 spec 分别按需读 `references/project-recovery.md`、`context-and-guidance.md`、`missing-main-spec.md`。行为与原先一致。升级后需 `openspec update`。
 > **要点**：① 选择 change 后先读取 `openspec instructions archive --json` 的 context/operation guidance；② status 的 `skipped` specs artifact 视为满足；③ sync 仍必须 inline 并逐 capability 验证——**不得委托后台任务**（只能同步等待，或"以同步方式委托并等待结果"）；④ CLI merge 对 fully early-synced operations 采用 no-op / warnings，而非无意义重写；⑤ 归档无法交互提问时会给出可重跑命令，change 移除某 capability 最后一个 requirement 时可声明 `retire_capabilities: true`；⑥ 任务完成度来自 `openspec list --json` 的 schema-aware `totalTasks`/`completedTasks`，lookup 失败即停止；⑦ sync 报任何 stop/blocking 条件即视为 sync 失败——立即停止归档，不做 post-sync 比对、不移 changeRoot；⑧ sync 通过后做结构验证：主 spec 不残留 delta headers、REMOVED 的 requirement 已删、retired capability 的主 spec 已删除。
 > **追加**：非 TTY 时 confirm 无 ANSI、无 change 名则要求先传入名字；重建 spec 保留 `## Requirements` 周围空行且以单个 LF 结尾；scenario-loss 认所有 `####` 子标题。
 > **追加**：CLI retirement 失败分为“只缺 marker”“有 blocking content”“marker 已读但不可 honor/仍被内容阻塞”三路；只有第一路建议添加 marker。

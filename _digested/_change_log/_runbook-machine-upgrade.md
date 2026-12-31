@@ -3,6 +3,7 @@
 > 这份文件是**本机操作手册**，不是项目文档。目标：把全局 CLI 升到 2.1.1，并让 14 个使用中的项目安全迁移。
 > 数据采集时间：2026-11-21。项目状态会变，执行前用文末的复检命令重新确认。
 > **2026-12-13 注**：若直接升到 **2.4.2**（跳过 2.1.1 也可以，升级路径支持跨版本），额外获得两个 2.4.x 能力：① **全局技能编辑保护**（2.4.1 起 init/update 替换/删除被编辑过的全局技能文件前先问，默认 No，`--force` 才动；拒绝→技能不变、exit 1）；② **Explore 技能瘦身**（2.4.2，升级后**必须**跑 `openspec update` 刷新已装技能）。升级前先用 `openspec update --dry-run --json` 看 `globalSkills` 段，确认哪些机器有被编辑过的全局技能文件。
+> **2026-12-31 注**：若直接升到 **2.5.0**，再获得：① Apply JSON 改走 `trackingFiles`（`tasks[]` 已 deprecated）；② Propose/Apply/Update/Sync/Archive/Bulk archive/Verify 技能再瘦身；③ Explore 护栏回补。升级后**必须**再跑一次 `openspec update`。
 
 ## 一、现状（已实测）
 
@@ -344,5 +345,5 @@ openspec update
 2. **探活过滤**：逐项检查目录是否存在且非空；**不存在/已清空 → 直接跳过**（不删清单条目）。排除三类：`ai_dev_spec`（源码拷贝非消费项目）、`OpenSpec` 本仓库（静态分发）、`~/.trae/worktrees/` 下副本。
 3. **状态探针（只读）**：`openspec/` 存在？`.agents/skills` 存在？`config.yaml` 的 `skillsScope`？`git status --porcelain` 脏度？
 4. **安全门（dry-run 三查）**：先 `openspec update --dry-run --json`，任一命中即跳过真跑、留人工——`asks=true`（含 legacy-artifacts）、`globalSkills.changes[]` 含 `edited/unknown`、`failures` 非空；全绿才真跑 `openspec update`。
-5. **升级后**：各仓提交 `.agents/skills` diff（`.gitignore` 仓无此动作）；两段式与 `--force` 口径见 [_faq_on_digested/16](../../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)。
+5. **升级后**：各仓提交 `.agents/skills` diff（`.gitignore` 仓无此动作）；两段式与 `--force` 口径见 FAQ 16 升级专题。
 6. **`openspec/` 内有团队自定义文件被 legacy 清扫盯上时**：先核实内容是否定制（查 git 历史与模板比对）。**定制文件保留真实文件**：升级走交互终端对 legacy 询问答 No，或「备份 → `--force` → 还原」包装；上游无内容豁免口（如 dsh 的 `openspec/AGENTS.md`，`legacy-cleanup.ts:901` 对该路径无条件删除）。若确系无主遗留则 `--force` 清掉。

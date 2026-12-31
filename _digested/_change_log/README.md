@@ -6,24 +6,24 @@
 
 | 项 | 值 |
 |---|---|
-| **本地源码基线** | `v2.4.2`（tag `f90c4279` / commit `4f28a56a`，2026-12-21 18:33 UTC 发布） |
-| **上游是否有更新** | 已核对（2026-12-13）：`git fetch upstream --tags` 最新发行 tag 为 `v2.4.2`（`f90c4279`）；`upstream/main` 上 v2.4.2 之后的提交按约定不纳入 |
-| **源码同步提交** | `0fe9d4b1`（`chore: sync upstream v2.4.2`） |
-| **本区间审计记录** | [`0018`](./0018-v2.4.0-to-v2.4.2.md)（v2.4.0 → v2.4.2，16 提交，跨 v2.4.1/v2.4.2 两个 patch） |
-| **当前进行中的计划** | [`_plan-17`](./_plan-17-v2.4.2-full-sync.md) — Phase 0–E 全部完成（含 2026-12-27 二次深校补齐 B3/B4 与 `_coverage/`），仅剩 E6 交人复核；plan-16 的 E6 复核仍未完成、不阻塞本轮 |
-| **计划的上游** | `ba2f20bb`（`v2.4.0`）→ `4f28a56a`（`v2.4.2`） |
-| **资料回填进度** | ✅ **三套资料已对齐 `v2.4.2` 并通过 `check-assertions.py` 全绿校验**（含 2026-12-27 二次深校：补齐 `mechanisms/`、`system/`、`spec_cli/05`、`internal-spec-driven/01`、`_coverage/` 与 router SVG，并清理 `config.yaml` 键数、旧 `explore.ts` 行号与旧基线引用） |
+| **本地源码基线** | `v2.5.0`（tag `a36ec721` / commit `7c853de7`，2026-12-29 04:22 UTC 发布）。源码已 squash 暂存，尚未单独提交 |
+| **上游是否有更新** | 已核对（2026-12-31）：最新发行 tag 为 `v2.5.0`（`a36ec721`）；tag 后 `upstream/main` 的 `44db1344`（Six Pillars 文档）按约定不纳入 |
+| **源码同步提交** | 尚未提交。暂存区上游路径已逐字节等于 `v2.5.0`。上一轮提交仍是 `0fe9d4b1`（`chore: sync upstream v2.4.2`） |
+| **本区间审计记录** | [`0019`](./0019-v2.4.2-to-v2.5.0.md)（v2.4.2 → v2.5.0，21 提交） |
+| **当前进行中的计划** | [`_plan-18`](./_plan-18-v2.5.0-full-sync.md) — 源码已暂存；三套资料回填进行中。plan-17 / plan-16 的 E6 人工复核仍未完成、不阻塞本轮 |
+| **计划的上游** | `4f28a56a`（`v2.4.2`）→ `7c853de7`（`v2.5.0`） |
+| **资料回填进度** | ✅ 三套资料已对齐 `v2.5.0`，`check-assertions.py` 全绿。源码与资料均未提交 |
 | **已知术语冲突** | ✅ 已处理。v2.4.0 给 "preset" 赋予新含义（可共享的配置集），上游同时把 `openspec config profile [preset]` 参数改名为 `[name]`。三套资料里的旧用法已全部改为 `[name]`，并在 `spec_cli/08`、`handbook/24`、`handbook/99` 解释了二者的区别 |
-| **机器级升级** | 本机 14 个消费项目仍在 2.1.1（见 [`_runbook-machine-upgrade.md`](./_runbook-machine-upgrade.md)）。升到 2.4.2 的两个新理由：① **全局技能编辑保护**（2.4.1 起 init/update 不再静默覆盖手工修改的全局技能，先问后动）；② **Explore 技能瘦身**（2.4.2，升级后必须跑 `openspec update` 刷新）。若要用 presets 仍必须先升级：老版本 CLI 会静默忽略 `presets:`，不报错。按需重跑 `npm install -g @fission-ai/openspec@latest` 与 `openspec update` |
-| **下一步** | **交人复核** plan-17 产出（重点：0018 影响矩阵、`workflows/01-explore` 的 skill/command 分叉叙述、FAQ16 的 `--force` 升级口径）；plan-16 的 E6 复核一并做 |
+| **机器级升级** | 本机 14 个消费项目仍在 2.1.1（见 [`_runbook-machine-upgrade.md`](./_runbook-machine-upgrade.md)）。升到 2.5.0 的新理由：① Apply 改走 `trackingFiles`；② 七个工作流技能再瘦身；③ Explore 护栏回补。升级后必须跑 `openspec update`。若要用 presets 仍必须先升级：老版本 CLI 会静默忽略 `presets:`，不报错 |
+| **下一步** | 用户确认后提交源码 `chore: sync upstream v2.5.0` 与资料回填；随后交人复核 plan-18。plan-17 / plan-16 的 E6 一并做 |
 
 **恢复动作**（按顺序，别跳）：
 
 ```bash
 git -C /Users/bowhead/OpenSpec status -sb             # 确认工作区干净、在 ethan
 git -C /Users/bowhead/OpenSpec fetch upstream --tags  # 复核有没有更新的发行 tag
-node bin/openspec.js --version                        # 应为 2.4.2
-# 当前 v2.4.2 同步仅剩 E6 交人复核；详见 _plan-17-v2.4.2-full-sync.md
+node bin/openspec.js --version                        # 应为 2.5.0
+# 当前 v2.5.0 源码已暂存、资料回填中；详见 _plan-18-v2.5.0-full-sync.md
 # 若将来升新 tag，按下方 sync-upstream.sh 流程执行；注意 install 需走 CI=true + --store-dir .pnpm-store/v10
 ```
 
@@ -120,6 +120,7 @@ _change_log/
 ├── 0016-v2.1.1-to-v2.3.0.md  # 完全同步 v2.3.0（2.2 `/openspec` 路由技能与多文件 references；2.3 Lifecycle Actions 基础设施与检查点、project-local update 隔离、停止用 CLI 替代缺失技能、CLI merge 维护模式声明）
 ├── 0017-v2.3.0-to-v2.4.0.md  # 完全同步 v2.4.0（presets 跨项目共享配置、dedicated store checkouts 与 `store bind/unbind`、project check 收归 router 与 `recovery` 协议、`update --dry-run --json` 的 `asks`、`config profile [name]` 改名）
 ├── 0018-v2.4.0-to-v2.4.2.md  # 完全同步 v2.4.2（全局技能编辑保护、`init --scope project` 记忆、Explore 技能瘦身、config 只读提速；跨 v2.4.1/v2.4.2 两 patch）
+├── 0019-v2.4.2-to-v2.5.0.md  # 完全同步 v2.5.0（`trackingFiles` 契约、七个工作流技能再瘦身、Explore 护栏回补、`config.yaml` 保真写入）
 ├── _plan-01-remaining-digested.md  # 计划 1/3：_digested/ → v1.5.0 更新
 ├── _plan-02-faq-on-digested.md     # 计划 2/3：_faq_on_digested/ → v1.5.0 更新
 ├── _plan-03-openspec-handbook.md   # 计划 3/3：_openspec_handbook/ → v1.5.0 更新
@@ -137,7 +138,8 @@ _change_log/
 ├── _plan-14-v2.1.1-doc-complete-sync.md  # 三套资料对齐 2.1.1 的逐文件计划（口径基准 + 55 个重灾清单 + 可跑验收）
 ├── _plan-15-v2.3.0-full-sync.md          # v2.3.0 源码与三套资料的可恢复完全同步计划（含 v2.2.0 / v2.3.0）
 ├── _plan-16-v2.4.0-full-sync.md          # v2.4.0 源码与三套资料的可恢复完全同步计划（Phase 0–E 已完成，仅剩交人复核）
-├── _plan-17-v2.4.2-full-sync.md          # v2.4.2 源码与三套资料的可恢复完全同步计划（Phase 0–D 完成，E 收尾中）
+├── _plan-17-v2.4.2-full-sync.md          # v2.4.2 源码与三套资料的可恢复完全同步计划（Phase 0–E 完成，仅剩 E6 交人复核）
+├── _plan-18-v2.5.0-full-sync.md          # v2.5.0 源码与三套资料的可恢复完全同步计划
 ├── _runbook/sync-upstream.sh             # 把「同步上游主线 + 保留独有内容」固化成一条命令（含三轮验收与行为面报告）
 ├── _runbook/upgrade-all.sh               # 本机消费项目的批量升级（含 CLI、技能收敛与残留清理）
 └── ...

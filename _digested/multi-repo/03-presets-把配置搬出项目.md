@@ -157,8 +157,11 @@ presets:
 ### 跨平台与技能侧三条易忽略边界（源码 / `design.md`）
 
 1. **文件名大小写严格校验**：即使在大小写不敏感的 macOS / Windows 上，CLI 也会对照 `presets/` 目录的实际文件名做精确大小写匹配，避免本机能跑而 Linux CI 失败。
-2. **`Explore` 不读 preset**：因为探索阶段还没有 change，`/openspec-explore` 只读项目自身 `config.yaml` 的 `context`/`rules`，不含 preset 的规则。
+2. **`Explore` 的读写分界**：会话中读配置时，`/openspec-explore` 只读项目自身 `config.yaml` 的 `context`/`rules`。一旦确认要写规划文件，它改走 `openspec instructions`，此时会套用 linked preset 合并后的 `context`/`rules`。
 3. **`Bulk Archive` 混批边界**：批量归档会读取其中一个 change 的输入供整批使用——如果同一批里混了不同 preset 的 change，整批会沿用那一个 change 的 preset `context` 与 `lifecycle` actions。
+4. **坏 metadata 不再静默忽略**：`.openspec.yaml` 能看出写了 `preset` 但 YAML 损坏 → `preset_unreadable`。
+5. **`preset add` 下载期间 config 被改** → `preset_config_changed`，重跑即可。
+6. **`openspec/` 为符号链接**时，相对 folder link 仍按 config 文件所在目录解析回 collection。
 
 ---
 

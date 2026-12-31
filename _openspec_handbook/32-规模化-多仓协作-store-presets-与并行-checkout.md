@@ -1,6 +1,6 @@
 # 32 · 规模化：多仓协作（Store / Presets / 并行 Checkout）
 
-> **本章是 OpenSpec 多仓内容的唯一入口**（适用 openspec 2.4.2；建议先了解 `config.yaml` [21](21-定制-config-yaml-高杠杆写作指南.md)、工作流钩子 [22](22-定制-工作流钩子与扩展注入.md) 与自定义 Schema [23](23-定制-自定义-schema-改造工作流骨架.md)）。底层解析与错误码实现以 `src/core/root-selection.ts`、`src/core/presets/` 与 `src/core/store/` 为准。
+> **本章是 OpenSpec 多仓内容的唯一入口**（适用 openspec 2.5.0；建议先了解 `config.yaml` [21](21-定制-config-yaml-高杠杆写作指南.md)、工作流钩子 [22](22-定制-工作流钩子与扩展注入.md) 与自定义 Schema [23](23-定制-自定义-schema-改造工作流骨架.md)）。底层解析与错误码实现以 `src/core/root-selection.ts`、`src/core/presets/` 与 `src/core/store/` 为准。
 
 先分清多仓解决的**三个正交问题**（它们都作用在同一个核心对象 **root（规划根）** 上，读懂第四节「根解析」就读懂了多仓）：
 
@@ -135,7 +135,7 @@ openspec preset extract strict-tdd ../openspec-presets                    # 抽�
 1. **列表首项为新 change 默认值**（优先于同文件 `schema:`）；按 change 另选传 **`openspec new change <name> --preset <name>`**（单条 change 最多绑定一个 preset，不能在同一 change 上叠加两个 preset），`.openspec.yaml` 只写 `preset: <name>` 不写 `schema:`。（注：内置 `propose`/`new`/`ff` 技能模板仅传 `--schema` 不主动传 `--preset`，按非默认 preset 建单请先在终端跑 `openspec new change <name> --preset <name>`。）
 2. **`preset add` 不改已有 change，但 `preset extract` 会改写项目与活跃 change**：用 `openspec preset add` link 外部 preset 不会追溯改写既有 change；而运行 **`openspec preset extract`** 会将使用默认 schema 的活跃 change `.openspec.yaml` **回写为 `preset:`**，从项目 `config.yaml` **移除** `schema`/`rules`/`operations`/`lifecycle`（其他 schema 的活跃 change 会失去这些设置），若为项目本地 schema 还会将其拷出后**删除原 `openspec/schemas/<name>`**，并写入本地 `path:` 链接（须推送至 Git 并改用 `preset add` 后再给队友拉取）；执行中途失败可自动回滚。
 3. **preset 文件仅允许 5 个键且严格 fail-closed**：仅支持 `.yaml`（不认 `.yml`），仅允许 `schema`（必填，且**只查找本 collection 的 `schemas/` 与内置 schema，不查项目或用户目录**）+ `context`/`rules`/`operations`/`lifecycle`；写入 `store`/`references`/`presets`/`skillsScope`/`githubCopilot` 等项目边界键，或任何在 `config.yaml` 原本只报 warning 的问题（空 rules、`context > 50 KB`、未知 `operations` 键）均直接报 `preset_invalid`；纯数字 SHA 需加引号。
-4. **合并规则**：`schema` 由 preset 覆盖项目；`context`/`rules` 拼接且 **preset 在前**（注意 `/openspec-explore` 直读项目本地 `config.yaml`，不会看到已 link preset 的 `context`/`rules`）；`operations` 只合并 `guidance`；`lifecycle` 按 `[...preset.triggers, ...project.triggers]` 拼接，**同名 action ID 报错**（CI 用 `validate --all` 拦截，详见 [22](22-定制-工作流钩子与扩展注入.md)）。
+4. **合并规则**：`schema` 由 preset 覆盖项目；`context`/`rules` 拼接且 **preset 在前**（`/openspec-explore` 会话读配置时只看项目本地 `config.yaml`；写规划文件时走 `instructions`，能看到 preset 合并结果）；`operations` 只合并 `guidance`；`lifecycle` 按 `[...preset.triggers, ...project.triggers]` 拼接，**同名 action ID 报错**（CI 用 `validate --all` 拦截，详见 [22](22-定制-工作流钩子与扩展注入.md)）。坏掉的 `.openspec.yaml` preset 字段报 `preset_unreadable`；`preset add` 期间 `config.yaml` 被改报 `preset_config_changed`。
 5. **企业 Git 网络与离线 CI 边界**：下载 preset 强制 `GIT_ALLOW_PROTOCOL=https:ssh`（禁用 `http://`/`file://`/`git://`）、**拒绝含 `user@` / `user:token@` 的 HTTPS URL**（如 GitLab/Azure DevOps 内嵌凭证链接），且全程非交互（`GIT_TERMINAL_PROMPT=0`、`ssh BatchMode=yes`，须配好 credential helper 或 `ssh-agent`）。此外，本地缓存（`<globalDataDir>/presets/`）未命中时，连 **`list` / `status` / `validate` 这类只读命令也会触发 `git fetch`**（单仓超时 2 分钟），离线/内网 CI 须提前预热缓存目录。
 6. **升级门控**：link preset 前**全员与 CI 必须先升级到 OpenSpec `>= 2.4.0`**——老版本会静默忽略 `presets:`，甚至在不带 preset 的情况下把校验和归档跑完！
 

@@ -1,6 +1,6 @@
 # 90 · 附录：给机器看的 Agent 协议
 
-> 这一篇不是给第一次上手的人看的，而是给集成开发者与想研究“OpenSpec 怎样把结构化上下文喂给宿主 agent”的人看的（适用 openspec 2.4.2；由于仓内旧文档 `docs/agent-contract.md` 停更于 2026-06-11、尚未涵盖后续版本的新增协议，本附录全部载荷与字段契约直接对齐 v2.4.2 `src/` 真实实现）。
+> 这一篇不是给第一次上手的人看的，而是给集成开发者与想研究“OpenSpec 怎样把结构化上下文喂给宿主 agent”的人看的（适用 openspec 2.5.0；由于仓内旧文档 `docs/agent-contract.md` 停更于 2026-06-11、尚未涵盖后续版本的新增协议，本附录全部载荷与字段契约直接对齐 v2.5.0 `src/` 真实实现）。
 
 ---
 
@@ -51,7 +51,7 @@
 | `openspec status --change "<name>" --json` | 查询单个 change 的 schema、绝对路径表、DAG 状态与下一步命令（批量巡检用 `status --all --json`） | 看单个 change 的仪表盘 |
 | `openspec instructions create [--schema <name>\|--preset <name>] --json` | 创建 change 前获取可选 `preset`、项目 `context`、`root` 与 `change.create.*` 生命周期动作（或 `lifecycleError`）；**绝不可传 `--change`**（`--schema` 与 `--preset` 互斥），且强制要求显式 root（`allowImplicitRoot: false`）；旧版 CLI 省略 `root` 时，`propose` 回退 `openspec context --json`，`new`/`ff`/`onboard` 回退 `openspec list --json` | 拿到一份“立项前置任务单” |
 | `openspec instructions <artifact> --change "<name>" --json` | 生成某个规划 artifact 时获取模板、`context`、`rules`、跨仓 `references` 摘要、依赖状态与绝对输出路径 | 拿到一份“写作任务单” |
-| `openspec instructions apply --change "<name>" --json` | 获取实施阶段状态（`blocked` / `ready` / `all_done`）、带行号的任务列表、`contextFiles`、`operationGuidance`、跨仓 `references` 摘要与 `change.apply.*` 生命周期动作 | 拿到一份“施工任务单” |
+| `openspec instructions apply --change "<name>" --json` | 获取实施阶段状态（`blocked` / `ready` / `all_done`）、`trackingFiles`、`progress`、`contextFiles`、`operationGuidance`、跨仓 `references` 摘要与 `change.apply.*` 生命周期动作 | 拿到一份“施工任务单” |
 | `openspec instructions archive --change "<name>" --json` | 只读获取归档前的 `changeName`、可选 `preset`、`context`、`operationGuidance`（来自 `operations.archive.guidance`）、`root` 与 `change.archive.*` 生命周期动作（**不返回 `references`、task 清单或 delta**） | 拿到一份“归档前置提醒” |
 | `openspec lifecycle actions [--at <hook>] --json` | 只读列出并校验生效 root 中 `openspec/config.yaml` 的 `lifecycle:` 动作配置（CLI 从不代为执行） | 查项目挂了哪些生命周期动作 |
 | `openspec validate --all --strict --json` | 校验 `config.yaml` 语法、`lifecycle:` 配置及全部活跃 change / main spec 结构（精简输出可加 `--report findings`） | 跑结构与契约门禁 |
@@ -262,6 +262,9 @@ sequenceDiagram
     "tasks": ["/workspace/buildflow/openspec/changes/add-task-csv-export/tasks.md"]
   },
   "progress": { "total": 2, "complete": 1, "remaining": 1 },
+  "trackingFiles": [
+    "/workspace/buildflow/openspec/changes/add-task-csv-export/tasks.md"
+  ],
   "tasks": [
     {
       "id": "1",
@@ -292,7 +295,7 @@ sequenceDiagram
 **字段说明**：
 - `state`：`blocked`（缺前置 artifact 或任务文件无有效任务；此时附带直接阻塞项 `missingArtifacts` 与按构建序展开的完整传递闭包 `missingPrerequisites`）| `ready`（可执行待办任务）| `all_done`（所有已追踪 checkbox 均已勾选，提示归档前先做复核/验证）。
 - `contextFiles`：仅给出各已存在规划 artifacts 的**绝对路径数组**，不内联全文，避免撑爆上下文窗口。
-- `tasks[]` 与 `progress`：从 `schema.apply.tracks` 匹配到的任务文件中解析出的待办项，每项携带绝对 `sourcePath`、1-based 起始行号 `line` 以及完整多行 `description`（含续行内容）。无描述文字的空 `- [ ]` 仍计入 `progress`，但不会进入 `tasks[]`。若部分任务追踪文件不可读，payload 会附带可选字段 `unavailableTrackingFiles: [{ path, reason }]`（验证技能如 `verify` 见到它时必须将 Task Completion 标为 not verified，不得用不完整的 `progress` 推断完成）；若 change 已进入可实施状态但既没有 delta spec 也没有声明 `skip_specs: true`，还会附带可选的 `warnings: string[]`。
+- `trackingFiles` 与 `progress`：`trackingFiles` 是已存在任务文件的绝对路径列表。Apply/Verify 技能读这些文件里的任务与 checkbox，计数取 `progress`。`tasks[]` 仍返回解析后的待办（含 `sourcePath`/`line`），但已 **deprecated**，下一 major 删除。无描述文字的空 `- [ ]` 仍计入 `progress`。若部分任务追踪文件不可读，该文件仍在 `trackingFiles` 中，并附带 `unavailableTrackingFiles: [{ path, reason }]`（`verify` 必须将 Task Completion 标为 not verified）；若 change 已进入可实施状态但既没有 delta spec 也没有声明 `skip_specs: true`，还会附带可选的 `warnings: string[]`。
 - `context` vs `operationGuidance`：`context`（`string`）是必须遵循的项目事实与工程约束；`operationGuidance`（**`string[]` 字符串数组**）来自 `config.yaml` 的 `operations.apply.guidance`，属于与内置流程兼容时采纳的补充指引。
 - **动态生命周期检查点（`lifecycle` / `lifecycleError`）**：`openspec instructions create --json`、`openspec instructions apply --json` 与 `openspec instructions archive --json` 会按需附带 `lifecycle: { before?, completed?, handling }` 或 `lifecycleError: { message, issues, fix }`（结构详见下节）。CLI 自身从不执行这些动作，只负责按配置投递给宿主技能。
 - **配套的 `openspec instructions archive --change <name> --json`**：只读返回 `{ "changeName", "preset"?, "context"?, "operationGuidance"?, "lifecycle"?, "lifecycleError"?, "root" }`（读取 `operations.archive.guidance` 与 `change.archive.*`，不返回 `references` 或 task/delta），本身不合并 spec 也不移动目录；真正执行非交互归档使用 `openspec archive <name> --yes --json`（注：CLI 的确定性 spec merge 处于维护模式，AI agent 应优先走 `/openspec-archive-change` 技能）。
@@ -413,15 +416,15 @@ sequenceDiagram
 ```json
 {
   "schemaVersion": 1,
-  "version": "2.4.2",
+  "version": "2.5.0",
   "install": {
-    "location": "/opt/homebrew/Cellar/openspec/2.4.2/libexec/lib/node_modules/@fission-ai/openspec",
+    "location": "/opt/homebrew/Cellar/openspec/2.5.0/libexec/lib/node_modules/@fission-ai/openspec",
     "packageManager": "homebrew",
     "scope": "global"
   },
   "update": {
     "status": "current",
-    "latest": "2.4.2",
+    "latest": "2.5.0",
     "command": null,
     "canSelfUpgrade": false
   }
@@ -462,13 +465,14 @@ sequenceDiagram
 |---|---|
 | **workflow** | 逻辑动作 ID（`core` 默认 6 个：`propose`、`explore`、`apply`、`update`、`sync`、`archive`；`custom` 另含 `new`、`continue`、`ff`、`verify`、`bulk-archive`、`onboard`）；另随任意非空 profile 自动安装 `/openspec` 路由技能（`router`，共 13 个技能） |
 | **skill** | **唯一的宿主投递形态**（`openspec-<workflow>/SKILL.md` 及带 `references/` 的 `openspec/SKILL.md`）。不再生成 1.x 命令文件；`delivery` 配置已退役为忽略项（`openspec config set delivery` 仅为向后兼容接受，`openspec config list` 标注 `(retired in 2.0, ignored)`） |
-| **安装引擎（`skills@1.10.1`）** | 运行时依赖 `skills` 包负责跨工具落盘：直接从本地已安装的 npm 包内置模板写入临时源目录后离线安装，不依赖网络与 Git |
+| **安装引擎（`skills@1.11.0`）** | 运行时依赖 `skills` 包负责跨工具落盘：直接从本地已安装的 npm 包内置模板写入临时源目录后离线安装，不依赖网络与 Git |
 
-**`/openspec` 与 `openspec-explore` 的按需 `references/` 契约**：
+**按需 `references/` 契约**：
 - 随任意非空 profile 自动安装的 `skills/openspec/references/` 包含 **3 个按需文件**：`answers.md`、`project-config.md`（凡写入或编辑 `openspec/config.yaml` 必读）与 `where-things-stand.md`。当用户请求某个未安装的 workflow skill 时，`/openspec` 路由器**必须停下来并引导用户运行 `openspec config profile` 与 `openspec update` 补装该技能**，绝不用裸 CLI 步骤代跑缺失的工作流；若用户在一条消息里串联了多步请求（例如“实现然后验证”），路由器会停在**第一个缺失技能**之前，完整保留已完成步骤的改动。
-- `skills/openspec-explore/references/` 包含 **2 个按需文件**：`create-change.md`（确认立项时才读）与 `project-recovery.md`（项目根恢复时才读），使 `openspec-explore/SKILL.md` 常驻正文控制在约 1,002 词（源码见 `src/core/templates/workflows/explore.ts`）。
+- `skills/openspec-explore/references/` 包含 **2 个按需文件**：`create-change.md` 与 `project-recovery.md`。常驻正文约 1,029 词。
+- v2.5.0 起，Propose / Apply / Update / Sync / Archive / Bulk archive / Verify 也把条件步骤放进各自的 `references/`（常见文件：`project-recovery.md`、`context-and-guidance.md`）。
 
-当前 `src/core/config.ts` 的 `AI_TOOLS` 共暴露 **87 个公开 `--tools` 目标**，按 `skills@1.10.1` 的 `universal` 标志分为两类：
+当前 `src/core/config.ts` 的 `AI_TOOLS` 共暴露 **87 个公开 `--tools` 目标**，按 `skills@1.11.0` 的 `universal` 标志分为两类：
 
 - **33 个通用目录工具（universal tools）**：
   - **项目级**：原生直读 `.agents/skills/`，无需额外建链——包括 `codex`（`$openspec-*` 调用）、`dsh`、`cline`、`zed`、`opencode`、`cursor`、`gemini`（内部映射 `skills` 的 `gemini-cli`）、`github-copilot`、`antigravity`、`antigravity-cli`、`amp`、`gsd`、`warp`、`veai`、`promptscript`（仅支持项目级，`globalSkillsDir: null`）以及兜底通用目标 `agents` 等。

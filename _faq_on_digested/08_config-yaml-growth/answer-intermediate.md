@@ -41,7 +41,7 @@
 
 **为什么“先梳理、退出 Explore 写入、再进 propose”这条链路通（源码落地）：**
 
-1. **Explore 擅长暴露跨模块边界与反复踩的坑，但它严守只读配置护栏。** `explore.ts:90-145` 让 agent 梳理既有架构、集成点与潜在风险并读取当前 `config.yaml`，但严禁在 Explore 内改 `config.yaml`（v2.4.2 瘦身后 capture 表仅留于 command 版 `:364-372`，收尾在 `:169-183` / `:391-403`）。因此 Explore 负责“想清楚要补哪几条”，退出后交由 `/openspec`（`references/project-config.md`）落盘。
+1. **Explore 擅长暴露跨模块边界与反复踩的坑，但它严守只读配置护栏。** `explore.ts:90-145` 让 agent 梳理既有架构、集成点与潜在风险并读取当前 `config.yaml`，但严禁在 Explore 内改 `config.yaml`（capture 表仅留于 command 版 `:364-372`，收尾在 skill `:171-185` / command `:393-403`）。因此 Explore 负责“想清楚要补哪几条”，退出后交由 `/openspec`（`references/project-config.md`）落盘。
 2. **退出 Explore 写完即刻对后续 propose 生效。** `config.yaml` 在 `propose` 的 `openspec instructions create --json` 预检后（`propose.ts:59-65`）以及每次 `openspec instructions` 调用时（`instruction-loader.ts:392`）都会实时重读，不用重启、不用 re-init。
 
 ## 通用补录循环（在普通 coding agent 对话中执行，不在 Explore 内）

@@ -1,6 +1,6 @@
 # 04 · 起步：设计思想——Brownfield、Actions 与短反馈环
 
-> 前 3 篇让你跑通了工具、配好了多 Agent 环境、摸清了三层模型与 Delta Spec。这一篇把视角抬高一层，回答底层方法论问题：**为什么 OpenSpec 坚持 Brownfield-first、拒绝阶段锁（Actions, not phases），并把 `explore` 放进四动词短反馈环？**（适用 openspec 2.4.2）
+> 前 3 篇让你跑通了工具、配好了多 Agent 环境、摸清了三层模型与 Delta Spec。这一篇把视角抬高一层，回答底层方法论问题：**为什么 OpenSpec 坚持 Brownfield-first、拒绝阶段锁（Actions, not phases），并把 `explore` 放进四动词短反馈环？**（适用 openspec 2.5.0）
 
 ---
 

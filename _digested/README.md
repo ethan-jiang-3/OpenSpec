@@ -2,7 +2,7 @@
 
 这个目录是对 OpenSpec 源码的**消化分析**：从 TypeScript 源码出发，理解机制、架构和设计意图。它不是面向终端用户的使用教程，而是独立维护的源码剖析资料集。
 
-> **当前源码基线**：本文档集以 OpenSpec `v2.4.2`（upstream/release tag `v2.4.2` = `f90c4279`）为准。版本演进和旧行为只记录在 [`_change_log/`](./_change_log/README.md)；正文中的机制结论描述当前 release。
+> **当前源码基线**：本文档集以 OpenSpec `v2.5.0`（upstream/release tag `v2.5.0` = `a36ec721`）为准。版本演进和旧行为只记录在 [`_change_log/`](./_change_log/README.md)；正文中的机制结论描述当前 release。
 
 ### 版本约定
 

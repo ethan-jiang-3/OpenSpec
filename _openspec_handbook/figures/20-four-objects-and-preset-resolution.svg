@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="876" viewBox="0 0 1360 876" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec 四大结构对象边界与 Schema / Preset 双轨解析优先级链（v2.4.2）</title>
+  <title id="title">OpenSpec 四大结构对象边界与 Schema / Preset 双轨解析优先级链（v2.5.0）</title>
   <desc id="desc">上半部分区分 OpenSpec 四大核心对象与正交的 profile 维度：项目层包含 openspec/specs/（正式行为合同）、openspec/config.yaml（10 顶层字段提示与检查点层，不含全量 spec 抄录）、openspec/schemas/（工作流 DAG 骨架与模板）；单次 change 层包含 openspec/changes/&lt;name&gt;/ 与 8 键白名单的 .openspec.yaml（schema 与 preset 至少填其一，同时存在时 preset 优先，另豁免顶层小写 x-*）；右侧标出与 schema 正交的 profile（core 7 技能 vs custom 最多 13 技能）。下半部分拆分为两条独立解析轨道：轨道 A 为新建 change（CLI --preset/--schema 互斥 → config.yaml presets[0] → config.yaml schema → spec-driven）；轨道 B 为解析已有 change（CLI --schema → .openspec.yaml preset 优先于 schema → config.yaml schema，绝不回落 presets[0] → spec-driven）。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -30,7 +30,7 @@
   <rect class="bg" x="1" y="1" width="1358" height="874" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">四大结构对象边界 · 正交 Profile · Schema / Preset 解析优先级链（v2.4.2）</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">四大结构对象边界 · 正交 Profile · Schema / Preset 解析优先级链（v2.5.0）</text>
   <text class="sub" x="680" y="64" text-anchor="middle">一句钉死：config.yaml 改提示层 · schema 改结构层 · .openspec.yaml 绑单次 change · profile 管工具入口多少</text>
 
   <!-- ==================== TOP BAND: 4 OBJECTS + PROFILE ==================== -->

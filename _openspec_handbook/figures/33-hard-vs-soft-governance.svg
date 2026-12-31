@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800" role="img" aria-labelledby="title desc">
   <title id="title">OpenSpec 治理边界：代码强门控（Hard）vs Prompt 弱引导（Soft）</title>
-  <desc id="desc">左右双栏对比 OpenSpec v2.4.2 中的硬能力（CLI / Parser / Validator 确定性执行：validate ERROR/WARNING/--strict、50KB context/references 裁剪上限、artifact DAG requires 与 apply.requires、lifecycle 与 presets 严格 fail-closed 配置校验、CLI openspec archive 5 道硬门控）与软能力（Skill / Agent Prompt 协作遵循：context/rules/operations.guidance、lifecycle 动作 suggest/auto 执行且 CLI 不跑任何命令、/openspec-archive-change 内联 sync 与同步后自检、status allowedEditRoots、跨 change 重叠与方向漂移审视），底部锚定不可绕过的硬纪律必须下沉至 Tests / Lint / CI 或宿主原生 Hooks。</desc>
+  <desc id="desc">左右双栏对比 OpenSpec v2.5.0 中的硬能力（CLI / Parser / Validator 确定性执行：validate ERROR/WARNING/--strict、50KB context/references 裁剪上限、artifact DAG requires 与 apply.requires、lifecycle 与 presets 严格 fail-closed 配置校验、CLI openspec archive 5 道硬门控）与软能力（Skill / Agent Prompt 协作遵循：context/rules/operations.guidance、lifecycle 动作 suggest/auto 执行且 CLI 不跑任何命令、/openspec-archive-change 内联 sync 与同步后自检、status allowedEditRoots、跨 change 重叠与方向漂移审视），底部锚定不可绕过的硬纪律必须下沉至 Tests / Lint / CI 或宿主原生 Hooks。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }

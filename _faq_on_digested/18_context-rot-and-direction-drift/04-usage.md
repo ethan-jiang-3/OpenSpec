@@ -36,7 +36,7 @@ custom（可选）    通过交互式选择器自由勾选（最多全部 12 项
  window also produces better results; clear it before implementation."
 ```
 
-机械支撑【实测】：`instructions apply --json` 返回每个 task 的 `done` + `sourcePath` + `line`。
+机械支撑：`instructions apply --json` 返回 `trackingFiles` 与 `progress`；当前 skill 在任务文件里勾选。
 
 **这是对"上下文腐化"最有效的一招，而且它是结构性的**——状态活在磁盘上，不在对话里。
 

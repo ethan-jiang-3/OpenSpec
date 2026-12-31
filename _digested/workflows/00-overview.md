@@ -27,7 +27,7 @@ CLI 负责保存和解释状态（确定性的），template 负责告诉 agent 
 | `new-change.ts` | `new` | 规划 | 只创建 change scaffold 并展示首个 ready artifact 模板，不写产物内容 |
 | `continue-change.ts` | `continue` | 规划 | 增量路径：先补完半写 glob 产物，否则每次只推进一个 ready artifact |
 | `ff-change.ts` | `ff` | 规划 | fast-forward：创建新 change 并倾向做合理假设一次性生成全部必需 artifact |
-| `apply-change.ts` | `apply` | 实施 | 按 tracked tasks checkbox（精确到 `sourcePath:line`）逐项实施业务代码 |
+| `apply-change.ts` | `apply` | 实施 | 在 `trackingFiles` 列出的任务文件里逐项实施并勾选 checkbox |
 | `sync-specs.ts` | `sync` | 同步 | agent-driven 智能合并 delta specs 到主 specs（含 `validate --specs` 校验） |
 | `verify-change.ts` | `verify` | 验证 | 从完整性、正确性、一致性三维核验实现与 change artifacts 是否对齐 |
 | `archive-change.ts` | `archive` | 收尾 | agent 层收尾：写前预检归档目标 + sync 评估/内联合并 + 移动 change 到 archive |
@@ -70,7 +70,7 @@ CLI 负责保存和解释状态（确定性的），template 负责告诉 agent 
 
 ### 发现类（1 个）
 
-**explore** — 和其他所有 workflow 不同，它是 stance 不是 workflow。没有固定步骤、没有强制输出。agent 被要求好奇、纯 ASCII 可视化、扎根代码；经用户明确确认或主动要求后，也可直接在原会话中捕获 change 与指定 artifacts。**v2.4.2 起大幅瘦身**（3300→1400 词）：“创建 change / 项目未初始化恢复”移入 `references/create-change.md`、`references/project-recovery.md` 按需加载，详见 [`01-explore.md`](./01-explore.md)。
+**explore** — 和其他所有 workflow 不同，它是 stance 不是 workflow。没有固定步骤、没有强制输出。agent 被要求好奇、纯 ASCII 可视化、扎根代码；经用户明确确认或主动要求后，也可直接在原会话中捕获 change 与指定 artifacts。**v2.4.2 起大幅瘦身**（3300→1400 词）：“创建 change / 项目未初始化恢复”移入 `references/create-change.md`、`references/project-recovery.md` 按需加载。**v2.5.0 回补护栏**：`new change` 失败即停；不假定自定义 schema 把 specs 放在 `specs/`；写规划文件时套用 `instructions` 返回的 context/rules。详见 [`01-explore.md`](./01-explore.md)。
 
 ### 规划类（4 个）
 
@@ -91,7 +91,7 @@ CLI 负责保存和解释状态（确定性的），template 负责告诉 agent 
 
 ### 实施类（1 个）
 
-**apply** — 常规工作流中唯一修改业务代码的模板。消费 `openspec instructions apply --json`，按 `sourcePath:line` 逐项执行并勾选 tracked tasks 的 checkbox。
+**apply** — 常规工作流中唯一修改业务代码的模板。消费 `openspec instructions apply --json`，在 `trackingFiles` 列出的任务文件里逐项执行并勾选 checkbox。
 
 ### 验证类（1 个）
 
@@ -143,8 +143,8 @@ v2.3.0 起，`openspec/config.yaml` 中配置的 `lifecycle:` 动作通过 `open
 
 ## v1.14.0 template 层新机制
 
-- **任务源定位**（apply）：`openspec instructions apply --json` 的每个任务带 `sourcePath` 与 1-based `line`（`LocatedTask` 只附加定位，不改任务解析——源码注释原话 `without changing task parsing`）；apply 模板要求在该位置确认 checkbox 仍匹配描述 → 勾选 → 重跑 apply instructions 确认进度变化。见 [`06-apply.md`](06-apply.md)。
-- **verify 改吃 status/apply 契约**：verify 模板不再让 agent 自己解析 checkbox，改用 `instructions apply` 输出的顶层 `tasks`/`progress`（CLI 已按 `apply.tracks` 聚合全部具体任务文件）与 `taskTrackingConfigured`；schema 未定义的检查和 intentional skip（`skip_specs: true`、可选 design、无任务追踪的 schema）标 **Not applicable**，与证据缺失的 **Not verified** 分开；apply 的 `state`/`instruction` 只是 context 不是 verdict。见 [`08-verify.md`](08-verify.md)。
+- **任务文件契约**（apply，v2.5.0）：`openspec instructions apply --json` 新增 `trackingFiles`（任务文件绝对路径）。当前 skill 在这些文件里勾选，循环结束后重跑一次 apply instructions。`tasks[]`（含历史 `sourcePath`/`line`）本 major 仍返回但已 deprecated。见 [`06-apply.md`](06-apply.md)。
+- **verify 改吃 status/apply 契约**：verify 从 `trackingFiles` 读任务与 checkbox，计数取 `progress`，并看 `taskTrackingConfigured`；schema 未定义的检查和 intentional skip（`skip_specs: true`、可选 design、无任务追踪的 schema）标 **Not applicable**，与证据缺失的 **Not verified** 分开；apply 的 `state`/`instruction` 只是 context 不是 verdict。见 [`08-verify.md`](08-verify.md)。
 - **archive 阻塞语义**：inline sync 报任何 stop/blocking 条件即视为 sync 失败——立即停止归档，不做 post-sync 内容比对、不移 `changeRoot`，一切未动可重跑；sync 通过后还要做结构验证（主 spec 不残留 delta headers、REMOVED 的 requirement 已删、retired capability 的主 spec 已删除）。模板同时明确 inline sync **不得委托后台任务**。见 [`09-archive.md`](09-archive.md)。
 
 ## v1.14.1–v1.14.3 template 层新机制
@@ -168,7 +168,7 @@ v2.3.0 起，`openspec/config.yaml` 中配置的 `lifecycle:` 动作通过 `open
 | `openspec context --json` | **propose**（Step 2 解析权威规划根以预读 `config.yaml`，及 Step 3 查询可用工作流前） |
 | `openspec new change "<name>"` | explore（确认捕获时）、new、propose、ff、onboard（Phase 4 建 change）；**注意 `update` 与 `continue` 绝不调用它**（`update` 只在意图彻底改变时提示用户自己新建） |
 | `openspec instructions <artifact> --change <name> --json` | propose、ff、continue、explore（确认捕获时）、new（首个 ready 工件，文本模式）、onboard（Phase 5–8）、update（大改重写或补齐非空 glob 缺失文件时） |
-| `openspec instructions apply --change <name> --json` | **仅 apply 与 verify**（verify Step 3 用它读取聚合后的 `contextFiles`、`tasks`、`progress` 与 `taskTrackingConfigured`；**propose / ff / continue / explore 均不调用它**） |
+| `openspec instructions apply --change <name> --json` | **仅 apply 与 verify**（verify Step 3 用它读取 `contextFiles`、`trackingFiles`、`progress` 与 `taskTrackingConfigured`；**propose / ff / continue / explore 均不调用它**） |
 | `openspec instructions archive --change <name> --json` | archive、bulk-archive（按根读取一次 `context` 与 `operations.archive.guidance`） |
 | `openspec instructions specs --change <name> --json` | sync、archive、bulk-archive、onboard（sync/archive 用它获取写主 spec 前的 `rules.specs` 快照） |
 | `openspec schemas --json` | new、propose（仅当用户询问有哪些工作流时） |

@@ -1,6 +1,6 @@
 # 23 · 定制：自定义 Schema——改造工作流骨架
 
-> 定制阶梯 **Level 3**：**`config.yaml` 在已有骨架上加提示与挂钩子，自定义 schema 换掉骨架本身；只有在 artifact 种类、DAG 依赖、template 或 apply gate 确实需要改变时，才升级自定义 schema。** 本篇默认你已理解架构边界（[20](20-定制-架构边界与约束归位.md)）、`config.yaml`（[21](21-定制-config-yaml-高杠杆写作指南.md)）与工作流钩子（[22](22-定制-工作流钩子与扩展注入.md)）（适用 openspec 2.4.2）。
+> 定制阶梯 **Level 3**：**`config.yaml` 在已有骨架上加提示与挂钩子，自定义 schema 换掉骨架本身；只有在 artifact 种类、DAG 依赖、template 或 apply gate 确实需要改变时，才升级自定义 schema。** 本篇默认你已理解架构边界（[20](20-定制-架构边界与约束归位.md)）、`config.yaml`（[21](21-定制-config-yaml-高杠杆写作指南.md)）与工作流钩子（[22](22-定制-工作流钩子与扩展注入.md)）（适用 openspec 2.5.0）。
 
 ---
 

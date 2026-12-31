@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec v2.4.2 机器运行时协议闭环（Agent ↔ Router ↔ CLI JSON API ↔ Filesystem）</title>
-  <desc id="desc">展示 OpenSpec v2.4.2 的机器协议闭环：Host Agent 与 /openspec 统一路由（SKILL.md 加 references/answers.md、project-config.md、where-things-stand.md 3 份参考文档，explore 另带 2 份 references/；含缺失技能硬阻断规则）协同，调用确定性 CLI JSON API（status、instructions、lifecycle actions、validate、update --dry-run --json 含 asks/globalSkills、store bind、preset 等）读写文件系统唯一事实源（10 顶层字段 config.yaml、specs/、changes/&lt;name&gt;/、8 键 .openspec.yaml），并在底部展示含 recovery 字段的 JSON 错误信封与进程退出码 0 / 1 / 130 契约。</desc>
+  <title id="title">OpenSpec v2.5.0 机器运行时协议闭环（Agent ↔ Router ↔ CLI JSON API ↔ Filesystem）</title>
+  <desc id="desc">展示 OpenSpec v2.5.0 的机器协议闭环：Host Agent 与 /openspec 统一路由（SKILL.md 加 references/answers.md、project-config.md、where-things-stand.md 3 份参考文档，explore 另带 2 份 references/；含缺失技能硬阻断规则）协同，调用确定性 CLI JSON API（status、instructions、lifecycle actions、validate、update --dry-run --json 含 asks/globalSkills、store bind、preset 等）读写文件系统唯一事实源（10 顶层字段 config.yaml、specs/、changes/&lt;name&gt;/、8 键 .openspec.yaml），并在底部展示含 recovery 字段的 JSON 错误信封与进程退出码 0 / 1 / 130 契约。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -35,7 +35,7 @@
   <rect class="bg" x="1" y="1" width="1358" height="798" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">OpenSpec v2.4.2 机器运行时协议闭环（Agent · Router · CLI JSON API · Filesystem）</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">OpenSpec v2.5.0 机器运行时协议闭环（Agent · Router · CLI JSON API · Filesystem）</text>
   <text class="sub" x="680" y="64" text-anchor="middle">宿主模型只通过路由与结构化 JSON API 驱动状态流转，文件系统承载唯一事实，零隐式内存态</text>
 
   <!-- ==================== MAIN RUNTIME LOOP PANEL ==================== -->

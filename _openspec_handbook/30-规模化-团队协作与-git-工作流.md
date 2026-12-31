@@ -1,6 +1,6 @@
 # 30 · 规模化：团队协作与 Git 工作流
 
-> **多人用 OpenSpec + Git 时，绝大多数冲突都来自打破两条基本纪律：一个 change 对应一个 Git 分支（PR 合并后及时 archive），以及把并行边界锚定在 capability path 而不是分支名**（适用 openspec 2.4.2；该纪律是团队约定而非 CLI 硬锁，同 capability path 并行仍需提前 sync 或重基线）。这一篇把团队多工具技能作用域、`/openspec-sync-specs` 的真实方向与 4 个 BuildFlow 协作场景一次讲透。
+> **多人用 OpenSpec + Git 时，绝大多数冲突都来自打破两条基本纪律：一个 change 对应一个 Git 分支（PR 合并后及时 archive），以及把并行边界锚定在 capability path 而不是分支名**（适用 openspec 2.5.0；该纪律是团队约定而非 CLI 硬锁，同 capability path 并行仍需提前 sync 或重基线）。这一篇把团队多工具技能作用域、`/openspec-sync-specs` 的真实方向与 4 个 BuildFlow 协作场景一次讲透。
 
 ---
 

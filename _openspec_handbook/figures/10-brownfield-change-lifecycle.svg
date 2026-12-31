@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="780" viewBox="0 0 1360 780" role="img" aria-labelledby="title desc">
-  <title id="title">BuildFlow 棕地增量主线泳道与 6 个内置 lifecycle 检查点（v2.4.2）</title>
+  <title id="title">BuildFlow 棕地增量主线泳道与 6 个内置 lifecycle 检查点（v2.5.0）</title>
   <desc id="desc">展示 BuildFlow 案例 add-task-csv-export 的完整棕地增量生命周期：上层泳道串联 explore 与 capability discovery、propose 规划与人工审阅停顿点、apply 实现及遇分页反咬时通过 /openspec-update-change 反向修正 artifacts、verify 可选核验以及 archive 内联 sync-specs 并移入 changes/archive/；中层泳道精确标出 6 个内置 lifecycle 检查点的触发位置与边界（含 archive.before 无论是否 sync 都触发、单任务重跑忽略 lifecycle、verify 显式忽略 lifecycle）；底层对比归档前后 openspec/ 目录状态跃迁。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }

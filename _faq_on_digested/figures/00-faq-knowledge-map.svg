@@ -15,7 +15,7 @@
 
   <rect class="bg" x="1" y="1" width="1278" height="678" rx="14"/>
   <text class="h1" x="42" y="44">OpenSpec 专题研究库知识地图：按五大工程主题域定位（19 专题 · 44 SVG）</text>
-  <text class="sub" x="42" y="70">告别按创建编号 01–19 盲翻——按真实工程问题聚类成 5 大主题域，直接对照当前 OpenSpec v2.4.2 源码独立维护</text>
+  <text class="sub" x="42" y="70">告别按创建编号 01–19 盲翻——按真实工程问题聚类成 5 大主题域，直接对照当前 OpenSpec v2.5.0 源码独立维护</text>
 
   <!-- 顶部三类专题定位 -->
   <rect x="42" y="92" width="380" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
@@ -140,5 +140,5 @@
   <rect x="42" y="598" width="1196" height="62" rx="10" fill="#0f172a"/>
   <text x="64" y="625" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">新手推荐阅读顺序：</text>
   <text x="206" y="625" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="13" fill="#e2e8f0">16（升到最新） → 13/03（把 config.yaml 配对） → 17（归档前怎么查） → 11（怎么不漂移） → 按需进 03–07 / 19</text>
-  <text x="64" y="646" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="11.8" fill="#94a3b8">当前全部 FAQ 基线统一对齐本目录 README.md（OpenSpec v2.4.2 / f90c4279）；本目录共 44 张 SVG（19/19 专题全覆盖）</text>
+  <text x="64" y="646" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="11.8" fill="#94a3b8">当前全部 FAQ 基线统一对齐本目录 README.md（OpenSpec v2.5.0 / a36ec721）；本目录共 44 张 SVG（19/19 专题全覆盖）</text>
 </svg>

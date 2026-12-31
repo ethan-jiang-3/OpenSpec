@@ -52,6 +52,9 @@ apply 不是"用户说 apply 就开始写代码"。它有一个**gate 机制** �
     "complete": 0,
     "remaining": 7
   },
+  "trackingFiles": [
+    "/project/openspec/changes/add-dark-mode/tasks.md"
+  ],
   "tasks": [
     {
       "id": "1",
@@ -78,7 +81,8 @@ apply 不是"用户说 apply 就开始写代码"。它有一个**gate 机制** �
 - **`state`**：三种状态 —— agent 必须根据状态走不同分支
 - **`contextFiles`**：artifact ID → 文件路径数组。**agent 必须在开始实施前读完所有这些文件**。这个列表是 schema 驱动的，不是硬编码的 —— 不同 schema 可能包含不同的 artifact
 - **`progress`**：total/complete/remaining 计数
-- **`tasks`**：解析后的 checkbox 列表，每项带 `id`、`description`、`done`，以及 v1.14.0 起的来源定位 **`sourcePath` + 1-based `line`**（`e7a9512d`；实现在 `src/commands/workflow/instructions.ts` 的 `LocatedTask`/`parseLocatedTasks`——只在共享 parser 结果上补位置，不改任务解析本身）。无描述文本的 checkbox 不进列表但仍计入 progress，所以列表可比 total 短
+- **`trackingFiles`**：已存在的任务文件绝对路径。当前 Apply/Verify skill 读这些文件；计数取 `progress`
+- **`tasks`**：解析后的 checkbox 列表，每项带 `id`、`description`、`done`，以及 v1.14.0 起的来源定位 **`sourcePath` + 1-based `line`**。**已 deprecated**，本 major 仍返回。无描述文本的 checkbox 不进列表但仍计入 progress，所以列表可比 total 短
 - **`taskTrackingConfigured`** / **`unavailableTrackingFiles`**：schema 是否配置了任务追踪；追踪文件存在但读不到时逐个列出 path 与原因（verify 用它判 "not verified"，不在 verify 语境下对 apply 只是信息）
 - **`missingArtifacts` / `missingPrerequisites`**（缺前置产物时）：`missingArtifacts` 列出 `apply.requires` 的直接缺口；`missingPrerequisites`（`collectMissingPrerequisites`，`instructions.ts:437-465`）则沿 `requires` 边传递收集并按拓扑构建序排列整条缺失链路（防 #834/#869 看到只缺 `tasks` 就跨过 `specs` 直接手写 `tasks.md`）。注意：tracks 文件缺失或 `tasks.md` 没有任何有文本的 checkbox 时也会 `blocked`，但此时没有 `missingArtifacts`
 - **`warnings`**（非 `blocked` 时按需附带，`collectApplyWarnings`）：例如 change 未声明 `skip_specs: true` 却没有 delta spec，或 `specs/` 下放了合并路径不会读的非 `<capability>/spec.md` 文件，或 `.openspec.yaml` 含未知键
@@ -171,7 +175,7 @@ openspec instructions apply --change "<name>" --json
 
 ### Step 4：读 context files
 
-读取 `contextFiles` 中的每一个文件。对于 spec-driven schema 这意味着 proposal、specs、design、tasks。
+读取 `contextFiles` 与 `trackingFiles` 中的每一个文件。对于 spec-driven schema，context 通常是 proposal、specs、design、tasks；任务文件以 `trackingFiles` 为准。
 
 **不要假设文件名** —— 始终跟 `contextFiles` 走。不同 schema 的文件列表不同。
 
@@ -188,13 +192,12 @@ Progress: 0/7 tasks complete
 for each pending task:
     显示 "Working on task N/M: <description>"
     写代码（最小化、聚焦于该 task）
-    编辑前确认 sourcePath:line 处的 checkbox 仍与任务描述一致；不一致则重跑 apply instructions，用刷新后的位置
-    在返回的 sourcePath:line 处标记完成：- [ ] → - [x]
-    重跑 apply instructions，确认该任务已 done 且 progress 变化
+    在 trackingFiles 对应任务文件里立刻勾选：- [ ] → - [x]
     继续下一个
+循环结束后只重跑一次 apply instructions，用返回的 progress 与 state 汇报
 ```
 
-v1.14.0 起（`e7a9512d`）这个循环是围绕 `sourcePath`/`line` 设计的：在该位置勾选 → 标记完成 → 重查进度。行号是 `instructions apply --json` 返回时刻的快照，所以模板要求"编辑前确认该处 checkbox 仍是这条任务"，防止编辑过程中 tasks.md 变动导致勾错行。
+当前 **skill** 读 `trackingFiles` 里的任务文件并在文件里勾选；循环结束后才重跑一次 `instructions apply`。保留的 1.x **command** 模板仍走 v1.14.0 的 `sourcePath`/`line` 节拍：核对位置 → 勾选 → 每项完成后重跑。`tasks[]` 本 major 仍返回但已 deprecated。
 
 **暂停条件**（任一触发即停）：
 - task 描述不清楚 → 请求澄清

@@ -8,6 +8,7 @@
 > **agent 看到的名字**：`openspec-propose`（skill）/ `OPSX: Propose`（command）
 > **独立 CLI 命令**：无——propose 内调 `openspec new change`，但 propose 本身没有对应的 CLI 命令。
 > **profile**：core（大多数用户默认可见）
+> **v2.5.0 瘦身（`4f1cfc7` #2484）**：`SKILL.md` 从 2,618 词缩到 1,258 词；条件步骤移入 `references/lifecycle-actions.md`、`list-workflows.md`、`older-cli.md`、`project-recovery.md`。实质歧义先问并等待，再创建 change；起草 proposal 前读既有 specs。`openspec new change` 失败即停。升级后需 `openspec update`。
 
 ## 一句话
 
@@ -155,21 +156,20 @@ FAQ `04_propose-to-apply-ready/` 从工程视角分析了 propose 的 artifact D
 
 ## 源码锚点
 
-| 内容 | 行号范围（`propose.ts`，共 342 行） |
+| 内容 | 行号范围（`propose.ts`，当前共 327 行） |
 |---|---|
-| 交接文案常量 `SKILL_APPLY_HANDOFF` / `COMMAND_APPLY_HANDOFF` | L11-L15 |
-| SkillTemplate 定义 | L17-L179 |
-| CommandTemplate 定义 | L181-L342 |
-| Planning boundary（规划边界） | L23 / L189 |
-| Step 1: 理解请求并澄清实质性歧义 | L45-L54 |
-| Step 2: 加载项目 context（`openspec context --json` + `config.yaml` ≤51,200B） | L56-L64 |
-| Step 3: 确定工作流 schema（含 `openspec schemas --json`） | L66-L74 |
-| Step 4: `new change` | L76-L89 |
-| Step 5: `status` DAG | L91-L98 |
-| Step 6: artifact 循环（含输出路径选择 L124 与传递必需集 L130-L139） | L100-L143 |
-| Step 7: final status | L144-L147 |
-| context/rules 警告 | L164-L166 |
-| Guardrails | L168-L174 |
+| SkillTemplate 定义 | L51-L154 |
+| CommandTemplate 定义 | L156-L327 |
+| Planning boundary（规划边界） | L57 / L164 |
+| Step 1: 理解请求并澄清实质性歧义 | skill L67；command L186 |
+| Step 2: 加载项目 context（skill 走 `instructions create --json`） | skill L73；command L197 |
+| Step 3: 确定工作流 schema | skill L81；command L209 |
+| Step 4: `new change`（失败即停） | skill L89；command L219 |
+| Step 5: `status` DAG | skill L101；command L240 |
+| Step 6: artifact 循环（起草前读既有 specs） | skill L107；command L249 |
+| Step 7: final status | command L294 |
+| Guardrails | skill L141；command L318 |
+| skill references 挂载 | L147 |
 
 ## v1.12.0–v1.13.1 行为更新
 

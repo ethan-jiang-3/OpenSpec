@@ -1,6 +1,6 @@
 # 31 · 规模化：DevOps 发布验证与 CI 门禁
 
-> **OpenSpec 不是 CI/CD 引擎，而是把一次部署的意图、风险、上线验证、回滚阈值与完成证据纳入 change 闭环的工程协议**（适用 openspec 2.4.2）。跨 change 的发布检查点沉淀进 `config.yaml` 的 `lifecycle:`（完整钩子契约见 [22](22-定制-工作流钩子与扩展注入.md)），单次上线验证落进 `tasks.md` 内联 `verify:`，无人值守硬拦截交给 CI/CD 流水线。
+> **OpenSpec 不是 CI/CD 引擎，而是把一次部署的意图、风险、上线验证、回滚阈值与完成证据纳入 change 闭环的工程协议**（适用 openspec 2.5.0）。跨 change 的发布检查点沉淀进 `config.yaml` 的 `lifecycle:`（完整钩子契约见 [22](22-定制-工作流钩子与扩展注入.md)），单次上线验证落进 `tasks.md` 内联 `verify:`，无人值守硬拦截交给 CI/CD 流水线。
 
 ---
 
@@ -124,7 +124,7 @@ lifecycle:
 #### 安装无需 Node.js 的独立二进制（钉死版本并自动核对 `SHA256SUMS`）
 
 ```bash
-curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
+curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.5.0 sh
 export PATH="$HOME/.local/bin:$PATH"
 # 注：Alpine Linux (musl) 需先执行 apk add --no-cache libstdc++ libgcc
 ```
@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install OpenSpec standalone CLI
         run: |
-          curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.4.2 sh
+          curl -fsSL https://openspec.dev/cli/install.sh | OPENSPEC_VERSION=v2.5.0 sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Validate config, lifecycle, active changes, and main specs
         run: openspec validate --all --strict --report findings --json

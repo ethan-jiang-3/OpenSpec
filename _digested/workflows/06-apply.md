@@ -11,7 +11,7 @@
 
 ## 一句话
 
-apply 是**唯一真正修改业务代码的 workflow**。它消费 `openspec instructions apply --json` 的 runtime 输出，按 tasks.md checkbox 逐项实施，每完成一个 task 就勾掉一个 checkbox。它是 "actions on a change" 模型的核心——可以在任何时候被调用，不强制 phase lock。
+apply 是**唯一真正修改业务代码的 workflow**。它消费 `openspec instructions apply --json` 的 runtime 输出，在 `trackingFiles` 列出的任务文件里逐项实施并勾选 checkbox。它是 "actions on a change" 模型的核心——可以在任何时候被调用，不强制 phase lock。当前投递形态是 skill；保留的 1.x command 模板仍按 `sourcePath`/`line` 定位，与 skill 版分叉。
 
 ## CLI 命令调用序列
 
@@ -20,7 +20,7 @@ apply 是**唯一真正修改业务代码的 workflow**。它消费 `openspec in
 2. openspec status --change "<name>" --json  # 确认 schema 和 scope
 3. openspec instructions apply --change "<name>" --json  # 获取 apply runtime 包（含可选 lifecycle/lifecycleError）
    → ready 且编辑前：lifecycleError 阻断；lifecycle.before 按 handling 执行一次
-4. [agent 读 contextFiles + 逐项实施 task + 在任务的 sourcePath:line 勾选 checkbox + 重查进度（循环重读忽略 lifecycle）]
+4. [agent 读 contextFiles 与 trackingFiles + 逐项实施 task + 在任务文件里勾选 checkbox；循环结束后重跑一次 apply instructions 取 progress/state（循环重读忽略 lifecycle）]
 5. [全部完成（all_done 或无任务追踪完成）后：执行一次 lifecycle.completed；中途 paused 不执行]
 ```
 
@@ -41,7 +41,7 @@ sequenceDiagram
         MD->>TS: openspec status --change X --json
         TS-->>MD: schemaName, changeRoot, actionContext
         MD->>TS: openspec instructions apply --change X --json
-        TS-->>MD: state, contextFiles, progress, tasks,<br/>optional context + operationGuidance
+        TS-->>MD: state, contextFiles, trackingFiles, progress,<br/>deprecated tasks, optional context + operationGuidance
     end
 
     alt state = "blocked"
@@ -63,9 +63,10 @@ sequenceDiagram
                 opt 有验证
                     MD->>TS: 跑测试/lint
                 end
-                MD->>MD: 确认 sourcePath:line 处 checkbox<br/>仍匹配该任务描述（不匹配则<br/>重跑 apply instructions 取新位置）
-                MD->>FS: 在 sourcePath:line 勾选 - [ ] → - [x]
-                MD->>TS: 重跑 instructions apply --json<br/>确认该 task done、progress 变化
+                MD->>FS: 在 trackingFiles 对应任务文件勾选 - [ ] → - [x]
+            end
+            MD->>TS: 循环结束后重跑一次 instructions apply --json
+            TS-->>MD: 用返回的 progress 与 state 汇报
             end
         end
 
@@ -97,24 +98,26 @@ template 规定 agent 必须先检查 state，不是所有情况都能直接开�
 | `ready` | 一切就绪，有 pending tasks（或 schema 未配置追踪文件） | 编辑前若 `lifecycleError` 报停，若 `lifecycle.before` 按 `handling` 执行一次；读 contextFiles → 开始 task loop（循环内重读忽略 lifecycle）；全部完成且未暂停时执行 `lifecycle.completed` |
 | `all_done` | 全部 checkbox 已勾 | 报「跟踪任务已完成」，建议**在归档前按需复核或 verify 改动**（`Review the completed work, then ask to archive this change.`）。跳过 `lifecycle.before`；若 `lifecycle.completed` 存在则先读完 `contextFiles` 再执行一次（有 `lifecycleError` 则报告结束） |
 
-## 任务源定位与多行折行合并：sourcePath + line
+## 任务文件：`trackingFiles`；`tasks[]` 已弃用
 
-`instructions apply --json` 的 task 列表里，每个任务带 `sourcePath`（checkbox 所在文件）和 1-based `line`（起始行号），由 `src/utils/task-progress.ts` 的 **`parseLocatedTaskLines()`** 统一解析：
+当前 skill 的主契约是 `trackingFiles`：CLI 列出每个已存在的任务文件绝对路径。agent 读这些文件、在文件里勾选，计数取 `progress`。解析后的 `tasks[]`（含 v1.14.0 起的 `sourcePath` 与 1-based `line`）本 major 仍返回，但已标记 deprecated，下一 major 删除。
+
+`tasks[]` 仍由 `src/utils/task-progress.ts` 的 **`parseLocatedTaskLines()`** 解析，供旧技能与脚本过渡：
 
 - **多行折行任务完整读取（v2.0.0 #2228）**：`parseLocatedTaskLines()` 读取任务列表项的**完整首段落**——后续凡未触发段落中断（空行、标题、代码块、引用、HTML 注释/声明、分隔线、新列表项）的折行都会剥去尾部奇数个 `\` 硬换行符后以单空格拼入 `description`，解决了按列宽换行的长任务在首个换行符处被截断成半句话的问题（续行本身不重复计数）。
 - **宽容单字符未完成标记（#1761）**：全 CommonMark 列表标记（`-`/`*`/`+` 与 `1.`/`1)`）下的方括号内，只有 `x`/`X` 算 `done: true`；其余任意单非空白字符（`[~]`、`[-]`、`[?]`）与空框 `[]` 全部计入 `progress` 总数并标为 `done: false`。
 
-模板把 task loop 规定为三步节拍：
+当前 **skill** 把 task loop 规定为：
 
-1. 动手前先确认返回的 `sourcePath:line` 处 checkbox 仍匹配该任务描述；不匹配就重跑 apply instructions，用刷新后的位置；
-2. 完成后在**该位置**勾选 `- [ ]` → `- [x]`；
-3. 重跑 apply instructions，确认该 task 已 done、progress 已变化，再进入下一个任务。
+1. 读 `trackingFiles` 里的待办；
+2. 每完成一项，立刻在对应任务文件里把 `- [ ]` 勾成 `- [x]`，再开始下一项；
+3. 循环结束后**只重跑一次** `instructions apply`，用返回的 `progress` 与 `state` 汇报，不靠自己数。
 
-这消除了"勾在哪"的猜测：自定义任务文件名、glob 追踪的 schema 下，勾选落点由 CLI 给出，不再假设是顶层 `tasks.md`。
+保留的 **command** 模板仍走旧节拍：核对 `sourcePath:line` → 在该位置勾选 → 每项完成后重跑 apply instructions。
 
 ## operation inputs 不等于 artifact rules
 
-`openspec instructions apply --change X --json` 除了 `contextFiles`、progress、tasks 和 state，还可返回：
+`openspec instructions apply --change X --json` 除了 `contextFiles`、`trackingFiles`、`progress` 和 state，还可返回：
 
 - `context`：来自 selected root 的项目背景，agent 必须作为实施期 prompt input 考虑；
 - `operationGuidance`：`config.yaml` 的 `operations.apply.guidance`，逐条作为适用时遵守的 advisory guidance。
@@ -192,7 +195,7 @@ template 硬编码了三种输出格式：
 | Task needs work beyond the spec → surface added scope and pause | 不默默缩小/推迟指定行为 |
 | Keep changes minimal and scoped | 不夹带 |
 | Update checkbox immediately after each task | 不拖延 |
-| Use each task's returned `sourcePath` and `line` to update its exact checkbox | 勾选精确到 CLI 返回的位置，不猜文件/行 |
+| Tick each task in its task file (`trackingFiles`) as soon as it is done | 勾选落在 CLI 点名的任务文件里，不猜路径 |
 | Only mark a task `- [x]` when its specified behavior is fully implemented | 部分完成/推迟不算完成 |
 | Use contextFiles from CLI, don't assume file names | 不硬编码 |
 | Read context / consider operation guidance, but preserve CLI gate | config 是 prompt input，不能绕过 blocked/all_done |
@@ -203,16 +206,12 @@ FAQ `06_apply-ready-to-archive-ready/` 从工程视角分析了 task loop、chec
 
 ## 源码锚点
 
-| 内容 | 行号范围（`apply-change.ts`，共 234 行） |
+| 内容 | 行号范围（`apply-change.ts`，共 316 行） |
 |---|---|
-| 交接文案常量 `BLOCKED_STATE_HANDOFF` / `ARCHIVE_HANDOFF` | L11-L16 |
-| 共享指令正文 `getApplyInstructions()`（skill 与 command 共用同一份文本） | L27-L213（Fluid Workflow 段 L207-L212） |
-| SkillTemplate 定义 | L215-L224 |
-| CommandTemplate 定义 | L226-L234 |
-| Step 3: apply instructions + state 处理（含 `blocked` 与 `all_done` 语义） | L56-L92 |
-| Step 6: task loop（`sourcePath`/`line` 勾选 + pause 条件） | L111-L128 |
-| Guardrails | L189-L205 |
-| Fluid Workflow | L207-L212 |
+| Skill 模板 `getApplyChangeSkillTemplate()` | 前半；skill 与 command 正文已分叉 |
+| Command 模板 `getOpsxApplyCommandTemplate()` | 后半；仍用 `sourcePath`/`line` |
+| Step 4: 读 `contextFiles` 与 `trackingFiles` | skill 路径 |
+| Step 6: task loop（skill：在任务文件勾选，循环结束重跑一次；command：逐项 `sourcePath`/`line`） | 见模板 Step 6 |
 
 ## v1.13.0 行为更新
 
@@ -222,4 +221,4 @@ FAQ `06_apply-ready-to-archive-ready/` 从工程视角分析了 task loop、chec
 
 - **完成语义**（`7056a580`，#1791）：`all_done` 不再等同"可归档"；新增 `## Workflow follow-up` 约定，归档之后的步骤用纯项目符号表达，不进 checkbox 进度。
 - **glob 路径边界**（`276d0150`，#2104）：propose/ff/continue/explore 的 `instruction` 委托都要求「先定输出路径、再做任何创建」，且路径在 resolve symlink 后必须仍在 `changeRoot` 内；代理的 skill/command 写不到该校验过的路径时停下告知用户，而不是换个地方写。**apply 不在 #2104 的改动范围内**（`276d0150` 只改 explore/continue/ff/propose/update）——apply 只负责勾选既有 checkbox，不新建 artifact，所以不涉及选路径。
-- **任务源定位不受影响**：`sourcePath`/`line` 契约（v1.14.0 引入）在本轮没有变化。
+- **任务源定位**：v1.14.0 引入的 `sourcePath`/`line` 仍留在 deprecated 的 `tasks[]` 里；当前 skill 不再靠它勾选。

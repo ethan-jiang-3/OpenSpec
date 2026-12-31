@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="820" viewBox="0 0 1360 820" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec 6 个内置检查点 + custom.* 运行时触发地图与多仓组合边界（v2.4.2）</title>
-  <desc id="desc">上半部分精确标出 OpenSpec v2.4.2 的 6 个内置 lifecycle 检查点（Create、Apply、Archive 各含 before 与 completed）与 custom.* 扩展槽的真实触发时机与例外规则（包括 create.completed 发生在写任何 artifact 前、explore 不允许通过钩子写代码、apply 单任务重跑与 verify 显式忽略 lifecycle、archive.before 无论是否 sync 均触发且 suggest 暂停后重核归档目标、bulk-archive 逐 change 触发、CLI openspec archive 不执行 lifecycle）。下半部分左右对照 fail-closed 严格校验隔离机制（含拒绝未支持的 policy 与 command 键）与多仓 Store 指针仓禁写 / Presets 拼接合并规则。</desc>
+  <title id="title">OpenSpec 6 个内置检查点 + custom.* 运行时触发地图与多仓组合边界（v2.5.0）</title>
+  <desc id="desc">上半部分精确标出 OpenSpec v2.5.0 的 6 个内置 lifecycle 检查点（Create、Apply、Archive 各含 before 与 completed）与 custom.* 扩展槽的真实触发时机与例外规则（包括 create.completed 发生在写任何 artifact 前、explore 不允许通过钩子写代码、apply 单任务重跑与 verify 显式忽略 lifecycle、archive.before 无论是否 sync 均触发且 suggest 暂停后重核归档目标、bulk-archive 逐 change 触发、CLI openspec archive 不执行 lifecycle）。下半部分左右对照 fail-closed 严格校验隔离机制（含拒绝未支持的 policy 与 command 键）与多仓 Store 指针仓禁写 / Presets 拼接合并规则。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -29,7 +29,7 @@
   <rect class="bg" x="1" y="1" width="1358" height="818" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">lifecycle: 运行时触发地图 · Fail-Closed 校验 · Store &amp; Presets 合并（v2.4.2）</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">lifecycle: 运行时触发地图 · Fail-Closed 校验 · Store &amp; Presets 合并（v2.5.0）</text>
   <text class="sub" x="680" y="64" text-anchor="middle">6 个内置检查点随 instructions 投递，custom.* 由外部按需查询；校验严格阻断，执行全归调用方</text>
 
   <!-- ==================== PART 1: RUNTIME CHECKPOINT MAP ==================== -->

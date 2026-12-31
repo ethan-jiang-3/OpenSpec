@@ -1,6 +1,6 @@
 # 源码覆盖矩阵
 
-> 当前仓库 `src/**/*.ts` 共 **251** 个源文件（v2.4.0 为 247 个，v2.4.1 新增 4 个：`core/global-skill-changes.ts`、`commands/config-read.ts`、`core/config-values.ts`、`core/templates/workflows/project-config.ts`；v2.3.0 为 231 个），已全量纳入下表追踪。
+> 当前仓库 `src/**/*.ts` 共 **252** 个源文件（v2.5.0 新增 `src/utils/edit-yaml.ts`；v2.4.2 为 251 个；v2.4.1 新增 4 个：`core/global-skill-changes.ts`、`commands/config-read.ts`、`core/config-values.ts`、`core/templates/workflows/project-config.ts`；v2.3.0 为 231 个），已全量纳入下表追踪。
 
 ## 机制级覆盖
 
@@ -67,7 +67,7 @@
 | `src/commands/config.ts` | `../spec_cli/05-config-profile-delivery.md`、`../mechanisms/02-tool-delivery.md` | 后续可补 config key-path 操作细节 |
 | `src/commands/show.ts`、`src/commands/validate.ts`、`src/commands/change.ts`、`src/commands/spec.ts` | `../mechanisms/03-spec-model.md`、`../spec_cli/04-command-deep-dive.md`（v1.11.0 `show --diff`、v1.12.0 `validate --report findings` 已进 04/01/02 命令面） | 后续可补人类浏览 UX 细节 |
 | `src/core/config-prompts.ts`、`src/core/styles/palette.ts` | `../mechanisms/05-cli-infra.md` | CLI 展示/配置模板支撑层，不单独开专题 |
-| `src/utils/` | `../mechanisms/05-cli-infra.md` | 仅归档级覆盖，不逐函数消化 |
+| `src/utils/` | `../mechanisms/05-cli-infra.md` | 仅归档级覆盖，不逐函数消化。v2.5.0 新增 `edit-yaml.ts`：保真改 `config.yaml` 设置 |
 | `src/prompts/`、`src/ui/` | `../mechanisms/05-cli-infra.md` | 仅归档级覆盖 |
 
 ## 地图级覆盖
@@ -168,3 +168,9 @@ v2.0 换的是**接口形态**：命令文件层整体移除，安装层外包�
 | `src/commands/config-read.ts` | v2.4.1（`01ceb8fe` `#2417`）：`config path`/`list`/`get` 只读子命令独立模块，绕开 `commands/config.ts` 的 Zod 校验与工具发现依赖图（行为不变） | `../spec_cli/07-command-io-matrix.md`、`../system/06-源码地图与扩展点.md` | `test/cli-e2e/startup-modules.test.ts` |
 | `src/core/config-values.ts` | v2.4.1（`01ceb8fe` `#2417`）：从 `config-schema.ts` 拆出的纯读写/格式化工具（`findUnsafeKeySegment`/`hasUnsafeKeySegment`/`getNestedValue`/`formatValueYaml`） | `../system/06-源码地图与扩展点.md` | `test/cli-e2e/startup-modules.test.ts` |
 | `src/core/templates/workflows/project-config.ts` | v2.4.1（`d9dd5d39` `#2414`）：导出 `PROJECT_CONFIG_REFERENCE`，生成 router 的 `references/project-config.md`（显式请求即写、`store_id` 范围确认、三分法） | `../mechanisms/02-tool-delivery.md`、`../mechanisms/04-workflow-templates.md` | `test/core/router-skill.test.ts` |
+
+## v2.5.0 新增模块（+1 个源文件）
+
+| 新源码 | 职责 | 对应 digest | 主要测试 |
+|---|---|---|---|
+| `src/utils/edit-yaml.ts` | v2.5.0（`53d37f23` `#2475`）：保真改 `config.yaml` 设置。新键写到示例注释上方，其余原文保持不动；flow-style / 无法安全编辑时回退整文档重写 | `../system/06-源码地图与扩展点.md`、`../spec_cli/05-config-profile-delivery.md` | `test/utils/edit-yaml.test.ts` |

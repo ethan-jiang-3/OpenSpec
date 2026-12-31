@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="880" viewBox="0 0 1360 880" role="img" aria-labelledby="title desc">
-  <title id="title">Claude Code、Codex 与 DSH 三工具投递拓扑（v2.4.2）与双层钩子分工</title>
-  <desc id="desc">上半部分展示 OpenSpec v2.4.2 在 Claude Code、Codex 与 DeepSeek Harness（DSH）三款工具中的双作用域投递拓扑：global 默认作用域下 ~/.agents/skills/ 存放唯一真身（Core Profile 7 个技能），Codex 与 DSH 原生直读，Claude Code 软链至 ~/.claude/skills/；project 作用域（--scope project）下 &lt;repo&gt;/.agents/skills/ 存放真身与 .openspec-target（claude own-files / codex / dsh），Claude Code 建立相对软链（Windows 自动降级拷贝），Codex 与 DSH 直接读取，并标注 DSH 按最近 .git 根发现、嵌套子项目需配 customSkillDirs 以及旧 .dsh/skills/ 遮蔽清理要点。下半部分四列对照 OpenSpec lifecycle: 跨工具软引导与三款宿主的硬门禁机制（Claude Code settings.json、Codex hooks.json 与 /hooks 哈希信任、DSH cordis.patch.yml 与 dsh-hooks-* 官方兼容桥接）。</desc>
+  <title id="title">Claude Code、Codex 与 DSH 三工具投递拓扑（v2.5.0）与双层钩子分工</title>
+  <desc id="desc">上半部分展示 OpenSpec v2.5.0 在 Claude Code、Codex 与 DeepSeek Harness（DSH）三款工具中的双作用域投递拓扑：global 默认作用域下 ~/.agents/skills/ 存放唯一真身（Core Profile 7 个技能），Codex 与 DSH 原生直读，Claude Code 软链至 ~/.claude/skills/；project 作用域（--scope project）下 &lt;repo&gt;/.agents/skills/ 存放真身与 .openspec-target（claude own-files / codex / dsh），Claude Code 建立相对软链（Windows 自动降级拷贝），Codex 与 DSH 直接读取，并标注 DSH 按最近 .git 根发现、嵌套子项目需配 customSkillDirs 以及旧 .dsh/skills/ 遮蔽清理要点。下半部分四列对照 OpenSpec lifecycle: 跨工具软引导与三款宿主的硬门禁机制（Claude Code settings.json、Codex hooks.json 与 /hooks 哈希信任、DSH cordis.patch.yml 与 dsh-hooks-* 官方兼容桥接）。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -30,12 +30,12 @@
   <rect class="bg" x="1" y="1" width="1358" height="878" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">Claude Code、Codex 与 DSH 三工具落地架构（v2.4.2）</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">Claude Code、Codex 与 DSH 三工具落地架构（v2.5.0）</text>
   <text class="sub" x="680" y="64" text-anchor="middle">三款工具共享同一份 openspec/ 事实层与单一 .agents/skills/ 技能真身；工作流检查点与宿主硬拦截各司其职</text>
 
   <!-- ==================== TOP HALF: 3-AGENT DELIVERY TOPOLOGY ==================== -->
   <rect class="panel" x="32" y="84" width="1296" height="456" rx="14"/>
-  <text class="band-h" x="52" y="112">Part 1 · 双作用域投递拓扑与三工具同仓共处（skills@1.10.1 · Core Profile = 7 个技能）</text>
+  <text class="band-h" x="52" y="112">Part 1 · 双作用域投递拓扑与三工具同仓共处（skills@1.11.0 · Core Profile = 7 个技能）</text>
 
   <!-- Left: Global Scope -->
   <rect x="52" y="128" width="612" height="320" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>

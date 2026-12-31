@@ -7,8 +7,9 @@
 ```text
 state
 contextFiles
+trackingFiles
 progress
-tasks
+tasks          # deprecated，本 major 仍返回
 context
 operationGuidance
 missingArtifacts / missingPrerequisites
@@ -111,7 +112,7 @@ remaining = 0
 ]
 ```
 
-`sourcePath` + 1-based `line`（v1.14.0 起）定位该 checkbox 在 tracking file 中的确切行，供 apply workflow 勾选时使用；v2.0.0（`#2228`）起 `parseLocatedTaskLines()`（`src/utils/task-progress.ts:126-150`）还会把同一 Markdown 段落内的折行续行（遇到空行、ATX 标题、代码围栏、块引用、`<!`/`<?`、分隔线或下一个列表项前，去掉硬换行尾 `\`）用单空格拼回 `description`，避免折行任务被截成半句，同时 `line` 仍指复选框所在行且不改变任务计数。
+`tasks[]` 本 major 仍返回，含 v1.14.0 起的 `sourcePath` + 1-based `line`，但已 **deprecated**。当前 skill 改读 `trackingFiles` 并在任务文件里勾选。v2.0.0（`#2228`）起 `parseLocatedTaskLines()` 仍把同一 Markdown 段落内的折行续行拼回 `description`，供计数与旧契约使用。
 
 checkbox 识别规则一眼看懂（4 个例子）：
 
@@ -169,7 +170,7 @@ agent 应该把它当作当前 apply 阶段的动态指导，而不是 artifact 
 
 ```text
 blocked -> 不实施，按 CLI instruction 给出的 openspec instructions <target> 补/修 planning
-ready -> 读 contextFiles，执行 tasks（每勾完一条重跑 instructions apply 核对进度）
+ready -> 读 contextFiles 与 trackingFiles，执行 tasks（循环结束后重跑一次 instructions apply）
 all_done -> 提示归档前先复核或验证（review/verify），确认后再归档
 ```
 

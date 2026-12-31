@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="790" viewBox="0 0 1360 790" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec Store 双模式对比与三大检视镜头（v2.4.2）</title>
-  <desc id="desc">左右并排对比 OpenSpec v2.4.2 的两种 Store 使用模式：Pattern A 外置规划根（指针仓通过 store: 指向独立 Store 仓库，支持 checkout: dedicated，且严格要求 lifecycle: 与 presets: 必须写在 Store 自身的 config.yaml 中，写在指针仓报 fail-closed ERROR，references: 在指针仓触发 doctor pointer_declarations_inert warning）；Pattern B 本地 openspec/ 加只读 references:（与 context 各自独立 50KB 上限的摘要索引注入 instructions，按需 openspec show --store 拉取原文）；底部展示 context、doctor、workset 三大检视镜头。</desc>
+  <title id="title">OpenSpec Store 双模式对比与三大检视镜头（v2.5.0）</title>
+  <desc id="desc">左右并排对比 OpenSpec v2.5.0 的两种 Store 使用模式：Pattern A 外置规划根（指针仓通过 store: 指向独立 Store 仓库，支持 checkout: dedicated，且严格要求 lifecycle: 与 presets: 必须写在 Store 自身的 config.yaml 中，写在指针仓报 fail-closed ERROR，references: 在指针仓触发 doctor pointer_declarations_inert warning）；Pattern B 本地 openspec/ 加只读 references:（与 context 各自独立 50KB 上限的摘要索引注入 instructions，按需 openspec show --store 拉取原文）；底部展示 context、doctor、workset 三大检视镜头。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }

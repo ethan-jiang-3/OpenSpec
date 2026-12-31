@@ -139,7 +139,8 @@ OpenSpec 里的 OPSX 工作流并不是“纯 prompt 魔法”，而是反复调
 - `state`: `blocked` / `ready` / `all_done`
 - `contextFiles`: 可作为实施上下文的 artifact 输出文件集合
 - `progress`: 任务总数、已完成、剩余
-- `tasks`: 从 tracking file 解析出来的任务项；v1.14.0 起每项带 `sourcePath` 与 1-based `line`（`LocatedTask`），任务解析本身不变——apply workflow 据此定位到该行勾选
+- `trackingFiles`: 已存在的任务文件绝对路径列表；当前 skill 读这些文件并在其中勾选，计数取 `progress`
+- `tasks`: 从 tracking file 解析出来的任务项；v1.14.0 起每项带 `sourcePath` 与 1-based `line`。**已 deprecated**，本 major 仍返回，下一 major 删除
 - `context` 与 `guidance`：项目 `context` 以及 `operations.apply.guidance`（如有）。它们是 operation input，不是 artifact rules。
 - `missingArtifacts`: 缺少哪些 prerequisite artifacts
 - `instruction`: 当前阶段应执行什么
@@ -322,7 +323,7 @@ v1.4.0 的 workspace guardrail（`actionContext.mode = "workspace-planning"` 阻
 - `list --json`：`--archived`/`--all` 启用归档浏览，条目带 `archived: true/false`；`--specs` 模式下两 flag 报错。
 - `show --json` / `spec --json`：requirement 与 scenario 新增 `name` 字段（`normalizeRequirementName`：去 `Requirement:` 前缀与收尾 `#` run）——就是 archive 匹配 MODIFIED/REMOVED/RENAMED 用的名字；requirement 契约 `{ name, text, scenarios: [{ name, rawText }] }`。
 - `status --json`：`actionContext.allowedEditRoots` 把声明 store 的当前路径项目列入（见 `status` 一节）。
-- `instructions apply --json`：任务项带 `sourcePath` + 1-based `line`（`LocatedTask`）。
+- `instructions apply --json`：v2.5.0 起新增 `trackingFiles`；`tasks[]`（含历史 `sourcePath`/`line`）本 major 仍返回但已 deprecated。
 - `.openspec.yaml` 未知键：`status`/`validate`/archive 告警；`validate --strict` 下失败。
 - `instructions {create,apply,archive} --json`（v2.3.0）：按需附加 `lifecycle`（`{ before?, completed?, handling }`）或 `lifecycleError`（`{ message, issues, fix }`）；其中 `instructions create` 为 v2.3.0 新增分支（无 `--change`/`--schema` 时生效）。
 - `lifecycle actions [--at <hook>] --json`（v2.3.0）：只读列出配置好的生命周期动作或严格校验错误；`validate --all --json` 新增 `type: 'config'`（`id: 'lifecycle'`）检查项。

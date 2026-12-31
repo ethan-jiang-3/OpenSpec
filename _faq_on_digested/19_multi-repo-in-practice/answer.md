@@ -65,4 +65,4 @@ openspec lifecycle actions --json
 - 源码核心模块：`src/core/root-selection.ts`、`src/core/store/`、`src/core/presets/`、`src/core/references.ts`、`src/core/working-set.ts`、`src/core/project-config.ts`、`src/core/lifecycle.ts`、`src/core/init.ts`
 - 上游多仓文档：`docs-lab/multi-repo/stores.md`
 - 同库相关专题：[`../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md`](../13_how_to_design_maintain_config_yaml/03-config-yaml-fields-reference.md)（`config.yaml` 10 字段全量解析规格）· [`../16_upgrade-openspec-cli-and-projects/answer.md`](../16_upgrade-openspec-cli-and-projects/answer.md)（升级门控与跨版本升级清单）
-- 源码验证锚点：以 [`../README.md`](../README.md) 基线（当前 `v2.4.2` / `f90c4279`）为准；本专题核心多仓机制落于 `v2.4.0`，v2.4.1–v2.4.2 增量（`project-config.md` 对 `store_id` 的确认提醒、`globalSkills` 编辑保护、Explore `project-recovery.md`）已补注于各节。
+- 源码验证锚点：以 [`../README.md`](../README.md) 基线（当前 `v2.5.0` / `a36ec721`）为准；本专题核心多仓机制落于 `v2.4.0`，v2.4.1–v2.5.0 增量（`project-config.md` 对 `store_id` 的确认提醒、`globalSkills` 编辑保护、Explore 读写分界与 `preset_unreadable` / `preset_config_changed`）已补注于各节。

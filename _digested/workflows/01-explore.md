@@ -2,13 +2,14 @@
 
 ## 源文件
 
-`src/core/templates/workflows/explore.ts` → `getExploreSkillTemplate()` + `getOpsxExploreCommandTemplate()`（**v2.4.2 起共 416 行，瘦身前 608 行**）
+`src/core/templates/workflows/explore.ts` → `getExploreSkillTemplate()` + `getOpsxExploreCommandTemplate()`（当前 **418** 行；v2.4.2 瘦身后 416 行，瘦身前 608 行）
 
 > **调用方式**：技能 `openspec-explore` [想法|change名|空]——Claude Code 等工具里 `/openspec-explore` [想法|change名|空]，Codex 用 `$openspec-explore` [想法|change名|空]。1.x 写作 `/opsx:explore`；v2.0.0 起命令文件已移除，`/opsx:` 只用于历史解释。
 > **agent 看到的名字**：`openspec-explore`（skill）/ `OPSX: Explore`（command）
 > **独立 CLI 命令**：无——explore 没有对应的 `openspec explore` CLI 命令，它是纯 agent 模板。
 > **profile**：core（大多数用户默认可见）
-> **v2.4.2 瘦身（`328b4e8` #2454）**：`SKILL.md` 从 **3,323 词砍到 1,002 词**（另 437 词迁入两个 reference，合计 1,439 词；模板 `explore.ts` **608 → 416 行**，diff `+60 / −252`，净减 192 行）。“怎么思考”的散文、示例对话、重复 guardrails 被删；“创建 change”与“项目未初始化恢复”两块移入新 reference `references/create-change.md`（206 词）、`references/project-recovery.md`（231 词）按需加载。**skill 版与 command 版自此分叉**：skill 版删掉捕获表与 9 条 guardrails（只留 1 条），command 版（OPSX: Explore）仍保留捕获表。保留口径：不写代码、写文件前确认、stores/custom schemas/Create lifecycle 规则、ASCII-only 图示。上游要求升级后跑 `openspec update` 刷新已装技能。
+> **v2.4.2 瘦身（`328b4e8` #2454）**：`SKILL.md` 从 **3,323 词砍到 1,002 词**（另 437 词迁入两个 reference，合计 1,439 词；模板 `explore.ts` **608 → 416 行**，diff `+60 / −252`，净减 192 行）。“怎么思考”的散文、示例对话、重复 guardrails 被删；“创建 change”与“项目未初始化恢复”两块移入新 reference `references/create-change.md`、`references/project-recovery.md` 按需加载。**skill 版与 command 版自此分叉**：skill 版删掉捕获表与 9 条 guardrails（只留 1 条），command 版（OPSX: Explore）仍保留捕获表。保留口径：不写代码、写文件前确认、stores/custom schemas/Create lifecycle 规则、ASCII-only 图示。上游要求升级后跑 `openspec update` 刷新已装技能。
+> **v2.5.0 护栏回补（`cbd4eddf` #2478）**：`new change` 失败即停；不假定自定义 schema 把 specs 放在 `specs/`；写规划文件时套用 `instructions` 返回的 `context`/`rules`（含 linked preset）。当前 `SKILL.md` 1,029 词，`explore.ts` 418 行，`metadata.references`=`4855701395ca`。
 
 ## 一句话
 
@@ -51,7 +52,7 @@ OpenSpec Awareness 段里还有 spec 侧和 capture 侧的命令：
 | 清点 capability | `openspec list --specs`（可带 `--json`） | 判断讨论是否触及既有 capability；`list` 本身不显示 specs |
 | 两步读 spec | 先 `openspec show "<spec-id>" --type spec --json --no-scenarios` 看概要，做覆盖决策前再 `openspec show "<spec-id>" --type spec` 读含 scenarios 全文 | 涉及某既有能力时 |
 | 项目上下文 | 读 `<root.path>/openspec/config.yaml`（或 `config.yml`）的 `context` 与 `rules`；**这是约束，不得抄进对话或产出的 artifact** | 需要遵守项目约定或写对应 artifact 时 |
-| 落地捕获 | 读 `references/create-change.md` 并照做（内部：`openspec instructions create --json` → `openspec new change "<name>"` → `openspec instructions <artifact-id> --change "<name>" --json` → `openspec status --change "<name>" --json`） | 用户确认或主动要求捕获成 change 时（v2.4.2 起 skill 版正文不再内联这些步骤；仍绝不在 explore 中实施业务代码） |
+| 落地捕获 | 读 `references/create-change.md` 并照做（内部：`openspec instructions create --json` → `openspec new change "<name>"`，失败即停 → 按 `resolvedOutputPath` 写工件并套用 instructions 的 context/rules → `openspec status --change "<name>" --json`） | 用户确认或主动要求捕获成 change 时（v2.4.2 起 skill 版正文不再内联这些步骤；仍绝不在 explore 中实施业务代码） |
 
 ## 时序图
 
@@ -103,7 +104,7 @@ sequenceDiagram
 **skill 版（`openspec-explore`，v2.4.2 起）**：内置“捕获到哪里”表（New requirement → `specs/<capability-path>/spec.md`、Design decision → `design.md`…）不再内联在正文。取而代之的两条路：
 
 - **无 change 时**：提议“够扎实了，要不要开 change？”；用户确认或主动要求 → 读 `references/create-change.md` 照做
-- **已有 change 时**：从 `status --change --json` 的 `artifactPaths` 里选**适合这条洞察的工件**捕获每一个决定；**绝不创建 schema 未定义的工件**；spec 固定落在 `specs/<capability-path>/spec.md`，保留既有 capability 的完整路径（如 `identity/user-auth`），新 capability 沿项目既有组织方式
+- **已有 change 时**：从 `status --change --json` 的 `artifactPaths` 里选**适合这条洞察的工件**捕获每一个决定；**绝不创建 schema 未定义的工件**。默认 schema 下 spec 落在 `specs/<capability-path>/spec.md`；自定义 schema 按 `artifactPaths` 与 `resolvedOutputPath` 写，不假定 specs 一定在 `specs/`。保留既有 capability 的完整路径（如 `identity/user-auth`），新 capability 沿项目既有组织方式
 
 “捕获表是默认 schema 的产物”（#2086）这一限定随表一起从 skill 版消失，其语义由“绝不创建 schema 未定义的工件”一句继承。
 
@@ -143,6 +144,7 @@ sequenceDiagram
 | capture 即确认 | v1.13.1 | 用户主动明确要求捕获为新 change 即视为该次写入的确认；其余写操作仍需命名 + 直接问 + 单独等确认 |
 | 自然语言交接（移除命令绑定） | v2.0.0 | 所有交接常量（旧 L33-50）改为工作流无关的自然语言表述（如 `offer to capture the discussion as a change`），不再引用已移除的 `/opsx:*` 斜杠命令 |
 | **瘦身 + references 化** | **v2.4.2** | `328b4e8` #2454：`SKILL.md` 3,323→1,002 词（另 437 词入 references），模板 **608→416 行**（`+60/−252`，净减 192 行）；删示例对话与 8/9 条 guardrails；创建 change / 项目恢复移入 `references/create-change.md`、`references/project-recovery.md`；Store selection 与 Project check 固化为正文两段；skill 版删捕获表（command 版保留），上游要求升级后 `openspec update` 刷新已装技能 |
+| **护栏回补** | **v2.5.0** | `cbd4eddf` #2478：`new change` 失败即停；不假定自定义 schema 把 specs 放在 `specs/`；写规划文件时套用 `instructions` 的 context/rules（含 preset）。当前 `SKILL.md` 1,029 词，`explore.ts` 418 行，`metadata.references`=`4855701395ca` |
 
 ## 和 FAQ 的衔接
 
@@ -150,24 +152,25 @@ FAQ `03_explore-to-propose-change/` 是从 "Explore 怎么判断是否 propose" 
 
 ## 源码锚点
 
-| 内容 | 行号范围（`explore.ts`，**v2.4.2 瘦身后共 416 行**） |
+| 内容 | 行号范围（`explore.ts`，**当前共 418 行**） |
 |---|---|
 | 交接文案常量 | L35-L47 |
 | `EXPLORE_BOUNDARIES`（IMPORTANT 边界块）/ `CAPTURE_SCOPE`（Create action 规则） | L49-L53 |
-| references 正文常量：`EXPLORE_CREATE_CHANGE` / `EXPLORE_PROJECT_RECOVERY` | L55-L65 / L73-L84 |
+| references 正文常量：`EXPLORE_CREATE_CHANGE` / `EXPLORE_PROJECT_RECOVERY` | L55-L67 / L73-L84 |
 | `EXPLORE_STORE_SELECTION` / `EXPLORE_PROJECT_CHECK` 导出常量 | L69 / L71 |
-| SkillTemplate 定义 | L86-L196（instructions L90-97，Store selection L94，The Stance L100，Planning a Change L108，Awareness L123，Ending Discovery L169，Guardrails L185-187，references 挂载 L189-192） |
-| CommandTemplate 定义（`OPSX: Explore`） | L198-L416 |
-| `STORE_SELECTION_GUIDANCE` + `PROJECT_ROOT_GUARD` 注入（command 版） | L210, L212（skill 版用自有的 `EXPLORE_*` 常量，L94/L96） |
-| 纯 ASCII 画图规范 | skill 版 L104；command 版 L278 |
-| `## OpenSpec Awareness` 段 | skill L123-L167；command L288-L331 |
+| SkillTemplate 定义 | L86-L198（instructions L90，Store selection L94，The Stance L100，Planning a Change L108，Awareness L123，Ending Discovery L171，Guardrails L187，references 挂载 L190-L193） |
+| CommandTemplate 定义（`OPSX: Explore`） | L200-L418 |
+| `STORE_SELECTION_GUIDANCE` + `PROJECT_ROOT_GUARD` 注入（command 版） | L212, L214（skill 版用自有的 `EXPLORE_*` 常量，L94/L96） |
+| 纯 ASCII 画图规范 | skill 版 L104；command 版 L280 |
+| `## OpenSpec Awareness` 段 | skill L123-L169；command L290 起 |
 | capture 走 references（skill 版） | L150 |
-| capture 步骤 1-4（command 版） | L333-L341 |
+| capture 步骤 1-4（command 版） | L335 起 |
 | 捕获表（**仅 command 版保留**） | L364-L372 |
 | 四个 entry point 示例 | **已删**（v2.4.2 `328b4e8`） |
-| `## Ending Discovery` 段 | skill L169-L183；command L391-L403 |
-| `## Guardrails` 段 | skill L185-L187；command L404 起 |
+| `## Ending Discovery` 段 | skill L171-L185；command L393-L403 |
+| `## Guardrails` 段 | skill L187；command L406 起 |
 
 - **瘦身 + references 化（v2.4.2，`328b4e8` #2454）**：608→416 行（`+60/−252`，净减 192 行）；示例对话与 8/9 条 guardrails 删除；创建 change / 项目恢复移入两个新 reference；Store selection / Project check 固化为正文两段；skill 版捕获表删除，仅 command 版保留。
+- **护栏回补（v2.5.0，`cbd4eddf` #2478）**：416→418 行；`new change` 失败即停；不假定 specs 路径；写规划文件时套用 instructions 的 context/rules。
 - **捕获表限定默认 schema（v1.14.2，`9cb5ba8c` #2086，历史口径）**：原适用于两版共有的捕获表；v2.4.2 后 skill 版已无表，该语义由“绝不创建 schema 未定义的工件”继承；command 版的表仍受此限定。
 - **输出路径先定后写（v1.14.3，`276d0150` #2104）**：capture 与 propose/ff/continue 同口径——先定并校验 `changeRoot` 内的具体路径，再创建；现仍适用于两版。

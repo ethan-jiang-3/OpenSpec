@@ -1,6 +1,6 @@
 # 03 · 起步：核心模型——三层事实、Artifact DAG 与 Delta Spec
 
-> 这一篇解决的不是“怎么敲命令”或“怎么配工具”，而是把 OpenSpec 管理的底层数据模型一次串透：**`config.yaml` 管“项目怎么做”、`specs/` 管“系统现在会什么”、`changes/` 管“这次怎么改”**（适用 openspec 2.4.2）。
+> 这一篇解决的不是“怎么敲命令”或“怎么配工具”，而是把 OpenSpec 管理的底层数据模型一次串透：**`config.yaml` 管“项目怎么做”、`specs/` 管“系统现在会什么”、`changes/` 管“这次怎么改”**（适用 openspec 2.5.0）。
 
 ---
 

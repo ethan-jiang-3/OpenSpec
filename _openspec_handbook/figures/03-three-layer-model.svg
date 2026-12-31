@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="780" viewBox="0 0 1320 780" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec 三层事实模型与归档收敛路径（v2.4.2）</title>
+  <title id="title">OpenSpec 三层事实模型与归档收敛路径（v2.5.0）</title>
   <desc id="desc">展示 OpenSpec 三层纯文本事实模型：Layer 1 openspec/config.yaml（10 个顶层字段）定义项目怎么做，Layer 2 openspec/specs/&lt;capability&gt;/spec.md 以路径身份记录系统现在会什么，Layer 3 openspec/changes/&lt;name&gt;/ 承载本次怎么改（含 .openspec.yaml、proposal、specs delta 四操作、design、tasks），以及归档阶段通过 /openspec-archive-change 内联 openspec-sync-specs 合并验证并移档回 specs/ 与 changes/archive/ 的收敛流，并标明 CLI openspec archive 确定性合并处于维护模式。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }

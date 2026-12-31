@@ -1,6 +1,6 @@
 # 21 · 定制：`config.yaml` 高杠杆写作指南
 
-> 定制阶梯 **Level 1**：已经知道哪些约束该进 `openspec/config.yaml` 后，本章专注解决一个最现实的问题——**怎么把 `config.yaml` 从“写了等于没写”的空口号，写成真正能改变 agent 判断的高杠杆强配置？**（适用 openspec 2.4.2）
+> 定制阶梯 **Level 1**：已经知道哪些约束该进 `openspec/config.yaml` 后，本章专注解决一个最现实的问题——**怎么把 `config.yaml` 从“写了等于没写”的空口号，写成真正能改变 agent 判断的高杠杆强配置？**（适用 openspec 2.5.0）
 
 > **章节分工**：10 个顶层字段的职责总览与对象归位见 [20 · 架构边界与约束归位](20-定制-架构边界与约束归位.md)；检查点钩子 `lifecycle:` 专章见 [22 · 工作流钩子与扩展注入](22-定制-工作流钩子与扩展注入.md)；多仓 `store`/`references`/`presets` 见 [32 · 多仓协作](32-规模化-多仓协作-store-presets-与并行-checkout.md)（解析器校验以 `src/core/project-config.ts` 为准）。
 
@@ -14,7 +14,7 @@
 
 ### 五层骨架与 5 类消费者路由
 
-CLI 优先读取 `openspec/config.yaml`（覆盖同目录 `.yml`）。大多数项目从五层清晰骨架起步：`schema`（默认骨架）+ `context`（全局背景）+ `rules`（按 artifact ID 分流）+ `operations`（Apply/Archive 短提醒）+ `lifecycle`（检查点钩子）。
+CLI 优先读取 `openspec/config.yaml`（覆盖同目录 `.yml`）。大多数项目从五层清晰骨架起步：`schema`（默认骨架）+ `context`（全局背景）+ `rules`（按 artifact ID 分流）+ `operations`（Apply/Archive 短提醒）+ `lifecycle`（检查点钩子）。CLI 自己写入 `skillsScope`、`githubCopilot` 或默认 `schema` 时，新键落在示例注释上方，其余原文保持不动。
 
 **必须看清 5 类消费者各自拿到什么**——把规则写进错误槽位等于没写：
 
@@ -24,11 +24,11 @@ CLI 优先读取 `openspec/config.yaml`（覆盖同目录 `.yml`）。大多数�
 |---|---|---|
 | **① Create**（`instructions create`） | 可选 `preset` + `context` + `root` + `change.create.*` `lifecycle` / `lifecycleError` | **无 `operationGuidance`，无 `references`** |
 | **② Artifact 生成**（`proposal`/`specs`/`design`/`tasks`） | `context` + **仅同名 artifact** 的 `rules` + 上游依赖 + 跨仓 `references` 摘要 | 不会收到 `operations` 或 `lifecycle`；`rules` 必须为对象而非数组/纯文本 |
-| **③ Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `change.apply.*` `lifecycle` / `lifecycleError` + `contextFiles` + `references` 摘要 | **不会收到 `rules.tasks`**；单任务重跑与 `blocked` 状态忽略 `lifecycle` |
+| **③ Apply**（`instructions apply`） | `context` + `operations.apply.guidance` + `change.apply.*` `lifecycle` / `lifecycleError` + `contextFiles` + `trackingFiles` + `progress` + `references` 摘要 | **不会收到 `rules.tasks`**；`tasks[]` 已 deprecated；循环结束才重跑 apply，`blocked` 忽略 `lifecycle` |
 | **④ Archive**（`instructions archive`） | `changeName` + 可选 `preset` + `context` + `operations.archive.guidance` + `root` + `change.archive.*` `lifecycle` / `lifecycleError` | **无 `references`、无 tasks/delta**（内联 `sync-specs` 时再单独拉取 `rules.specs`） |
 | **⑤ Verify**（`/openspec-verify-change`） | 复用 `instructions apply` 的上下文、任务与路径 | 纯只读核验消费端，**显式忽略 `lifecycle` 与 `lifecycleError`** |
 
-> **另注（Explore 与语法门禁）**：`/openspec-explore` 直接从磁盘只读当前 root 的 `openspec/config.yaml`（消费 `context` 与 `rules`，**没有 `operations.explore`，也不会读取已 link `presets:` 里的 `context`/`rules`**，且严禁编辑配置）；确认新建 change 时才调 `instructions create`。普通命令遇到坏 YAML 仅告警跳过，但 **`openspec validate` 会直接以退出码 `1` 硬失败**（`unreadable_config` / `unparseable_config`），防止配置损坏导致全部规则在 CI 静默失效。
+> **另注（Explore 与语法门禁）**：`/openspec-explore` 会话中读配置时直接从磁盘只读当前 root 的 `openspec/config.yaml`（消费 `context` 与 `rules`，**没有 `operations.explore`**，且严禁编辑配置）。确认要写规划文件时改走 `instructions`，此时会套用 linked preset 合并后的 `context`/`rules`。确认新建 change 时才调 `instructions create`。普通命令遇到坏 YAML 仅告警跳过，但 **`openspec validate` 会直接以退出码 `1` 硬失败**（`unreadable_config` / `unparseable_config`），防止配置损坏导致全部规则在 CI 静默失效。
 
 ---
 

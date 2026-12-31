@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="810" viewBox="0 0 1360 810" role="img" aria-labelledby="title desc">
   <title id="title">OpenSpec 双环 DevOps 架构：Agent 工作流软检查点 vs CI/CD 硬门禁流水线</title>
-  <desc id="desc">展示 OpenSpec v2.4.2 的双环 DevOps 架构：上方环路为 Agent 工作流检查点（Soft），串联 create（before 在建目录前、completed 在建完目录写 artifact 前）、apply（before/completed 于 all_done，单任务重跑忽略 lifecycle）、archive（before 无论是否 sync 都触发，completed 于目录移档后；CLI archive 不执行 lifecycle）以及 custom.&lt;kebab&gt;，其中 6 个内置点随 instructions create|apply|archive --json 投递，custom.* 由外部经 openspec lifecycle actions --at &lt;hook&gt; --json 查询，均按 suggest 暂停或 auto 继续执行；下方环路为 CI/CD 硬门禁流水线（Hard），包含无 Node.js 独立二进制安装与 SHA256SUMS 校验、openspec validate --all --strict --json（可选 --report findings）全量门禁、openspec validate --archived --report findings --json 归档审计，以及 CI=true 与 OPENSPEC_NO_UPDATE_CHECK=1 自动化约束。</desc>
+  <desc id="desc">展示 OpenSpec v2.5.0 的双环 DevOps 架构：上方环路为 Agent 工作流检查点（Soft），串联 create（before 在建目录前、completed 在建完目录写 artifact 前）、apply（before/completed 于 all_done，单任务重跑忽略 lifecycle）、archive（before 无论是否 sync 都触发，completed 于目录移档后；CLI archive 不执行 lifecycle）以及 custom.&lt;kebab&gt;，其中 6 个内置点随 instructions create|apply|archive --json 投递，custom.* 由外部经 openspec lifecycle actions --at &lt;hook&gt; --json 查询，均按 suggest 暂停或 auto 继续执行；下方环路为 CI/CD 硬门禁流水线（Hard），包含无 Node.js 独立二进制安装与 SHA256SUMS 校验、openspec validate --all --strict --json（可选 --report findings）全量门禁、openspec validate --archived --report findings --json 归档审计，以及 CI=true 与 OPENSPEC_NO_UPDATE_CHECK=1 自动化约束。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
@@ -111,7 +111,7 @@
   <!-- CI Stage 1: Standalone Binary -->
   <rect x="52" y="526" width="274" height="164" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
   <text class="card-h" x="68" y="550" fill="#1e40af">Stage 1 · 独立二进制安装</text>
-  <text class="body" x="68" y="576">· 官方 Standalone（钉死 v2.4.2 tag）</text>
+  <text class="body" x="68" y="576">· 官方 Standalone（钉死 v2.5.0 tag）</text>
   <text class="body" x="68" y="600">· 零 Node.js / npm 运行时依赖</text>
   <text class="mono" x="68" y="628" fill="#1d4ed8">sha256sum -c SHA256SUMS</text>
   <text class="muted" x="68" y="656">校验完整哈希后赋权执行</text>

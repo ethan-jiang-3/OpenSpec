@@ -23,13 +23,7 @@ pending tasks 来自：
 openspec instructions apply --change "<name>" --json
 ```
 
-返回的 `tasks` 数组中：
-
-```json
-{ "description": "1.1 Add OAuth callback route", "done": false, "sourcePath": "…/tasks.md", "line": 12 }
-```
-
-`done: false` 的就是 pending task。`sourcePath` + 1-based `line`（v1.14.0 起）指向该 checkbox 在 tracking file 中的确切位置，勾选时用它定位，不靠文本匹配。
+返回的 `trackingFiles` 列出任务文件路径。当前 skill 读这些文件，未勾选且带描述的 checkbox 就是 pending task。`tasks[]`（含 `sourcePath`/`line`）本 major 仍返回但已 deprecated。
 
 任务顺序来自 `tasks.md` 文件中的顺序。apply 不再对 tasks 做 DAG 排序；排序责任在 propose 创建 `tasks.md` 时已经完成。
 
@@ -95,13 +89,13 @@ Keep changes minimal and focused
 
 但建议统一用小写 `x`。
 
-完成 task 并通过其 verification 后，先确认 `sourcePath` + `line` 处的复选框仍对应当前 task，再立即把 `- [ ]` 改成 `- [x]`，并**紧接着重跑**：
+完成 task 并通过其 verification 后，立刻在对应任务文件把 `- [ ]` 改成 `- [x]`。循环结束后**只重跑一次**：
 
 ```bash
 openspec instructions apply --change "<name>" --json
 ```
 
-这不是“可选刷新”，而是 apply workflow 每勾完一条任务都要求的核对步骤（确认该 task 已变成 `done: true` 且 `progress` 已递增；**重跑时忽略 `lifecycle` / `lifecycleError`**，见 `apply-change.ts:127`）。不要等一批任务都做完再统一改，因为中途暂停时进度会丢失。
+用这次返回的 `progress` 与 `state` 汇报，不靠自己数。重跑时忽略 `lifecycle` / `lifecycleError`。不要等一批任务都做完再统一勾选，因为中途暂停时进度会丢失。
 
 ## progress 如何变化
 

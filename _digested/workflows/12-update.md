@@ -8,6 +8,7 @@
 > **agent 看到的名字**：`openspec-update-change`（skill）/ `OPSX: Update`（command）
 > **独立 CLI 命令**：无（注意与刷新技能文件的 CLI 命令 `openspec update` 区分！`update-change.ts:41` 的技能描述专门写明：用户说 `"openspec update change"` 或要改计划时走本技能；若用户指的是刷新生成文件的 `openspec update` CLI 命令，则运行该命令而非本技能）。
 > **profile**：**core**（位于 `src/core/profiles.ts` 的 `CORE_WORKFLOWS` 默认 6 技能集内，开箱即用）
+> **v2.5.0 瘦身（`aed10ae` #2502）**：`SKILL.md` 从 1,733 词缩到 766 词；glob 新文件与项目未初始化分别按需读 `references/new-glob-file.md`、`project-recovery.md`。行为与原先一致。升级后需 `openspec update`。
 
 ## 一句话
 
@@ -151,7 +152,7 @@ update workflow 就是这个循环中**"修 gap"**步骤的官方 workflow。它
 
 - **`openspec-update-change`（本文，`src/core/templates/workflows/update-change.ts`）**：coding agent 消费的工作流技能，用来修订某个活跃 change 的既有规划文档（`proposal.md`、`specs/`、`design.md`、`tasks.md` 等）并保持产物间自洽。
 - **`openspec update`（CLI 命令，`src/core/update.ts`）**：刷新项目级 `.agents/skills/`（或 `skillsScope: global` 下的本机 `~/.agents/skills/`）中的单份共享技能真身、对账各工具目录的技能链接/拷贝（`src/core/shared/skill-links.ts`），并按发布指纹库（`isReleasedGeneratedContent`）清理 1.x 遗留的旧命令文件（v2.0.0 起命令文件已不再生成；未改动的历史生成文件自动移除，用户改过的保留并列出）。未安装的 optional workflows（`new`、`continue`、`ff`、`bulk-archive`、`verify`、`onboard`）仍通过 `formatOptionalWorkflowsNote` 提示可用 `openspec config profile` 开启，刷新完成后通过 `src/core/shared/ide-restart.ts` 提示重启 IDE 以重载 skills。工具投递细节见 [`../mechanisms/02-tool-delivery.md`](../mechanisms/02-tool-delivery.md)。
-- **v2.4.1 起全局技能有编辑保护**（`2f2ca62` #2418，新模块 `src/core/global-skill-changes.ts`）：替换或删除**被编辑过或无法验证**的全局技能文件前必须询问（默认 No），`--force` 才跳过；`--tools` 单独传入不算批准；拒绝/取消/无法交互 → 全局与项目技能保持不变、exit 1。判定依据：安装记录是 **Git tree hash**，目录重算 hash 与安装记录相等即视为“上次发版的原始内容”（`clean`，上次发版的正常差异不算用户编辑）；同版本下内容不符才是真编辑（`edited`）；无法验证记 `unknown`。升级到 2.4.2 后需跑一次 `openspec update` 刷新已装技能（Explore 技能已瘦身，见 [`01-explore.md`](./01-explore.md)）。
+- **v2.4.1 起全局技能有编辑保护**（`2f2ca62` #2418，新模块 `src/core/global-skill-changes.ts`）：替换或删除**被编辑过或无法验证**的全局技能文件前必须询问（默认 No），`--force` 才跳过；`--tools` 单独传入不算批准；拒绝/取消/无法交互 → 全局与项目技能保持不变、exit 1。判定依据：安装记录是 **Git tree hash**，目录重算 hash 与安装记录相等即视为“上次发版的原始内容”（`clean`，上次发版的正常差异不算用户编辑）；同版本下内容不符才是真编辑（`edited`）；无法验证记 `unknown`。升级到 2.5.0 后需跑一次 `openspec update` 刷新已装技能（Explore 护栏回补，Propose/Apply/Update/Sync/Archive/Bulk archive/Verify 再瘦身，见 [`01-explore.md`](./01-explore.md) 与 [`06-apply.md`](./06-apply.md)）。
 
 
 ### `openspec update --dry-run --json` 的 `asks`（v2.4.0）

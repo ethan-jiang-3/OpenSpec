@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 1360 800" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec 工作流扩展四阶阶梯与四类钩子架构横评（v2.4.2）</title>
+  <title id="title">OpenSpec 工作流扩展四阶阶梯与四类钩子架构横评（v2.5.0）</title>
   <desc id="desc">上半部分展示 OpenSpec 工作流扩展的四阶扩展层：扩展层 ① rules.&lt;artifact&gt; 文档级写作规则、扩展层 ② operations.{apply,archive}.guidance（静态操作提示）、扩展层 ③ lifecycle: 与 custom.*（声明式工作流钩子，支持 suggest/auto 与 presets 分发）、扩展层 ④ 宿主 Hooks（Claude Code / Codex / DSH 桥接）与 Git Hooks / CI（底层确定性硬拦截）。下半部分横向对比四类钩子的触发粒度、跨工具性、执行者与阻断力，涵盖 Claude Code settings.json、Codex hooks.json 与 /hooks 哈希信任、DSH cordis.patch.yml 及 dsh-hooks-* 桥接，并在底部锚定 OpenSpec 软检查点与宿主/CI 硬门禁的双层互补铁律。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -29,7 +29,7 @@
   <rect class="bg" x="1" y="1" width="1358" height="798" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="680" y="38" text-anchor="middle">工作流钩子全景：OpenSpec 四阶扩展阶梯 · 四类钩子架构横评（v2.4.2）</text>
+  <text class="h1" x="680" y="38" text-anchor="middle">工作流钩子全景：OpenSpec 四阶扩展阶梯 · 四类钩子架构横评（v2.5.0）</text>
   <text class="sub" x="680" y="64" text-anchor="middle">先选对扩展层，再动手写钩子：静态提示 → 声明式检查点 → 宿主进程拦截（Claude/Codex/DSH） → CI 合入红线</text>
 
   <!-- ==================== PART 1: 4-LEVEL EXTENSION LADDER ==================== -->

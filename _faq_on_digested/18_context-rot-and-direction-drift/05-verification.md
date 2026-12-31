@@ -11,7 +11,7 @@
 ## 5.1 证据边界：`src/`、`bin/`、`openspec/` 与上游基线 tag 逐字节一致
 
 ```bash
-# src/、bin/、openspec/、package.json 相对实测时基线 tag（v2.1.1 = 0c737dc1）无任何改动（输出 0；全仓现已升至 v2.4.2）
+# src/、bin/、openspec/、package.json 相对实测时基线 tag（v2.1.1 = 0c737dc1）无任何改动（输出 0；该次实测后全仓已升至 v2.4.2，现基线见 README 的 v2.5.0）
 git diff --name-only v2.1.1..HEAD -- src/ | wc -l
 # → 0
 git diff --name-only v2.1.1..HEAD -- src/ bin/ openspec/ package.json | wc -l
@@ -117,7 +117,7 @@ node bin/openspec.js validate --all --strict ; echo "exit=$?"
 # → Totals: 47 passed, 7 failed (54 items)   exit=1
 ```
 
-级别与种类分布（当前 v2.4.2：48 份主 spec + 6 个活跃 change = 54 项）：
+级别与种类分布（v2.4.2 实测时：48 份主 spec + 6 个活跃 change = 54 项）：
 
 ```bash
 node bin/openspec.js validate --all --json 2>/dev/null \

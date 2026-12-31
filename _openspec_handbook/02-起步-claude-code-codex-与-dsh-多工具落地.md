@@ -1,6 +1,6 @@
 # 02 · 起步：Claude Code、Codex 与 DSH 多工具落地
 
-> 这一篇解决的不是抽象概念，而是把 OpenSpec 放进 **Claude Code**、**Codex** 或 **DSH（DeepSeek Harness）**（乃至三者同仓混用）后，本机目录、项目目录、技能投递、调用拼法与宿主钩子边界到底长什么样（适用 openspec 2.4.2，`skills@1.10.1`）。
+> 这一篇解决的不是抽象概念，而是把 OpenSpec 放进 **Claude Code**、**Codex** 或 **DSH（DeepSeek Harness）**（乃至三者同仓混用）后，本机目录、项目目录、技能投递、调用拼法与宿主钩子边界到底长什么样（适用 openspec 2.5.0，`skills@1.11.0`）。
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### 三款工具一屏对照总表
 
-底层由 `skills@1.10.1` 从已安装的 `@fission-ai/openspec` 内置模板离线写入（无需联网或 Git clone）。三款主力工具在 OpenSpec v2.4.2 里的真实运行时行为如下：
+底层由 `skills@1.11.0` 从已安装的 `@fission-ai/openspec` 内置模板离线写入（无需联网或 Git clone）。三款主力工具在 OpenSpec v2.5.0 里的真实运行时行为如下：
 
 | 对比维度 | Claude Code | Codex | DeepSeek Harness（DSH） |
 |---|---|---|---|

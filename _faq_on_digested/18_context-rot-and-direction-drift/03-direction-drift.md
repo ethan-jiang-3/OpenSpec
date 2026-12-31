@@ -79,7 +79,7 @@ const valid = this.strictMode
 而且是**多重集感知**的【代码：`diffScenarioNames`，`requirement-blocks.ts:687-717`】：同名 scenario 出现 N 次 vs M 次，会算 `max(0, N−M)`，不会因为"名字出现过"就误判为已覆盖。
 
 > **这一条直接命中"隔一阵子换方向"的场景**：主 spec 已经往前走了，你手里陈旧的 change 想合并——**工具不让你静默覆盖，它让你先 refresh**。
-> **本仓实证**：上游在 PR #2128（`ebdd9a53`）集中归档历史积压 change 时，正是被这道闸门拦下了 4 份陈旧 delta（清理前曾有 10 条 scenario 丢失 ERROR），被迫逐一重基线补齐后才得以归档；当前 v2.4.2 工作树保留的 6 个活跃 change 已清零此项 ERROR【实测】。
+> **本仓实证**：上游在 PR #2128（`ebdd9a53`）集中归档历史积压 change 时，正是被这道闸门拦下了 4 份陈旧 delta（清理前曾有 10 条 scenario 丢失 ERROR），被迫逐一重基线补齐后才得以归档；v2.4.2 实测时工作树保留的 6 个活跃 change 已清零此项 ERROR【实测】。
 
 ### ③ 归档合并干跑预检（免费，INFO）
 

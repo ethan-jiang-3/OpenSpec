@@ -23,7 +23,7 @@ workflow template
 
 | workflow | 模板文件 | 角色 |
 |----------|----------|------|
-| `explore` | `explore.ts` | 探索和澄清（v2.4.2 瘦身后 SKILL.md 1,002 词，另附 `references/create-change.md` 与 `references/project-recovery.md` 按需加载） |
+| `explore` | `explore.ts` | 探索和澄清（SKILL.md 1,029 词，另附 `references/create-change.md` 与 `references/project-recovery.md`；v2.5.0 回补创建失败即停、自定义 schema 路径、写文件时套用 preset context/rules） |
 | `propose` | `propose.ts` | 一次性创建 change 并生成规划 artifact |
 | `new` | `new-change.ts` | 只创建 change scaffold |
 | `continue` | `continue-change.ts` | 创建下一个 ready artifact |
@@ -71,11 +71,11 @@ workflow template
 
 ## implementation 与 closeout 模板
 
-`apply` 模板消费 `openspec instructions apply` 的结果。它关注 apply gate 是否 blocked、tasks 是否存在、是否有 checkbox、未完成 tasks 列表、implementation 时是否需要更新 artifacts；同时读取项目 `context` 与 `operations.apply.guidance`。artifact `rules.*` 只服务 artifact 生成，不会成为 Apply 的 operation 指令。具体 apply gate 源码机制见 `../internal-spec-driven/03-apply-实施执行.md`。
+`apply` 模板消费 `openspec instructions apply` 的结果。它关注 apply gate 是否 blocked、`trackingFiles` 是否可读、implementation 时是否需要更新 artifacts；同时读取项目 `context` 与 `operations.apply.guidance`。当前 skill 在任务文件里勾选，循环结束后重跑一次 apply；`tasks[]` 已 deprecated。artifact `rules.*` 只服务 artifact 生成，不会成为 Apply 的 operation 指令。具体 apply gate 源码机制见 `../internal-spec-driven/03-apply-实施执行.md`。
 
 `sync` 是 agent-driven spec merge，不是 CLI archive。模板要求 agent 选择 change、用 `status` 获取 delta spec path、读取 delta spec 和主 spec、智能应用 ADDED/MODIFIED/REMOVED/RENAMED，并保留 change active。main spec root 按 store-aware root selection 解析；不要再把已废止的 `workspace-planning` gate 当作当前 guardrail。
 
-`verify` 用来检查实现是否与 proposal/specs/design/tasks 一致。它不是 `validate` 的替代：`validate` 检查 OpenSpec 文档结构，`verify` 让 agent 审查代码实现、测试、任务完成度和 artifact coherence。
+`verify` 用来检查实现是否与 proposal/specs/design/tasks 一致。它从 `trackingFiles` 读任务与 checkbox，计数取 `progress`。它不是 `validate` 的替代：`validate` 检查 OpenSpec 文档结构，`verify` 让 agent 审查代码实现、测试、任务完成度和 artifact coherence。
 
 `archive` 模板（`src/core/templates/workflows/archive-change.ts`）是 agent 层的收尾操作手册——**它绝不调用 `openspec archive <name>` CLI 命令**，而是由 agent 串联查询、智能合并与目录移动：
 

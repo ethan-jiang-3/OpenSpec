@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec 从 v1.0 到 v2.4.2 的五个演进时代</title>
-  <desc id="desc">用时间轴概括 OpenSpec 从 v1.0 OPSX 时代、v1.5-v1.14 生态与校验加固、v1.15-v1.17 standalone 与迁移指纹、v2.0-v2.1 skills-only 与全局作用域，到 v2.2-v2.4.2 router、lifecycle、多仓与体验收敛五个关键时代。</desc>
+  <title id="title">OpenSpec 从 v1.0 到 v2.5.0 的五个演进时代</title>
+  <desc id="desc">用时间轴概括 OpenSpec 从 v1.0 OPSX 时代、v1.5-v1.14 生态与校验加固、v1.15-v1.17 standalone 与迁移指纹、v2.0-v2.1 skills-only 与全局作用域，到 v2.2-v2.5.0 router、lifecycle、多仓、trackingFiles 与技能瘦身五个关键时代。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .h1 { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #0f172a; }
@@ -12,7 +12,7 @@
   </style>
 
   <rect class="bg" x="1" y="1" width="1278" height="428" rx="14"/>
-  <text class="h1" x="42" y="44">先看全局再翻表：OpenSpec 从 v1.0 到 v2.4.2 经历了哪 5 次跃迁？</text>
+  <text class="h1" x="42" y="44">先看全局再翻表：OpenSpec 从 v1.0 到 v2.5.0 经历了哪 5 次跃迁？</text>
   <text class="sub" x="42" y="70">下面 30 多行版本表读着累？先抓这 5 条主线，就能一眼看清今天的架构是怎么长出来的</text>
 
   <!-- 主轴线 -->
@@ -64,14 +64,14 @@
 
   <!-- Era 5 -->
   <rect x="1016" y="114" width="128" height="28" rx="14" fill="#2563eb"/>
-  <text class="ver" x="1080" y="132" text-anchor="middle">v2.2–2.4.2</text>
+  <text class="ver" x="1080" y="132" text-anchor="middle">v2.2–2.5.0</text>
   <rect x="1016" y="160" width="222" height="190" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <text class="t" x="1032" y="188" fill="#1e40af">⑤ 统一入口与多仓成熟</text>
   <text class="b" x="1032" y="216">• /openspec 路由器 + 配置指引</text>
   <text class="b" x="1032" y="238">• lifecycle 检查点机制</text>
   <text class="b" x="1032" y="260">• presets + dedicated checkout</text>
-  <text class="b" x="1032" y="282">• 全局编辑保护 &amp; Explore 瘦身</text>
-  <text class="m" x="1032" y="330">★ 当前所在位置（v2.4.2）</text>
+  <text class="b" x="1032" y="282">• trackingFiles &amp; 技能再瘦身</text>
+  <text class="m" x="1032" y="330">★ 当前所在位置（v2.5.0）</text>
 
   <!-- 底部总结 -->
   <rect x="42" y="368" width="1196" height="42" rx="8" fill="#0f172a"/>

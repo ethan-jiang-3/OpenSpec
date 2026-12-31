@@ -46,7 +46,7 @@ sequenceDiagram
         Note over User,FS: ══════ Phase 2 · apply instructions gate ══════
         MD->>TS: openspec instructions apply --change "X" --json
         TS->>TS: 检查 apply.requires 是否满足<br/>收集所有 artifact → contextFiles<br/>读 apply.tracks → parseLocatedTaskLines<br/>（TASK_LINE_PATTERN 匹配 -/*/+ 和 1./1)，<br/>仅 x/X 算 done，[?]/[~]/[-]/[] 均计未完成，<br/>并拼接同段落折行续行）<br/>计算 progress
-        TS-->>MD: state, contextFiles, context, operationGuidance,<br/>progress{total, complete, remaining},<br/>tasks[{description, done, sourcePath, line}],<br/>instruction, lifecycle?/lifecycleError?, [missingArtifacts]
+        TS-->>MD: state, contextFiles, trackingFiles, context, operationGuidance,<br/>progress{total, complete, remaining},<br/>deprecated tasks[],<br/>instruction, lifecycle?/lifecycleError?, [missingArtifacts]
     end
 
             %% ===== Branch: state =====
@@ -100,13 +100,13 @@ sequenceDiagram
                     end
 
                     %% 更新 checkbox 并必跑重查进度
-                    MD->>FS: 按 task 的 sourcePath + line 定位<br/>确认描述仍匹配后 - [ ] → - [x]<br/>（不符时先重跑 apply instructions 刷新定位）
+                    MD->>FS: 在 trackingFiles 对应任务文件勾选 - [ ] → - [x]
                     FS-->>MD: 写入完成
-                    MD->>TS: openspec instructions apply --change "X" --json（必跑核对，忽略 lifecycle）
-                    TS->>FS: 重新解析 tracking file checkbox
-                    FS-->>TS: 更新后的 checkbox 状态
-                    TS-->>MD: 确认该 task 已 done 且 progress 递增
                 end
+                MD->>TS: 循环结束后重跑一次 instructions apply --json（忽略 lifecycle）
+                TS->>FS: 重新解析 tracking file checkbox
+                FS-->>TS: 更新后的 checkbox 状态
+                TS-->>MD: 用返回的 progress 与 state 汇报
             end
 
             %% ===== Guard Branches =====
@@ -176,10 +176,9 @@ TS 不告诉 MD "改哪个源文件"。它只告诉 MD "读这些 planning 文�
 
 ```text
 MD: 完成 task 2.1 → 写代码 → 验证通过
-MD: instructions apply --json 的 task 带 sourcePath + line（1-based）
-MD: 按 sourcePath/line 定位该 checkbox，确认描述仍匹配后 - [ ] 2.1 → - [x] 2.1
-MD: 必跑 openspec instructions apply --change <name> --json 核对
-TS: 重新解析 tracking file → 确认 2.1 done，complete: 3/7 → remaining: 4
+MD: 读 trackingFiles，在对应任务文件把 - [ ] 2.1 → - [x] 2.1
+MD: 循环结束后重跑一次 openspec instructions apply --change <name> --json
+TS: 重新解析 tracking file → 返回 progress 与 state
 ```
 
 进度不在 agent 的口头总结里，也不在隐藏数据库里。它在 tracking file checkbox 里，由 TS 的共享解析器 `TASK_LINE_PATTERN` + `parseLocatedTaskLines()`（`src/utils/task-progress.ts:55, 126-150`）实时解释——全部 CommonMark 列表标记（`-`/`*`/`+`/`1.`/`1)`）与缩进子任务均计入，非 `x`/`X` 标记（如 `[?]`/`[~]`/`[-]`/`[]`）计为未完成，同一段落的折行续行以单空格拼入 `description`（v2.0.0 `#2228`）。MD 勾了才算，TS 扫了才认。
@@ -199,7 +198,7 @@ apply 不是 "phase lock"。发现 planning 问题时回写 artifacts 是允许�
 
 | | Propose | Apply |
 |---|---|---|
-| TS 调用频率 | 极高（先 `context --json`，再每轮 `status` + `instructions`） | 中高（入口 gate 一次，且每勾完一个 task 重跑 `instructions apply` 核对进度） |
+| TS 调用频率 | 极高（先 `context --json`，再每轮 `status` + `instructions`） | 中（入口 gate 一次，循环结束后重跑一次 `instructions apply`） |
 | MD 主要动作 | 按操作包写 artifact 内容 | 读源码、写业务代码、跑验证、勾 checkbox |
 | TS 的核心输出 | artifact DAG + 操作包（模板、规则、依赖） | state gate + contextFiles + progress |
 | 产物 | proposal.md, specs/, design.md, tasks.md | 修改后的业务代码 + 全部勾完的 tasks.md |

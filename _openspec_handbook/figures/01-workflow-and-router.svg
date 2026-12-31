@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="778" viewBox="0 0 1320 778" role="img" aria-labelledby="title desc">
-  <title id="title">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步核心工作流 · 三类事实源</title>
-  <desc id="desc">展示 OpenSpec v2.4.2 面向初学者的整体工作流：顶部 /openspec（Codex 用 $openspec）统一路由技能承接模糊意图、进度盘点、配置编辑与多步串联，向下分发至 explore（可选调研）、propose（规划 artifact 与人工审阅停顿点）、apply（按 tasks 实现）与 archive（内联同步 specs/ 并归档）四个核心动词，并映射到底部 openspec/ 目录下的 config.yaml、specs/ 与 changes/ 三类核心事实源。</desc>
+  <title id="title">OpenSpec v2.5.0 入门总览：/openspec 统一路由 · 四步核心工作流 · 三类事实源</title>
+  <desc id="desc">展示 OpenSpec v2.5.0 面向初学者的整体工作流：顶部 /openspec（Codex 用 $openspec）统一路由技能承接模糊意图、进度盘点、配置编辑与多步串联，向下分发至 explore（可选调研）、propose（规划 artifact 与人工审阅停顿点）、apply（按 tasks 实现）与 archive（内联同步 specs/ 并归档）四个核心动词，并映射到底部 openspec/ 目录下的 config.yaml、specs/ 与 changes/ 三类核心事实源。</desc>
   <style>
     .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -37,7 +37,7 @@
   <rect class="bg" x="1" y="1" width="1318" height="776" rx="16"/>
 
   <!-- Header -->
-  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec v2.4.2 入门总览：/openspec 统一路由 · 四步工作流 · 三类事实源</text>
+  <text class="h1" x="660" y="38" text-anchor="middle">OpenSpec v2.5.0 入门总览：/openspec 统一路由 · 四步工作流 · 三类事实源</text>
   <text class="sub" x="660" y="64" text-anchor="middle">日常只记一个入口 /openspec（Codex 用 $openspec）；核心协作由 4 个动词串联，状态沉淀在 openspec/ 三类事实源</text>
 
   <!-- ==================== TOP ENTRY BAR: /openspec ROUTER ==================== -->
@@ -173,5 +173,5 @@
 
   <!-- Footer -->
   <rect class="footer-box" x="32" y="726" width="1256" height="36" rx="10"/>
-  <text class="body" x="660" y="749" text-anchor="middle" fill="#334155">v2.4.2 Core Profile 默认交付 7 个技能目录（/openspec 路由 + 6 个核心工作流技能），全部遵循跨工具统一技能规范。</text>
+  <text class="body" x="660" y="749" text-anchor="middle" fill="#334155">v2.5.0 Core Profile 默认交付 7 个技能目录（/openspec 路由 + 6 个核心工作流技能），全部遵循跨工具统一技能规范。</text>
 </svg>

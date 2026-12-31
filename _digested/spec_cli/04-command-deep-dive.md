@@ -30,7 +30,7 @@
   - **全局技能编辑保护**（同 init）：替换/删除被编辑的全局技能文件前询问，`--force` 才动；拒绝→技能不变、exit 1；转投 init 时不再透传 `--tools`，让编辑确认照常发生。
   - **dry-run 另出独立 `globalSkills` 段**：`write: definite|possible` + 逐文件 `edit: clean|edited|unknown`；首次 setup 未选工具时只查共享目录（`toolSelectionPending`）。
   - **不再重复问 scope**：项目配置已记 `skillsScope: project` 时直接沿用，不再弹询问；fresh checkout 只带该键也能识别。
-  - 升级到 2.4.2 后跑一次 `openspec update` 刷新已装技能（Explore 瘦身）；被编辑过的全局技能会先被问到——这正是编辑保护的预期行为。
+  - 升级到 2.5.0 后跑一次 `openspec update` 刷新已装技能（七个工作流技能再瘦身，Explore 护栏回补）；被编辑过的全局技能会先被问到——这正是编辑保护的预期行为。
 
 ### `install [version]`
 

@@ -8,6 +8,7 @@
 > **agent 看到的名字**：`openspec-bulk-archive-change`（skill）/ `OPSX: Bulk Archive`（command）
 > **独立 CLI 命令**：无——没有 `openspec bulk-archive` CLI 命令。这是纯 agent 模板，批量编排 archive + sync + 冲突解决。
 > **profile**：custom（需显式启用，不在默认 core 里）
+> **v2.5.0 瘦身（`a408ed5` #2511）**：`SKILL.md` 从 3,499 词缩到 2,020 词；项目未初始化与 context/archive guidance 分别按需读 `references/project-recovery.md`、`context-and-guidance.md`。即使请求已点名 changes，改主 spec 或移动目录前仍等待确认。升级后需 `openspec update`。
 
 ## 一句话
 
