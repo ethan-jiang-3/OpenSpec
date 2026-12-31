@@ -334,7 +334,7 @@ openspec update
 |---|---|
 | 全局 CLI | ✅ 2.1.1 → **2.4.2**（`npm install -g @fission-ai/openspec@latest`，在 nvm node v24.23.0 下执行；`config.json` 已按目录内 `.bak` 惯例备份） |
 | ✅ 已升级（7 仓） | `ai_deerflow_dr_v3`（练手）、`ai_deerflow_deep_research_v2`、`ai_pi_deep_research`、`ai_tool_bsimulation`、`ai_tool_deepresearch`、`ai_tool_ppt_maker`、**`ai_dsh_bsimulation`**——各仓 `.agents/skills` 的 diff 由各仓自行提交；**注意 `ai_tool_bsimulation`、`ai_tool_ppt_maker`、`ai_dsh_bsimulation` 三仓的 `.agents/skills` 在 `.gitignore` 里（技能不入库），更新只落盘、无提交动作** |
-| ~~⛔ 跳过~~ → ✅ 已解决 | **dsh 的 legacy 拦截已化解**：其 `openspec/AGENTS.md` 并非 1.x 遗留，而是团队深度定制、活跃维护的手册（bizsim 自定义 schema 项目）。处理：备份 → `--force` 真跑（技能刷到 2.4.2）→ 逐字节还原手册 → 真身改名 `AGENTS.manual.md`、原路径放相对符号链接。上游检测（`legacy-cleanup.ts` 的 `hasOpenspecAgents = fileExists && reachesWithoutLink`）对符号链接判 false，此后 dry-run 为 `changes: 0, asks: false`，**永久免清扫**。dsh 仓待提交：AGENTS.md 的 typechange + 新增 AGENTS.manual.md（Windows 协作者需开 symlink 支持） |
+| ✅ dsh 单独说明 | **`ai_dsh_bsimulation`**：技能已刷到 2.4.2（该仓 `.agents/skills` 不入库，只落盘）；其 `openspec/AGENTS.md` 是团队深度定制的手册（69 行，门禁校验 ≥60 行），**已恢复为真实文件**，git 与 HEAD 一致——不叫别的名字、不是符号链接。今后该仓升级：交互终端里对 legacy 询问**答 No**（技能照常刷新、手册不动），或用「备份 → `--force` → 还原」包装；上游对 `openspec/AGENTS.md` 无内容豁免（`legacy-cleanup.ts:901` 无条件删除），符号链接方案虽能骗过检测但被用户否决（门禁要求真实文件） |
 | 📋 留手动（5 仓） | `ait_exam_haitai`、`ait_exam_openspec_calender`、`ait_exam_openspec_demo`、`ait_exam_openspec_plms`、`openspec-schemas`（后者有自定义 schema/技能，升完需人工核对保留项）——用户决定不再由本流程代管 |
 | 🪦 视为消亡（1 仓） | `ai_deerflow_wiki`——目录已清空且无 `.git`。**项目不在了就直接跳过，不清理清单条目** |
 
@@ -345,4 +345,4 @@ openspec update
 3. **状态探针（只读）**：`openspec/` 存在？`.agents/skills` 存在？`config.yaml` 的 `skillsScope`？`git status --porcelain` 脏度？
 4. **安全门（dry-run 三查）**：先 `openspec update --dry-run --json`，任一命中即跳过真跑、留人工——`asks=true`（含 legacy-artifacts）、`globalSkills.changes[]` 含 `edited/unknown`、`failures` 非空；全绿才真跑 `openspec update`。
 5. **升级后**：各仓提交 `.agents/skills` diff（`.gitignore` 仓无此动作）；两段式与 `--force` 口径见 [_faq_on_digested/16](../../_faq_on_digested/16_upgrade-openspec-cli-and-projects/answer.md)。
-6. **`openspec/` 内有团队自定义文件被 legacy 清扫盯上时**：先核实内容是否定制（查 git 历史与模板比对），若定制则真身改名 + 原路径放相对符号链接——上游 `reachesWithoutLink()` 对链接判 kept、检测判 false，一次性永久豁免；若确系无主遗留则 `--force` 清掉。
+6. **`openspec/` 内有团队自定义文件被 legacy 清扫盯上时**：先核实内容是否定制（查 git 历史与模板比对）。**定制文件保留真实文件**：升级走交互终端对 legacy 询问答 No，或「备份 → `--force` → 还原」包装；上游无内容豁免口（如 dsh 的 `openspec/AGENTS.md`，`legacy-cleanup.ts:901` 对该路径无条件删除）。若确系无主遗留则 `--force` 清掉。
